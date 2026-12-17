@@ -1,0 +1,18 @@
+{
+  "title": "Aether: Molecular workspace",
+  "version": "0.5.0",
+  "description": "Research source edition of Aether. Local electronic structure, periodic nuclear-electronic orbital calculations, isotope comparisons, molecular rendering, and reproducible studies with Python and MCP.",
+  "creators": [
+    {
+      "name": "Miura, Rinka"
+    }
+  ],
+  "license": "Apache-2.0",
+  "upload_type": "software",
+  "keywords": [
+    "computational chemistry",
+    "nuclear-electronic orbitals",
+    "isotope effects",
+    "scientific software"
+  ]
+}

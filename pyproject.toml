@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aether-research"
+version = "0.5.0"
+license = "Apache-2.0"
+license-files = ["LICENSE*", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+description = "Local electronic-structure calculations with validated Aether JSON input and results"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23", "scipy>=1.9", "pyscf>=2.14,<3"]
+keywords = ["chemistry", "pyscf", "molecular-modeling"]
+classifiers = [
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Chemistry",
+]
+
+[tool.setuptools]
+package-dir = {aether_research = "bridge", aether = "python/src/aether"}
+packages = ["aether_research", "aether"]
+
+[tool.setuptools.package-data]
+aether_research = ["gamma_radial.c"]
+
+[project.urls]
+Repository = "https://github.com/acdac318/Aether"

@@ -1,0 +1,13 @@
+{
+  "kind": "gfn2Xtb",
+  "atoms": [
+    {"el": "O", "x": 0.0, "y": 0.0, "z": 0.0},
+    {"el": "H", "x": 0.0, "y": -0.757, "z": 0.587},
+    {"el": "H", "x": 0.0, "y": 0.757, "z": 0.587}
+  ],
+  "charge": 0, "multiplicity": 1,
+  "task": "gradient",
+  "accuracy": 0.001, "stepBohr": 0.001, "maxCycles": 250,
+  "reuse": true, "verify": "sample",
+  "cores": 1, "memoryMB": 1024, "maxSeconds": 720
+}

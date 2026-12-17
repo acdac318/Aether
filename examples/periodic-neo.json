@@ -1,0 +1,17 @@
+{
+  "kind": "periodicNEO",
+  "bands": {
+    "atoms": [{"el":"Li","x":0,"y":0,"z":0},{"el":"H","x":2.04,"y":0,"z":0}],
+    "cell": [[0,2.04,2.04],[2.04,0,2.04],[2.04,2.04,0]],
+    "mesh": [2,2,2],
+    "basis": "gth-szv",
+    "precision": 0.00001
+  },
+  "sites": [2],
+  "exponents": [2,4,8,16,32,64,128],
+  "toleranceHa": 1e-8,
+  "maxCycles": 80,
+  "cores": 2,
+  "memoryMB": 1024,
+  "maxSeconds": 720
+}
