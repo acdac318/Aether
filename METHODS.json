@@ -8067,7 +8067,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -8136,7 +8136,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -8224,14 +8224,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "0842e7313226307e601648743cab30ce49bb8e7180392429860ec7ddada6a850",
+        "sha256": "c19d7b0ad0e328e6f68b30c895d8c472efec7314af366df8d16943a012c0ba14",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -8340,14 +8340,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "0842e7313226307e601648743cab30ce49bb8e7180392429860ec7ddada6a850",
+        "sha256": "c19d7b0ad0e328e6f68b30c895d8c472efec7314af366df8d16943a012c0ba14",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -8462,14 +8462,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "0842e7313226307e601648743cab30ce49bb8e7180392429860ec7ddada6a850",
+        "sha256": "c19d7b0ad0e328e6f68b30c895d8c472efec7314af366df8d16943a012c0ba14",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -8588,14 +8588,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "0842e7313226307e601648743cab30ce49bb8e7180392429860ec7ddada6a850",
+        "sha256": "c19d7b0ad0e328e6f68b30c895d8c472efec7314af366df8d16943a012c0ba14",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -8709,14 +8709,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "0842e7313226307e601648743cab30ce49bb8e7180392429860ec7ddada6a850",
+        "sha256": "c19d7b0ad0e328e6f68b30c895d8c472efec7314af366df8d16943a012c0ba14",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -8839,14 +8839,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "0842e7313226307e601648743cab30ce49bb8e7180392429860ec7ddada6a850",
+        "sha256": "c19d7b0ad0e328e6f68b30c895d8c472efec7314af366df8d16943a012c0ba14",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -8963,14 +8963,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "0842e7313226307e601648743cab30ce49bb8e7180392429860ec7ddada6a850",
+        "sha256": "c19d7b0ad0e328e6f68b30c895d8c472efec7314af366df8d16943a012c0ba14",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9081,14 +9081,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "0842e7313226307e601648743cab30ce49bb8e7180392429860ec7ddada6a850",
+        "sha256": "c19d7b0ad0e328e6f68b30c895d8c472efec7314af366df8d16943a012c0ba14",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9198,14 +9198,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "0842e7313226307e601648743cab30ce49bb8e7180392429860ec7ddada6a850",
+        "sha256": "c19d7b0ad0e328e6f68b30c895d8c472efec7314af366df8d16943a012c0ba14",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9291,7 +9291,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -9372,7 +9372,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "ea02a7866c28b217056f74a0f802ddaa07ad2b7968efbe283aeca0d5394c641f",
+      "sha256": "8d1235c377ee003e2048326b5bb4d45b0472cba4028f016247ec1071c2981058",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"

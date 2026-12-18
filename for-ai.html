@@ -6330,6 +6330,10 @@ Replace DIGEST and RECORD_HASH with the full hexadecimal values from list. List 
 Export writes every packet, including unapproved inputs and energies. Share only with authorization. Home → Calculation database → Load local JSONL previews this file in memory up to 32 MiB and 10,000 records at once. A preview cannot approve or install data. Use the command-line index for larger collections. The static Pages site is a reader. No public writing service or global automatic trust is enabled.</pre></details>
 <details class="record" id="ref-guide-neo-extended" data-group="workflows"><summary><span>Workflows</span>Multicomponent ground states and coupled response</summary><pre dir="ltr">Kit guide · docs/neo-extended.md
 
+For a worked molecular example, see H₂O and D₂O (water-hd.md). It compares
+the nuclear distributions from two NEO-HF solvers and tests the isotope
+shifts of three fundamentals on a separate anharmonic potential.
+
 In Calculate → NEO · Quantum nuclei, choose the atoms that should have a spatial density. Count from 1. Leave at least one clamped atom. See execution and output formats (quantum-study.md).
 
 Standalone browser runs a closed-shell NEO-HF single point with one quantum H or D, one worker and up to 64 electronic basis functions in STO-3G, 3-21G or 6-31G. The default uncontracted nuclear basis keeps the four s and three p shells of PB4-D. Check the actual JSON exponents when comparing calculations. Full PB4-D adds d functions and requires the local solver.

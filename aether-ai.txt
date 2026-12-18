@@ -6900,6 +6900,10 @@ Export writes every packet, including unapproved inputs and energies. Share only
 
 Kit guide · docs/neo-extended.md
 
+For a worked molecular example, see H₂O and D₂O (water-hd.md). It compares
+the nuclear distributions from two NEO-HF solvers and tests the isotope
+shifts of three fundamentals on a separate anharmonic potential.
+
 In Calculate → NEO · Quantum nuclei, choose the atoms that should have a spatial density. Count from 1. Leave at least one clamped atom. See execution and output formats (quantum-study.md).
 
 Standalone browser runs a closed-shell NEO-HF single point with one quantum H or D, one worker and up to 64 electronic basis functions in STO-3G, 3-21G or 6-31G. The default uncontracted nuclear basis keeps the four s and three p shells of PB4-D. Check the actual JSON exponents when comparing calculations. Full PB4-D adds d functions and requires the local solver.
