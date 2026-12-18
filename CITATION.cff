@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+type: software
+message: "Please cite the Aether version used and the associated publication when available. Cite the methods, engines and datasets used."
+title: "Aether"
+authors:
+  - family-names: "Miura"
+    given-names: "Rinka"
+version: "0.5.0"
+license: Apache-2.0
+repository-code: "https://github.com/acdac318/Aether"
+url: "https://acdac318.github.io/Aether/"
+keywords: [computational chemistry, electronic structure, isotope effects, reproducibility, nuclear-electronic orbital]
+doi: "10.5281/zenodo.25379264"
+notes: "Zenodo DOI reserved. Record pending publication."

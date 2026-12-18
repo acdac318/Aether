@@ -1,0 +1,38 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.708
+Select Google Colab, then Save notebook.
+
+00:00:03.708 --> 00:00:07.708
+Sign in to Google Colab, then open File.
+
+00:00:07.708 --> 00:00:11.292
+Choose Upload notebook.
+
+00:00:11.292 --> 00:00:14.875
+Select your downloaded Aether_Start.ipynb.
+
+00:00:14.875 --> 00:00:19.792
+Review each cell. Install the tools first, import them and then run the calculation.
+
+00:00:19.792 --> 00:00:24.208
+Use a CPU runtime. Check the code, then choose Runtime and Run all.
+
+00:00:24.208 --> 00:00:28.500
+Check that the calculation converged and find the energy below the last cell.
+
+00:00:28.500 --> 00:00:33.292
+Edit distance from 0.74 to 0.90 in the last cell. Press play next to it and compare.
+
+00:00:33.292 --> 00:00:37.583
+Alternatively, choose Copy all under Google Colab in Get started.
+
+00:00:37.583 --> 00:00:42.167
+Create a notebook. Paste once into a single code cell.
+
+00:00:42.167 --> 00:00:46.750
+Check the code and press the play button. Switch tabs below the cell to review each step.
+
+00:00:46.750 --> 00:00:50.333
+Find the energy or convergence status in First calculation. The other tabs show setup details.
+

@@ -1,0 +1,26 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.500
+Select Desktop, then go to Downloads.
+
+00:00:03.500 --> 00:00:07.417
+When available, save the ZIP for your Mac. Here we use Apple silicon.
+
+00:00:07.417 --> 00:00:11.125
+Double-click Aether-Mac-Apple-Silicon.zip in Downloads to unpack it.
+
+00:00:11.125 --> 00:00:14.833
+Open Aether Desktop.app in the extracted folder.
+
+00:00:14.833 --> 00:00:18.417
+For a calculated molecule, click View results. This example uses ethanol.
+
+00:00:18.417 --> 00:00:22.833
+Check the energy, unit and convergence plot. Close the dialog.
+
+00:00:22.833 --> 00:00:26.042
+Click Orbitals to inspect an electron wave.
+
+00:00:26.042 --> 00:00:30.042
+Pick another orbital from the list on the right to change the view.
+

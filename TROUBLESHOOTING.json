@@ -1,0 +1,41 @@
+{
+  "version": "0.5.0",
+  "failures": [
+    {
+      "symptom": "tool not found",
+      "action": "Check the server name and tools/list. Start Study for aether_crystal. Enable --project only for paired operations."
+    },
+    {
+      "symptom": "unknown kind",
+      "action": "Match case exactly in METHODS.json. Use spec.kind in aether_run and request.kind inside a paired crystalStudy job."
+    },
+    {
+      "symptom": "SCF unconverged or state mismatch",
+      "action": "Preserve the failed record. Compare charge, multiplicity, occupation, residual, spin and density. Retry as a new job with one declared change."
+    },
+    {
+      "symptom": "unresolved",
+      "action": "Inspect physicalConvergence, accepted records, controlled scan axes and tolerances. Add an independent point. Never turn an unresolved claim into a positive result."
+    },
+    {
+      "symptom": "resource limit",
+      "action": "Read aether_capabilities and aether_estimate. Reserve OS headroom, reduce concurrency first, and do not silently reduce the basis or grid."
+    },
+    {
+      "symptom": "unknown timing",
+      "action": "An estimate may be null. Measure one permitted pilot locally before scaling up."
+    },
+    {
+      "symptom": "interrupted",
+      "action": "Read aether_monitor and confirm the study root, version, ownership and budget. Resume selected ids. Retain the original input and failed attempts."
+    },
+    {
+      "symptom": "package unavailable",
+      "action": "Check packageMethods and packageLimits on the paired server. Verify the exact version and digest. A missing wheel or local approval needs operator review."
+    },
+    {
+      "symptom": "changed evidence",
+      "action": "Use aether_audit and aether_record. Regenerate figures and export a fresh revision after resolving every mismatch."
+    }
+  ]
+}

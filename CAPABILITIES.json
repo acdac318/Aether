@@ -1,0 +1,7100 @@
+{
+  "format": "aether.ai.capabilities.v1",
+  "version": "0.5.0",
+  "scope": "Available interfaces in this source tree. Before running, inspect tools/list, installed versions, hardware, local policy and operator approval on the target host.",
+  "standard": [
+    {
+      "name": "aether_formula",
+      "description": "Build approximate coordinates from a condensed formula or supported SMILES. Check candidates, choose the zero-based isomer and optimize before analysis.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Formula or SMILES"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "formula",
+              "smiles"
+            ]
+          },
+          "isomer": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "addHydrogens": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "text": "C2H6O",
+        "isomer": 1,
+        "mode": "formula"
+      }
+    },
+    {
+      "name": "aether_sheet",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Apply spreadsheet edits (A/B/C are X/Y/Z, rows start at 1) and optionally rotate by degrees about a Cartesian axis through the centroid or origin. Atom indices start at 0.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cell": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4,
+                  "description": "E.g. B2"
+                },
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180,
+                  "description": "E.g. +0.5 or =A1+1.4"
+                }
+              },
+              "required": [
+                "cell",
+                "expression"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 768
+          },
+          "axis": {
+            "type": "string",
+            "enum": [
+              "x",
+              "y",
+              "z"
+            ]
+          },
+          "degrees": {
+            "type": "number",
+            "minimum": -36000,
+            "maximum": 36000
+          },
+          "indices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "origin": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "sample": "Water",
+        "edits": [
+          {
+            "cell": "A1",
+            "expression": "+0.05"
+          }
+        ],
+        "axis": "z",
+        "degrees": 60
+      }
+    },
+    {
+      "name": "aether_study",
+      "description": "Run a small local study from a link code such as H2/curve or H2O/rhf/mp2. Returns steps, numerical results and a local link. No native jobs or network.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 420,
+            "description": "Local path without #run="
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "code": "H2/curve"
+      }
+    },
+    {
+      "name": "aether_migrate",
+      "description": "Audit inline ORCA input for transfer to PySCF. Returns a proposed job only if supported. Optional ORCA output comparison. No files or execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1048576,
+            "description": "ORCA input"
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Input label"
+          },
+          "log": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "ORCA output"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "text": "! RHF STO-3G SP\n* xyz 0 1\nH 0 0 0\nH 0 0 0.74\n*\n",
+        "filename": "h2.inp"
+      }
+    },
+    {
+      "name": "aether_materials",
+      "description": "Build ideal cells, slabs or coherent interfaces and assess geometry, mismatch and strain. E.g. SrTiO3 with film LaAlO3. Output CIF, XYZ or a QE template. No electronic calculation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "preset": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24,
+            "description": "Cubic material preset"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "bulk",
+              "slab",
+              "interface"
+            ]
+          },
+          "orientation": {
+            "type": "string",
+            "enum": [
+              "001",
+              "110",
+              "111"
+            ]
+          },
+          "nx": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "ny": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "nz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "a": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 12
+          },
+          "vacuum": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "termination": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "symmetric": {
+            "type": "boolean"
+          },
+          "film": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24,
+            "description": "Film preset"
+          },
+          "filmNx": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "filmNy": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "filmNz": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "filmA": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 12
+          },
+          "filmTermination": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "gap": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 15
+          },
+          "shiftX": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "shiftY": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "qe",
+              "cif",
+              "xyz"
+            ]
+          }
+        },
+        "required": [
+          "preset"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "preset": "SrTiO3",
+        "mode": "interface",
+        "film": "LaAlO3",
+        "format": "cif"
+      }
+    },
+    {
+      "name": "aether_protein",
+      "description": "Summarize an inline PDB or mmCIF structure. Optionally list nearby residues by zero-based residue index and cutoff in Å. First 100 contacts, models and chains.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline structure"
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Format hint"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24,
+            "description": "Model ID"
+          },
+          "altloc": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8,
+            "description": "Alternate location"
+          },
+          "includeHydrogens": {
+            "type": "boolean"
+          },
+          "residue": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "cutoff": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "filename": "fragment.pdb",
+        "text": "ATOM      1  N   GLY A   1       1.160   0.090   0.230  1.00 20.00           N  \nATOM      2  CA  GLY A   1       2.560   0.090   0.230  1.00 20.00           C  \nEND\n"
+      }
+    },
+    {
+      "name": "aether_diagnose",
+      "description": "Classify an inline ORCA, Gaussian, PySCF or Quantum ESPRESSO log. No file access or job submission.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline log"
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Format hint"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "text": "SCF NOT CONVERGED AFTER 125 CYCLES\nORCA finished by error termination in SCF",
+        "filename": "example.out"
+      }
+    },
+    {
+      "name": "aether_sqd",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Local closed-shell SQD simulator. Active space up to 6 spatial orbitals. Returns sampled energies, counts and an active-space exact reference. No hardware.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "basisSet": {
+            "type": "string",
+            "enum": [
+              "sto-3g",
+              "3-21g",
+              "6-31g"
+            ]
+          },
+          "multiplicity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1
+          },
+          "occupied": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "virtual": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "shots": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "repeats": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "maxDeterminants": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 400
+          },
+          "amplitudeScale": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 10
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "sample": "Hydrogen",
+        "shots": 4096,
+        "seed": 42,
+        "repeats": 3
+      }
+    },
+    {
+      "name": "aether_photo",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). CIS excitation energies, oscillator strengths, bond scan or single-state trajectory. Atom indices start at 0 and excited roots start at 1.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "basisSet": {
+            "type": "string",
+            "enum": [
+              "sto-3g",
+              "3-21g",
+              "6-31g"
+            ]
+          },
+          "multiplicity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1
+          },
+          "roots": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "spin": {
+            "type": "string",
+            "enum": [
+              "singlet",
+              "triplet",
+              "both"
+            ]
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "vertical",
+              "scan",
+              "trajectory"
+            ]
+          },
+          "occupied": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "virtual": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "fwhm": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 10
+          },
+          "scan": {
+            "type": "object",
+            "properties": {
+              "pair": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "start": {
+                "type": "number",
+                "minimum": 0.15,
+                "maximum": 50
+              },
+              "end": {
+                "type": "number",
+                "minimum": 0.15,
+                "maximum": 50
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 81
+              }
+            },
+            "required": [
+              "pair",
+              "start",
+              "end",
+              "points"
+            ],
+            "additionalProperties": false
+          },
+          "trajectory": {
+            "type": "object",
+            "properties": {
+              "root": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50
+              },
+              "steps": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 250
+              },
+              "dt": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 0.5
+              },
+              "temperature": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3000
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "sample": "Formaldehyde",
+        "task": "vertical",
+        "spin": "singlet",
+        "roots": 3
+      }
+    },
+    {
+      "name": "aether_md",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Local classical MD, BOMD or noncovalent embedded QM/MM. Atom indices start at 0. Units Å, fs, K, kJ/mol. network is an illustrative elastic model. QM indices are required for qmmm.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "basisSet": {
+            "type": "string",
+            "enum": [
+              "sto-3g",
+              "3-21g",
+              "6-31g"
+            ]
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "rhf",
+              "uhf",
+              "mp2",
+              "scs-mp2"
+            ]
+          },
+          "multiplicity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "frozenCore": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "md",
+              "bomd",
+              "qmmm"
+            ]
+          },
+          "qm": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "frozen": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "dt": {
+            "type": "number",
+            "minimum": 0.0001,
+            "maximum": 10
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "box": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "tau": {
+            "type": "number",
+            "minimum": 0.0001,
+            "maximum": 10000000
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "stride": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "thermostat": {
+            "type": "string",
+            "enum": [
+              "nve",
+              "langevin",
+              "berendsen"
+            ]
+          },
+          "removeCOM": {
+            "type": "boolean"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "water",
+              "network",
+              "argon"
+            ]
+          },
+          "springs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -10000000,
+                "maximum": 10000000
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "anchors": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -10000000,
+                "maximum": 10000000
+              },
+              "minItems": 5,
+              "maxItems": 5
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "motor": {
+            "type": "object",
+            "properties": {
+              "atoms": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "minItems": 0,
+                "maxItems": 256
+              },
+              "origin": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "axis": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "speed": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "k": {
+                "type": "number",
+                "minimum": 0.001,
+                "maximum": 10000000
+              }
+            },
+            "required": [
+              "atoms",
+              "origin",
+              "axis",
+              "speed",
+              "k"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "sample": "Water",
+        "mode": "md",
+        "field": "water",
+        "steps": 20,
+        "dt": 0.2,
+        "temperature": 298,
+        "thermostat": "nve",
+        "seed": 42,
+        "stride": 5
+      }
+    },
+    {
+      "name": "aether_screen",
+      "description": "Rank supported structures against simultaneous experimental peak lists. Optional CPU local prediction runs approximations with missing channels reported. No instrument connections or file paths.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "measurements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "IR",
+                    "NMR",
+                    "COSY",
+                    "HSQC",
+                    "HMBC",
+                    "NOESY",
+                    "RAMAN",
+                    "UVVIS",
+                    "FL",
+                    "MS",
+                    "XRD"
+                  ]
+                },
+                "element": {
+                  "type": "string",
+                  "enum": [
+                    "C",
+                    "H"
+                  ]
+                },
+                "data": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 131072,
+                  "description": "Peak CSV: position,intensity or x,x2,intensity for correlations."
+                }
+              },
+              "required": [
+                "kind",
+                "data"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 12
+          },
+          "formula": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Supported molecular formula or SMILES."
+          },
+          "mz": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 5000
+          },
+          "candidates": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "JSON array of 1–8 reviewed Aether candidate structures with reference spectra."
+          },
+          "adduct": {
+            "type": "string",
+            "enum": [
+              "H",
+              "Na",
+              "M",
+              "minusH"
+            ]
+          },
+          "ppm": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100
+          },
+          "predict": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "measurements"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "formula": "C2H6O",
+        "measurements": [
+          {
+            "kind": "MS",
+            "data": "47.04914,100"
+          }
+        ],
+        "adduct": "H",
+        "ppm": 5,
+        "predict": true
+      }
+    },
+    {
+      "name": "aether_qpe",
+      "description": "Local quantum phase estimation, one H2 STO-3G target qubit. Return ideal probabilities, sampled counts, energy window and OpenQASM. No cloud.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "distance": {
+            "type": "number",
+            "minimum": 0.3,
+            "maximum": 5
+          },
+          "bits": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 12
+          },
+          "shots": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "initial": {
+            "type": "string",
+            "enum": [
+              "hf",
+              "vqe"
+            ]
+          },
+          "minHa": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "maxHa": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "distance": 0.74,
+        "bits": 9,
+        "shots": 4096,
+        "initial": "hf",
+        "seed": 42
+      }
+    },
+    {
+      "name": "aether_pcet",
+      "description": "Fixed-distance nonadiabatic PCET. Supplied model parameters only. Returns H and D rates, isotope effect, vibrational channels and level convergence.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "couplingEV": {
+            "type": "number",
+            "minimum": 1e-12,
+            "maximum": 1
+          },
+          "lambdaEV": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 20
+          },
+          "deltaGEV": {
+            "type": "number",
+            "minimum": -20,
+            "maximum": 20
+          },
+          "donorCm": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 5000
+          },
+          "acceptorCm": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 5000
+          },
+          "displacementA": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 2000
+          },
+          "levels": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 64
+          }
+        },
+        "required": [
+          "couplingEV",
+          "lambdaEV",
+          "deltaGEV",
+          "donorCm",
+          "acceptorCm",
+          "displacementA"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "couplingEV": 0.001,
+        "lambdaEV": 0.5,
+        "deltaGEV": -0.1,
+        "donorCm": 3000,
+        "acceptorCm": 2800,
+        "displacementA": 0.4,
+        "temperature": 298.15,
+        "levels": 24
+      }
+    },
+    {
+      "name": "aether_reference",
+      "description": "Look up a bundled RHF or MP2 energy. Exact axis, atom order, coordinates in Å and default protocol. Returns hit=false for any miss. No execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "rhf",
+              "mp2"
+            ]
+          },
+          "basisSet": {
+            "type": "string",
+            "enum": [
+              "sto-3g",
+              "3-21g",
+              "6-31g"
+            ]
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99
+          },
+          "multiplicity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "frozenCore": {
+            "type": "boolean"
+          },
+          "tuning": {
+            "type": "object",
+            "properties": {
+              "maxIterations": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "energyTolerance": {
+                "type": "number",
+                "minimum": 1e-13,
+                "maximum": 0.0001
+              },
+              "densityTolerance": {
+                "type": "number",
+                "minimum": 1e-12,
+                "maximum": 0.001
+              },
+              "guess": {
+                "type": "string",
+                "enum": [
+                  "atomic",
+                  "core"
+                ]
+              },
+              "diis": {
+                "type": "boolean"
+              },
+              "diisStart": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "diisHistory": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 20
+              },
+              "damping": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.95
+              },
+              "dampingSteps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "levelShift": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "screening": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.000001
+              },
+              "symmetry": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "off"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "atoms",
+          "method",
+          "basisSet"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0.74,
+            "y": 0,
+            "z": 0
+          }
+        ],
+        "method": "rhf",
+        "basisSet": "sto-3g"
+      }
+    },
+    {
+      "name": "aether_samples",
+      "description": "List bundled molecules and XYZ coordinates. No calculation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {}
+    },
+    {
+      "name": "aether_calculate",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Compute RHF, UHF, MP2 or SCS-MP2 with STO-3G, 3-21G or 6-31G, H to Ar, up to 64 basis functions. Use lda for exchange-only LDA-X, limited to 24 basis functions. Use custom for a pair potential or RHF correction. Returns energies in Ha, RHF properties, and frontier gap in eV.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "rhf",
+              "mp2",
+              "scs-mp2",
+              "uhf",
+              "lda",
+              "custom"
+            ]
+          },
+          "basisSet": {
+            "type": "string",
+            "enum": [
+              "sto-3g",
+              "3-21g",
+              "6-31g"
+            ]
+          },
+          "multiplicity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "frozenCore": {
+            "type": "boolean"
+          },
+          "custom": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48,
+                "description": "Display name."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "pairs",
+                  "correction"
+                ]
+              },
+              "expression": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 360,
+                "description": "Energy per unordered atom pair in Ha. Variables r (Å), Zi, Zj (lower and higher atomic number), pi. Operators + - * / ^ and sqrt, abs, log, exp, sin, cos."
+              }
+            },
+            "required": [
+              "name",
+              "type",
+              "expression"
+            ],
+            "additionalProperties": false
+          },
+          "tuning": {
+            "type": "object",
+            "properties": {
+              "maxIterations": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "energyTolerance": {
+                "type": "number",
+                "minimum": 1e-13,
+                "maximum": 0.0001
+              },
+              "densityTolerance": {
+                "type": "number",
+                "minimum": 1e-12,
+                "maximum": 0.001
+              },
+              "guess": {
+                "type": "string",
+                "enum": [
+                  "atomic",
+                  "core"
+                ]
+              },
+              "diis": {
+                "type": "boolean"
+              },
+              "diisStart": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "diisHistory": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 20
+              },
+              "damping": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.95
+              },
+              "dampingSteps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "levelShift": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "screening": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.000001
+              },
+              "symmetry": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "off"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "full": {
+            "type": "boolean",
+            "description": "Include full basis and orbital coefficients. Default false."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "sample": "Water",
+        "method": "mp2",
+        "basisSet": "sto-3g"
+      }
+    },
+    {
+      "name": "aether_dynamics",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Run numerical optimization and/or frequency analysis locally. Returns coordinates, convergence and trajectory, normal modes, IR and thermal data when applicable.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "rhf",
+              "mp2",
+              "scs-mp2",
+              "uhf",
+              "lda",
+              "custom"
+            ]
+          },
+          "basisSet": {
+            "type": "string",
+            "enum": [
+              "sto-3g",
+              "3-21g",
+              "6-31g"
+            ]
+          },
+          "multiplicity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "frozenCore": {
+            "type": "boolean"
+          },
+          "custom": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48,
+                "description": "Display name."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "pairs",
+                  "correction"
+                ]
+              },
+              "expression": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 360,
+                "description": "Energy per unordered atom pair in Ha. Variables r (Å), Zi, Zj (lower and higher atomic number), pi. Operators + - * / ^ and sqrt, abs, log, exp, sin, cos."
+              }
+            },
+            "required": [
+              "name",
+              "type",
+              "expression"
+            ],
+            "additionalProperties": false
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "opt",
+              "freq",
+              "optfreq"
+            ]
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5000
+          },
+          "pressure": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000000000
+          },
+          "symmetry": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "maxSteps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "fixed": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "distances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "i": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "j": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0.15,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "i",
+                "j",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 24
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "sample": "Hydrogen",
+        "task": "optfreq",
+        "method": "rhf",
+        "maxSteps": 40
+      }
+    },
+    {
+      "name": "aether_properties",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Evaluate the SCF electron density, spin density and potential (atomic units) at a list of points given in angstrom.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "rhf",
+              "mp2",
+              "scs-mp2",
+              "uhf",
+              "lda",
+              "custom"
+            ]
+          },
+          "basisSet": {
+            "type": "string",
+            "enum": [
+              "sto-3g",
+              "3-21g",
+              "6-31g"
+            ]
+          },
+          "multiplicity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "frozenCore": {
+            "type": "boolean"
+          },
+          "custom": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48,
+                "description": "Display name."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "pairs",
+                  "correction"
+                ]
+              },
+              "expression": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 360,
+                "description": "Energy per unordered atom pair in Ha. Variables r (Å), Zi, Zj (lower and higher atomic number), pi. Operators + - * / ^ and sqrt, abs, log, exp, sin, cos."
+              }
+            },
+            "required": [
+              "name",
+              "type",
+              "expression"
+            ],
+            "additionalProperties": false
+          },
+          "points": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 512,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              }
+            }
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "sample": "Hydrogen",
+        "method": "rhf",
+        "points": [
+          [
+            0,
+            0.5,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "name": "aether_build",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Edit the geometry, indices are zero-based. For adjust use 2, 3 or 4 indices for angstrom, angle or dihedral in degrees. Bond order 0 deletes the bond. Fragment attaches to first index, replacing terminal hydrogen.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "edit": {
+            "type": "string",
+            "enum": [
+              "adjust",
+              "bond",
+              "fragment",
+              "hydrogen",
+              "tidy"
+            ]
+          },
+          "indices": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "value": {
+            "type": "number",
+            "minimum": -360,
+            "maximum": 360
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "OH",
+              "NH2",
+              "COOH",
+              "CH3",
+              "Ph",
+              "Py"
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 0,
+            "maxItems": 2048
+          }
+        },
+        "required": [
+          "edit"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "sample": "Hydrogen",
+        "edit": "adjust",
+        "indices": [
+          0,
+          1
+        ],
+        "value": 0.78
+      }
+    },
+    {
+      "name": "aether_batch",
+      "description": "Evaluate up to 32 independent local single points in order. Failures are returned per item.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sample": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "Bundled sample name in English or Japanese. See aether_samples."
+                },
+                "xyz": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2097152,
+                  "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+                },
+                "atoms": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "el": {
+                        "type": "string",
+                        "enum": [
+                          "H",
+                          "He",
+                          "Li",
+                          "Be",
+                          "B",
+                          "C",
+                          "N",
+                          "O",
+                          "F",
+                          "Ne",
+                          "Na",
+                          "Mg",
+                          "Al",
+                          "Si",
+                          "P",
+                          "S",
+                          "Cl",
+                          "Ar",
+                          "K",
+                          "Ca",
+                          "Sc",
+                          "Ti",
+                          "V",
+                          "Cr",
+                          "Mn",
+                          "Fe",
+                          "Co",
+                          "Ni",
+                          "Cu",
+                          "Zn",
+                          "Ga",
+                          "Ge",
+                          "As",
+                          "Se",
+                          "Br",
+                          "Kr",
+                          "Rb",
+                          "Sr",
+                          "Y",
+                          "Zr",
+                          "Nb",
+                          "Mo",
+                          "Tc",
+                          "Ru",
+                          "Rh",
+                          "Pd",
+                          "Ag",
+                          "Cd",
+                          "In",
+                          "Sn",
+                          "Sb",
+                          "Te",
+                          "I",
+                          "Xe",
+                          "Cs",
+                          "Ba",
+                          "La",
+                          "Ce",
+                          "Pr",
+                          "Nd",
+                          "Pm",
+                          "Sm",
+                          "Eu",
+                          "Gd",
+                          "Tb",
+                          "Dy",
+                          "Ho",
+                          "Er",
+                          "Tm",
+                          "Yb",
+                          "Lu",
+                          "Hf",
+                          "Ta",
+                          "W",
+                          "Re",
+                          "Os",
+                          "Ir",
+                          "Pt",
+                          "Au",
+                          "Hg",
+                          "Tl",
+                          "Pb",
+                          "Bi",
+                          "Po",
+                          "At",
+                          "Rn",
+                          "Fr",
+                          "Ra",
+                          "Ac",
+                          "Th",
+                          "Pa",
+                          "U",
+                          "Np",
+                          "Pu",
+                          "Am",
+                          "Cm",
+                          "Bk",
+                          "Cf",
+                          "Es",
+                          "Fm",
+                          "Md",
+                          "No",
+                          "Lr"
+                        ]
+                      },
+                      "x": {
+                        "type": "number",
+                        "minimum": -10000,
+                        "maximum": 10000
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": -10000,
+                        "maximum": 10000
+                      },
+                      "z": {
+                        "type": "number",
+                        "minimum": -10000,
+                        "maximum": 10000
+                      }
+                    },
+                    "required": [
+                      "el",
+                      "x",
+                      "y",
+                      "z"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 256
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "Optional display name."
+                },
+                "charge": {
+                  "type": "integer",
+                  "minimum": -99,
+                  "maximum": 99,
+                  "description": "Integer molecular charge. Default 0."
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "rhf",
+                    "mp2",
+                    "scs-mp2",
+                    "uhf",
+                    "lda",
+                    "custom"
+                  ]
+                },
+                "basisSet": {
+                  "type": "string",
+                  "enum": [
+                    "sto-3g",
+                    "3-21g",
+                    "6-31g"
+                  ]
+                },
+                "multiplicity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 64
+                },
+                "frozenCore": {
+                  "type": "boolean"
+                },
+                "custom": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 48,
+                      "description": "Display name."
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "pairs",
+                        "correction"
+                      ]
+                    },
+                    "expression": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 360,
+                      "description": "Energy per unordered atom pair in Ha. Variables r (Å), Zi, Zj (lower and higher atomic number), pi. Operators + - * / ^ and sqrt, abs, log, exp, sin, cos."
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "type",
+                    "expression"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 32
+          }
+        },
+        "required": [
+          "jobs"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "jobs": [
+          {
+            "sample": "Hydrogen",
+            "method": "rhf"
+          },
+          {
+            "sample": "Hydrogen",
+            "method": "mp2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "aether_project",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Prepare an Aether project JSON for UI import. Does not run calculations or write files. Method defaults to rhf. For custom methods, provide a custom object.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "rhf",
+              "mp2",
+              "scs-mp2",
+              "uhf",
+              "lda",
+              "custom"
+            ]
+          },
+          "basisSet": {
+            "type": "string",
+            "enum": [
+              "sto-3g",
+              "3-21g",
+              "6-31g"
+            ]
+          },
+          "multiplicity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "frozenCore": {
+            "type": "boolean"
+          },
+          "custom": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48,
+                "description": "Display name."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "pairs",
+                  "correction"
+                ]
+              },
+              "expression": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 360,
+                "description": "Energy per unordered atom pair in Ha. Variables r (Å), Zi, Zj (lower and higher atomic number), pi. Operators + - * / ^ and sqrt, abs, log, exp, sin, cos."
+              }
+            },
+            "required": [
+              "name",
+              "type",
+              "expression"
+            ],
+            "additionalProperties": false
+          },
+          "tuning": {
+            "type": "object",
+            "properties": {
+              "maxIterations": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "energyTolerance": {
+                "type": "number",
+                "minimum": 1e-13,
+                "maximum": 0.0001
+              },
+              "densityTolerance": {
+                "type": "number",
+                "minimum": 1e-12,
+                "maximum": 0.001
+              },
+              "guess": {
+                "type": "string",
+                "enum": [
+                  "atomic",
+                  "core"
+                ]
+              },
+              "diis": {
+                "type": "boolean"
+              },
+              "diisStart": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "diisHistory": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 20
+              },
+              "damping": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.95
+              },
+              "dampingSteps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "levelShift": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "screening": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.000001
+              },
+              "symmetry": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "off"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "sample": "Water",
+        "method": "rhf",
+        "basisSet": "3-21g"
+      }
+    },
+    {
+      "name": "aether_vqe",
+      "description": "Simulate neutral H2 VQE on a local CPU. Supply distance (Å) or an H2 geometry. Includes X/Z OpenQASM circuits. Set shots per basis to also run shot-based VQE in sampled. Optional raw counts give a separate measured energy. No hardware execution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "distance": {
+            "type": "number",
+            "minimum": 0.3,
+            "maximum": 5
+          },
+          "shots": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100000
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "object",
+                "properties": {
+                  "0": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "1": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "z": {
+                "type": "object",
+                "properties": {
+                  "0": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "1": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "x",
+              "z"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "distance": 0.74,
+        "shots": 4096,
+        "steps": 20,
+        "seed": 42
+      }
+    },
+    {
+      "name": "aether_slurm",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Generate a Slurm script for PySCF. Returns text only. Never submits a job or connects to a cluster.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "rhf",
+              "pbe0"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "sto-3g",
+              "6-31g",
+              "cc-pvdz"
+            ]
+          },
+          "cpus": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "memory": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256,
+            "description": "GiB"
+          },
+          "partition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Slurm partition name."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "sample": "Water",
+        "method": "pbe0",
+        "basis": "cc-pvdz",
+        "cpus": 4,
+        "memory": 8,
+        "minutes": 30
+      }
+    },
+    {
+      "name": "aether_parse",
+      "description": "Read inline ORCA/Gaussian input/output, PDB/MOL/SDF/ZMAT/CIF, Molden or FCHK text. Return geometry, charge, multiplicity, energy (Ha), geometry frames and frequencies (cm^-1) if present, and warnings. No file access.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Complete input or output text."
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional filename hint for format detection. No directories."
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "text": "! RHF STO-3G SP\n* xyz 0 1\nH 0 0 0\nH 0 0 0.74\n*\n",
+        "filename": "h2.inp"
+      }
+    },
+    {
+      "name": "aether_convert",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Generate an ORCA or Gaussian input file as text. Does not run either program. Defaults to RHF/STO-3G, multiplicity 1.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sample": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Bundled sample name in English or Japanese. See aether_samples."
+          },
+          "xyz": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2097152,
+            "description": "Inline XYZ text in Å, with or without atom count and comment. Never a path."
+          },
+          "atoms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "el": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -10000,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "el",
+                "x",
+                "y",
+                "z"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Optional display name."
+          },
+          "charge": {
+            "type": "integer",
+            "minimum": -99,
+            "maximum": 99,
+            "description": "Integer molecular charge. Default 0."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "orca",
+              "gaussian"
+            ]
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "rhf",
+              "uhf",
+              "mp2",
+              "pbe0",
+              "b3lyp"
+            ]
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "sp",
+              "opt",
+              "freq",
+              "optfreq"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "sto-3g",
+              "6-31g",
+              "cc-pvdz"
+            ]
+          },
+          "multiplicity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "example": {
+        "sample": "Water",
+        "format": "gaussian",
+        "method": "b3lyp",
+        "basis": "cc-pvdz",
+        "task": "optfreq"
+      }
+    }
+  ],
+  "study": [
+    {
+      "description": "Discover available dispatchers, versions, local budgets and safety limits.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "aether_capabilities"
+    },
+    {
+      "description": "List saved study titles and job counts on this server.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "aether_studies"
+    },
+    {
+      "description": "Generate a crystal structure for a local or periodic study.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "Ice Ic, Ice Ih, Ice XI or another phase supported by iceRules.",
+            "type": "string"
+          },
+          "options": {
+            "description": "Options for the crystal generator.",
+            "type": "object"
+          },
+          "repeat": {
+            "description": "Three positive repetition counts.",
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "aether_crystal"
+    },
+    {
+      "description": "Save inputs without starting jobs.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "requests": {
+            "description": "Ordered job objects. Each has a kind.",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "text": {
+            "description": "Research question, reasoning, caveats or next step to preserve.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "requests"
+        ],
+        "type": "object"
+      },
+      "name": "aether_plan"
+    },
+    {
+      "description": "Save an explanation, decision or handover.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "text": {
+            "description": "Research question, reasoning, caveats or next step to preserve.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "aether_note"
+    },
+    {
+      "description": "Estimate from identical prior runs. Null when unmeasured.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "requests": {
+            "description": "Ordered job objects. Each has a kind.",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "requests"
+        ],
+        "type": "object"
+      },
+      "name": "aether_estimate"
+    },
+    {
+      "description": "Run one local job and persist the result. No remote submission.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "force": {
+            "description": "Record a new independent attempt even on an exact cache hit.",
+            "type": "boolean"
+          },
+          "spec": {
+            "description": "One local Aether calculation, including kind and all scientific settings.",
+            "type": "object"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "name": "aether_run"
+    },
+    {
+      "description": "Plan all combinations, then run local points within an optional shared budget.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "axes": {
+            "description": "Parameter path to a nonempty array. E.g. {\"bands.mesh\":[[1,1,1],[2,2,2]]}.",
+            "type": "object"
+          },
+          "maxCores": {
+            "description": "Total reserved CPU cores across active jobs, within host and operator limits.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxMemoryMB": {
+            "description": "Total reserved solver memory in MB across active jobs. Leave room for interpreter and OS.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxNew": {
+            "description": "At most this many new jobs. Zero plans without running.",
+            "type": "integer"
+          },
+          "spec": {
+            "description": "One local Aether calculation, including kind and all scientific settings.",
+            "type": "object"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "workers": {
+            "description": "Maximum simultaneous local CPU processes. Defaults to 1.",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "study",
+          "spec",
+          "axes"
+        ],
+        "type": "object"
+      },
+      "name": "aether_sweep"
+    },
+    {
+      "description": "Read the job ledger, saved handover and latest publication status.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "Page size.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Zero-based result offset.",
+            "type": "integer"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study"
+        ],
+        "type": "object"
+      },
+      "name": "aether_monitor"
+    },
+    {
+      "description": "Retrieve a saved input, result, versions and hashes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Persistent job id.",
+            "type": "string"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "aether_record"
+    },
+    {
+      "description": "Run pending work and jobs orphaned on this host.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "description": "Subset of job ids. Omit for all.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "maxCores": {
+            "description": "Total reserved CPU cores across active jobs, within host and operator limits.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxMemoryMB": {
+            "description": "Total reserved solver memory in MB across active jobs. Leave room for interpreter and OS.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxNew": {
+            "description": "At most this many new jobs. Zero plans without running.",
+            "type": "integer"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "workers": {
+            "description": "Maximum simultaneous local CPU processes. Defaults to 1.",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "study"
+        ],
+        "type": "object"
+      },
+      "name": "aether_resume"
+    },
+    {
+      "description": "Retry an excluded or failed calculation. Never changes the earlier attempt.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "description": "Explicit top-level replacements. The old attempt remains available.",
+            "type": "object"
+          },
+          "id": {
+            "description": "Persistent job id.",
+            "type": "string"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "aether_recover"
+    },
+    {
+      "description": "Check records and compare sampled convergence while holding other inputs constant.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "description": "Metric as recorded, e.g. deltaGapMeV or energyHa.",
+            "type": "string"
+          },
+          "scan": {
+            "description": "Paths for one-factor comparisons, such as bands.mesh and toleranceHa.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "tolerance": {
+            "description": "Largest tolerated sampled spread in the requested metric units.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "study"
+        ],
+        "type": "object"
+      },
+      "name": "aether_validate"
+    },
+    {
+      "description": "Compare one axis at a time about a reference spec. Defaults to planning only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "axes": {
+            "description": "Parameter path to a nonempty array. E.g. {\"bands.mesh\":[[1,1,1],[2,2,2]]}.",
+            "type": "object"
+          },
+          "maxNew": {
+            "description": "At most this many new jobs. Zero plans without running.",
+            "type": "integer"
+          },
+          "metric": {
+            "description": "Metric as recorded, e.g. deltaGapMeV or energyHa.",
+            "type": "string"
+          },
+          "spec": {
+            "description": "One local Aether calculation, including kind and all scientific settings.",
+            "type": "object"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "tolerance": {
+            "description": "Largest tolerated sampled spread in the requested metric units.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "study",
+          "spec",
+          "axes",
+          "metric",
+          "tolerance"
+        ],
+        "type": "object"
+      },
+      "name": "aether_converge"
+    },
+    {
+      "description": "Descriptive statistics over accepted values.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "description": "Subset of job ids. Omit for all.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "metric": {
+            "description": "Metric as recorded, e.g. deltaGapMeV or energyHa.",
+            "type": "string"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "metric"
+        ],
+        "type": "object"
+      },
+      "name": "aether_compare"
+    },
+    {
+      "description": "Save an SVG linked to completed jobs by id.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "description": "Subset of job ids. Omit for all.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "metric": {
+            "description": "Metric as recorded, e.g. deltaGapMeV or energyHa.",
+            "type": "string"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study"
+        ],
+        "type": "object"
+      },
+      "name": "aether_figure"
+    },
+    {
+      "description": "Return required manuscript citations for Aether and guidance for the recorded methods.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study"
+        ],
+        "type": "object"
+      },
+      "name": "aether_cite"
+    },
+    {
+      "description": "Export a new immutable publication bundle with linked evidence, methods and SI.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "description": "Metric as recorded, e.g. deltaGapMeV or energyHa.",
+            "type": "string"
+          },
+          "scan": {
+            "description": "Paths for one-factor comparisons, such as bands.mesh and toleranceHa.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "tolerance": {
+            "description": "Largest tolerated sampled spread in the requested metric units.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "study"
+        ],
+        "type": "object"
+      },
+      "name": "aether_manuscript"
+    },
+    {
+      "description": "Build a full new publication bundle including the SI and failure ledger.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "description": "Metric as recorded, e.g. deltaGapMeV or energyHa.",
+            "type": "string"
+          },
+          "scan": {
+            "description": "Paths for one-factor comparisons, such as bands.mesh and toleranceHa.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "tolerance": {
+            "description": "Largest tolerated sampled spread in the requested metric units.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "study"
+        ],
+        "type": "object"
+      },
+      "name": "aether_supporting_info"
+    },
+    {
+      "description": "Verify the latest export against its manifest and subsequent calculations.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study"
+        ],
+        "type": "object"
+      },
+      "name": "aether_audit"
+    },
+    {
+      "description": "Recompute selected local results and compare metrics in a new set of jobs.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "description": "Subset of job ids. Omit for all.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "maxNew": {
+            "description": "At most this many new jobs. Zero plans without running.",
+            "type": "integer"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "ids"
+        ],
+        "type": "object"
+      },
+      "name": "aether_reproduce"
+    }
+  ],
+  "studyKinds": {
+    "materials": [
+      "abinitioSOC",
+      "atomPimd",
+      "crystalSymmetry",
+      "dmrg",
+      "gapResponse",
+      "gfn2Xtb",
+      "hubbardRing",
+      "iceRules",
+      "instanton",
+      "instantonSampling",
+      "isotopeSweep",
+      "latticeResponse",
+      "localNEO",
+      "materialResponse",
+      "mlpSearch",
+      "mp2Derivatives",
+      "nuclearPath",
+      "observableStudy",
+      "opticalBulk",
+      "overlapCI",
+      "periodicNEO",
+      "phaseDiagram",
+      "porous",
+      "quantumConformers",
+      "salmon",
+      "solidProperties",
+      "symmetricScan",
+      "targetGrid",
+      "transferRoutes",
+      "tunnelDynamics",
+      "vibronic",
+      "wannierEph"
+    ],
+    "molecular": [
+      "pyscf",
+      "IR",
+      "NMR",
+      "NEO-HF",
+      "NEO-DFT",
+      "NEO-TDDFT",
+      "NEO-FCI",
+      "NEO-CASCI",
+      "NEO-CASSCF",
+      "NEO-MP2",
+      "NEO-CCSD",
+      "NEO-CCSD(T)",
+      "TDA",
+      "DeltaSCF",
+      "predictiveSCF",
+      "selectedCI",
+      "activeSpace"
+    ],
+    "other": [
+      "ISOTOPE",
+      "PCET",
+      "bands",
+      "sqd",
+      "vqe"
+    ]
+  },
+  "python": {
+    "classes": {
+      "Results": {
+        "plot": {
+          "description": null,
+          "signature": "plot(self, metric=None)"
+        },
+        "records": {
+          "description": null,
+          "signature": "records(self)"
+        },
+        "validate": {
+          "description": null,
+          "signature": "validate(self, metric=None, tolerance=None, axes=None)"
+        }
+      },
+      "Study": {
+        "audit": {
+          "description": null,
+          "signature": "audit(self)"
+        },
+        "compare": {
+          "description": null,
+          "signature": "compare(self, metric, ids=None)"
+        },
+        "converge": {
+          "description": "One-factor-at-a-time trials about explicit reference settings.",
+          "signature": "converge(self, spec, axes, *, metric, tolerance, max_new=0)"
+        },
+        "convergence": {
+          "description": null,
+          "signature": "convergence(self, rows=None, metric=None, tolerance=None, axes=None)"
+        },
+        "db": {
+          "description": null,
+          "signature": "db(self)"
+        },
+        "estimate": {
+          "description": null,
+          "signature": "estimate(self, requests)"
+        },
+        "events": {
+          "description": null,
+          "signature": "events(self)"
+        },
+        "export": {
+          "description": null,
+          "signature": "export(self, kind='publication', *, metric=None, tolerance=None, axes=None)"
+        },
+        "figure": {
+          "description": null,
+          "signature": "figure(self, rows, metric=None)"
+        },
+        "get": {
+          "description": null,
+          "signature": "get(self, k)"
+        },
+        "monitor": {
+          "description": null,
+          "signature": "monitor(self, *, detail=False)"
+        },
+        "note": {
+          "description": null,
+          "signature": "note(self, category, text)"
+        },
+        "plan": {
+          "description": null,
+          "signature": "plan(self, requests, *, force=False)"
+        },
+        "resume": {
+          "description": null,
+          "signature": "resume(self, ids=None, max_new=None, *, workers=1, max_cores=None, max_memory_mb=None)"
+        },
+        "retry": {
+          "description": null,
+          "signature": "retry(self, k, changes=None)"
+        },
+        "run": {
+          "description": null,
+          "signature": "run(self, spec=None, *, force=False, **settings)"
+        },
+        "sweep": {
+          "description": null,
+          "signature": "sweep(self, spec=None, *, structure=None, method=None, isotopes=None, axes=None, plan_only=False, max_new=None, workers=1, max_cores=None, max_memory_mb=None, **kw)"
+        },
+        "validate": {
+          "description": null,
+          "signature": "validate(self, **params)"
+        }
+      }
+    },
+    "functions": {
+      "atom_pimd": {
+        "description": "Sample an atomic ring polymer in a finite or orthorhombic cell.",
+        "signature": "atom_pimd(spec)"
+      },
+      "band_gap": {
+        "description": "Run a local periodic Kohn-Sham calculation with a reviewed cell and k mesh.",
+        "signature": "band_gap(spec)"
+      },
+      "compute": {
+        "description": "Run one PySCF job. Return an Aether external result as a Python dict.",
+        "signature": "compute(spec=None, *, verbose=False, **kwargs)"
+      },
+      "compute_psi4": {
+        "description": "Run Psi4 in a fresh child process in this environment, with no shell.",
+        "signature": "compute_psi4(spec=None, *, verbose=False, **kwargs)"
+      },
+      "crystal_study": {
+        "description": "Run a materials study from a local JSON-compatible input.",
+        "signature": "crystal_study(spec)"
+      },
+      "dmrg": {
+        "description": "Run the local finite DMRG solver. See docs/dmrg.md for model limits.",
+        "signature": "dmrg(spec)"
+      },
+      "gfn2_xtb": {
+        "description": "Isolated-molecule native xTB gradients, displacements or a partial Cartesian Hessian.",
+        "signature": "gfn2_xtb(atoms, **options)"
+      },
+      "hubbard_study": {
+        "description": "Solve a half-filled, repulsive 1D Hubbard ring in its ground state.",
+        "signature": "hubbard_study(spec)"
+      },
+      "isotope_density": {
+        "description": "Compare H/D density moments and optional one-axis basis refinements.",
+        "signature": "isotope_density(spec, *, anchor, levels=(), target_a=0.0001, field='bondSigmaA')"
+      },
+      "isotope_study": {
+        "description": "Calculate a paired H/D study or a parameterized nonadiabatic PCET model.",
+        "signature": "isotope_study(spec)"
+      },
+      "quantum_study": {
+        "description": "Run a validated local NEO, singlet TDA or MOM-DeltaSCF study.",
+        "signature": "quantum_study(spec)"
+      },
+      "spectrum": {
+        "description": "Run a local harmonic IR or RHF/GIAO NMR calculation.",
+        "signature": "spectrum(spec)"
+      },
+      "target_grid": {
+        "description": "Choose evaluations for a molecular minimum or an indirect mesh gap.",
+        "signature": "target_grid(spec)"
+      }
+    },
+    "studyFunctions": {
+      "crystal": {
+        "description": null,
+        "signature": "crystal(name, repeat=(1, 1, 1), **kw)"
+      },
+      "digest": {
+        "description": null,
+        "signature": "digest(x)"
+      },
+      "encode": {
+        "description": null,
+        "signature": "encode(x)"
+      },
+      "execute": {
+        "description": null,
+        "signature": "execute(spec)"
+      },
+      "extract": {
+        "description": null,
+        "signature": "extract(r)"
+      },
+      "module": {
+        "description": null,
+        "signature": "module(name)"
+      },
+      "prepared": {
+        "description": null,
+        "signature": "prepared(spec)"
+      },
+      "rejection": {
+        "description": null,
+        "signature": "rejection(q, r)"
+      },
+      "stamp": {
+        "description": null,
+        "signature": "stamp()"
+      },
+      "studies": {
+        "description": "Discover titles without creating missing projects or accepting path arguments from a client.",
+        "signature": "studies(root=None)"
+      },
+      "versions": {
+        "description": null,
+        "signature": "versions()"
+      }
+    }
+  },
+  "cpuScheduleKinds": [
+    "pyscf",
+    "bands",
+    "periodicNEO",
+    "localNEO",
+    "activeSpace",
+    "selectedCI",
+    "gfn2Xtb",
+    "IR",
+    "NMR",
+    "TDA",
+    "DeltaSCF",
+    "NEO-HF",
+    "NEO-DFT",
+    "NEO-TDDFT",
+    "NEO-FCI",
+    "NEO-CASCI",
+    "NEO-CASSCF",
+    "NEO-MP2",
+    "NEO-CCSD",
+    "NEO-CCSD(T)"
+  ],
+  "project": {
+    "name": "aether_session",
+    "flag": "--project",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "searchJobs",
+            "planIteration",
+            "startIteration",
+            "iteration",
+            "stopIteration",
+            "interpret",
+            "getPlan",
+            "setPlan",
+            "basisSearch",
+            "basisFetch",
+            "quantumStudy",
+            "quantumReports",
+            "theorySpectrum",
+            "spectrumReports",
+            "accuracy",
+            "accuracyReports",
+            "getView",
+            "setView",
+            "verifyArchive",
+            "packageList",
+            "packageLimits",
+            "packageMethods",
+            "packageCalculate",
+            "packageRun",
+            "inspect",
+            "preflight",
+            "submit",
+            "snapshot",
+            "note",
+            "search",
+            "validate",
+            "compare",
+            "workflow",
+            "resume",
+            "retryFailed",
+            "revise",
+            "export",
+            "budget",
+            "blindCase",
+            "review",
+            "reviews",
+            "propose",
+            "sketch",
+            "dispatch",
+            "adaptive",
+            "figure",
+            "list",
+            "result",
+            "log",
+            "tail",
+            "stop",
+            "retry",
+            "recover",
+            "restart-gbw",
+            "restart-checkpoint",
+            "enqueue"
+          ]
+        },
+        "options": {
+          "type": "object"
+        },
+        "name": {
+          "type": "string"
+        },
+        "spec": {
+          "type": "object"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "molecule": {
+          "type": "object"
+        },
+        "line": {
+          "type": "string"
+        },
+        "actor": {
+          "type": "string"
+        },
+        "expectedRevision": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "job": {
+          "type": "object"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "summary": {
+          "type": "boolean"
+        },
+        "view": {
+          "type": "object"
+        },
+        "archive": {
+          "type": "object"
+        },
+        "key": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "reference": {
+          "type": "number"
+        },
+        "toleranceHa": {
+          "type": "number"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "maxHours": {
+          "type": "number"
+        },
+        "maxCores": {
+          "type": "integer"
+        },
+        "maxMemoryMB": {
+          "type": "integer"
+        },
+        "maxCost": {
+          "type": "number"
+        },
+        "reviewer": {
+          "type": "string"
+        },
+        "verdict": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "optSteps": {
+          "type": "integer"
+        },
+        "intermediateFrom": {
+          "type": "integer"
+        },
+        "project": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "additionalProperties": false
+    },
+    "operations": {
+      "searchJobs": [
+        "options"
+      ],
+      "planIteration": [
+        "name",
+        "spec",
+        "options"
+      ],
+      "startIteration": [
+        "id",
+        "digest"
+      ],
+      "iteration": [
+        "id"
+      ],
+      "stopIteration": [
+        "id"
+      ],
+      "interpret": [
+        "molecule",
+        "options",
+        "line?"
+      ],
+      "getPlan": [],
+      "setPlan": [
+        "actor",
+        "expectedRevision",
+        "options",
+        "molecule",
+        "line?"
+      ],
+      "basisSearch": [
+        "query"
+      ],
+      "basisFetch": [
+        "name",
+        "elements"
+      ],
+      "quantumStudy": [
+        "job"
+      ],
+      "quantumReports": [
+        "offset?",
+        "limit?",
+        "summary?"
+      ],
+      "theorySpectrum": [
+        "job"
+      ],
+      "spectrumReports": [
+        "offset?",
+        "limit?",
+        "summary?"
+      ],
+      "accuracy": [
+        "job"
+      ],
+      "accuracyReports": [
+        "offset?",
+        "limit?",
+        "summary?"
+      ],
+      "getView": [],
+      "setView": [
+        "actor",
+        "expectedRevision",
+        "view"
+      ],
+      "verifyArchive": [
+        "archive"
+      ],
+      "packageList": [],
+      "packageLimits": [],
+      "packageMethods": [],
+      "packageCalculate": [
+        "key",
+        "sha256",
+        "molecule",
+        "options?"
+      ],
+      "packageRun": [
+        "key",
+        "job",
+        "sha256"
+      ],
+      "inspect": [],
+      "preflight": [
+        "spec"
+      ],
+      "submit": [
+        "spec",
+        "reason?"
+      ],
+      "snapshot": [],
+      "note": [
+        "title",
+        "text",
+        "kind?"
+      ],
+      "search": [
+        "query"
+      ],
+      "validate": [
+        "id"
+      ],
+      "compare": [
+        "ids",
+        "reference?",
+        "toleranceHa?"
+      ],
+      "workflow": [
+        "name",
+        "nodes"
+      ],
+      "resume": [
+        "id"
+      ],
+      "retryFailed": [
+        "id"
+      ],
+      "revise": [
+        "id",
+        "key",
+        "spec"
+      ],
+      "export": [],
+      "budget": [
+        "maxHours",
+        "maxCores",
+        "maxMemoryMB",
+        "maxCost"
+      ],
+      "blindCase": [
+        "id"
+      ],
+      "review": [
+        "id",
+        "reviewer",
+        "digest",
+        "verdict",
+        "text"
+      ],
+      "reviews": [
+        "id"
+      ],
+      "propose": [
+        "options"
+      ],
+      "sketch": [
+        "text",
+        "mode?"
+      ],
+      "dispatch": [
+        "molecule",
+        "options"
+      ],
+      "adaptive": [
+        "molecule",
+        "options"
+      ],
+      "figure": [
+        "molecule",
+        "options",
+        "format?"
+      ],
+      "list": [],
+      "result": [
+        "id"
+      ],
+      "log": [
+        "id"
+      ],
+      "tail": [
+        "id"
+      ],
+      "stop": [
+        "id"
+      ],
+      "retry": [
+        "id"
+      ],
+      "recover": [
+        "id"
+      ],
+      "restart-gbw": [
+        "id"
+      ],
+      "restart-checkpoint": [
+        "id",
+        "optSteps?"
+      ],
+      "enqueue": [
+        "spec",
+        "intermediateFrom?",
+        "project?"
+      ]
+    },
+    "examples": {
+      "inspect": {
+        "op": "inspect"
+      },
+      "snapshot": {
+        "op": "snapshot"
+      },
+      "getPlan": {
+        "op": "getPlan"
+      },
+      "interpret": {
+        "op": "interpret",
+        "molecule": {
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1
+        },
+        "options": {
+          "engine": "pyscf"
+        },
+        "line": "RHF STO-3G SP"
+      },
+      "setPlan": {
+        "op": "setPlan",
+        "molecule": {
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1
+        },
+        "options": {
+          "engine": "pyscf"
+        },
+        "line": "RHF STO-3G SP",
+        "actor": "calculation-review",
+        "expectedRevision": 0
+      },
+      "getView": {
+        "op": "getView"
+      },
+      "setView": {
+        "op": "setView",
+        "actor": "view-review",
+        "expectedRevision": 0,
+        "view": {
+          "molecule": {
+            "name": "H2",
+            "atoms": [
+              {
+                "el": "H",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 0,
+                "y": 0,
+                "z": 0.74
+              }
+            ],
+            "charge": 0,
+            "multiplicity": 1
+          },
+          "selected": [
+            0
+          ],
+          "style": "ball",
+          "labels": false,
+          "mode": "structure",
+          "mo": 0,
+          "iso": 0.05,
+          "finish": "satin",
+          "fieldIso": 0.01,
+          "background": "#FFFFFF",
+          "camera": {
+            "m": [
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              1
+            ],
+            "zoom": 1,
+            "dx": 0,
+            "dy": 0,
+            "locked": false
+          }
+        }
+      },
+      "basisSearch": {
+        "op": "basisSearch",
+        "query": "def2"
+      },
+      "basisFetch": {
+        "op": "basisFetch",
+        "name": "def2-SVP",
+        "elements": [
+          "H",
+          "O"
+        ]
+      },
+      "preflight": {
+        "op": "preflight",
+        "spec": {
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "sto-3g",
+          "task": "sp",
+          "engine": "pyscf",
+          "cores": 1,
+          "memoryMB": 1024
+        }
+      },
+      "submit": {
+        "op": "submit",
+        "spec": {
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "sto-3g",
+          "task": "sp",
+          "engine": "pyscf",
+          "cores": 1,
+          "memoryMB": 1024
+        },
+        "reason": "H2 RHF baseline at 0.740 Å"
+      },
+      "list": {
+        "op": "list"
+      },
+      "result": {
+        "op": "result",
+        "id": 1
+      },
+      "tail": {
+        "op": "tail",
+        "id": 1
+      },
+      "log": {
+        "op": "log",
+        "id": 1
+      },
+      "validate": {
+        "op": "validate",
+        "id": 1
+      },
+      "compare": {
+        "op": "compare",
+        "ids": [
+          1,
+          2
+        ],
+        "toleranceHa": 0.00001
+      },
+      "searchJobs": {
+        "op": "searchJobs",
+        "options": {
+          "engine": "pyscf",
+          "status": "done",
+          "includeSettings": true,
+          "limit": 25,
+          "afterId": 0
+        }
+      },
+      "note": {
+        "op": "note",
+        "kind": "goal",
+        "title": "H2 basis convergence",
+        "text": "Compare fixed geometry at 0.740 Å. Record spin, method and basis."
+      },
+      "search": {
+        "op": "search",
+        "query": "H2"
+      },
+      "workflow": {
+        "op": "workflow",
+        "name": "Relax H2 then test correlation",
+        "nodes": [
+          {
+            "key": "geometry",
+            "spec": {
+              "name": "H2",
+              "atoms": [
+                {
+                  "el": "H",
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                {
+                  "el": "H",
+                  "x": 0,
+                  "y": 0,
+                  "z": 0.74
+                }
+              ],
+              "charge": 0,
+              "multiplicity": 1,
+              "method": "rhf",
+              "basis": "sto-3g",
+              "task": "optfreq",
+              "engine": "pyscf",
+              "cores": 1,
+              "memoryMB": 1024
+            }
+          },
+          {
+            "key": "correlated",
+            "after": [
+              "geometry"
+            ],
+            "when": "minimum",
+            "useGeometry": true,
+            "spec": {
+              "name": "H2",
+              "atoms": [
+                {
+                  "el": "H",
+                  "x": 0,
+                  "y": 0,
+                  "z": 0
+                },
+                {
+                  "el": "H",
+                  "x": 0,
+                  "y": 0,
+                  "z": 0.74
+                }
+              ],
+              "charge": 0,
+              "multiplicity": 1,
+              "method": "mp2",
+              "basis": "sto-3g",
+              "task": "sp",
+              "engine": "pyscf",
+              "cores": 1,
+              "memoryMB": 1024
+            }
+          }
+        ]
+      },
+      "revise": {
+        "op": "revise",
+        "id": 1,
+        "key": "correlated",
+        "spec": {
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "mp2",
+          "basis": "cc-pvdz",
+          "task": "sp",
+          "engine": "pyscf",
+          "cores": 1,
+          "memoryMB": 1024
+        }
+      },
+      "retryFailed": {
+        "op": "retryFailed",
+        "id": 1
+      },
+      "stop": {
+        "op": "stop",
+        "id": 1
+      },
+      "retry": {
+        "op": "retry",
+        "id": 1
+      },
+      "recover": {
+        "op": "recover",
+        "id": 1
+      },
+      "resume": {
+        "op": "resume",
+        "id": 1
+      },
+      "restart-gbw": {
+        "op": "restart-gbw",
+        "id": 1
+      },
+      "restart-checkpoint": {
+        "op": "restart-checkpoint",
+        "id": 1
+      },
+      "enqueue": {
+        "op": "enqueue",
+        "spec": {
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "sto-3g",
+          "task": "sp",
+          "engine": "pyscf",
+          "cores": 1,
+          "memoryMB": 1024
+        },
+        "intermediateFrom": 1,
+        "project": false
+      },
+      "budget": {
+        "op": "budget",
+        "maxHours": 1,
+        "maxCores": 1,
+        "maxMemoryMB": 1024,
+        "maxCost": 0
+      },
+      "planIteration": {
+        "op": "planIteration",
+        "name": "SCF energy change",
+        "spec": {
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "sto-3g",
+          "task": "sp",
+          "engine": "pyscf",
+          "cores": 1,
+          "memoryMB": 1024
+        },
+        "options": {
+          "field": "convTol",
+          "values": [
+            0.000001,
+            1e-8,
+            1e-10
+          ],
+          "predicate": {
+            "metric": "deltaEnergyHa",
+            "op": "lte",
+            "value": 1e-7
+          },
+          "consecutive": 1,
+          "maxSeconds": 120
+        }
+      },
+      "startIteration": {
+        "op": "startIteration",
+        "id": 1,
+        "digest": "REVIEWED_PLAN_DIGEST"
+      },
+      "iteration": {
+        "op": "iteration",
+        "id": 1
+      },
+      "stopIteration": {
+        "op": "stopIteration",
+        "id": 1
+      },
+      "quantumStudy": {
+        "op": "quantumStudy",
+        "job": {
+          "kind": "NEO-FCI",
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "nuclei": [
+            {
+              "atom": 1,
+              "isotope": "H"
+            }
+          ],
+          "roots": 3,
+          "method": "rhf",
+          "basis": "sto-3g",
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120
+        }
+      },
+      "quantumReports": {
+        "op": "quantumReports"
+      },
+      "theorySpectrum": {
+        "op": "theorySpectrum",
+        "job": {
+          "kind": "IR",
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "sto-3g",
+          "optimize": true,
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120
+        }
+      },
+      "spectrumReports": {
+        "op": "spectrumReports"
+      },
+      "accuracy": {
+        "op": "accuracy",
+        "job": {
+          "format": "aether.accuracy.v1",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "method": "rhf",
+          "basis": "sto-3g",
+          "device": "cpu",
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120,
+          "maxTrials": 8,
+          "toleranceHa": 0.000001
+        }
+      },
+      "accuracyReports": {
+        "op": "accuracyReports"
+      },
+      "blindCase": {
+        "op": "blindCase",
+        "id": 1
+      },
+      "review": {
+        "op": "review",
+        "id": 1,
+        "reviewer": "reviewer-a",
+        "digest": "BLIND_CASE_DIGEST",
+        "verdict": "revise",
+        "text": "Check sensitivity to basis size before using this energy."
+      },
+      "reviews": {
+        "op": "reviews",
+        "id": 1
+      },
+      "sketch": {
+        "op": "sketch",
+        "text": "CCO",
+        "mode": "smiles"
+      },
+      "figure": {
+        "op": "figure",
+        "molecule": {
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1
+        },
+        "options": {
+          "resolution": [
+            800,
+            600
+          ]
+        },
+        "format": "svg"
+      },
+      "adaptive": {
+        "op": "adaptive",
+        "molecule": {
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1
+        },
+        "options": {
+          "coordinate": [
+            0,
+            1
+          ],
+          "targets": [
+            0.6,
+            0.7,
+            0.8,
+            0.9
+          ],
+          "policy": "learn",
+          "times": {},
+          "cpus": 4,
+          "widths": [
+            1,
+            2
+          ],
+          "slots": 4,
+          "memoryMiB": 4096,
+          "workerMiB": 1024
+        }
+      },
+      "propose": {
+        "op": "propose",
+        "options": {
+          "observations": [
+            [
+              0.65,
+              -1.1
+            ],
+            [
+              0.85,
+              -1.11
+            ]
+          ],
+          "candidates": [
+            0.7,
+            0.75,
+            0.8
+          ],
+          "mode": "explore"
+        }
+      },
+      "dispatch": {
+        "op": "dispatch",
+        "molecule": {
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1
+        },
+        "options": {
+          "engine": "qpu",
+          "adapter": "stdlib",
+          "steps": 4,
+          "shots": 1024
+        }
+      },
+      "packageList": {
+        "op": "packageList"
+      },
+      "packageLimits": {
+        "op": "packageLimits"
+      },
+      "packageRun": {
+        "op": "packageRun",
+        "key": "APPROVED_KEY",
+        "sha256": "REVIEWED_SHA256",
+        "job": {
+          "format": "aether.job.v1",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "pbc": [
+            false,
+            false,
+            false
+          ],
+          "parameters": {}
+        }
+      },
+      "export": {
+        "op": "export"
+      },
+      "verifyArchive": {
+        "op": "verifyArchive",
+        "archive": {
+          "replaceWith": "COMPLETE_EXPORTED_OBJECT"
+        }
+      },
+      "packageMethods": {
+        "op": "packageMethods"
+      },
+      "packageCalculate": {
+        "op": "packageCalculate",
+        "key": "APPROVED_KEY",
+        "sha256": "REVIEWED_SHA256",
+        "molecule": {
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1
+        },
+        "options": {
+          "parameters": {}
+        }
+      }
+    }
+  },
+  "pyscf": {
+    "name": "aether_pyscf",
+    "flag": "--pyscf",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "atoms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "el": {
+                "type": "string",
+                "enum": [
+                  "H",
+                  "He",
+                  "Li",
+                  "Be",
+                  "B",
+                  "C",
+                  "N",
+                  "O",
+                  "F",
+                  "Ne",
+                  "Na",
+                  "Mg",
+                  "Al",
+                  "Si",
+                  "P",
+                  "S",
+                  "Cl",
+                  "Ar",
+                  "K",
+                  "Ca",
+                  "Sc",
+                  "Ti",
+                  "V",
+                  "Cr",
+                  "Mn",
+                  "Fe",
+                  "Co",
+                  "Ni",
+                  "Cu",
+                  "Zn",
+                  "Ga",
+                  "Ge",
+                  "As",
+                  "Se",
+                  "Br",
+                  "Kr",
+                  "Rb",
+                  "Sr",
+                  "Y",
+                  "Zr",
+                  "Nb",
+                  "Mo",
+                  "Tc",
+                  "Ru",
+                  "Rh",
+                  "Pd",
+                  "Ag",
+                  "Cd",
+                  "In",
+                  "Sn",
+                  "Sb",
+                  "Te",
+                  "I",
+                  "Xe",
+                  "Cs",
+                  "Ba",
+                  "La",
+                  "Ce",
+                  "Pr",
+                  "Nd",
+                  "Pm",
+                  "Sm",
+                  "Eu",
+                  "Gd",
+                  "Tb",
+                  "Dy",
+                  "Ho",
+                  "Er",
+                  "Tm",
+                  "Yb",
+                  "Lu",
+                  "Hf",
+                  "Ta",
+                  "W",
+                  "Re",
+                  "Os",
+                  "Ir",
+                  "Pt",
+                  "Au",
+                  "Hg",
+                  "Tl",
+                  "Pb",
+                  "Bi",
+                  "Po",
+                  "At",
+                  "Rn",
+                  "Fr",
+                  "Ra",
+                  "Ac",
+                  "Th",
+                  "Pa",
+                  "U",
+                  "Np",
+                  "Pu",
+                  "Am",
+                  "Cm",
+                  "Bk",
+                  "Cf",
+                  "Es",
+                  "Fm",
+                  "Md",
+                  "No",
+                  "Lr"
+                ]
+              },
+              "x": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "z": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "el",
+              "x",
+              "y",
+              "z"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 4096,
+          "description": "Inline atom coordinates in angstrom."
+        },
+        "charge": {
+          "type": "integer",
+          "minimum": -512,
+          "maximum": 512
+        },
+        "multiplicity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "custom-xc",
+            "rhf",
+            "uhf",
+            "pbe",
+            "pbe0",
+            "b3lyp",
+            "wb97x",
+            "cam-b3lyp",
+            "mp2",
+            "ccsd",
+            "ccsd(t)",
+            "rohf",
+            "ghf",
+            "m06",
+            "m06l",
+            "m06-2x",
+            "m06hf",
+            "mn15",
+            "mn15l",
+            "tpss",
+            "tpssh",
+            "revtpss",
+            "scan",
+            "r2scan",
+            "blyp",
+            "bp86",
+            "b97",
+            "pbesol",
+            "b2plyp",
+            "casci",
+            "scs-mp2",
+            "sos-mp2",
+            "casscf",
+            "nevpt2",
+            "rpa",
+            "eom-ee",
+            "eom-ip",
+            "eom-ea"
+          ]
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "sto-3g",
+            "6-31g",
+            "cc-pvdz",
+            "cc-pvtz",
+            "def2-svp",
+            "def2-tzvp",
+            "def2-tzvpp",
+            "def2-qzvp",
+            "3-21g",
+            "aug-cc-pvqz",
+            "def2-qzvpp",
+            "6-31g*",
+            "6-31g**",
+            "6-31+g*",
+            "6-31++g**",
+            "6-311g**",
+            "6-311++g**",
+            "aug-cc-pvdz",
+            "aug-cc-pvtz",
+            "cc-pvqz",
+            "def2-svpd",
+            "def2-tzvpd",
+            "def2-tzvppd",
+            "ano-rcc",
+            "crenbl"
+          ]
+        },
+        "task": {
+          "type": "string",
+          "enum": [
+            "sp",
+            "opt",
+            "freq",
+            "optfreq",
+            "tda",
+            "tddft"
+          ]
+        },
+        "cores": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18
+        },
+        "memoryMB": {
+          "type": "integer",
+          "minimum": 256,
+          "maximum": 24286
+        },
+        "maxSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800,
+          "default": 600
+        },
+        "pyscf": {
+          "type": "object",
+          "properties": {
+            "functional": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._+*,]{1,92}$"
+            },
+            "device": {
+              "type": "string",
+              "enum": [
+                "cpu",
+                "auto",
+                "gpu"
+              ]
+            },
+            "aetherSCF": {
+              "type": "string",
+              "enum": [
+                "off",
+                "auto",
+                "verify",
+                "search",
+                "koopman"
+              ]
+            },
+            "adaptiveSCF": {
+              "type": "boolean"
+            },
+            "autoRI": {
+              "type": "boolean"
+            },
+            "sameSpin": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "oppositeSpin": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "sgx": {
+              "type": "boolean"
+            },
+            "x2c": {
+              "type": "boolean"
+            },
+            "soc": {
+              "type": "boolean"
+            },
+            "ecp": {
+              "type": "string",
+              "enum": [
+                "none",
+                "def2",
+                "crenbl"
+              ]
+            },
+            "ri": {
+              "type": "boolean"
+            },
+            "newton": {
+              "type": "boolean"
+            },
+            "frozen": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 256
+            },
+            "activeOrbitals": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "activeElectrons": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "activeIndices": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "minItems": 0,
+              "maxItems": 9007199254740991
+            },
+            "stateWeights": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "minItems": 0,
+              "maxItems": 9007199254740991
+            },
+            "analyticGradient": {
+              "type": "boolean"
+            },
+            "guess": {
+              "type": "string",
+              "enum": [
+                "minao",
+                "atom",
+                "hcore",
+                "huckel",
+                "sap"
+              ]
+            },
+            "diisSpace": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 32
+            },
+            "autoNewton": {
+              "type": "boolean"
+            },
+            "stability": {
+              "type": "string",
+              "enum": [
+                "none",
+                "internal",
+                "both"
+              ]
+            },
+            "swapAlpha": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16384
+              },
+              "minItems": 0,
+              "maxItems": 2
+            },
+            "swapBeta": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16384
+              },
+              "minItems": 0,
+              "maxItems": 2
+            },
+            "spinSeed": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              },
+              "minItems": 0,
+              "maxItems": 4096
+            },
+            "masses": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 350
+              },
+              "minItems": 0,
+              "maxItems": 4096
+            },
+            "numericalHessian": {
+              "type": "boolean"
+            },
+            "basisMap": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^(?:H|He|Li|Be|B|C|N|O|F|Ne|Na|Mg|Al|Si|P|S|Cl|Ar|K|Ca|Sc|Ti|V|Cr|Mn|Fe|Co|Ni|Cu|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Ag|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Au|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|U|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr|[1-9][0-9]{0,3})$"
+              },
+              "maxProperties": 4199,
+              "additionalProperties": {
+                "type": "string",
+                "enum": [
+                  "sto-3g",
+                  "6-31g",
+                  "cc-pvdz",
+                  "cc-pvtz",
+                  "def2-svp",
+                  "def2-tzvp",
+                  "def2-tzvpp",
+                  "def2-qzvp",
+                  "3-21g",
+                  "aug-cc-pvqz",
+                  "def2-qzvpp",
+                  "6-31g*",
+                  "6-31g**",
+                  "6-31+g*",
+                  "6-31++g**",
+                  "6-311g**",
+                  "6-311++g**",
+                  "aug-cc-pvdz",
+                  "aug-cc-pvtz",
+                  "cc-pvqz",
+                  "def2-svpd",
+                  "def2-tzvpd",
+                  "def2-tzvppd",
+                  "ano-rcc",
+                  "crenbl"
+                ]
+              }
+            },
+            "grid": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            },
+            "roots": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 160
+            },
+            "maxCycle": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 10000
+            },
+            "convTol": {
+              "type": "number",
+              "minimum": 1e-12,
+              "maximum": 0.0001
+            },
+            "levelShift": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "damping": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.95
+            },
+            "solvent": {
+              "type": "string",
+              "enum": [
+                "none",
+                "ddcosmo"
+              ]
+            },
+            "epsilon": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "optSteps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 900
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "atoms"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "citation": {
+    "workflow": "manuscript",
+    "required": true,
+    "records": [
+      "Rinka Miura (2026). Aether: Molecular workspace (version 0.5.0). Computer software. https://github.com/acdac318/Aether"
+    ],
+    "keys": [
+      "AetherSoftware"
+    ],
+    "method": "aether_cite",
+    "license": "Apache-2.0"
+  },
+  "jobTemplates": "METHODS.json",
+  "troubleshooting": "TROUBLESHOOTING.json",
+  "evidence": "BENCHMARKS.json"
+}

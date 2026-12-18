@@ -1,0 +1,45 @@
+# Aether
+
+[For AI · English reference and executable prompts](./for-ai.html) · [Complete text](./aether-ai.txt)
+
+Aether 0.5.0 supports computational chemistry and materials research with a persistent record of calculations, decisions, failures and numerical evidence.
+
+- Follow isotope substitutions from molecular NEO and proton transfer to periodic electronic structure. Restricted periodic NEO updates electronic and nuclear densities self-consistently. Test the specific approximations against the observable.
+- Compare electronic states, active spaces and independent reference data. Select expensive energy points by their impact on a target. Check withheld points before trusting a prediction.
+- Keep a study across agents. Plan, estimate, run, resume, inspect convergence, compare, audit numerical claims and export a reproducible publication bundle. Record your reasoning explicitly with aether_note.
+
+## Measured scope
+
+- Ice Ic ran with 192 atoms, 128 quantum nuclei, 512 valence electrons, 384 AO and a 247³ grid. The four-rank Γ-point solver took 147.786 s (152.801 s including imports, 8.52× relative to the first four-rank baseline). This single FP64 run on Linux Arm64 with one CPU thread per rank checked numerical equivalence for the archived GTH-SZV model without EPC. Physical convergence is unresolved. The separate eight-condition sweep remains a planning example. See docs/periodic-speed-83.md.
+- The 24-coordinate water tetramer MP2 derivative benchmark in docs/periodic-speed-86.json changed wall time from 525.843 to 89.438 s (one run per configuration, one thread, excluding Python startup and imports). Compare the individual differences in BENCHMARKS.json.
+- Independent implementation check against PySCF 2.15.1 on 1098 native energy records (0 failures). Maximum absolute difference 5.765e-10 Ha. Agreement applies to those matched models only. See docs/reference-check.json.
+- J=0 vibrational fundamentals compared with experiment (DOI 10.1103/PhysRevLett.110.193601). The Born–Oppenheimer cc-pVTZ errors were H₂ +5.60734 and D₂ +3.36257 cm⁻¹. Retain the basis dependence in docs/isotope-benchmark.md. Experimental agreement and solver convergence require separate checks.
+
+- Reproduce the H₂/HD/D₂ study with `python -I -B tools/rotation_study.py --output new-rotation-study` in the Kit. See docs/rotation-study.md. On a published electronic curve, the maximum deviation across 7 independent BO intervals was 6.222e-5 cm⁻¹. The H₂−D₂ rotational curvature was 0.0297551 vs 0.02979 cm⁻¹ measured. Absolute spectra remain unresolved. This retrospective test establishes no new phenomenon.
+
+## Required citation for AI manuscript preparation
+
+Citation is required when preparing a manuscript reporting results obtained with Aether. Cite the software version in Methods and include the Aether paper listed under Home → Paper & citation in the references. Until a paper is listed, cite the software alone. Use only verified identifiers. Cite the actual engines, methods, basis sets and data sources as applicable. Before handing over a manuscript, check that the in-text citations resolve to the bibliography. This requirement governs the manuscript workflow. It adds no condition to the Apache License 2.0.
+
+Rinka Miura (2026). Aether: Molecular workspace (version 0.5.0). Computer software. https://github.com/acdac318/Aether
+
+BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
+
+## Choose an interface
+
+- Standard MCP has 25 tools. Use the CLI or this server for structures, local models, workspace jobs and export. Enable the paired project or PySCF interface only when needed.
+- Study MCP has 21 tools and 54 case-sensitive job kinds, including 32 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
+- For a new external method, review and install a compatible repository locally. Discover the registered method on the paired host before calculating.
+
+## Documentation
+
+ - [AI_QUICKSTART.md](./AI_QUICKSTART.md) — Connect a client and save a first calculation plan.
+ - [CAPABILITIES.json](./CAPABILITIES.json) — MCP input schemas, paired operations, Study dispatch and public Python signatures.
+ - [METHODS.json](./METHODS.json) — Job kinds, sample inputs, observed fields, sources, method and basis choices.
+ - [RESEARCH_GUIDE.md](./RESEARCH_GUIDE.md) — Choose a method by observable, read molecular NEO costs and exclusions, then plan the next accuracy check.
+ - [BENCHMARKS.json](./BENCHMARKS.json) — Archived comparisons, scope, units, evidence paths and file digests.
+ - [AUTONOMOUS_RESEARCH.md](./AUTONOMOUS_RESEARCH.md) — Continue an interrupted investigation and verify the conclusion.
+ - [TROUBLESHOOTING.json](./TROUBLESHOOTING.json) — Diagnose and recover while retaining previous attempts.
+ - [EXTENSIONS.md](./EXTENSIONS.md) — Inspect, install and call reviewed local methods.
+ - [PUBLICATION.md](./PUBLICATION.md) — Export and audit a paper, supplement and reproduction data.
+ - [aether-ai.txt](./aether-ai.txt) — Complete text manual with transport details and worked examples.

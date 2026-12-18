@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aether Package v1 · aether.json",
+  "description": "Describes package metadata and a single adapter, declarative extension or parameterized quantum circuit. The host separately checks parameter bounds, choice membership, method syntax, unique names, and the SHA-256 of adapter.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format","id","name","version","kind"],
+  "properties": {
+    "format": {"const":"aether.package.v1"},
+    "id": {"type":"string","minLength":2,"maxLength":64,"pattern":"^[a-z][a-z0-9-]{1,63}$"},
+    "name": {"type":"string","minLength":1,"maxLength":80,"allOf":[{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]},
+    "version": {"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z0-9][a-zA-Z0-9.+_-]{0,63}$"},
+    "toolVersion": {"type":"string","minLength":1,"maxLength":80,"allOf":[{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]},
+    "estimatedMemoryMB": {"type":"integer","minimum":1,"maximum":9007199254740991,"description":"Author estimate in MiB. Does not grant resources."},
+    "kind": {"enum":["python","ase","extension","circuit"]},
+    "category": {
+      "description": "One primary research purpose, required for new publications. Omit only for legacy packages.",
+      "enum": ["electronic-structure","molecular-mechanics","structure","dynamics","reactions","spectroscopy","materials","quantum-computing","machine-learning","analysis","visualization","workflow","interoperability","education","other"]
+    },
+    "tags": {
+      "description": "Optional, distinct lowercase ASCII search terms. Use one hyphen between words.",
+      "type": "array",
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {"type":"string","minLength":1,"maxLength":32,"pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"}
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+    },
+    "authors": {
+      "uniqueItems": true,
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+      }
+    },
+    "packagers": {
+      "uniqueItems": true,
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+      }
+    },
+    "year": {"type":"integer","minimum":1500,"maximum":2100},
+    "doi": {"type":"string","maxLength":200,"pattern":"^10\\.[0-9]{4,9}/\\S+$"},
+    "license": {"type":"string","minLength":1,"maxLength":80,"allOf":[{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]},
+    "homepage": {"type":"string","maxLength":1024,"pattern":"^https://[^/?#@\\s\\\\]+(?:[/?#][^\\s\\\\]*)?$","format":"uri"},
+    "paper": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+    },
+    "parameters": {
+      "type": "object",
+      "propertyNames": {"$ref":"#/$defs/parameterName"},
+      "additionalProperties": {"$ref":"#/$defs/parameter"}
+    },
+    "requirements": {
+      "uniqueItems": true,
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 4,
+        "maxLength": 160,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*==[A-Za-z0-9][A-Za-z0-9.+!_-]*$"
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file","sha256"],
+      "properties": {
+        "file": {"const":"adapter.py"},
+        "sha256": {"type":"string","minLength":64,"maxLength":64,"pattern":"^[0-9a-f]{64}$"}
+      }
+    },
+    "circuit": {"title":"Aether parameterized circuit","type":"object","additionalProperties":false,"required":["format","id","name","qubits","initial","parameters","gates"],"properties":{"format":{"const":"aether.circuit.v1"},"id":{"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9._-]*$"},"name":{"type":"string","pattern":"\\S"},"qubits":{"type":"integer","minimum":1},"initial":{"enum":["hf","zero"]},"parameters":{"type":"object","propertyNames":{"pattern":"^[A-Za-z][A-Za-z0-9_]*$","not":{"enum":["constructor","prototype"]}},"additionalProperties":{"type":"number"}},"gates":{"type":"array","minItems":1,"items":{"type":"object","required":["op","wires"],"additionalProperties":false,"properties":{"op":{"enum":["X","Y","Z","H","S","SDG","T","TDG","CX","CY","CZ","SWAP","CCX","RX","RY","RZ","P","CRX","CRY","CRZ","CP","RXX","RYY","RZZ"]},"wires":{"type":"array","uniqueItems":true,"minItems":1,"maxItems":3,"items":{"type":"integer","minimum":0}},"angle":{"oneOf":[{"type":"number"},{"type":"string"},{"type":"object","additionalProperties":false,"required":["parameter"],"properties":{"parameter":{"type":"string"},"scale":{"type":"number"},"offset":{"type":"number"}}}]}},"allOf":[{"if":{"properties":{"op":{"enum":["RX","RY","RZ","P","CRX","CRY","CRZ","CP","RXX","RYY","RZZ"]}}},"then":{"required":["angle"]},"else":{"not":{"required":["angle"]}}},{"if":{"properties":{"op":{"enum":["X","Y","Z","H","S","SDG","T","TDG","RX","RY","RZ","P"]}}},"then":{"properties":{"wires":{"minItems":1,"maxItems":1}}}},{"if":{"properties":{"op":{"enum":["CX","CY","CZ","SWAP","CRX","CRY","CRZ","CP","RXX","RYY","RZZ"]}}},"then":{"properties":{"wires":{"minItems":2,"maxItems":2}}}},{"if":{"properties":{"op":{"enum":["CCX"]}}},"then":{"properties":{"wires":{"minItems":3,"maxItems":3}}}}]}}}},
+    "extension": {"$ref":"#/$defs/extension"}
+  },
+  "oneOf": [
+    {"required":["extension"],"properties":{"kind":{"const":"extension"},"circuit":false,"parameters":false,"requirements":false,"adapter":false}},
+    {"required":["circuit"],"properties":{"kind":{"const":"circuit"},"extension":false,"parameters":false,"requirements":false,"adapter":false}},
+    {"required":["adapter"],"properties":{"kind":{"enum":["python","ase"]},"extension":false,"circuit":false}}
+  ],
+  "$defs": {
+    "printable": {"type":"string","pattern":"^[^\\u0000-\\u001f\\u007f-\\u009f\\u202a-\\u202e\\u2066-\\u2069]*$"},
+    "parameterName": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+      "not": {
+        "enum": [
+          "constructor",
+          "hasOwnProperty",
+          "isPrototypeOf",
+          "propertyIsEnumerable",
+          "toLocaleString",
+          "toString",
+          "valueOf"
+        ]
+      }
+    },
+    "parameter": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type","default"],
+          "properties": {
+            "type": {"const":"number"},
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+            },
+            "default": {"type":"number"},
+            "min": {"type":"number"},
+            "max": {"type":"number"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type","default"],
+          "properties": {
+            "type": {"const":"integer"},
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+            },
+            "default": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+            "min": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},
+            "max": {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type","default"],
+          "properties": {
+            "type": {"const":"boolean"},
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+            },
+            "default": {"type":"boolean"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type","default"],
+          "properties": {
+            "type": {"const":"string"},
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+            },
+            "default": {"type":"string","minLength":0,"maxLength":256,"allOf":[{"$ref":"#/$defs/printable"}]}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type","default","options"],
+          "properties": {
+            "type": {"const":"choice"},
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+            },
+            "default": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+            },
+            "options": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "extension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format"],
+      "properties": {
+        "format": {"const":"aether.extension.v1"},
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+        },
+        "parameters": {
+          "type": "object",
+          "propertyNames": {"$ref":"#/$defs/parameterName"},
+          "maxProperties": 24,
+          "additionalProperties": {
+            "oneOf": [
+              {"type":"number"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["default"],
+                "properties": {
+                  "default": {"type":"number"},
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 48,
+                    "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+                  },
+                  "min": {"type":"number"},
+                  "max": {"type":"number"}
+                }
+              }
+            ]
+          }
+        },
+        "methods": {"type":"array","minItems":0,"maxItems":32,"items":{"$ref":"#/$defs/method"}},
+        "molecules": {"type":"array","minItems":0,"maxItems":16,"items":{"$ref":"#/$defs/molecule"}},
+        "workflows": {"type":"array","minItems":0,"maxItems":16,"items":{"$ref":"#/$defs/workflow"}}
+      },
+      "anyOf": [
+        {"required":["methods"],"properties":{"methods":{"type":"array","minItems":1}}},
+        {"required":["molecules"],"properties":{"molecules":{"type":"array","minItems":1}}},
+        {"required":["workflows"],"properties":{"workflows":{"type":"array","minItems":1}}}
+      ]
+    },
+    "expression": {"type":"string","minLength":1,"maxLength":360,"pattern":"\\S"},
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name","type"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+        },
+        "type": {"enum":["pairs","correction"]},
+        "expression": {"$ref":"#/$defs/expression"},
+        "terms": {"type":"array","minItems":1,"maxItems":12,"items":{"$ref":"#/$defs/term"}}
+      },
+      "oneOf": [{"required":["expression"]},{"required":["terms"]}]
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expression"],
+      "properties": {
+        "pair": {"type":"array","minItems":2,"maxItems":2,"items":{"type":"string","pattern":"^[A-Z][a-z]?$"}},
+        "expression": {"$ref":"#/$defs/expression"}
+      }
+    },
+    "molecule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["xyz"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+        },
+        "xyz": {"type":"string","minLength":1,"maxLength":262144,"pattern":"\\S"},
+        "charge": {"type":"integer","minimum":-99,"maximum":99}
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name","steps"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "allOf": [{"$ref":"#/$defs/printable"},{"pattern":"\\S"}]
+        },
+        "steps": {"type":"array","minItems":1,"maxItems":12,"items":{"$ref":"#/$defs/step"}}
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method"],
+      "properties": {
+        "method": {"enum":["rhf","uhf","mp2","scs-mp2"]},
+        "basisSet": {"enum":["sto-3g","3-21g","6-31g"]},
+        "frozenCore": {"type":"boolean"}
+      },
+      "if": {"required":["frozenCore"],"properties":{"frozenCore":{"const":true}}},
+      "then": {"properties":{"method":{"enum":["mp2","scs-mp2"]}}}
+    }
+  }
+}

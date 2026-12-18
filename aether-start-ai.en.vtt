@@ -1,0 +1,23 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.708
+Choose AI agent and copy the prompt.
+
+00:00:03.708 --> 00:00:08.000
+Open Codex on your computer. Select the Aether source folder.
+
+00:00:08.000 --> 00:00:11.583
+Open a new chat and click the message field.
+
+00:00:11.583 --> 00:00:15.875
+Paste with Ctrl+V or Command+V. Check the request before sending.
+
+00:00:15.875 --> 00:00:20.292
+Verify the molecule and separation. H₂ is hydrogen and the distance is 0.74 Å.
+
+00:00:20.292 --> 00:00:23.875
+Check the method and units, then click Send.
+
+00:00:23.875 --> 00:00:28.958
+Check the inputs, convergence and units. If the calculation failed, read the reason.
+
