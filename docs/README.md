@@ -9,7 +9,7 @@
 
 What changes when you replace hydrogen with deuterium? Aether calculates how electrons and light nuclei move together. You can compare isotopes under the same conditions, inspect the energy levels behind a shift and test a different interpretation without repeating the electronic calculation.
 
-[Run your first calculation](#run-your-first-calculation) · [Explore methods](methods.md) · [Connect an AI agent](#connect-an-ai-agent) · [Cite Aether](#cite-aether)
+[Run your first calculation](#run-your-first-calculation) · [Explore methods](methods.md) · [Connect an AI agent](#connect-an-ai-agent) · [Read the paper (PDF)](Aether-arXiv.pdf) · [Cite Aether](#cite-aether)
 
 ## Run your first calculation
 
@@ -57,6 +57,8 @@ python -I -B source/bridge/study_mcp.py --root /path/to/private-studies
 Ask the client to list `aether_capabilities`. The [Study interface](../source/bridge/study_api.py) keeps inputs, results and decisions together so you can resume the work later.
 
 ## Cite Aether
+
+[Aether: Paired periodic nuclear–electronic orbital calculations for isotope effects in solids](Aether-arXiv.pdf) · Preprint with supporting information
 
 Version 0.5.0 · [Citation](../CITATION.cff) · [BibTeX](CITATION.bib) · [RIS](CITATION.ris)
 
