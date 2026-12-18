@@ -1,0 +1,17 @@
+{
+  "kind": "atomPimd",
+  "atoms": [
+    {"el":"O","massU":15.994915,"x":0,"y":0,"z":0},
+    {"el":"H","massU":1.007825,"x":0.75695,"y":0,"z":0.58588},
+    {"el":"H","massU":1.007825,"x":-0.75695,"y":0,"z":0.58588}
+  ],
+  "probe": [0,1],
+  "potential": {
+    "type": "pyscf", "method": "PBE", "basis": "sto-3g",
+    "gridLevel": 1, "auditEvery": 4, "toleranceHa": 1e-10
+  },
+  "safety": {"minContactA":0.60, "maxForceEVPerA":30},
+  "temperatureK": 300, "beads": 2, "replicas": 1,
+  "dtFs": 0.1, "seed": 142, "cores": 1,
+  "burnIn": 1, "steps": 3, "stride": 1
+}

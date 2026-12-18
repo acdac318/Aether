@@ -67,6 +67,12 @@ def isotope_study(spec):
     return calculate(deepcopy(dict(spec)))
 
 
+def isotope_density(spec, *, anchor, levels=(), target_a=1.e-4, field='bondSigmaA'):
+    """Compare H/D density moments and optional one-axis basis refinements."""
+    from .isotope_audit import scan
+    return scan(deepcopy(dict(spec)),anchor=anchor,levels=levels,target_a=target_a,field=field)
+
+
 def quantum_study(spec):
     """Run a validated local NEO, singlet TDA or MOM-DeltaSCF study."""
     from .theory import calculate
@@ -79,7 +85,7 @@ def spectrum(spec):
     return calculate(deepcopy(dict(spec)))
 
 
-__all__ = ["gfn2_xtb", "Study", "crystal", "studies", "dmrg", "hubbard_study", "target_grid", "crystal_study", "band_gap", "isotope_study", "quantum_study", "spectrum", "from_atomic_input", "to_atomic_result", "run_atomic_input", "basis", "compute", "compute_psi4", "__version__", "Project", "ProjectError", "Workflow",
+__all__ = ["gfn2_xtb", "Study", "crystal", "studies", "dmrg", "hubbard_study", "target_grid", "crystal_study", "band_gap", "isotope_study", "isotope_density", "quantum_study", "spectrum", "from_atomic_input", "to_atomic_result", "run_atomic_input", "basis", "compute", "compute_psi4", "__version__", "Project", "ProjectError", "Workflow",
            "Job", "Molecule", "Results", "resources", "methods"]
 
 

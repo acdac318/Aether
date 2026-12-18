@@ -108,7 +108,7 @@ def inputs(job, trusted=False):
               and len({tuple(sorted(p)) for p in pairs})==len(pairs),'Use unique zero-based bond pairs')
     elif kind=='pyscf':
         check(box is None, 'PySCF bead forces require an isolated molecule. Periodic cells need a periodic force model.')
-        check(set(spec) <= {'type','method','basis','charge','gridLevel','toleranceHa','maxCycles','reuseDensity','auditEvery'},
+        check(set(spec) <= {'type','method','basis','charge','gridLevel','toleranceHa','maxCycles','reuseDensity','auditEvery','beadWorkers'},
               'Unknown PySCF bead option')
         check(spec.get('method') in ('RHF','PBE','PBE0','B3LYP'), 'Choose RHF, PBE, PBE0 or B3LYP')
         check(spec.get('basis') in ('sto-3g','3-21g','6-31g','6-31g*','def2-svp','def2-tzvp','cc-pvdz'),
@@ -121,6 +121,8 @@ def inputs(job, trusted=False):
         num(spec.get('toleranceHa',1.e-10),'toleranceHa',1.e-13,1.e-7)
         num(spec.get('maxCycles',80),'maxCycles',1,300,True)
         num(spec.get('auditEvery',0),'auditEvery',0,10000,True)
+        workers=num(spec.get('beadWorkers',1),'beadWorkers',1,min(j['cores'],j['beads']*j['replicas']),True)
+        check(j['memoryMB']>=512*workers,'Reserve at least 512 MiB per PySCF bead worker')
         check(type(spec.get('reuseDensity',True)) is bool,'reuseDensity must be boolean')
         check(j['replicas']*j['beads']<=256 and j['cores']<=16 and j['memoryMB']>=512,
               'Use at most 256 electronic bead states, up to 16 threads and at least 512 MiB')
@@ -210,8 +212,18 @@ class PairForces:
         return np.bincount(i//n,e,minlength=frames),force.reshape(x.shape)
 
 
-def ase_forces(calculator,names,box):
+def ase_forces(calculator,names,box,pool=None):
     from ase import Atoms
+    if isinstance(calculator,(list,tuple)):
+        check(len(calculator)>0 and pool is not None and len(set(map(id,calculator)))==len(calculator),
+              'Use a separate in-memory calculator per worker')
+        evaluators=[ase_forces(c,names,box) for c in calculator]
+        def parallel(x):
+            parts=np.array_split(x,min(len(x),len(evaluators)))
+            futures=[pool.submit(fn,part) for fn,part in zip(evaluators,parts)]
+            values=[f.result() for f in futures]
+            return tuple(np.concatenate(items,axis=0) for items in zip(*values))
+        return parallel
     atoms=Atoms(names,cell=box,pbc=box is not None)
     atoms.calc=calculator
     def evaluate(x):
@@ -229,7 +241,8 @@ class ElectronicForces:
     """Closed-shell Born–Oppenheimer bead forces, with optional cold-start checks."""
     EV, BOHR = 27.211386245981, .529177210903
 
-    def __init__(self,j,names,xyz,deadline):
+    def __init__(self,j,names,xyz,deadline,pool=None):
+        self.pool=pool
         from pyscf import gto, dft, scf, __version__
         self.deadline=deadline
         spec=j['potential']
@@ -239,8 +252,9 @@ class ElectronicForces:
         self.reuse=spec.get('reuseDensity',True)
         self.audit=spec.get('auditEvery',0)
         self.grid=None if method=='RHF' else spec.get('gridLevel',2)
+        workers=spec.get('beadWorkers',1)
         self.mol=gto.M(atom=list(zip(names,xyz)),unit='Angstrom',basis=spec['basis'],spin=0,
-                       charge=spec.get('charge',0),verbose=0,max_memory=j['memoryMB']*.65)
+                       charge=spec.get('charge',0),verbose=0,max_memory=j['memoryMB']*.65/workers)
         check(0<self.mol.nelectron<=2*self.mol.nao and self.mol.nelectron%2==0,
               'Choose a closed shell with even electron count')
         frames=j['beads']*j['replicas']
@@ -249,13 +263,13 @@ class ElectronicForces:
         self.guess=[None]*frames
         self.factory=scf.RHF if self.grid is None else dft.RKS
         self.method=method
-        self.metrics=dict(version=__version__,method=method,basis=spec['basis'],charge=self.mol.charge,
+        self.metrics=dict(version=__version__,beadWorkers=workers,threadsPerWorker=j['cores']//workers,method=method,basis=spec['basis'],charge=self.mol.charge,
                           gridLevel=self.grid,toleranceHa=self.tol,maxCycles=self.maxCycles,
                           reuseDensity=self.reuse,auditEvery=self.audit,orbitalCount=self.mol.nao,
                           geometryEvaluations=0,duplicateGeometries=0,scfCalls=0,scfCycles=0,warmStarts=0,
                           coldRetries=0,coldChecks=0,maxAuditEnergyEV=None,maxAuditForceEVPerA=None)
 
-    def solve(self,mol,dm):
+    def solve(self,mol,dm,counts):
         check(time.perf_counter()<self.deadline,'atomPimd electronic time budget exceeded')
         mf=self.factory(mol)
         mf.chkfile=None
@@ -267,13 +281,13 @@ class ElectronicForces:
         if self.grid is not None:
             mf.xc=self.method
             mf.grids.level=self.grid
-        self.metrics['scfCalls']+=1
+        counts['scfCalls']+=1
         energy=mf.kernel(dm0=dm)
-        self.metrics['scfCycles']+=mf.cycles
+        counts['scfCycles']+=mf.cycles
         if not mf.converged:
             if dm is not None:
-                self.metrics['coldRetries']+=1
-                return self.solve(mol,None)
+                counts['coldRetries']+=1
+                return self.solve(mol,None,counts)
             raise ValueError('Unconverged electronic bead. No force used.')
         grad=mf.nuc_grad_method()
         if self.grid is not None:
@@ -282,52 +296,79 @@ class ElectronicForces:
         check(np.isfinite(energy) and np.isfinite(force).all(),'Invalid PySCF energy or gradient')
         return float(energy*self.EV),force,mf.make_rdm1()
 
+    def _frame(self,task):
+        i,mol,dm,audit=task
+        counts=dict(scfCalls=0,scfCycles=0,coldRetries=0)
+        energy,force,density=self.solve(mol,dm,counts)
+        errors=None
+        if audit:
+            ref,g,_=self.solve(mol,None,counts)
+            de=abs(energy-ref)
+            df=float(np.max(abs(force-g)))
+            check(de<=max(1.e-7,100*self.EV*self.tol) and df<=1.e-4,
+                  f'Cold-start check failed at bead frame {i}. ΔE={de:g} eV, ΔF={df:g} eV/Å')
+            errors=de,df
+        return i,energy,force,density,counts,errors
+
     def __call__(self,x):
-        # Collapse exactly repeated bead coordinates only within this force call.
-        seen={}
-        e=np.empty(len(x))
-        f=np.empty_like(x,dtype=float)
+        # Plan in bead order, with a separate molecule and SCF instance per task.
+        # Only the coordinator writes to the density cache and audit counters.
+        tasks,duplicates,seen=[],[],{}
         stats=self.metrics
+        warm=stats['warmStarts']
         for i,coords in enumerate(x):
             key=coords.tobytes()
             if self.reuse and key in seen:
-                src=seen[key]
-                e[i],f[i],self.guess[i]=e[src],f[src],self.guess[src]
-                stats['duplicateGeometries']+=1
+                duplicates.append((i,seen[key]))
                 continue
             seen[key]=i
-            mol=self.mol.set_geom_(coords,unit='Angstrom',inplace=False)
             dm=self.guess[i] if self.reuse else None
-            if dm is not None:stats['warmStarts']+=1
-            stats['geometryEvaluations']+=1
-            e[i],f[i],self.guess[i]=self.solve(mol,dm)
-            if dm is not None and self.audit and stats['warmStarts']%self.audit==0:
-                ref,g,_=self.solve(mol,None)
-                de=abs(e[i]-ref)
-                df=float(np.max(abs(f[i]-g)))
+            if dm is not None:warm+=1
+            audit=dm is not None and self.audit and warm%self.audit==0
+            tasks.append((i,self.mol.set_geom_(coords,unit='Angstrom',inplace=False),dm,audit))
+        dispatch=self.pool.map if self.pool and len(tasks)>1 else map
+        results=list(dispatch(self._frame,tasks))
+        e=np.empty(len(x))
+        f=np.empty_like(x,dtype=float)
+        stats['warmStarts']=warm
+        stats['duplicateGeometries']+=len(duplicates)
+        stats['geometryEvaluations']+=len(tasks)
+        for i,energy,force,density,counts,errors in results:
+            e[i],f[i],self.guess[i]=energy,force,density
+            for k,v in counts.items():stats[k]+=v
+            if errors is not None:
                 stats['coldChecks']+=1
-                stats['maxAuditEnergyEV']=max(stats['maxAuditEnergyEV'] or 0.,de)
-                stats['maxAuditForceEVPerA']=max(stats['maxAuditForceEVPerA'] or 0.,df)
-                check(de<=max(1.e-7,100*self.EV*self.tol) and df<=1.e-4,
-                      f'Cold-start check failed at bead frame {i}. ΔE={de:g} eV, ΔF={df:g} eV/Å')
+                stats['maxAuditEnergyEV']=max(stats['maxAuditEnergyEV'] or 0.,errors[0])
+                stats['maxAuditForceEVPerA']=max(stats['maxAuditForceEVPerA'] or 0.,errors[1])
+        for i,src in duplicates:
+            e[i],f[i],self.guess[i]=e[src],f[src],self.guess[src]
         return e,f
 
 
 def calculate(job,*,on_sample=None):
     prepared=inputs(job)
     if job['potential']['type']=='pyscf':
+        from concurrent.futures import ThreadPoolExecutor
         from pyscf import lib
-        with lib.with_omp_threads(prepared[0]['cores']):
+        workers=job['potential'].get('beadWorkers',1)
+        threads=prepared[0]['cores']//workers
+        with lib.with_omp_threads(threads):
+            if workers>1:
+                with ThreadPoolExecutor(workers,initializer=lib.num_threads,initargs=(threads,)) as pool:
+                    return simulate(prepared,on_sample=on_sample,pool=pool)
             return simulate(prepared,on_sample=on_sample)
     return simulate(prepared,on_sample=on_sample)
 
 
-def trusted_ase(job,backend,model_path,*,sha256,on_sample=None,device='cpu'):
+def trusted_ase(job,backend,model_path,*,sha256,on_sample=None,device='cpu',bead_workers=1):
     """Python-only. The caller must trust both the installed loader and the local model."""
     prepared=inputs(job,True)
     check(job['potential']=={'type':'ase'},'Specify potential.type=ase')
     check(backend in ('mace','nequip','deepmd'),'Select mace, nequip or deepmd')
     check(device in ('cpu','cuda') and (backend!='deepmd' or device=='cpu'),'Use CPU or a CUDA MACE/NequIP model')
+    j=prepared[0]
+    num(bead_workers,'bead_workers',1,min(j['cores'],j['replicas']*j['beads']),True)
+    check(bead_workers==1 or device=='cpu','Multiple ASE workers require independent CPU models')
     path=Path(model_path)
     check(path.is_absolute() and not str(path).startswith(('//',chr(92)*2)) and
           not any(c in str(path) for c in '*?[]'),'Use an absolute local model file without wildcards')
@@ -342,25 +383,34 @@ def trusted_ase(job,backend,model_path,*,sha256,on_sample=None,device='cpu'):
     if device=='cuda':
         import torch
         check(torch.cuda.is_available(),'CUDA unavailable. No device fallback.')
-    if backend=='mace':
-        from mace.calculators import MACECalculator
-        calc=MACECalculator(model_paths=str(path),device=device)
-    elif backend=='nequip':
-        try:
-            from nequip.integrations.ase import NequIPCalculator
-        except ModuleNotFoundError as e:
-            if e.name not in ('nequip.integrations','nequip.integrations.ase'):raise
-            from nequip.ase import NequIPCalculator
-        import os
-        script=str(path)
-        if os.name=='nt' and not script.isascii() and path.drive==Path.cwd().drive:
-            relative=os.path.relpath(path)
-            if relative.isascii():script=relative
-        calc=NequIPCalculator.from_compiled_model(script,device=device)
+    def make_calculator():
+        if backend=='mace':
+            from mace.calculators import MACECalculator
+            calc=MACECalculator(model_paths=str(path),device=device)
+        elif backend=='nequip':
+            try:
+                from nequip.integrations.ase import NequIPCalculator
+            except ModuleNotFoundError as e:
+                if e.name not in ('nequip.integrations','nequip.integrations.ase'):raise
+                from nequip.ase import NequIPCalculator
+            import os
+            script=str(path)
+            if os.name=='nt' and not script.isascii() and path.drive==Path.cwd().drive:
+                relative=os.path.relpath(path)
+                if relative.isascii():script=relative
+            calc=NequIPCalculator.from_compiled_model(script,device=device)
+        else:
+            from deepmd.calculator import DP
+            calc=DP(model=str(path))
+        return calc
+    if bead_workers==1:
+        out=simulate(prepared,make_calculator(),on_sample=on_sample)
     else:
-        from deepmd.calculator import DP
-        calc=DP(model=str(path))
-    out=simulate(prepared,calc,on_sample=on_sample)
+        from concurrent.futures import ThreadPoolExecutor
+        calculators=[make_calculator() for _ in range(bead_workers)]
+        with ThreadPoolExecutor(bead_workers) as pool:
+            out=simulate(prepared,calculators,on_sample=on_sample,pool=pool)
+    out['statistics']['beadWorkers']=bead_workers
     out['model']={'backend':backend,'sha256':sha256,'device':device if backend!='deepmd' else 'backend default'}
     return out
 
@@ -500,7 +550,7 @@ def harmonic_reference(k,mass,kt,omega):
     return float(continuum.sum()),float(finite.sum())
 
 
-def simulate(prepared,calculator=None,*,on_sample=None):
+def simulate(prepared,calculator=None,*,on_sample=None,pool=None):
     start=time.perf_counter()
     j,xyz,box,names,masses=prepared
     deadline=start+j['maxSeconds']
@@ -516,9 +566,9 @@ def simulate(prepared,calculator=None,*,on_sample=None):
             d=z-xyz
             return .5*k*np.sum(d*d,axis=(1,2)),-k*d
     elif kind=='ase':
-        evaluate=ase_forces(calculator,names,box)
+        evaluate=ase_forces(calculator,names,box,pool)
     elif kind=='pyscf':
-        evaluate=ElectronicForces(j,names,xyz,deadline)
+        evaluate=ElectronicForces(j,names,xyz,deadline,pool)
     else:
         evaluate=PairForces(pot,box,j['memoryMB']*1024**2)
     rng=np.random.default_rng(j['seed'])

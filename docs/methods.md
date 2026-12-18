@@ -4,6 +4,8 @@ All paths below start at the repository root. Install the [research engine](READ
 
 ## Nuclear quantum effects
 
+[Water and heavy water](water-hd.md) covers basis refinement, a three-dimensional anharmonic spectrum and independent molecular NEO-HF checks.
+
 [Periodic NEO](periodic-neo.md) treats selected light nuclei and electrons quantum mechanically. Vary the isotope while keeping the geometry and numerical settings fixed. Use the [ice generator](../source/bridge/ice_rules.py) and its [checks](../source/tests/ice_rules_test.py) to examine proton arrangements.
 
 For lithium hydride, [screened exchange at X](lih-screened.md) lets you separate a change in lattice spacing from a mass-dependent electronic response.
@@ -40,3 +42,7 @@ python -I -B source/tests/ice_rules_test.py
 python -I -B source/tests/gfn2_xtb_test.py
 node --test source/tests/figure.test.cjs
 ~~~
+
+## Hybrid quantum calculations
+
+The optional [SQD workflow](../source/bridge/hybrid_run.py) can use existing measurement counts and diagonalize a selected configuration space. [Hubbard models](../source/bridge/hubbard_sqd.py) and [molecular problems](../source/bridge/hybrid_sqd.py) have separate inputs. Remote integrations require your own accounts, approved resources and a configured SSH alias. Keep credentials outside the repository.

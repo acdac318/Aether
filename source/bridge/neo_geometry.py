@@ -156,6 +156,71 @@ def _bfgs(x, evaluate, accept, steps):
           f'NEO optimization did not converge in {steps} steps. Last maximum gradient {np.max(abs(g)):.6g} Ha/bohr.')
 
 
+def _reflected_density(mol, density, mapping, signs):
+    """Compare the entire reference density, including all off-diagonal terms."""
+    sx,sy,sz=signs
+    parity={'':1,'x':sx,'y':sy,'z':sz,'xy':sx*sy,'yz':sy*sz,'xz':sx*sz,
+            'z^2':1,'x2-y2':1}
+    if mol.cart:return False
+    labels=mol.ao_labels(fmt=False)
+    index={row:i for i,row in enumerate(labels)}
+    if len(index)!=len(labels):return False
+    phase,permutation=[],[]
+    for site,element,shell,component in labels:
+        key=(mapping[site],element,shell,component)
+        if shell[-1] not in 'spd' or component not in parity or key not in index:
+            return False
+        phase.append(parity[component])
+        permutation.append(index[key])
+    return np.max(abs(density[np.ix_(permutation,permutation)]-density*np.outer(phase,phase)))<=1.e-7
+
+
+def _difference_plan(mol, spec, out, state):
+    """Map Cartesian derivatives only under isotope-preserving axis reflections.
+
+    Each retained central difference represents one exact sign orbit. Opposing
+    signs at a fixed coordinate give zero. No angular or distance binning.
+    """
+    from itertools import product
+    x = mol.atom_coords()
+    full = [[(k, 1)] for k in range(x.size)]
+    if (not spec.get('gradientSymmetry',True) or
+            spec['kind'] not in ('NEO-MP2','NEO-FCI','NEO-CCSD','NEO-CCSD(T)') or
+            spec.get('ccVirtuals')):
+        return full
+    tags = {s['atom']-1:s['isotope'] for s in spec['nuclei']}
+    labels = [(mol.atom_symbol(i),tags.get(i)) for i in range(len(x))]
+    centers = {p['atom']-1:p for p in out['nuclei']}
+    centered = x-x.mean(axis=0)
+    group = []
+    for signs in product((1,-1),repeat=3):
+        transformed = centered*signs
+        mapping = np.argmin(np.linalg.norm(transformed[:,None]-centered[None,:],axis=-1),axis=1)
+        if (len(set(mapping))!=len(x) or np.max(abs(transformed-centered[mapping]))>1.e-12 or
+                any(labels[i]!=labels[j] for i,j in enumerate(mapping))):
+            continue
+        if signs!=(1,1,1) and not _reflected_density(mol,state['de'],mapping,signs):
+            return full
+        # Do not enforce a symmetry broken by the computed nuclear state.
+        for i,a in centers.items():
+            b = centers[mapping[i]]
+            if (np.max(abs(np.array(a['offsetA'])*signs-b['offsetA']))>1.e-7 or
+                    np.max(abs(np.array(a['covarianceA2'])*np.outer(signs,signs)-b['covarianceA2']))>1.e-8):
+                return full
+        group.append((mapping,signs))
+    if len(group)<2:
+        return full
+    visited,plan=set(),[]
+    for k in range(x.size):
+        if k in visited:continue
+        i,j=divmod(k,3)
+        orbit={(int(3*m[i]+j),s[j]) for m,s in group}
+        visited.update(d for d,_ in orbit)
+        if not any((d,-sign) in orbit for d,sign in orbit):
+            plan.append(sorted(orbit))
+    return plan
+
+
 def calculate(mol, mf, spec):
     """Use the validated quantum-study request and clamped reference from theory.py."""
     method = spec['kind']
@@ -183,7 +248,7 @@ def calculate(mol, mf, spec):
             m = mol.set_geom_(x,unit='Bohr',inplace=False)
             reference = _reference(m,spec)
         evaluations += 1
-        state = {} if use_analytic else None
+        state = {}
         out = neo['calculate'](m,reference,spec,state=state)
         check(out['converged'] and np.isfinite(out['energyHa']), 'NEO energy did not converge')
         return out,m,state
@@ -196,12 +261,17 @@ def calculate(mol, mf, spec):
         else:
             xyz = m.atom_coords()
             g = np.zeros_like(xyz)
-            for i in range(xyz.size):
+            plan = _difference_plan(m,spec,out,state)
+            out['differencePlan'] = dict(independentComponents=len(plan),fullComponents=xyz.size,
+                                         displacedCalculations=2*len(plan),stepBohr=STEP)
+            for orbit in plan:
+                i,sign0 = orbit[0]
                 delta = np.zeros_like(xyz)
                 delta.flat[i] = STEP
                 eplus = evaluate(xyz+delta)[0]['energyHa']
                 eminus = evaluate(xyz-delta)[0]['energyHa']
-                g.flat[i] = (eplus-eminus)/(2*STEP)
+                for j,sign in orbit:
+                    g.flat[j] = sign0*sign*(eplus-eminus)/(2*STEP)
         check(np.isfinite(g).all(), 'Non-finite NEO gradient')
         largest = float(np.max(abs(g)))
         atoms = geometry(m)

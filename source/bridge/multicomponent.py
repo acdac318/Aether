@@ -148,6 +148,14 @@ def observables(p,d):
         second=np.einsum('xij,ij->x',m.intor('int1e_rr',comp=9),d).reshape(3,3)
     cov=(second-np.outer(offset,offset))*BOHR**2
     check(np.linalg.eigvalsh(cov).min()>-1e-9,'Nonphysical nuclear density')
+    variance,axes=np.linalg.eigh((cov+cov.T)*.5)
+    # A sign is only a convention. Near-degenerate axes are not identifiable.
+    axes=axes.T[::-1].copy()
+    for axis in axes:
+        if axis[np.argmax(abs(axis))]<0:axis*=-1
+    widths=np.sqrt(np.maximum(variance[::-1],0.))
+    moments=dict(sigmaA=widths.tolist(),directionsXYZ=axes.tolist(),
+                 minSpacingA=float(np.min(np.abs(np.diff(widths)))))
     # Real-space cuts through the mean position, in inverse cubic bohr.
     grid=np.linspace(-.32,.32,129)
     r=(p['origin']+offset)+np.eye(3)[:,None,:]*grid[None,:,None]/BOHR
@@ -157,7 +165,7 @@ def observables(p,d):
                 profile=dict(halfWidthA=.32,densityBohr3=rho.tolist()),
                 normalization=float(np.sum(p['s']*d)),kineticHa=float(np.sum(p['k']*d)),
                 centroidA=((p['origin']+offset)*BOHR).tolist(),offsetA=(offset*BOHR).tolist(),
-                rmsA=math.sqrt(np.trace(cov)),covarianceA2=cov.tolist(),
+                rmsA=math.sqrt(np.trace(cov)),covarianceA2=cov.tolist(),principalAxes=moments,
                 densityAO=d.tolist(),densityBasis=_density_basis(p))
 
 
@@ -421,6 +429,44 @@ def _response(mf,ps,grids,nuclear,repulsion,roots,ground,functional,solver):
 
 
 
+def _accelerate_nuclei(ps,old,new,fields,history):
+    """Pulay extrapolation of nuclear Hamiltonians with physical one-site projectors.
+
+    The residual uses the same metric as the convergence check. Require an
+    affine bounded predictor, then diagonalize at each site to preserve trace.
+    """
+    err=np.concatenate([(p['s']@(b-a)@p['s']).ravel() for p,a,b in zip(ps,old,new)])
+    norm=np.linalg.norm(err)
+    if history and norm>1.6*history[-1][2]:
+        history.clear()
+        return [.8*b+.2*a for a,b in zip(old,new)],'damped'
+    history.append((err,fields,norm))
+    del history[:-6]
+    if len(history)==1:return new,'direct'
+    delta=np.stack([v[0]-err for v in history[:-1]],axis=1)
+    alpha=np.linalg.lstsq(delta,-err,rcond=1.e-7)[0]
+    weights=np.r_[alpha,1.-alpha.sum()]
+    if np.linalg.norm(weights,ord=1)>6.:
+        # A near-collinear history can require a huge extrapolation. Regularize
+        # the differences toward the current field until the affine weights
+        # fit the same trust bound instead of discarding every correction.
+        u,s,vh=np.linalg.svd(delta,full_matrices=False)
+        if not s[0]:return new,'direct'
+        target=u.T@(-err)
+        for damping in (1.e-6,1.e-5,1.e-4,1.e-3,1.e-2,.1,1.,2.,4.,8.,16.):
+            alpha=vh.T@(target*s/(s*s+(s[0]*damping)**2))
+            weights=np.r_[alpha,1.-alpha.sum()]
+            if np.linalg.norm(weights,ord=1)<=6.:break
+    if np.linalg.norm(weights,ord=1)>6. or np.linalg.norm(err+delta@alpha)>.97*norm:
+        return new,'direct'
+    trial=[]
+    for i,p in enumerate(ps):
+        f=sum(c*h[1][i] for c,h in zip(weights,history))
+        _,u=eigh(f,p['s'],subset_by_index=[0,0])
+        trial.append(u@u.T)
+    return trial,'projected-diis'
+
+
 def mean_field(mol,reference,spec,state=None,*,environment=None):
     ids=spec['nuclei']
     ks=spec['kind'] in ('NEO-DFT','NEO-TDDFT')
@@ -457,7 +503,9 @@ def mean_field(mol,reference,spec,state=None,*,environment=None):
         e0+=rep
     sites_epc=[_site_epc(functional,p['isotope']) for p in ps]
     repulsion={(i,j):pair(p,ps[j]['mol']) for i,p in enumerate(x['mol'] for x in ps) for j in range(i+1,len(ps))}
-    def densities(de,old,vp=None):
+    accelerate=spec['kind']=='NEO-HF' and spec.get('nuclearMixer','projected')=='projected'
+    history=[]
+    def densities(de,old,vp=None,fields=None):
         out=[]
         for i,p in enumerate(ps):
             f=p['h']-right(p['eri'],de)
@@ -470,6 +518,7 @@ def mean_field(mol,reference,spec,state=None,*,environment=None):
                         f+=p['mol'].intor_symmetric('int1e_rinv')
                 elif i<j:f+=left(repulsion[i,j],old[j])
                 else:f+=right(repulsion[j,i],old[j])
+            if fields is not None:fields.append(f)
             _,u=eigh(f,p['s'],subset_by_index=[0,0])
             out.append(u@u.T)
         return out
@@ -492,6 +541,9 @@ def mean_field(mol,reference,spec,state=None,*,environment=None):
     mf.conv_tol_grad=1e-7
     mf.max_cycle=90
     mf.chkfile=None
+    if accelerate and getattr(reference,'_eri',None) is not None:
+        # The electron AO repulsion integrals do not depend on the nuclear wavefunctions.
+        mf._eri=reference._eri
     mf.energy_nuc=lambda:float(e0)
     for step in range(spec.get('maxCycle',80)):
         h=core-sum(left(p['eri'],d) for p,d in zip(ps,dp))
@@ -507,7 +559,8 @@ def mean_field(mol,reference,spec,state=None,*,environment=None):
             epc,next_ve,vp,integrals=evaluate_epc(de,dp)
             check(all(abs(x-1)<1e-7 for x in integrals), 'Proton grid normalization failed')
             lagged=float(np.sum(ve*de))
-        next_dp=densities(de,dp,vp)
+        trial_fields=[]
+        next_dp=densities(de,dp,vp,trial_fields)
         enuc=sum(np.sum(p['h']*d) for p,d in zip(ps,dp))
         enn=sum(np.sum(left(v,dp[j])*dp[i]) for (i,j),v in repulsion.items())
         energy=float(mf.e_tot+enuc+enn+epc-lagged)
@@ -522,6 +575,8 @@ def mean_field(mol,reference,spec,state=None,*,environment=None):
             fields = _nuclear_fields(ps,repulsion,de,dp)
             dp=[_minimize_proton(g,de,p,d,f,fn) for g,p,d,f,fn in zip(grids,ps,dp,fields,sites_epc)]
             _,ve,_,_=evaluate_epc(de,dp)
+        elif accelerate:
+            dp,trace[-1]['nuclearUpdate']=_accelerate_nuclei(ps,dp,next_dp,trial_fields,history)
         else:
             dp=[.8*a+.2*b for a,b in zip(next_dp,dp)]
     else:raise ValueError('Coupled NEO densities did not converge. Increase maxCycle or check geometry.')
@@ -1111,4 +1166,3 @@ def calculate(mol,mf,spec,state=None):
         result['warnings'].append('Only a common exponent multiplier was varied. Keep the basis fixed for isotope comparisons.')
         return result
     return mean_field(mol,mf,spec,state=state)
-

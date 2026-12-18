@@ -9,5 +9,6 @@ authors:
 version: "0.5.0"
 license: Apache-2.0
 repository-code: "https://github.com/acdac318/Aether"
+url: "https://acdac318.github.io/Aether/"
 keywords: [computational chemistry, nuclear-electronic orbitals, isotope effects, scientific software, electronic structure, reproducibility]
 abstract: "Research source edition of Aether. Local electronic structure, periodic nuclear-electronic orbital calculations, isotope comparisons, molecular rendering, and reproducible studies with Python and MCP."

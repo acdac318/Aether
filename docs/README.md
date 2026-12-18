@@ -5,9 +5,11 @@
   </picture>
 </p>
 
+<p align="center"><strong><a href="https://acdac318.github.io/Aether/">Official website</a></strong></p>
+
 <p align="center"><strong>Fully open-source, general-purpose computational chemistry software</strong></p>
 
-What changes when you replace hydrogen with deuterium? Aether calculates how electrons and light nuclei move together. You can compare isotopes under the same conditions, inspect the energy levels behind a shift and test a different interpretation without repeating the electronic calculation.
+Aether is a general-purpose computational chemistry platform with particular strengths in photochemistry, proton transfer and isotope effects. Explore how a molecule absorbs light, trace a proton through a hydrogen bond, or predict how replacing hydrogen with deuterium changes a spectrum. You can also optimize structures, study electronic states and compare material properties. Saved results let you revisit the evidence behind a prediction without repeating the electronic calculation.
 
 [Run your first calculation](#run-your-first-calculation) · [Explore methods](methods.md) · [Connect an AI agent](#connect-an-ai-agent) · [Read the paper (PDF)](Aether-arXiv.pdf) · [Cite Aether](#cite-aether)
 
@@ -40,6 +42,8 @@ print("Physical convergence", result["physicalConvergence"])
 The last two lines answer different questions. Did the equations converge for this input? Would the predicted shift survive a change in basis, grid or sampling? The small example tests the installation. Use the [periodic NEO guide](periodic-neo.md) to plan the checks for a research calculation.
 
 ## What can I study?
+
+Start with [water and heavy water](water-hd.md) to compute anharmonic spectra and compare two nuclear–electronic orbital solvers.
 
 - [Nuclear quantum effects](methods.md#nuclear-quantum-effects) — How does isotope substitution change a crystal?
 - [Molecular structure and spectra](methods.md#molecular-structure-and-spectra) — How do molecules move and interact with light?

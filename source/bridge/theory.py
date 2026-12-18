@@ -22,8 +22,8 @@ def check(condition, msg):
 
 
 def calculate(s, advanced=False):
-    common_neo={'nuclearBasis','optimizeNuclearBasis','gradient','neoOptimize'}
-    extra=common_neo|{'nuclei','maxCycle','occupied','virtual','roots','root','track','steps','epc','activeElectrons','activeOrbitals','ccVirtuals','responseSolver'} if advanced else set()
+    common_neo={'gradientSymmetry','nuclearBasis','optimizeNuclearBasis','gradient','neoOptimize'}
+    extra=common_neo|{'nuclearMixer','nuclei','maxCycle','occupied','virtual','roots','root','track','steps','epc','activeElectrons','activeOrbitals','ccVirtuals','responseSolver'} if advanced else set()
     check(isinstance(s, dict) and set(s) <= extra | {
         'atoms','kind','name','charge','multiplicity','method','basis','optimize',
         'maxSeconds','memoryMB','cores'}, 'Unknown spectrum option')
@@ -35,8 +35,10 @@ def calculate(s, advanced=False):
             if k in s:
                 check(type(s[k]) is int and lo<=s[k]<=hi,'Invalid '+k)
         if kind.startswith('NEO'):
-            for key in ('gradient','neoOptimize','optimizeNuclearBasis'):
+            for key in ('gradient','neoOptimize','gradientSymmetry','optimizeNuclearBasis'):
                 check(type(s.get(key,False)) is bool,'Expected boolean '+key)
+            if 'gradientSymmetry' in s:
+                check(s.get('gradient') or s.get('neoOptimize'), 'gradientSymmetry requires a derivative request')
             check(not (s.get('optimizeNuclearBasis') and (s.get('gradient') or s.get('neoOptimize'))),
                   'Optimize the nuclear basis separately and use the resulting exponents for geometry calculations')
             check(not (kind=='NEO-TDDFT' and (s.get('gradient') or s.get('neoOptimize'))),
@@ -61,7 +63,8 @@ def calculate(s, advanced=False):
                       'Select epc=none or experimental mass-epc17-2 for D.')
         if 'track' in s:
             check(type(s['track']) is bool,'Use a boolean for track')
-        extra_allowed={'NEO-HF':{'nuclei','maxCycle'},'NEO-DFT':{'nuclei','maxCycle','epc'},'NEO-FCI':{'nuclei','maxCycle','roots'},
+        check(s.get('nuclearMixer','projected') in ('projected','damped'),'Invalid nuclearMixer')
+        extra_allowed={'NEO-HF':{'nuclei','maxCycle','nuclearMixer'},'NEO-DFT':{'nuclei','maxCycle','epc'},'NEO-FCI':{'nuclei','maxCycle','roots'},
             'NEO-MP2':{'nuclei','maxCycle'},'NEO-CCSD':{'nuclei','maxCycle'},'NEO-CCSD(T)':{'nuclei','maxCycle'},
             'NEO-CASCI':{'nuclei','maxCycle','activeElectrons','activeOrbitals','roots'},
             'NEO-CASSCF':{'nuclei','maxCycle','activeElectrons','activeOrbitals'},
@@ -89,7 +92,7 @@ def calculate(s, advanced=False):
     allowed = {'NEO-DFT':('b3lyp','pbe0'),'NEO-TDDFT':('b3lyp','pbe0'),'IR':('rhf','b3lyp','pbe0'),'TDA':('rhf','b3lyp','pbe0')}
     choices=allowed.get(kind,('rhf',))
     check(method in choices,'Choose '+', '.join(choices)+' for '+kind)
-    check(basis in ('sto-3g','3-21g','6-31g','6-31g*','6-31g**','def2-svp','cc-pvdz','def2-tzvp'),
+    check((kind=='NEO-HF' and basis in ('cc-pvtz','cc-pvqz','cc-pv5z','aug-cc-pvtz','aug-cc-pvqz')) or basis in ('sto-3g','3-21g','6-31g','6-31g*','6-31g**','def2-svp','cc-pvdz','def2-tzvp'),
           'Unsupported orbital basis for spectra')
     cores, memory = s.get('cores',1), s.get('memoryMB',512)
     check(type(cores) is int and 1 <= cores <= 64 and type(memory) is int and 256 <= memory <= 65536,
@@ -187,4 +190,3 @@ if __name__ == '__main__':
     except Exception as exc:
         print(str(exc),file=sys.stderr)
         sys.exit(1)
-

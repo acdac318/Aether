@@ -23,7 +23,7 @@ package-dir = {aether_research = "source/bridge", aether = "source/python/src/ae
 packages = ["aether_research", "aether"]
 
 [tool.setuptools.package-data]
-aether_research = ["gamma_radial.c"]
+aether_research = ["gamma_radial.c", "hybrid_plot.html"]
 
 [project.urls]
 Repository = "https://github.com/acdac318/Aether"
