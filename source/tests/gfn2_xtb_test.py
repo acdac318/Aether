@@ -37,7 +37,7 @@ class Inputs(unittest.TestCase):
 
     def test_sync(self):
         # The source edition installs the bridge directory directly.
-        self.assertIn('aether_research = "bridge"', (root/'pyproject.toml').read_text('utf8'))
+        self.assertIn('aether_research = "source/bridge"', (root.parent/'pyproject.toml').read_text('utf8'))
         for name in ['materials_study.py','gfn2_xtb.py','study_api.py']:
             self.assertTrue((root/'bridge'/name).is_file())
 

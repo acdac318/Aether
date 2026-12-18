@@ -22,12 +22,12 @@ assert record["status"] == "complete", record["error"]
 print(record["result"]["hessianHaBohr2"])
 ```
 
-MCP Study accepts the same request in aether_run. A direct JSON example is examples/gfn2-xtb.json. Run from the source directory with a native-capable Python worker.
+MCP Study accepts the same request in aether_run. A direct JSON example is source/examples/gfn2-xtb.json. Run from the repository root with a native-capable Python worker.
 
 ```text
-python -I -B bridge/materials_study.py < examples/gfn2-xtb.json
-python -B tests/gfn2_xtb_test.py
-python -B tools/gfn2_check.py /absolute/path/to/xtb
+python -I -B source/bridge/materials_study.py < source/examples/gfn2-xtb.json
+python -B source/tests/gfn2_xtb_test.py
+python -B source/tools/gfn2_check.py /absolute/path/to/xtb
 ```
 
 ## Calculation details

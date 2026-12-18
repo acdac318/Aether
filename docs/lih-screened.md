@@ -4,12 +4,12 @@ Use the experimental Python solver to ask how much the predicted LiD minus LiH d
 
 ## Running the calculation
 
-From the Aether directory with Python, PySCF, NumPy and SciPy:
+From the repository root with Python, PySCF, NumPy and SciPy:
 
 ```python
 from runpy import run_path
 
-solve = run_path("bridge/lih_screened.py")["calculate"]
+solve = run_path("source/bridge/lih_screened.py")["calculate"]
 at_common_volume = solve(mesh=8, basis="gth-tzvp", fft_grid=48,
                          lattice=4.08, memory_mib=3000, local_fields=True)
 print(at_common_volume["differencesMeV"])
@@ -24,7 +24,7 @@ The last pair uses **calculated** 0 K lattice lengths of ⁷LiH and ⁷LiD from 
 
 ## Equations and controls
 
-Use the Aether [cubic solver](../bridge/gap_response.py) for restricted PBE with local Li-q3 and H-q1 GTH-PBE potentials. The electronic density and the localized radial H or D orbital are optimized together. Lithium stays fixed. The calculation requires an even Γ-centred mesh that samples the three X points. Refuse a sampled band edge away from X. Evaluate the valence and conduction expectations of exact Fock exchange with Ewald treatment of the zero-momentum term. The averaged X star and the irreducible k mesh have a full-mesh check through `full_star=True`. The check recomputes the exchange and response over all momenta, keeping the same symmetry-adapted PBE solution.
+Use the Aether [cubic solver](../source/bridge/gap_response.py) for restricted PBE with local Li-q3 and H-q1 GTH-PBE potentials. The electronic density and the localized radial H or D orbital are optimized together. Lithium stays fixed. The calculation requires an even Γ-centred mesh that samples the three X points. Refuse a sampled band edge away from X. Evaluate the valence and conduction expectations of exact Fock exchange with Ewald treatment of the zero-momentum term. The averaged X star and the irreducible k mesh have a full-mesh check through `full_star=True`. The check recomputes the exchange and response over all momenta, keeping the same symmetry-adapted PBE solution.
 
 In atomic units define
 
@@ -69,7 +69,7 @@ For the macroscopic head, the derivative of α εf(α C) is bounded below by 1 �
 
 ```python
 from runpy import run_path
-api = run_path("bridge/lih_screened.py")
+api = run_path("source/bridge/lih_screened.py")
 pair = api["isotope_pair"](4.062, 4.046, mesh=8, basis="gth-tzvp",
                            oscillator=True, local_fields=True)
 print(pair["componentsMeV"]["oscillatorGapEV"])

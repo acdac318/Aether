@@ -1,6 +1,6 @@
 # Periodic localized-nucleus mean field
 
-Run `python -I -B -X utf8 bridge/periodic_neo.py < examples/periodic-neo.json`. See [the original periodic NEO work by Xu et al.](https://doi.org/10.1063/5.0088427) for background. The following restricted model has its own implementation, basis and approximations. The sample is an exploratory LiH calculation.
+Run `python -I -B -X utf8 source/bridge/periodic_neo.py < source/examples/periodic-neo.json`. See [the original periodic NEO work by Xu et al.](https://doi.org/10.1063/5.0088427) for background. The following restricted model has its own implementation, basis and approximations. The sample is an exploratory LiH calculation.
 
 ## Hydrogen interaction for comparisons with other codes
 

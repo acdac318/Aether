@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "aether-research"
 version = "0.5.0"
 license = "Apache-2.0"
-license-files = ["LICENSE*", "NOTICE", "THIRD_PARTY_NOTICES.md"]
+license-files = ["LICENSE", "docs/LICENSE-pyscf-properties.txt", "docs/NOTICE", "docs/THIRD_PARTY_NOTICES.md"]
 description = "Local electronic-structure calculations with validated Aether JSON input and results"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,7 +19,7 @@ classifiers = [
 ]
 
 [tool.setuptools]
-package-dir = {aether_research = "bridge", aether = "python/src/aether"}
+package-dir = {aether_research = "source/bridge", aether = "source/python/src/aether"}
 packages = ["aether_research", "aether"]
 
 [tool.setuptools.package-data]
