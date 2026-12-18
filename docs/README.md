@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><strong>Fully open-source computational chemistry for molecules and crystals</strong></p>
+<p align="center"><strong>Fully open-source, general-purpose computational chemistry software</strong></p>
 
 What changes when you replace hydrogen with deuterium? Aether calculates how electrons and light nuclei move together. You can compare isotopes under the same conditions, inspect the energy levels behind a shift and test a different interpretation without repeating the electronic calculation.
 
