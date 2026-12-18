@@ -8,7 +8,7 @@ version = "0.5.0"
 license = "Apache-2.0"
 license-files = ["LICENSE", "docs/LICENSE-pyscf-properties.txt", "docs/NOTICE", "docs/THIRD_PARTY_NOTICES.md"]
 description = "Local electronic-structure calculations with validated Aether JSON input and results"
-readme = "README.md"
+readme = "docs/README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.23", "scipy>=1.9", "pyscf>=2.14,<3"]
 keywords = ["chemistry", "pyscf", "molecular-modeling"]

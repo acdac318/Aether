@@ -1,6 +1,6 @@
 # Research methods
 
-All paths below start at the repository root. Install the [research engine](../README.md) first. The examples use small inputs so you can check the workflow before committing resources to a larger study.
+All paths below start at the repository root. Install the [research engine](README.md) first. The examples use small inputs so you can check the workflow before committing resources to a larger study.
 
 ## Nuclear quantum effects
 

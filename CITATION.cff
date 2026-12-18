@@ -5,7 +5,9 @@ title: "Aether: Molecular workspace"
 authors:
   - family-names: "Miura"
     given-names: "Rinka"
+    orcid: "https://orcid.org/0009-0003-6502-2243"
 version: "0.5.0"
 license: Apache-2.0
 repository-code: "https://github.com/acdac318/Aether"
-keywords: [computational chemistry, electronic structure, isotope effects, reproducibility, nuclear-electronic orbital]
+keywords: [computational chemistry, nuclear-electronic orbitals, isotope effects, scientific software, electronic structure, reproducibility]
+abstract: "Research source edition of Aether. Local electronic structure, periodic nuclear-electronic orbital calculations, isotope comparisons, molecular rendering, and reproducible studies with Python and MCP."
