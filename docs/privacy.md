@@ -2,22 +2,22 @@
 
 [Official site](https://acdac318.github.io/Aether/)
 
-## Total page views
+## Page views
 
-Aether counts loads of its public Home and guide shell, including repeat visits and reloads. Switching languages, navigating within the same page or refreshing the figures does not add a view. The count starts with the first recorded load after the new counter went live. It has no scheduled reset or expiration.
+Aether counts each load of its public Home and guide shell, including repeat visits and reloads. Switching languages or moving within the same document does not add a view. This measures page loads, not distinct people. The counter has no scheduled reset.
 
-Each counted page sends the same fixed message to Aether's Google Apps Script. The counter stores a running total and its start time. It uses no visitor IDs, cookies or individual visit records. This is an approximate count. Blocked or failed requests may be missed and automated traffic can add views.
+Only the site owner can view the dashboard. The public endpoint returns no statistics. The calculation workspace, embedded copies and desktop software are excluded. Molecular inputs and calculation results are never sent to the counter.
 
-## Google Analytics
+## Country estimates
 
-Only the site owner can view the analytics dashboard. The public counter accepts page-view messages and returns no statistics. Aether uses Google Analytics 4 for a separate, cumulative breakdown of page views by country. Google estimates the country from network information. Aether does not infer a visitor's country from their browser language or time zone. Google may report fewer views or report them later than the page counter.
+The browser requests a two-letter country code from [GeoJS](https://www.geojs.io/docs/v1/endpoints/country/). GeoJS and its network provider see the connection IP address and ordinary request headers. The request omits credentials and the referring page. See the [GeoJS privacy policy](https://www.geojs.io/privacy/).
 
-The Google tag runs with analytics and advertising storage disabled in every region. It receives a page-view signal with the site root, a generic page title, an empty referrer and ordinary browser, device and network information. The site removes its old analytics cookies. The calculation workspace, embedded copies and desktop software are excluded. The counter and tag receive no molecular inputs or calculation results.
+Aether sends a fixed message with that country code to a Google Apps Script web app. If the lookup fails or takes too long, the message contains an unknown code. The script stores only the cumulative total, start time and aggregate country counts. It does not store IP addresses, device IDs or individual visit records. The dashboard includes earlier views without a country in “Other”. VPNs, blocked requests, service limits and automated traffic can affect these statistics.
+
+The current counter uses no analytics cookies or browser identifiers. It replaces the Google Analytics tag. GitHub Pages hosts the site and Google hosts the web app. These providers process ordinary connection information. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [Google's privacy policy](https://policies.google.com/privacy).
 
 ## Your choices
 
-To opt out of future counting, enable Global Privacy Control or Do Not Track in your browser. Aether also honors earlier opt-outs stored on this device under `aether.ga4.choice`.
-
-GitHub Pages hosts this site. Google Apps Script handles the page counter. Both services receive ordinary network requests. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [how Google uses data from sites that use its services](https://policies.google.com/technologies/partner-sites).
+To opt out of future counting, enable Global Privacy Control or Do Not Track in your browser. Aether also honors earlier opt-outs stored on this device under `aether.ga4.choice`. When opted out, the page skips both the country lookup and the counter request.
 
 [Contact the maintainer on GitHub](https://github.com/acdac318/Aether/issues). Please keep personal information out of public issues.
