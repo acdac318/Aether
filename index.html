@@ -11535,7 +11535,9 @@ function installVisitors(endpoint,allowedOrigin,aggregate=false){
     }
     const controller=new AbortController();
     let done=false;
-    const timer=setTimeout(fallback,4000);
+    // Slow DNS or network startup should not force a still-open visit into Other.
+    // The visibility/pagehide handlers flush immediately on departure.
+    const timer=setTimeout(fallback,20000);
     function fallback(){send('XX')}
     function visibility(){if(document.visibilityState==='hidden')fallback()}
     function send(code){
