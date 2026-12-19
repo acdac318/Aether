@@ -78,22 +78,34 @@ def susceptibility(energies, weights, volume, grid, width):
     """Longitudinal response of independent poles with the negative-energy mirror."""
     import numpy as np
     # Atomic units. Oscillator strengths include the closed-shell factor of two.
-    omega = (grid+1j*width)/EV
-    eps = np.ones_like(omega)
+    omega2 = ((grid+1j*width)/EV)**2
+    eps = np.ones_like(omega2)
+    prefactor = 4*np.pi*BOHR_A**3/volume
     for start in range(0,len(energies),128):
         span = slice(start,start+128)
-        denom = (energies[span,None]/EV)**2-omega**2
-        eps += (4*np.pi*BOHR_A**3/volume)*np.sum(weights[span,None]/denom,axis=0)
+        poles = (energies[span,None]/EV)**2
+        # Frequencies are independent. Retain the original transition blocks
+        # and summation order. A singleton tail would turn the strided sum
+        # into NumPy's contiguous (pairwise) reduction, so absorb it here.
+        width_points = len(grid) if len(grid)*len(poles) <= 32768 else 128
+        first = 0
+        while first < len(grid):
+            end = min(first+width_points,len(grid))
+            if len(grid)-end == 1:
+                end += 1
+            denom = poles-omega2[first:end]
+            np.divide(weights[span,None],denom,out=denom)
+            eps[first:end] += prefactor*np.sum(denom,axis=0)
+            del denom
+            first = end
     check(np.isfinite(eps).all() and np.min(eps.imag)>=-1e-11,'Non-passive or invalid dielectric response')
     alpha = 2*grid*np.sqrt(eps).imag/HBARC_EV_CM
     return eps,alpha
 
 
-def optical(data, p):
+def _prepare(data):
     import numpy as np
     gaps,direct,exchange,dipoles,labels,nk,volume = data
-    n = len(gaps)
-    check(not p['includeKernel'] or n<=48,'Set includeKernel=false for more than 48 transitions')
     direct = hermitian(direct,'Screened direct kernel')
     exchange = hermitian(exchange,'Exchange kernel')
     h = np.diag(gaps)-direct+2*exchange
@@ -102,13 +114,33 @@ def optical(data, p):
           'Nonpositive singlet excitation. Check the insulating reference and the kernel.')
     residual = float(np.max(np.linalg.norm(h@vec-vec*energies,axis=0)))
     check(residual<1e-7,'Large optical eigenpair residual')
-    pol = np.asarray(p['polarization'],float)
-    pol /= np.linalg.norm(pol)
     # dipoles are <v|r|c>. Columns of vec contain ket coefficients.
     d = math.sqrt(2/nk)*dipoles
     interacting = vec.T@d
     check(abs(np.linalg.norm(d)-np.linalg.norm(interacting))<1e-8*max(1.,np.linalg.norm(d)),
           'Transition-projection norm changed')
+
+    leading = []
+    for i, e in enumerate(energies):
+        j = int(np.argmax(abs(vec[:,i])))
+        leading.append((float(e), j, float(abs(vec[j,i])**2)))
+    matrices = gaps,direct,exchange,dipoles,tuple(labels),nk,volume
+    return matrices,energies,leading,d,interacting,residual
+
+
+def optical(data, p):
+    check(not p['includeKernel'] or len(data[0])<=48,'Set includeKernel=false for more than 48 transitions')
+    return _response(_prepare(data),p)
+
+
+def _response(prepared, p):
+    import numpy as np
+    matrices,energies,leading,d,interacting,residual = prepared
+    gaps,direct,exchange,dipoles,labels,nk,volume = matrices
+    n = len(gaps)
+    check(not p['includeKernel'] or n<=48,'Set includeKernel=false for more than 48 transitions')
+    pol = np.asarray(p['polarization'],float)
+    pol /= np.linalg.norm(pol)
     f = (2/EV)*energies*abs(interacting@pol)**2
     f0 = (2/EV)*gaps*abs(d@pol)**2
     grid = np.linspace(*p['energyRangeEV'],p['samples'])
@@ -116,10 +148,9 @@ def optical(data, p):
     eps0,alpha0 = susceptibility(gaps,f0,volume,grid,p['widthEV'])
     bright = np.flatnonzero(f>1e-8)
     states = []
-    for i,e in enumerate(energies):
-        j = int(np.argmax(abs(vec[:,i])))
-        states.append(dict(root=i+1,energyEV=float(e),oscillatorStrength=float(f[i]),
-                       leadingIndex=j+1,leadingLabel=labels[j],leadingWeight=float(abs(vec[j,i])**2)))
+    for i,(e,j,weight) in enumerate(leading):
+        states.append(dict(root=i+1,energyEV=e,oscillatorStrength=float(f[i]),
+                       leadingIndex=j+1,leadingLabel=labels[j],leadingWeight=weight))
     spectrum = dict(energyEV=grid.tolist(),epsilon1=eps.real.tolist(),epsilon2=eps.imag.tolist(),
                     absorptionCm=alpha.tolist(),independentAbsorptionCm=alpha0.tolist(),
                     independentEpsilon1=eps0.real.tolist(),independentEpsilon2=eps0.imag.tolist())
@@ -129,7 +160,7 @@ def optical(data, p):
                redshiftEV=float(gaps.min()-energies[0]),maxResidualEV=residual,
                states=states,spectrum=spectrum)
     if p['includeKernel']:
-        out['kernel'] = dict(gapsEV=gaps.tolist(),labels=labels,volumeA3=volume,nKPoints=nk,
+        out['kernel'] = dict(gapsEV=gaps.tolist(),labels=list(labels),volumeA3=volume,nKPoints=nk,
             directEV=direct.real.tolist(),directImagEV=direct.imag.tolist(),
             exchangeEV=exchange.real.tolist(),exchangeImagEV=exchange.imag.tolist(),
             dipolesBohr=dipoles.real.tolist(),dipolesImagBohr=dipoles.imag.tolist())
@@ -331,12 +362,31 @@ def periodic(job, settings, warnings, started):
 
 
 def calculate(job):
+    return _calculate(job)
+
+
+def sweep(kernel, conditions):
+    """Stream standard opticalBulk reports at multiple polarizations and widths."""
+    # One private snapshot per sweep, with no global cache or cross-job
+    # reuse. Include diagonalization time in the first report only.
+    cache = {}
+    for options in conditions:
+        check(type(options) is dict and options.keys()<=DEFAULT.keys(), 'Expected optical controls')
+        yield _calculate(dict(kind='opticalBulk',kernel=kernel,**options),cache)
+
+
+def _calculate(job, cache=None):
     started = time.perf_counter()
     check(type(job) is dict and job.get('kind')=='opticalBulk','Expected kind=opticalBulk')
     allowed = {'kernel'} if 'kernel' in job else BAND_KEYS
     check(job.keys()<=allowed|DEFAULT.keys()|{'kind'} and ('kernel' in job or 'bands' in job),
           'Use a kernel or a mesh-only bands input. Remove unsupported settings.')
     settings = {k:job.get(k,v) for k,v in DEFAULT.items()}
+    if cache is not None:
+        # Avoid aliasing between reports, the caller's controls and defaults.
+        for key in ('polarization','energyRangeEV'):
+            if type(settings[key]) is list:
+                settings[key] = settings[key].copy()
     settings['kind'] = 'opticalBulk'
     pol,width,limits = settings['polarization'],settings['widthEV'],settings['energyRangeEV']
     check(type(pol) is list and len(pol)==3 and all(finite(a) and abs(a)<1e6 for a in pol)
@@ -351,7 +401,12 @@ def calculate(job):
     if (limits[1]-limits[0])/(settings['samples']-1)>width:
         warnings.append('Spectral step exceeds half width. Refine the energy axis.')
     if 'kernel' in job:
-        result = optical(restore(job['kernel']),settings)
+        if cache is None:
+            result = optical(restore(job['kernel']),settings)
+        else:
+            if 'poles' not in cache:
+                cache['poles'] = _prepare(restore(job['kernel']))
+            result = _response(cache['poles'],settings)
         result.update(method='Supplied singlet BSE-TDA kernel',engine='NumPy')
         warnings.append('Save the supplied kernel with the settings to preserve all input data.')
     else:

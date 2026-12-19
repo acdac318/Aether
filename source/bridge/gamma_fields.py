@@ -186,7 +186,14 @@ def _radial_mesh(freq,axes,shape,q):
     return radii,which,coul
 
 
-def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None):
+def prepare_gamma_mesh(cell,grid):
+    """Same radii, inverse indices and Coulomb kernel as an unsplit Gamma solve."""
+    shape=(*grid[:2],grid[2]//2+1)
+    freq=[np.fft.fftfreq(k,1/k).round()[:l] for k,l in zip(grid,shape)]
+    return _radial_mesh(freq,cell.reciprocal_vectors(),shape,slice(0,math.prod(shape)))
+
+
+def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None):
     """Build structure factors from outer products. Never retain site × FFT."""
     from pyscf.pbc.gto import pseudo
     shape=(*grid[:2],grid[2]//2+1)
@@ -208,7 +215,12 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None):
     a,b=offsets[rank:rank+2]
     if split:a,b=0,rows
     q=slice(a*shape[2],b*shape[2])
-    radii,which,coul=_radial_mesh(freq,axes,shape,q)
+    if prepared is None:
+        radii,which,coul=_radial_mesh(freq,axes,shape,q)
+    else:
+        if comm is not None or split is not None:
+            raise ValueError('A whole-cell radial mesh cannot be used with MPI')
+        radii,which,coul=prepared
     # The 3D local pseudopotential is radial, including its finite G=0 term.
     # Query the same GTH implementation using only the distinct |G| values.
     g=np.zeros((len(radii),3))
@@ -253,6 +265,14 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None):
     if (sites is not None and nsite>=2 and nsite%2==0 and nz>=32 and
             zz.nbytes<=4<<20 and len(radii)<=131072 and b>a):
         paired_z=np.ascontiguousarray(zz.reshape(-1,2,nz).transpose(0,2,1))
+    # Match the tile budget in the single-rank native Gamma solver. Do not
+    # multiply an MPI allocation or pay thread setup on small cells.
+    lanes=1
+    if (fn is not None and comm is None and split is None and
+            os.environ.get('AETHER_RUST_LIBRARY') and nsite*(b-a)*nz>=2**22):
+        lanes=int(os.environ.get('AETHER_RUST_THREADS','1'))
+        if not 1<=lanes<=(os.cpu_count() or 1):
+            raise ValueError('AETHER_RUST_THREADS must fit the CPU count')
     class Field:
         def __init__(self):
             self.g2=radii
@@ -261,10 +281,40 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None):
                 self.table=np.expm1(radii[:,None]*width)*ionic[:,None]
             self.xy=xy(0,b-a,ids) if (b-a)*nsite*16<=64<<20 else None
 
-        def apply(self,mode,shell,spec):
-            if not (spec.flags.c_contiguous and shell.flags.c_contiguous and spec.dtype==np.complex128
-                    and shell.dtype==np.float64 and shell.shape==(nsite,len(radii)) and spec.size==(b-a)*nz):
-                raise ValueError('Inconsistent reciprocal buffer layout')
+        def _parallel(self,mode,shell,spec):
+            from concurrent.futures import ThreadPoolExecutor
+            # Projection: a worker owns complete site rows, including both
+            # members of each packed SIMD pair. Each sum visits G in order.
+            # Synthesis: a worker owns complete G rows and visits all sites
+            # in order. Never reduce independently accumulated partial sums.
+            group=2 if paired_z is not None else 1
+            def project(span):
+                lo,hi=span
+                phase=np.ascontiguousarray(xx[:,lo:hi])
+                if paired_z is not None:
+                    sites(hi-lo,nz,j-i,len(radii),indices.ctypes.data,phase.ctypes.data,
+                          paired_z[lo//2:hi//2].ctypes.data,shell[lo:hi].ctypes.data,data.ctypes.data)
+                else:
+                    fn(0,hi-lo,nz,j-i,len(radii),indices.ctypes.data,phase.ctypes.data,
+                       zz[lo:hi].ctypes.data,shell[lo:hi].ctypes.data,data.ctypes.data)
+            def synthesize(span):
+                lo,hi=span
+                fn(1,nsite,nz,hi-lo,len(radii),indices[lo*nz:].ctypes.data,
+                   xx[lo:].ctypes.data,zz.ctypes.data,shell.ctypes.data,data[lo*nz:].ctypes.data)
+            with ThreadPoolExecutor(lanes) as pool:
+                for i in range(0,b-a,1024):
+                    check()
+                    j=min(i+1024,b-a)
+                    xx=self.xy[i:j] if self.xy is not None else xy(i,j,ids)
+                    indices=which[i*nz:j*nz]
+                    data=spec[i*nz:j*nz]
+                    count,stride=(j-i,1) if mode else (nsite//group,group)
+                    tasks=min(lanes,count)
+                    edges=[k*count//tasks*stride for k in range(tasks+1)]
+                    # Exhaust the iterator before changing the tile views.
+                    list(pool.map(synthesize if mode else project,zip(edges,edges[1:])))
+
+        def _serial(self,mode,shell,spec):
             for i in range(0,b-a,1024):
                 check()
                 j=min(i+1024,b-a)
@@ -283,6 +333,14 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None):
                         if mode:data+=v*shell[m,indices]
                         else:shell[m]+=np.bincount(indices,weights=(data*v).real,minlength=len(radii))
 
+        def apply(self,mode,shell,spec):
+            if not (spec.flags.c_contiguous and shell.flags.c_contiguous and spec.dtype==np.complex128
+                    and shell.dtype==np.float64 and shell.shape==(nsite,len(radii)) and spec.size==(b-a)*nz):
+                raise ValueError('Inconsistent reciprocal buffer layout')
+            if lanes>1:
+                self._parallel(mode,shell,spec)
+            else:
+                self._serial(mode,shell,spec)
             if mode==0 and paired_z is not None:
                 # Projection consumes spec, which has at least one complex
                 # entry per distinct radius. No second shell table needed.
@@ -299,9 +357,15 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None):
                 block=slice(i,i+8192)
                 yield block,np.expm1(radii[block,None]*width)*ionic[block,None]
 
-        def project(self,rho,spectrum):
-            # Keep the caller's spectrum intact and scale the private copy.
-            spec=np.conjugate(spectrum.ravel()[q],order='C')
+        def project(self,rho,spectrum,*,consume=False):
+            # Only the single-rank solver can hand off the complete spectrum
+            # after Hartree inversion. All other callers keep their input.
+            if (consume and comm is None and split is None and spectrum.flags.carray
+                    and spectrum.dtype==np.complex128 and spectrum.size==(b-a)*nz):
+                spec=spectrum.reshape(-1)
+                np.conjugate(spec,out=spec)
+            else:
+                spec=np.conjugate(spectrum.ravel()[q],order='C')
             spec/=math.prod(grid)
             spec.reshape(-1,nz)[:,1:]*=2
             shell=np.zeros((nsite,len(radii)))

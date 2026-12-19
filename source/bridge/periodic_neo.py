@@ -784,11 +784,28 @@ def calculate(job,comm=None):
     require(comm is None or (p['optimization'] is None and not p['gradient'] and p['device']=='cpu'),
             'MPI currently supports CPU single-point calculations only')
     from pyscf import lib
-    with lib.with_omp_threads(p['cores']):
+    # Let the tiled kernels own the parallelism on their Gamma route.
+    parallel_gamma=(os.environ.get('AETHER_RUST_LIBRARY') and
+                    int(os.environ.get('AETHER_RUST_THREADS','1'))>1 and
+                    math.prod(b['mesh'])==1 and p['gammaKernel']!='reference')
+    with lib.with_omp_threads(1 if parallel_gamma else p['cores']):
         if 'translationRepeat' in p:return _translation_solve(p,b,comm)
         if p['optimization'] is not None:
             return runpy.run_path(str(Path(__file__).with_name('periodic_gradient.py')))['optimize'](p,b,_solve,BOHR_A)
         return _solve(p,b,comm=comm)
+
+
+def _gamma_xc(rho, hartree, evaluate, batch=131072):
+    """Bound LibXC scratch. Keep the original operation order and one full dot."""
+    potential=np.empty_like(hartree)
+    for start in range(0,len(rho),batch):
+        sl=slice(start,start+batch)
+        exc,vxc=evaluate('lda,vwn',rho[sl],spin=0,deriv=1)[:2]
+        np.add(hartree[sl],vxc[0],out=potential[sl])
+        hartree[sl]*=.5
+        hartree[sl]+=exc
+        del exc,vxc
+    return potential,np.dot(hartree,rho)
 
 
 def _solve(p,b,start=None,comm=None):
@@ -839,7 +856,10 @@ def _solve(p,b,start=None,comm=None):
     lanes=(min(comm.Get_size(),min(grid[:2])) if comm is not None and nk_full==1
            and p['epc']=='none' and p['gammaKernel']!='reference' else 1)
     local_ng=max(math.ceil(grid[0]/lanes)*grid[1],math.ceil(grid[1]/lanes)*grid[0])*grid[2]
-    require(overhead+16*local_ng*20+16*nb**2*24<=budget*.8,
+    # Only a preflight lower bound. The selected storage layout is checked
+    # again before any AO construction, including exact radial shells.
+    preflight=176 if nk_full==1 and p['gammaKernel']!='reference' and p['device']=='cpu' else 320
+    require(overhead+local_ng*preflight+16*nb**2*24<=budget*.8,
             'Cell, mesh or output exceeds the memory budget before AO construction')
     # Exact time reversal in this nonmagnetic, spin-restricted model.
     all_k=cell.make_kpts(b['mesh'],wrap_around=True)
@@ -945,6 +965,7 @@ def _solve(p,b,start=None,comm=None):
     tiled=None
     split=None
     use_fields=False
+    prepared_mesh=None
     if separable and (nb>=32 or bounded):
         tiled=runpy.run_path(str(Path(__file__).with_name('separable_ao.py')))
         gf=runpy.run_path(str(Path(__file__).with_name('gamma_fields.py')))
@@ -963,6 +984,11 @@ def _solve(p,b,start=None,comm=None):
         shells=math.ceil(grid[1]/ranks)*grid[0]*(grid[2]//2+1) if can_split else reduced
         if np.array_equal(axes,np.eye(3)):
             shells=min(shells,math.prod(n//2+1 for n in grid))
+        if (grid_comm is None and np.array_equal(axes,np.eye(3)) and
+                8*ns*shells>=(256<<20) and (bounded or storage>budget*.8)):
+            # Use exactly the existing FP64 grouping, never bin by a tolerance.
+            prepared_mesh=gf['prepare_gamma_mesh'](cell,grid)
+            shells=len(prepared_mesh[0])
         streamed=overhead+16*nb**2*46+mesh_work*176+8*ns*shells+(160<<20)
         if os.environ.get('AETHER_RUST_LIBRARY'):
             workers=int(os.environ.get('AETHER_RUST_THREADS','1'))
@@ -1206,12 +1232,15 @@ def _solve(p,b,start=None,comm=None):
     err=worst(err)
     require(err<5e-4,'Electronic quadrature under-resolved. Tighten precision.')
     factored=use_fields
+    # Keep the requested FFT layout. PocketFFT can change its vector
+    # reduction order when its worker count follows the Rust tile count.
     workers=p['cores'] if gamma else 1
     if compact:
         gf=runpy.run_path(str(Path(__file__).with_name('gamma_fields.py')))
         radial,half_coul,local=gf['fields'](cell,grid,ids,s2,local_only,check_time,None,None,1)
     elif factored:
-        radial,half_coul,local=gf['fields'](cell,grid,ids,s2,local_only,check_time,grid_comm,fused,workers,split)
+        radial,half_coul,local=gf['fields'](cell,grid,ids,s2,local_only,check_time,grid_comm,fused,workers,split,prepared_mesh)
+        prepared_mesh=None
     else:
         gv=cell.get_Gv()
         g2=np.einsum('ij,ij->i',gv,gv)
@@ -1303,6 +1332,8 @@ def _solve(p,b,start=None,comm=None):
         if sparse:return (pair@z.ravel()).reshape(z.shape)
         return np.einsum('ijab,jb->ia',pair,z)
     def project_density(rho,spectrum):
+        if factored and gamma and grid_comm is None and stream:
+            return radial.project(rho,spectrum,consume=True)+const
         return (radial.project(rho,spectrum) if stream else (delta@rho*dv).reshape(ns,-1))+const
 
     def nuclear(rho,iso,prev,u):
@@ -1361,7 +1392,10 @@ def _solve(p,b,start=None,comm=None):
     # The first isotope steps start at precisely the same *electronic*
     # operator. Reuse its map once, only for identical occupied densities.
     # No isotope-labelled potential, nuclear state or DIIS history is shared.
-    seed_bytes=16*(worst(len(range(*slab.indices(ng)))) if split else ng)+8*(nb*nb+ns*npair)
+    # The D seed needs the field, its energy and the nuclear projection.
+    # Only an EPC update reads the grid density on the first, non-final step.
+    keep_seed_density=bool(epc or not factored)
+    seed_bytes=(16 if keep_seed_density else 8)*(worst(len(range(*slab.indices(ng)))) if split else ng)+8*(nb*nb+ns*npair)
     reuse=(gamma or compact) and not guarded and required+seed_bytes<=budget*.8
     if reuse:required+=seed_bytes
     shared=None
@@ -1391,6 +1425,9 @@ def _solve(p,b,start=None,comm=None):
         # without counting a physical iteration or changing the DIIS history.
         replayed=False
         for attempt in range(p['maxCycles']+int(guarded)+int(panels or local_grid is not None)):
+            # Drop the old grid *before* allocating the next one. References
+            # belonging to the clamped solution or isotope seed stay alive.
+            rho=potential=local_rho=combined=None
             cycle=attempt-int(replayed)
             check_time()
             if panels:
@@ -1495,6 +1532,7 @@ def _solve(p,b,start=None,comm=None):
                     electron_count=integral(rho)
                     require(abs(electron_count-cell.nelectron)<.002,'Quadrature electron count mismatch')
                 spectrum=None
+                blocked_xc=gamma and not distributed and factored and rho.size>131072
                 if split:
                     spectrum=split.forward(rho)
                     # The inverse FFT consumes its argument. Preserve the
@@ -1507,10 +1545,22 @@ def _solve(p,b,start=None,comm=None):
                         spectrum=None
                 elif gamma:
                     spectrum=fft.rfftn(rho.reshape(grid),workers=workers)
-                    vj=fft.irfftn(spectrum*half_coul,s=grid,overwrite_x=True,workers=workers).ravel()
+                    if iso:
+                        weighted=spectrum*half_coul
+                    else:
+                        spectrum*=half_coul
+                        weighted=spectrum
+                        spectrum=None
+                    vj=fft.irfftn(weighted,s=grid,overwrite_x=True,workers=workers).ravel()
+                    del weighted
                 else:
                     vj=back(fft.fftn(rho.reshape(grid)).ravel()*coul)
-                if packed:
+                if iso:
+                    u=project_density(rho,spectrum)
+                del spectrum
+                if blocked_xc:
+                    potential,field_energy=_gamma_xc(rho,vj,libxc.eval_xc)
+                elif packed:
                     exc,vxc=libxc.eval_xc('lda,vwn',packed.reduce(rho),spin=0,deriv=1)[:2]
                     potential=vj+vxc[0][packed.group]
                     exc=exc[packed.group]
@@ -1536,15 +1586,15 @@ def _solve(p,b,start=None,comm=None):
                         field_energy=grid_comm.allreduce(local_energy)
                 elif local_xc:
                     field_energy=grid_comm.allreduce(float(np.dot(.5*vj[slab]+exc,rho[slab])))
-                else:
+                elif not blocked_xc:
                     field_energy=np.dot(.5*vj+exc,rho)
                 electronic=one+field_energy*dv+enuc
                 if iso:
-                    u=project_density(rho,spectrum)
                     if reuse and cycle==0 and iso=='H':
-                        shared=(dm,rho,potential.copy(),electronic,u)
+                        shared=(dm,rho if keep_seed_density else None,potential.copy(),electronic,u)
                     if iso=='D':shared=None
-                del vj,exc,vxc,spectrum
+                del vj
+                if not blocked_xc:del exc,vxc
             total=electronic
             if iso:
                 en,v,z,co,corr,stationarity=nuclear(rho,iso,co,u)
@@ -1669,9 +1719,17 @@ def _solve(p,b,start=None,comm=None):
     results={}
     for iso in ('H','D'):
         res,_,rho=solve(iso,f0)
-        res['densityChangeL1']=integral(abs(rho-r0))
+        # The converged isotope density is no longer needed after this norm.
+        if rho.flags.writeable and not np.shares_memory(rho,r0):
+            np.subtract(rho,r0,out=rho)
+            np.abs(rho,out=rho)
+            res['densityChangeL1']=integral(rho)
+        else:
+            res['densityChangeL1']=integral(abs(rho-r0))
+        del rho
         res['gapChangeMeV']=1000*(res['gapEV']-fixed['gapEV'])
         results[iso]=res
+    del r0
     if predictor:predictor.close()
     if stream:
         results['radialField']=dict(mode='stream',sites=ns,pairsPerSite=npair,

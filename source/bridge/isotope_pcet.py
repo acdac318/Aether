@@ -31,6 +31,7 @@ def number(value, low, high, key, integer=False):
     return value
 
 
+@lru_cache(maxsize=16)
 def _probability_logs(count, mass, donor, acceptor, distance):
     """Return log |<n_D|m_A>|² for displaced harmonic wells.
 
@@ -45,6 +46,7 @@ def _probability_logs(count, mass, donor, acceptor, distance):
     if distance == 0 and donor == acceptor:
         result = np.full((count, count), -np.inf)
         np.fill_diagonal(result, 0.)
+        result.flags.writeable = False
         return result
     nodes, weights = roots_hermite(count + 4)
     axis = nodes*math.sqrt(2/(a+b))
@@ -65,6 +67,9 @@ def _probability_logs(count, mass, donor, acceptor, distance):
         result = prefactor + 2*np.log(np.abs(amplitude))
     check(np.isfinite(result[0, 0]) and np.max(np.sum(np.exp(result), axis=1)) < 1+1e-8,
           'Numerical overlap check failed for these parameters')
+    # Temperature, driving force and solvent do not change the proton states.
+    # The cache holds only the overlaps, never populations or rates.
+    result.flags.writeable = False
     return result
 
 

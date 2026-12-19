@@ -1,0 +1,79 @@
+{
+  "configurations": [
+    {
+      "couplingEV": 0.001,
+      "lambdaEV": 0.5,
+      "deltaGEV": -0.1,
+      "donorCm": 3000,
+      "acceptorCm": 2800,
+      "levels": 32,
+      "displacementA": 0.4
+    },
+    {
+      "couplingEV": 0.001,
+      "lambdaEV": 0.5,
+      "deltaGEV": -0.1,
+      "donorCm": 3000,
+      "acceptorCm": 2800,
+      "levels": 32,
+      "displacementA": 0.3
+    }
+  ],
+  "observations": [
+    {
+      "temperature": 260,
+      "weightH": [
+        95,
+        5
+      ],
+      "weightD": [
+        95,
+        5
+      ]
+    },
+    {
+      "temperature": 280,
+      "weightH": [
+        95,
+        5
+      ],
+      "weightD": [
+        95,
+        5
+      ]
+    },
+    {
+      "temperature": 298.15,
+      "weightH": [
+        95,
+        5
+      ],
+      "weightD": [
+        95,
+        5
+      ]
+    },
+    {
+      "temperature": 310,
+      "weightH": [
+        95,
+        5
+      ],
+      "weightD": [
+        95,
+        5
+      ]
+    },
+    {
+      "temperature": 330,
+      "weightH": [
+        95,
+        5
+      ],
+      "weightD": [
+        95,
+        5
+      ]
+    }
+  ]
+}

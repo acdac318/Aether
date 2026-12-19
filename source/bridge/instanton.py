@@ -89,7 +89,7 @@ class Surface:
             self.laplacian[a, b] = self.laplacian[b, a] = -k
 
     def centers(self, x):
-        return self.center[self.m] + x.sum(axis=1, keepdims=True)*self.drift + (1-x*x) @ self.shifts
+        return self.center[self.m] + x.sum(axis=-1, keepdims=True)*self.drift + (1-x*x) @ self.shifts
 
     def evaluate(self, q):
         """Return V and its analytic gradient for a batch of coordinate vectors."""
@@ -109,16 +109,25 @@ class Surface:
 
     def hessian(self, q):
         """Single-point Hessian in eV/Å², including curvature of the mode centers."""
-        x = (q[self.t] - self.center[self.t]) / self.scale
-        g = (q[self.m] - self.centers(x[None, :])[0])*self.force
-        jac = (self.drift - 2*x[:, None]*self.shifts) / self.scale[:, None]
-        diagonal = (4*self.barrier*(3*x*x-1) + 2*self.shifts @ g) / self.scale**2
-        tt = self.laplacian / self.scale[:, None] / self.scale + (jac*self.force) @ jac.T
-        h = np.zeros((q.size, q.size))
-        h[np.ix_(self.t, self.t)] = tt + np.diag(diagonal)
-        h[np.ix_(self.t, self.m)] = -jac*self.force
-        h[np.ix_(self.m, self.t)] = (-jac*self.force).T
-        h[self.m, self.m] = self.force
+        return self.hessians(q[None,:])[0]
+
+    def hessians(self, q):
+        # Preserve the individual vector products. A single GEMM across
+        # beads can change the last bits of the soft translation mode.
+        x = np.ascontiguousarray((q[:, self.t] - self.center[self.t]) / self.scale)
+        g = np.ascontiguousarray((q[:, self.m] - self.centers(x[:, None, :])[:, 0])*self.force)
+        jac = (self.drift - 2*x[:, :, None]*self.shifts) / self.scale[:, None]
+        shift = (2*self.shifts @ g[:, :, None])[:, :, 0]
+        diagonal = (4*self.barrier*(3*x*x-1) + shift) / self.scale**2
+        tt = self.laplacian / self.scale[:, None] / self.scale + (jac*self.force) @ jac.swapaxes(1,2)
+        diag = np.arange(self.t.size)
+        tt[:,diag,diag] += diagonal
+        h = np.zeros((*q.shape, q.shape[1]))
+        h[:,self.t[:,None],self.t] = tt
+        cross = -jac*self.force
+        h[:,self.t[:,None],self.m] = cross
+        h[:,self.m[:,None],self.t] = cross.swapaxes(1,2)
+        h[:,self.m,self.m] = self.force
         return h
 
 
@@ -209,14 +218,27 @@ def action(surface, path, masses, dt):
     return float((kinetic.sum()+potential)*dt/HBAR), gradient, kinetic*dt/HBAR, v
 
 
+def _fill_bands(bands, surface, interior, weighted=None, deadline=None):
+    """Write lower Hessian blocks in bounded batches for both factorizations."""
+    d = interior.shape[1]
+    row, col = np.tril_indices(d)
+    batch = min(64, max(1, 65536//(d*d)))
+    for i in range(0, len(interior), batch):
+        if deadline is not None:
+            check(time.perf_counter()<deadline,'Instanton deadline exceeded')
+        h = surface.hessians(interior[i:i+batch])
+        if weighted is not None:
+            h *= weighted
+        offsets = (i+np.arange(len(h)))[:,None]*d
+        bands[row-col, offsets+col] = h[:,row,col]
+
+
 def factor_hessian(surface, path, masses, dt, shift=0.):
     """Cholesky of the block-tridiagonal interior Hessian in lower band storage."""
     d = masses.size
     diagonal = 2*masses/dt**2 + shift
     bands = np.zeros((d+1, d*(len(path)-2)))
-    row, col = np.tril_indices(d)
-    for i, point in enumerate(path[1:-1]):
-        bands[row-col, i*d+col] = surface.hessian(point)[row, col]
+    _fill_bands(bands, surface, path[1:-1])
     bands[0].reshape(-1, d)[:] += diagonal
     bands[d, :-d].reshape(-1, d)[:] = -masses/dt**2
     return cholesky_banded(bands, lower=True, overwrite_ab=True)
@@ -377,11 +399,7 @@ def _fluctuation(surface, masses, path, info, deadline):
     spring = 4*np.sin(.5*np.pi*np.arange(1,n-1)/(n-1))**2/dt**2
     reference = np.log(spring[:,None]+omega2).sum()
     bands = np.zeros((d+1,d*(n-2)),order='F')
-    row,col = np.tril_indices(d)
-    for i,q in enumerate(path[1:-1]):
-        if i%64==0:
-            check(time.perf_counter()<deadline,'Instanton deadline exceeded')
-        bands[row-col,i*d+col] = (surface.hessian(q)*weighted)[row,col]
+    _fill_bands(bands, surface, path[1:-1], weighted, deadline)
     bands[0] += 2./dt**2
     bands[d,:-d] = -1./dt**2
     tangent = (path[2:]-path[:-2])/w

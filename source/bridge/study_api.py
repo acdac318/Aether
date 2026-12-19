@@ -17,6 +17,7 @@ import subprocess
 import sys
 import time
 import uuid
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -117,6 +118,37 @@ def digest(x):
     return hashlib.sha256(encode(x).encode()).hexdigest()
 
 
+# Only the SQLite payload uses this envelope. Hashes, MCP responses and
+# publication files continue to use ordinary canonical JSON.
+_JOB_ZLIB=b'AetherStudyZ\x01'
+_PACK_MIN=16*1024
+
+
+def _pack_job(text):
+    if len(text)<_PACK_MIN:return text
+    raw=text.encode('utf8')
+    packed=zlib.compress(raw,level=6)
+    if len(packed)+len(_JOB_ZLIB)+4+4096>len(raw):return text
+    return _JOB_ZLIB+len(raw).to_bytes(4,'big')+packed
+
+
+def _unpack_job(raw):
+    if not isinstance(raw,bytes) or not raw.startswith(_JOB_ZLIB):
+        return json.loads(raw)
+    off=len(_JOB_ZLIB)
+    size=int.from_bytes(raw[off:off+4],'big')
+    decoder=zlib.decompressobj()
+    try:
+        # Never expand beyond the advertised length, or accept a prefix
+        # of a truncated, concatenated or otherwise corrupted stream.
+        plain=decoder.decompress(memoryview(raw)[off+4:],size+1)
+    except zlib.error as exc:
+        raise ValueError('Damaged compressed Study record') from exc
+    if len(plain)!=size or not decoder.eof or decoder.unused_data:
+        raise ValueError('Damaged compressed Study record')
+    return json.loads(plain)
+
+
 def stamp():
     return datetime.now(timezone.utc).isoformat()
 
@@ -198,7 +230,13 @@ def _request(spec=None,*,method=None,structure=None,isotopes=None,**settings):
     if structure is not None:
         k='bands' if kind in ('periodicNEO','localNEO') else 'atoms'
         if k in q:raise ValueError('Specify the structure once')
-        if kind=='bands':
+        if kind=='quantumObservation':
+            engine=q.get('engine','reduced')
+            if engine not in ('reduced','pes'):raise ValueError('This observation engine uses model inputs')
+            dst=q.setdefault('sample' if engine=='reduced' else 'request',{})
+            if 'atoms' in dst:raise ValueError('Specify the structure once')
+            dst['atoms']=json.loads(encode(structure))
+        elif kind=='bands':
             cell=json.loads(encode(structure))
             _expand(cell,q.get('memoryMB',1024))
             if q.keys()&cell.keys():raise ValueError('Duplicate crystal setting')
@@ -301,6 +339,14 @@ def extract(r):
         for iso in ('H','D'):
             ranked=r.get('rankings',{}).get(iso,[])
             if ranked:add('best'+iso+'Ha',ranked[0]['energyHa'])
+    if r.get('kind')=='quantumObservation':
+        for name in ('survival','maxAbsDelta','balanceError'):
+            add(name,r.get(name))
+        if r.get('observationEngine')=='reduced':
+            for row in r['rows']:
+                add('yield.'+r['observe']+'.'+str(row['nm'])+'nm',row['yield'])
+            add('maxBalanceError',max(x['maxBalanceError'] for x in r['rows']))
+        if 'productYield' in r:add('productYield',r['productYield']['value'])
     if r.get('kind')=='mp2Derivatives':
         add('maxChangeHaBohr2',r['convergence']['maxChangeHaBohr2'])
     if r.get('kind')=='gfn2Xtb':
@@ -433,7 +479,7 @@ class Study:
         r=c.execute('SELECT hash,status,data FROM jobs WHERE id=?',(k,)).fetchone()
         if not r:raise KeyError('No such job in this study')
         h,status,raw=r
-        data=json.loads(raw)
+        data=_unpack_job(raw)
         q,result=data['input'],data['result']
         if (data['id']!=k or status!=data['status'] or data['method']!=q['kind'] or
                 digest(q)!=data['inputHash'] or h!=digest([q,data['versions']])):
@@ -449,6 +495,32 @@ class Study:
 
     def get(self,k):
         with self.db() as c:return self._checked(c,k)
+
+    def compact(self):
+        """Compress legacy result rows in an idle study, then release free pages.
+
+        Make a backup before upgrading a ledger shared with older Aether
+        versions. SQLite VACUUM requires temporary space on the same volume.
+        Existing publication files and their audit records are untouched.
+        """
+        before=self.file.stat().st_size
+        count=0
+        with self.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            if c.execute("SELECT 1 FROM jobs WHERE status='running' LIMIT 1").fetchone():
+                raise ValueError('Wait for the running Study jobs to finish before compacting')
+            ids=c.execute("""SELECT id FROM jobs WHERE status IN ('complete','excluded')
+                            AND typeof(data)='text' AND length(CAST(data AS BLOB))>=?""",(_PACK_MIN,)).fetchall()
+            for k, in ids:
+                # Check the result, eligibility and digests before recompressing.
+                data=_pack_job(encode(self._checked(c,k)))
+                if isinstance(data,bytes):
+                    c.execute('UPDATE jobs SET data=? WHERE id=?',(data,k))
+                    count+=1
+            c.commit()
+            if c.execute('PRAGMA freelist_count').fetchone()[0]:
+                c.execute('VACUUM')
+        return dict(recordsCompressed=count,bytesBefore=before,bytesAfter=self.file.stat().st_size)
 
     def monitor(self,*,detail=False):
         with self.db() as c:
@@ -526,7 +598,9 @@ class Study:
             with self.db() as c:c.execute("UPDATE jobs SET status='pending',owner='',data=? WHERE id=?",(encode(dict(d,status='pending')),k))
             raise
         d.update(finished=stamp(),wallSeconds=time.monotonic()-start)
-        with self.db() as c:c.execute("UPDATE jobs SET status=?,owner='',data=? WHERE id=?",(d['status'],encode(d),k))
+        payload=encode(d)
+        if d['status'] in ('complete','excluded'):payload=_pack_job(payload)
+        with self.db() as c:c.execute("UPDATE jobs SET status=?,owner='',data=? WHERE id=?",(d['status'],payload,k))
 
     def _limits(self,workers,max_cores,max_memory_mb):
         _positive(workers,'workers')

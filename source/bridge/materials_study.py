@@ -12,6 +12,7 @@ ROUTES={'crystalSymmetry':'crystal_symmetry.py','materialResponse':'material_res
         'instantonSampling':'instanton_sampling.py','instanton':'instanton.py','isotopeSweep':'isotope_sweep.py','transferRoutes':'transfer_routes.py',
         'overlapCI':'overlap_ci.py','quantumConformers':'quantum_conformers.py',
         'gfn2Xtb':'gfn2_xtb.py',
+        'quantumObservation':'quantum_observation.py',
         'mp2Derivatives':'mp2_derivatives.py','tunnelDynamics':'tunnel_dynamics.py'}
 
 
@@ -39,6 +40,9 @@ def desktop(spec):
             v=d.setdefault(k,limits[k])
             if type(v)!=int or not 1<=v<=limits[k]:
                 raise ValueError('Request exceeds desktop budget for '+k)
+    if job['kind']=='quantumObservation':
+        bound(job,limits)
+        if job.get('engine')=='pes':bound(job['request'],['memoryMB'])
     if job['kind']=='mp2Derivatives' and job.get('threads',1)>limits['cores']:
         raise ValueError('MP2 threads exceed desktop CPU budget')
     if job['kind']=='gfn2Xtb':
@@ -53,8 +57,12 @@ def desktop(spec):
         bound(job['bands'],limits)
         # A longer internal target cannot extend the separate Desktop watchdog.
         if job['kind']=='vibronic' and 'maxSeconds' not in job:job['maxSeconds']=limits['maxSeconds']
-    for k in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS'):
+    for k in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS','BLIS_NUM_THREADS'):
         os.environ[k]='1'
+    native=Path(__file__).with_name('desktop_native.py')
+    if job['kind']=='periodicNEO' and native.is_file():
+        with runpy.run_path(str(native))['activate'](job):
+            return calculate(job)
     return calculate(job)
 
 

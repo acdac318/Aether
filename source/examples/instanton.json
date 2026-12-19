@@ -1,0 +1,13 @@
+{
+  "kind": "instanton",
+  "durationFs": 60,
+  "beadCounts": [33, 65, 129, 257],
+  "coordinates": [
+    {"label": "H1", "massU": 1.007825, "startA": -0.42, "endA": 0.42, "barrierEV": 0.18, "deuterate": true},
+    {"label": "H2", "massU": 1.007825, "startA": 0.35, "endA": -0.35, "barrierEV": 0.14, "deuterate": true},
+    {"label": "R", "group": "framework", "massU": 12, "startA": 0, "endA": 0, "forceEVPerA2": 8, "shiftsA": {"H1": -0.08, "H2": -0.05}},
+    {"label": "bend", "group": "framework", "massU": 16, "startA": -0.06, "endA": 0.06, "forceEVPerA2": 4, "shiftsA": {"H1": 0.06, "H2": -0.02}}
+  ],
+  "couplings": [{"a": "H1", "b": "H2", "strengthEV": 0.05}],
+  "seedOffsetsFs": [{}, {"H1": -7, "H2": 7}, {"H1": 7, "H2": -7}]
+}

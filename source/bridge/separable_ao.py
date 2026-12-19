@@ -607,7 +607,7 @@ def _rust_tiles(ax, data, out, *, density):
         raise ValueError('Inconsistent axial plan')
     def tile(item,slot):
         sl,size,vals = item
-        scratch,grouped,buf,ranges = slot
+        scratch,grouped,buf,ranges,block = slot
         if (not vals.flags.c_contiguous or vals.size != n*rank*size
                 or vals.dtype != np.float64 or not 0 < size <= ax.rows):
             raise ValueError('Inconsistent axial tile')
@@ -625,7 +625,9 @@ def _rust_tiles(ax, data, out, *, density):
                 out[sl] = (packed.T @ ax.zz).ravel()[:sl.stop-sl.start]
             return
         v = data[sl].reshape(size,nz)
-        block = np.zeros((n,n))
+        # A slot is recycled only after its result has been reduced, in
+        # input order. Reuse one private matrix per lane instead of per tile.
+        block.fill(0.)
         if plan is not None:
             plan.project(v,skip,packed)
             ax._ranged(False,(n,m,rank,size,index,weights,k,tmp,block.ctypes.data),skip,grouped,ranges)
@@ -644,7 +646,8 @@ def _rust_tiles(ax, data, out, *, density):
     # primitive_ranges writes the index list each time. Only the cutoff is shared.
     def ranges_for_slot():
         return None if ax.ranges is None else (ax.ranges[0],np.empty_like(ax.ranges[1]))
-    slots = [(*ax._scratch(m,skip),np.empty(count*ax.rows),ranges_for_slot())
+    slots = [(*ax._scratch(m,skip),np.empty(count*ax.rows),ranges_for_slot(),
+              None if density else np.empty((n,n)))
              for _ in range(workers)]
     if plan is not None:
         for _ in range(math.ceil(ax.raw.grid[1]/ax.rows)):
@@ -849,9 +852,12 @@ class Axial:
         # Limit the extra storage to a single plane of primitive factors.
         ordered = None
         if native and len(self.raw.x)>1 and self.raw.y.nbytes <= 4<<20:
-            ordered = [np.ascontiguousarray(
-                self.raw.y[self.order,j:j+batch,:].transpose(0,2,1))
-                for j in range(0,ny,batch)]
+            if getattr(self,'_ordered_batch',None)!=batch:
+                self._ordered_y = [np.ascontiguousarray(
+                    self.raw.y[self.order,j:j+batch,:].transpose(0,2,1))
+                    for j in range(0,ny,batch)]
+                self._ordered_batch=batch
+            ordered=self._ordered_y
         for i,x in enumerate(self.raw.x):
             if native:
                 x=x[self.order,:,None]

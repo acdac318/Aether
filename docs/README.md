@@ -47,6 +47,7 @@ Start with [water and heavy water](water-hd.md) to compute anharmonic spectra an
 
 - [Nuclear quantum effects](methods.md#nuclear-quantum-effects) — How does isotope substitution change a crystal?
 - [Molecular structure and spectra](methods.md#molecular-structure-and-spectra) — How do molecules move and interact with light?
+- [Quantum Observation](quantum-observation.md) — How does competition between reaction pathways change photoproduct yields and measured signals?
 - [Proton transfer and tunnelling](methods.md#proton-transfer-and-tunnelling) — Which path can a proton take?
 - [Automation and parallel runs](methods.md#automation-and-parallel-runs) — How do I repeat a study across many inputs?
 

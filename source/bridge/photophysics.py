@@ -138,6 +138,28 @@ def _det_overlap(bra, ket, metric):
                      np.linalg.det(bra[1].T @ metric @ ket[1])))
 
 
+def _share_integrals(mf, uhf):
+    """Reuse the ordinary RHF Coulomb integrals only within this geometry.
+
+    PySCF builds the same eightfold-packed tensor in every IMOM solve.
+    Keep the usual direct-SCF fallback and never seed a different molecule,
+    a custom integral representation, or a range-separated calculation.
+    """
+    mol = uhf.mol
+    eri = getattr(mf, '_eri', None)
+    if (mf.mol is not mol or type(mf) is not scf.hf.RHF or
+            type(uhf) is not scf.uhf.UHF or getattr(mol, 'omega', 0) or
+            not isinstance(eri, np.ndarray) or eri.dtype != np.float64 or
+            not eri.flags.c_contiguous):
+        return
+    pairs = mol.nao*(mol.nao+1)//2
+    if eri.shape != (pairs*(pairs+1)//2,):
+        return
+    fits = getattr(uhf, '_is_mem_enough', None)
+    if mol.incore_anyway or (fits is not None and fits()):
+        uhf._eri = eri
+
+
 def _solve(mol, mf, hole, particle, cycles):
     """Optimize a single alpha promotion relative to the initial RHF orbitals."""
     coeff = np.stack((mf.mo_coeff, mf.mo_coeff))
@@ -149,6 +171,7 @@ def _solve(mol, mf, hole, particle, cycles):
     uhf.conv_tol_grad = 2e-6
     uhf.max_cycle = cycles
     uhf.chkfile = None
+    _share_integrals(mf, uhf)
     scf.addons.mom_occ_(uhf, coeff, occ)
     uhf.kernel(dm0=uhf.make_rdm1(coeff, occ))
     _require(uhf.converged and math.isfinite(uhf.e_tot), 'IMOM-UHF did not converge.')
