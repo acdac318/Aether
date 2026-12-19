@@ -1,18 +1,23 @@
 # Privacy and cookies
 
-[Official site](https://acdac318.github.io/Aether/) · [Analytics settings under Visitors worldwide](https://acdac318.github.io/Aether/#visitors)
+[Official site](https://acdac318.github.io/Aether/) · [Analytics settings](https://acdac318.github.io/Aether/#visitors)
 
-Aether uses Google Analytics 4 (GA4) to count visitors to the public site and show which countries they visit from. Only aggregate totals, country counts and the time of the last report are shared through the public reporting endpoint. Country totals can overlap. The figures may miss visits or count the same person more than once.
+## Total page views
 
-## How measurement works
+Aether counts loads of its public Home and guide shell, including repeat visits and reloads. Switching languages, navigating within the same page or refreshing the figures does not add a view. The count starts with the first recorded load after the new counter went live. It has no scheduled reset or expiration.
 
-- Measurement starts automatically on the public landing page and guides. The GA4 tag receives the page view, browser and device information and request metadata, including the IP address used to estimate location. Aether sends the site root as the page address and leaves the referrer blank for this event. Advertising storage, ad personalization and Google signals are disabled in the tag configuration.
-- In Japan and the United States the default allows analytics cookies to recognize repeat visits. The Google tag chooses its regional default. Elsewhere, including when the region is unknown, measurement starts with analytics storage disabled. Google may still receive measurement signals without analytics cookies. The site does not infer the region from the display language.
-- The site sets a 90-day cookie lifetime and uses the `aether` prefix and the `/Aether/` path. Browser rules may shorten this lifetime. The analytics tag is excluded from the calculation workspace, local copies and desktop applications. Molecular inputs and calculation results are outside the analytics workflow.
-- GitHub Pages serves the website. Google Apps Script returns the aggregate report even when you disable analytics. These services receive ordinary web requests. See [GitHub’s privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [how Google uses data from sites that use its services](https://policies.google.com/technologies/partner-sites).
+Each counted page sends the same fixed message to Aether's Google Apps Script. The counter stores a running total and its start time. It uses no visitor IDs, cookies or individual visit records. This is an approximate count. Blocked or failed requests may be missed and automated traffic can add views.
 
-## Control your browser’s participation
+## Country breakdown
 
-Open **Visitors worldwide → Google Analytics settings** on the official site. Select **Stop analytics** to prevent future measurement and clear the site’s analytics cookies, or **Allow analytics cookies** to enable them. The site remembers an explicit choice in local storage under `aether.ga4.choice` until changed or cleared. If storage is unavailable the choice applies to the current page only. Earlier refusals are respected. Global Privacy Control and Do Not Track take priority over an opt-in. The site and workspace remain usable with analytics off.
+The map and chart use the separate Google Analytics 4 page-view report for Aether from 19 December 2026. Percentages use the sum of the reported country counts. Processing delays and blocked analytics requests mean these figures can differ from the live counter. Google estimates the country from network information. The public report contains aggregate figures and timestamps only.
 
-For questions about the implementation, [contact the maintainer on GitHub](https://github.com/acdac318/Aether/issues). Please keep personal information out of public issues.
+The Google tag runs with analytics and advertising storage disabled in every region. It receives a page-view signal with the site root, a generic page title, an empty referrer and ordinary browser, device and network information. The site removes its old analytics cookies. The calculation workspace, embedded copies and desktop software are excluded. The counter and tag receive no molecular inputs or calculation results.
+
+## Your choices
+
+Open **Visitors worldwide → Analytics settings** to stop future counting or resume it without analytics cookies. The site saves an explicit choice in local storage under `aether.ga4.choice`. Previous refusals, Global Privacy Control and Do Not Track are respected. You can still read the aggregate report when measurement is off.
+
+GitHub Pages hosts this site. Google Apps Script serves the aggregate report. Both services receive ordinary network requests. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [how Google uses data from sites that use its services](https://policies.google.com/technologies/partner-sites).
+
+[Contact the maintainer on GitHub](https://github.com/acdac318/Aether/issues). Please keep personal information out of public issues.
