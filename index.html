@@ -11599,6 +11599,14 @@ const online=/^https?:$/.test(location.protocol),embedded=window.aetherEmbedded|
 const docs=format==='release'&&location.protocol==='file:'&&location.pathname.toLowerCase().endsWith('/docs/home.html');
 const app=docs?'../dist/index.html':format==='web'?'./index.html':'./Aether.html';
 const lang=by('lang');
+// GitHub's signed-out header and repository tree leave little room on short displays.
+const repoLink=document.querySelector('.githubLink');
+if(repoLink){
+  const shortPage=matchMedia('(max-height: 767px)');
+  const positionRepository=()=>{repoLink.hash=shortPage.matches?'readme':''};
+  positionRepository();
+  shortPage.addEventListener('change',positionRepository);
+}
 const initialLanguage=()=>AetherLocale.select(Object.keys(messages),{requested:window.aetherSiteLanguage});
 lang.value=initialLanguage();
 let pinnedLanguage=!!window.aetherSiteLanguage||new URLSearchParams(location.search).has('lang');
