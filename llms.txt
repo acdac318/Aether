@@ -28,7 +28,7 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 ## Choose an interface
 
 - Standard MCP has 25 tools. Use the CLI or this server for structures, local models, workspace jobs and export. Enable the paired project or PySCF interface only when needed.
-- Study MCP has 21 tools and 54 case-sensitive job kinds, including 32 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
+- Study MCP has 21 tools and 55 case-sensitive job kinds, including 33 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
 - For a new external method, review and install a compatible repository locally. Discover the registered method on the paired host before calculating.
 
 ## Documentation

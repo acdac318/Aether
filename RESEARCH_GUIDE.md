@@ -190,7 +190,7 @@ The first three numerical columns are independent input ceilings. Memory and par
 
 Use these exact kind values inside spec. Each cited example is in the source tree. METHODS.json embeds a template when available.
 
-### materials (32)
+### materials (33)
 
 - abinitioSOC — Evaluate spin-orbit effects. Check the Hamiltonian, spin state and basis. See examples/soc-crystal.json.
 - atomPimd — Sample a ring polymer. Converge bead count, time step, equilibration and the force model. See examples/atom-pimd.json.
@@ -216,6 +216,7 @@ Use these exact kind values inside spec. Each cited example is in the source tre
 - phaseDiagram — Compare phases and voltages. Use a common energy reference and complete competing phases. See examples/phase-diagram.json.
 - porous — Estimate pore and adsorption observables. Check probe radii, force field and external input status. See examples/porous.json.
 - quantumConformers — Generate and deduplicate conformers, refine with DFT and re-rank with paired H/D NEO-HF. Test sensitivity to the proposal pool, sites and basis. Trial WKB rates require an attempt frequency. See examples/quantum-conformers.json.
+- quantumObservation — Run competing photoreaction channels or explicit coupled wavepackets. Validate model provenance, integration error, detector response and true holdout conditions separately. Use the local simulator for counting. No remote submission through the Study API. See examples/quantum-observation.json.
 - salmon — Prepare SALMON input or parse supplied output. This Study route does not launch a SALMON job. See examples/salmon.json.
 - solidProperties — Analyze solid-state data. Check task-specific approximations and input provenance. See examples/solid-topology.json.
 - symmetricScan — Scan an inversion-symmetric H₂ model. Check state and symmetry before reuse. See examples/symmetric-scan.json.

@@ -772,7 +772,7 @@
         "numpy",
         "scipy"
       ],
-      "sha256": "0ec140027c94dbde5c198adce4964205a0cb7f8c91c6e72d5755fe73c7be2d91",
+      "sha256": "fa5bcbd772a878f9085a57b20a2ca4ceb6f62927b42094ee583a8b27881e00fe",
       "source": "bridge/instanton.py",
       "examples": [
         "examples/instanton-splitting.json",
@@ -5635,7 +5635,7 @@
         "numpy",
         "pyscf"
       ],
-      "sha256": "bc7a156d4eff640aa8b694b86dadf2ed6dfe8d8df943d3f4782f75cde2bae955",
+      "sha256": "eb1788080f3a3e02d669d1f77b034f95fd3076069e0ee815e19b229374424ba4",
       "source": "bridge/optical_bulk.py",
       "examples": [
         "examples/optical-bulk.json",
@@ -5828,7 +5828,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "aab468d41e44c182e72b59a244ff5a56897bfe9d00f0fe30dc251311d7339218",
+      "sha256": "0f487f14f650b6bb08d81452321aa0de041044430c900798e00b4dabf3a7f487",
       "source": "bridge/periodic_neo.py",
       "examples": [
         "examples/lih-convergence.json",
@@ -6434,6 +6434,175 @@
         "cores": 1
       },
       "templateSource": "examples/quantum-conformers.json"
+    },
+    {
+      "kind": "quantumObservation",
+      "family": "materials",
+      "description": "Run competing photoreaction channels or explicit coupled wavepackets. Validate model provenance, integration error, detector response and true holdout conditions separately. Use the local simulator for counting. No remote submission through the Study API.",
+      "execution": "local",
+      "supportsCpuBudget": false,
+      "observedImports": [
+        "numpy",
+        "scipy"
+      ],
+      "sha256": "836601e4297dcd286d4037c6bedb409aa97cfcc9c7bd15491e8e79fe42c228dd",
+      "source": "bridge/quantum_observation.py",
+      "examples": [
+        "examples/quantum-observation.json"
+      ],
+      "exampleFields": {
+        "kind": [
+          "string"
+        ],
+        "sample": [
+          "object"
+        ],
+        "light": [
+          "object"
+        ],
+        "model": [
+          "object"
+        ],
+        "observe": [
+          "string"
+        ],
+        "instrument": [
+          "object"
+        ],
+        "tolerance": [
+          "number"
+        ]
+      },
+      "template": {
+        "kind": "quantumObservation",
+        "sample": {
+          "formula": "H2O2",
+          "phase": "gas",
+          "charge": 0,
+          "temperature": 298.15,
+          "pressurePa": 101325,
+          "moleFraction": 0.001
+        },
+        "light": {
+          "wavelengthsNm": [
+            193,
+            222,
+            248,
+            266,
+            280,
+            300,
+            320
+          ],
+          "bandwidthEV": 0.04,
+          "photonFlux": 1000000000000,
+          "durationS": 1
+        },
+        "model": {
+          "illustrative": true,
+          "source": "Teaching example only. Invented input parameters, not experimental or ab initio data.",
+          "states": [
+            {
+              "energyEV": 4.5,
+              "strength": 1,
+              "sigmaEV": 0.55,
+              "dipole": [
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "energyEV": 6,
+              "strength": 1,
+              "sigmaEV": 0.55,
+              "dipole": [
+                0,
+                1,
+                0
+              ]
+            }
+          ],
+          "couplings": [
+            [
+              0,
+              1,
+              0.08
+            ]
+          ],
+          "channels": [
+            {
+              "name": "OH + OH",
+              "products": [
+                "OH",
+                "OH"
+              ],
+              "thresholdEV": 2.5,
+              "rates": [
+                0.02,
+                0.01
+              ]
+            },
+            {
+              "name": "H + HO2",
+              "products": [
+                "H",
+                "HO2"
+              ],
+              "thresholdEV": 4.4,
+              "rates": [
+                0.005,
+                0.02
+              ]
+            },
+            {
+              "name": "H2O + O",
+              "products": [
+                "H2O",
+                "O"
+              ],
+              "thresholdEV": 4.8,
+              "rates": [
+                0.005,
+                0.01
+              ]
+            },
+            {
+              "name": "Relaxation",
+              "products": [
+                "H2O2"
+              ],
+              "thresholdEV": 0,
+              "rates": [
+                0.005,
+                0.005
+              ],
+              "relaxation": true
+            }
+          ],
+          "dtFs": 0.1,
+          "endFs": 200,
+          "crossSectionCm2": [
+            [
+              180,
+              2e-19
+            ],
+            [
+              330,
+              1e-21
+            ]
+          ]
+        },
+        "observe": "OH",
+        "instrument": {
+          "efficiency": 0.3,
+          "background": 10,
+          "resolutionFs": 5,
+          "pathCm": 1,
+          "areaCm2": 0.1
+        },
+        "tolerance": 0.0001
+      },
+      "templateSource": "examples/quantum-observation.json"
     },
     {
       "kind": "salmon",
@@ -9731,7 +9900,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "dfd137da98a66dc6cda2285739fe33b4d675511a87530b876cb35b5001b35485",
+      "sha256": "2579c3eed0fa0a346a7178ad83da2cbfbb861c89ff5205026c63b293e4c0db44",
       "source": "bridge/isotope_pcet.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -9806,7 +9975,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "dfd137da98a66dc6cda2285739fe33b4d675511a87530b876cb35b5001b35485",
+      "sha256": "2579c3eed0fa0a346a7178ad83da2cbfbb861c89ff5205026c63b293e4c0db44",
       "source": "bridge/isotope_pcet.py",
       "examples": [
         "examples/pcet-anharmonic.json"

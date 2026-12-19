@@ -5138,6 +5138,7 @@
       "phaseDiagram",
       "porous",
       "quantumConformers",
+      "quantumObservation",
       "salmon",
       "solidProperties",
       "symmetricScan",
@@ -5194,6 +5195,10 @@
         "audit": {
           "description": null,
           "signature": "audit(self)"
+        },
+        "compact": {
+          "description": "Compress legacy result rows in an idle study, then release free pages.\n\nMake a backup before upgrading a ledger shared with older Aether\nversions. SQLite VACUUM requires temporary space on the same volume.\nExisting publication files and their audit records are untouched.",
+          "signature": "compact(self)"
         },
         "compare": {
           "description": null,

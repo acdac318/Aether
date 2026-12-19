@@ -1094,10 +1094,10 @@
   "independentImplementation": {
     "source": "docs/reference-check.json",
     "database": "docs/reference-db.json",
-    "databaseSHA256": "3ebc54a302a6c4cf56193ebd7e8ab81616ec4078d3a836aec7d7c6c2b7f3bdbb",
+    "databaseSHA256": "c066e597b1ace12ccb74707a2213a66739aa70969488100aea78007f1d98278b",
     "driver": {
       "engine": "Aether Chem",
-      "source": "d528fc6f31164465575e8a29b99884af862c1386ac3bdb37bd1141456cf97d7c",
+      "source": "e7b57d187a3e258f0c827b402c23e8f4de058ccfeb5e6c87d3c7fd5f18956d71",
       "task": "sp",
       "positionUnit": "Å",
       "energyUnit": "Ha"
@@ -1282,7 +1282,7 @@
     },
     {
       "file": "docs/reference-check.json",
-      "sha256": "9248f9fca9d7ad3de5ed18cc25364d19c2bb02d72fa23a0ff3782d12ad0db9a7"
+      "sha256": "71e5705fba49b03d8e458302f1b203745746be121598e6d586037e13756883e4"
     },
     {
       "file": "docs/reference-scf-io-crosschecks.json",
@@ -1291,6 +1291,10 @@
     {
       "file": "docs/rotation-validation.json",
       "sha256": "dfe4329bc103699f64eb73b1b880d967118519dc0aecf96a051138117d2399b7"
+    },
+    {
+      "file": "docs/rust-benchmark.json",
+      "sha256": "19e0db5dacd8d5e1d65b724f94cefb3418433d3b73c23e772302f84a3fafbf6c"
     },
     {
       "file": "docs/study-grid-cache-crosschecks.json",

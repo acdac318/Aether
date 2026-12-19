@@ -30,7 +30,7 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 ## Choose an interface
 
 - Standard MCP has 25 tools. Use the CLI or this server for structures, local models, workspace jobs and export. Enable the paired project or PySCF interface only when needed.
-- Study MCP has 21 tools and 54 case-sensitive job kinds, including 32 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
+- Study MCP has 21 tools and 55 case-sensitive job kinds, including 33 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
 - For a new external method, review and install a compatible repository locally. Discover the registered method on the paired host before calculating.
 
 ## Documentation
@@ -267,7 +267,7 @@ The first three numerical columns are independent input ceilings. Memory and par
 
 Use these exact kind values inside spec. Each cited example is in the source tree. METHODS.json embeds a template when available.
 
-### materials (32)
+### materials (33)
 
 - abinitioSOC — Evaluate spin-orbit effects. Check the Hamiltonian, spin state and basis. See examples/soc-crystal.json.
 - atomPimd — Sample a ring polymer. Converge bead count, time step, equilibration and the force model. See examples/atom-pimd.json.
@@ -293,6 +293,7 @@ Use these exact kind values inside spec. Each cited example is in the source tre
 - phaseDiagram — Compare phases and voltages. Use a common energy reference and complete competing phases. See examples/phase-diagram.json.
 - porous — Estimate pore and adsorption observables. Check probe radii, force field and external input status. See examples/porous.json.
 - quantumConformers — Generate and deduplicate conformers, refine with DFT and re-rank with paired H/D NEO-HF. Test sensitivity to the proposal pool, sites and basis. Trial WKB rates require an attempt frequency. See examples/quantum-conformers.json.
+- quantumObservation — Run competing photoreaction channels or explicit coupled wavepackets. Validate model provenance, integration error, detector response and true holdout conditions separately. Use the local simulator for counting. No remote submission through the Study API. See examples/quantum-observation.json.
 - salmon — Prepare SALMON input or parse supplied output. This Study route does not launch a SALMON job. See examples/salmon.json.
 - solidProperties — Analyze solid-state data. Check task-specific approximations and input provenance. See examples/solid-topology.json.
 - symmetricScan — Scan an inversion-symmetric H₂ model. Check state and symmetry before reuse. See examples/symmetric-scan.json.
@@ -6033,6 +6034,25 @@ transverse = calculate(dict(kind="opticalBulk", kernel=parallel["kernel"],
 print(parallel["brightExcitonEV"], transverse["brightExcitonEV"])
 
 The first job uses a 4 Å cubic cell containing an H₂ molecule aligned along z. Switch to the second example to run a three-k-point diamond test with 48 transitions. The example meshes are too coarse for predictive work.
+
+Scan the polarization of light
+
+The Python function sweep(kernel, conditions) validates and diagonalizes a saved transition kernel once. It yields one standard report per condition in input order. For an installed Research package, import sweep from aether_research.optical_bulk.
+
+import json
+import math
+from pathlib import Path
+from bridge.optical_bulk import sweep
+
+saved = json.loads(Path("carbon.json").read_bytes())
+angles = range(0, 180, 5)
+controls = (dict(polarization=[math.sin(t), 0, math.cos(t)],
+                 widthEV=0.15, energyRangeEV=[0, 35], samples=2048)
+            for t in map(math.radians, angles))
+for angle, report in zip(angles, sweep(saved["kernel"], controls)):
+    print(angle, report["brightExcitonEV"], max(report["spectrum"]["absorptionCm"]))
+
+The field rotates from z toward x. The excitation energies stay fixed while the oscillator strengths and visible peaks can change. You can also vary the line width and energy grid. A change to the material, electronic method or k mesh requires a new kernel. The first report includes setup time. Each subsequent report times its own projection and spectrum. To compare all numerical fields and measure the complete sweep, run python tests/optical_sweep_benchmark.py carbon.json in a source checkout.
 
 Input
 
