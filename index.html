@@ -11509,14 +11509,19 @@ document.getElementById('illustrated').addEventListener('click',async event=>{
   button.feedback=setTimeout(()=>button.textContent=button.dataset.original,1800);
 });
 
-// Production is write-only. No reporting code or data is sent to the public site.
-function installVisitors(endpoint,allowedOrigin,google=false){
+// Only the hosted guide shell records views. No user identifiers on the official site.
+function installVisitors(endpoint,allowedOrigin,aggregate=false){
   if(!endpoint||!online||embedded||format==='release'||!allowedOrigin||location.origin!==allowedOrigin)return;
-  if(google&&(format!=='pages'||!/^\/Aether\/(?:index\.html|home\.html)?$/.test(location.pathname)))return;
+  if(aggregate&&(format!=='pages'||!/^\/Aether\/(?:index\.html|home\.html)?$/.test(location.pathname)))return;
+  function post(body){
+    // Avoid retrying an ambiguous response: recording could already have succeeded.
+    fetch(endpoint,{method:'POST',body,credentials:'omit',cache:'no-store',
+      referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
+  }
   function record(){
     if(!allowAetherMeasurement())return;
-    let body='aether-public-page-v1';
-    if(!google){
+    if(!aggregate){
+      // Optional self-hosted unique browser counter, independent of the Pages counter.
       try{
         const key='aether.visitor.v1';
         let id=localStorage.getItem(key);
@@ -11524,12 +11529,30 @@ function installVisitors(endpoint,allowedOrigin,google=false){
           id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
           localStorage.setItem(key,id);
         }
-        if(localStorage.getItem(key)!==id)return;
-        body=id;
-      }catch{return}
+        if(localStorage.getItem(key)===id)post(id);
+      }catch{}
+      return;
     }
-    fetch(endpoint,{method:'POST',body,credentials:'omit',cache:'no-store',
-      referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
+    const controller=new AbortController();
+    let done=false;
+    const timer=setTimeout(fallback,4000);
+    function fallback(){send('XX')}
+    function visibility(){if(document.visibilityState==='hidden')fallback()}
+    function send(code){
+      if(done)return;
+      done=true;
+      clearTimeout(timer);
+      controller.abort();
+      window.removeEventListener('pagehide',fallback);
+      document.removeEventListener('visibilitychange',visibility);
+      if(allowAetherMeasurement())post('aether-public-page-v2:'+(/^[A-Z]{2}$/.test(code)?code:'XX'));
+    }
+    window.addEventListener('pagehide',fallback);
+    document.addEventListener('visibilitychange',visibility);
+    // A country-only text response. Never forward IPs, referrers, paths or page titles.
+    fetch('https://get.geojs.io/v1/ip/country',{credentials:'omit',referrerPolicy:'no-referrer',
+      redirect:'error',cache:'no-store',signal:controller.signal})
+      .then(r=>r.ok?r.text():'XX').then(code=>send(code.trim())).catch(fallback);
   }
   if(document.prerendering)document.addEventListener('prerenderingchange',record,{once:true});
   else record();
@@ -11540,69 +11563,7 @@ function allowAetherMeasurement(){
   try{return localStorage.getItem('aether.ga4.choice')!=='deny'}catch{return true}
 }
 
-// Only hosted Aether pages participate. The workspace has no Google tag.
-function setupVisitorAnalytics(id,origin){
-  if(document.prerendering){
-    document.addEventListener('prerenderingchange',()=>setupVisitorAnalytics(id,origin),{once:true});
-    return;
-  }
-  if(!id||embedded||!online||format!=='pages'||location.origin!==origin||
-     !/^\/Aether\/(?:index\.html|home\.html)?$/.test(location.pathname))return;
-  const key='aether.ga4.choice',disable='ga-disable-'+id;
-  const blocked=navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true;
-  let choice='auto',loaded=false;
-  try{
-    const previous=localStorage.getItem(key);
-    if(previous==='deny'||previous==='allow')choice=previous;
-  }catch{}
-  function clearCookies(){
-    try{
-      for(const cookie of document.cookie.split(';')){
-        const name=cookie.trim().split('=')[0];
-        if(/^aether_(?:_?ga|_?ga_[A-Za-z0-9_]+)$/.test(name))
-          document.cookie=name+'=; Path=/Aether/; Max-Age=0; Secure; SameSite=Lax';
-      }
-    }catch{}
-  }
-  function gtag(){window.dataLayer.push(arguments)}
-  function refresh(){
-    const off=blocked||choice==='deny';
-    window[disable]=off;
-    if(off){
-      if(loaded)gtag('consent','update',{analytics_storage:'denied'});
-      clearCookies();
-      return;
-    }
-    if(loaded)return;
-    loaded=true;
-    window.dataLayer=window.dataLayer||[];
-    const noAds={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
-    gtag('consent','default',{...noAds,analytics_storage:'denied'});
-    // Google tag reads storage attributes at tag level before it processes the stream.
-    const page={page_location:origin+'/Aether/',page_referrer:'',page_title:'Aether'};
-    const options={...page,send_page_view:false,allow_google_signals:false,
-      allow_ad_personalization_signals:false,ignore_referrer:true};
-    const globals={...options,cookie_prefix:'aether'};
-    for(const [k,v] of Object.entries(globals))gtag('set',k,v);
-    gtag('js',new Date());
-    gtag('config',id,options);
-    gtag('event','page_view',{...page,send_to:id});
-    const tag=document.createElement('script');
-    tag.async=true;tag.referrerPolicy='no-referrer';
-    tag.src='https://www.googletagmanager.com/gtag/js?id='+id;
-    document.head.append(tag);
-  }
-  clearCookies();
-  window.addEventListener('storage',event=>{
-    if(event.key!==key||!['deny','allow'].includes(event.newValue)||choice===event.newValue)return;
-    choice=event.newValue;
-    refresh();
-  });
-  refresh();
-}
-
 installVisitors("https://script.google.com/macros/s/AKfycbzHCdql_Pw6BM01yq-LfrdrFPeKDC1jbtXD8Ihwfzt0E8SXi6aqoxFOlPkkD0vfupM/exec","https://acdac318.github.io",true);
-setupVisitorAnalytics("G-NPFV7B0GE5","https://acdac318.github.io");
 // All catalogue text goes through textContent, including user-supplied local data.
 function discover(problems,packages,db,check){
   const el=(name,content,cls)=>{
