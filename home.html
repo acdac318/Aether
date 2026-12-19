@@ -395,13 +395,8 @@ html[data-theme=dark]{--bg:#141516;--ink:#f4f4f6;--sub:#b7bbc4;--surface:#212328
 #database .dbFacets select{cursor:pointer;flex-basis:120px}
 #database [hidden]{display:none}
 
-#visitors{margin:42px 0 30px;padding:22px 0 6px;border-top:1px solid #8884}
-.visitorHeader{display:flex;align-items:baseline;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
-#visitorTitle{font-size:clamp(18px,2.4vw,24px);font-weight:550;letter-spacing:-.025em;margin:0}
-#visitorTotal{font-size:clamp(28px,4vw,38px);font-weight:570;letter-spacing:-.04em;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#visitorStatus,.visitorNote{color:var(--sub);font-size:14px}
-#visitorStatus:not(:empty){display:block;margin-top:8px}
-.visitorNote{margin-top:4px}
+#visitors{margin:24px 0}
+.visitorNote{color:var(--sub);font-size:14px}
 
 
 .human{font-size:17px;line-height:1.58;max-width:1120px;margin:auto;overflow-wrap:anywhere;text-align:start}
@@ -795,12 +790,7 @@ Aether</a><nav>
 </nav>
 <nav id="how" class="researchLinks"><a id="navStart" href="#start">Get started</a><a id="manualTitle" href="#for-human"><span data-i="manual">How to use Aether</span><span aria-hidden="true">→</span></a></nav>
 <nav class="researchLinks"><a href="#problems"><span data-i="problems">Open Problems</span></a><a href="#database"><span data-i="database">Calculation database</span></a><a data-guide id="guide" href="./how-to-make-aether-package.html"><span data-i="extensions">Extensions</span></a></nav>
-<section id="visitors" aria-labelledby="visitorTitle">
-<div class="visitorHeader">
-<h2 id="visitorTitle"><span data-i="viewTotal">Total page views</span></h2>
-<strong id="visitorTotal" dir="ltr">—</strong>
-</div>
-<output id="visitorStatus" aria-live="polite"></output>
+<section id="visitors" aria-label="Privacy">
 <details class="visitorNote" id="visitSettings" hidden>
 <summary><span data-i="gaSettings">Analytics settings</span></summary>
 <p><span data-i="gaText">The total includes repeat page loads. No analytics cookies.</span> <a href="https://github.com/acdac318/Aether/blob/main/docs/privacy.md" target="_blank" rel="noopener noreferrer"><span data-i="gaPrivacy">Privacy &amp; cookies</span></a></p>
@@ -11536,87 +11526,30 @@ document.getElementById('illustrated').addEventListener('click',async event=>{
   button.feedback=setTimeout(()=>button.textContent=button.dataset.original,1800);
 });
 
-// Legacy aggregate format for optional self-hosted counters.
-function visitorBreakdown(data){
-  if(!Array.isArray(data?.countries))throw Error('Missing country counts');
-  const counts=new Map();
-  let total=0;
-  for(const {country,count} of data.countries){
-    if(typeof country!=='string'||!/^[A-Z]{2}$/.test(country)||counts.has(country)||
-       !Number.isSafeInteger(count)||count<0||!Number.isSafeInteger(total+=count))throw Error('Invalid country count');
-    counts.set(country,count);
-  }
-  const top=[...counts].filter(([code,n])=>code!=='XX'&&n>0)
-    .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'en')).slice(0,9);
-  const remaining=total-top.reduce((sum,[,n])=>sum+n,0);
-  const visitors=['totalUsers','pageLoads'].includes(data.metric)?data.total:total;
-  if(!Number.isSafeInteger(visitors)||visitors<0)throw Error('Invalid visitor total');
-  return {counts,total,visitors,max:top[0]?.[1]||0,rows:[...top,['other',remaining]]};
-}
+// Production is write-only. No reporting code or data is sent to the public site.
 function installVisitors(endpoint,allowedOrigin,google=false){
-  const box=by('visitors');
-  let total=null,status='visitorOff';
-  function render(){
-    by('visitorStatus').textContent=status?dict()[status]:'';
-    by('visitorTotal').textContent=total===null?'—':new Intl.NumberFormat(lang.value).format(total);
-  }
-  lang.addEventListener('change',render);
-  window.addEventListener('popstate',render);
-  render();
-  // Copies served elsewhere must not read or create an ID, or fetch even the aggregate.
   if(!endpoint||!online||embedded||format==='release'||!allowedOrigin||location.origin!==allowedOrigin)return;
-  if(google&&!/^\/Aether\/(?:index\.html|home\.html)?$/.test(location.pathname))return;
-  let busy=false,lastRead=0;
-  async function count(first=false){
-    if(busy)return;
-    busy=true;
-    if(total===null){status='visitorLoading';render()}
-    const options={credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'};
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
-    try{
-      let url=endpoint;
-      if(google){
-        if(first&&allowAetherMeasurement())Object.assign(options,{method:'POST',body:'aether-public-page-v1'});
-        else url+='?report=views';
-      }
-      // With storage unavailable or tracking disabled, request only the aggregate.
-      if(!google&&navigator.doNotTrack!=='1'&&!navigator.globalPrivacyControl){
-        try{
-          const key='aether.visitor.v1';
-          let id=localStorage.getItem(key);
-          if(!/^[0-9a-f]{32}$/.test(id||'')){
-            id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-            localStorage.setItem(key,id);
-          }
-          if(localStorage.getItem(key)===id)Object.assign(options,{method:'POST',body:id});
-        }catch{}
-      }
-      const response=await fetch(url,{...options,signal:controller.signal});
-      if(!response.ok)throw Error('Counter unavailable');
-      const data=await response.json();
-      if(google&&data.metric!=='pageLoads')throw Error('Incorrect metric');
-      // Only the persisted site counter drives Home, independently of GA reporting.
-      const value=google?data.total:visitorBreakdown(data).visitors;
-      if(!Number.isSafeInteger(value)||value<0)throw Error('Invalid total');
-      total=value;
-      status='';
-    }catch{status='visitorError'}
-    finally{clearTimeout(timer);busy=false;lastRead=Date.now();render()}
+  if(google&&(format!=='pages'||!/^\/Aether\/(?:index\.html|home\.html)?$/.test(location.pathname)))return;
+  function record(){
+    if(!allowAetherMeasurement())return;
+    let body='aether-public-page-v1';
+    if(!google){
+      try{
+        const key='aether.visitor.v1';
+        let id=localStorage.getItem(key);
+        if(!/^[0-9a-f]{32}$/.test(id||'')){
+          id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+          localStorage.setItem(key,id);
+        }
+        if(localStorage.getItem(key)!==id)return;
+        body=id;
+      }catch{return}
+    }
+    fetch(endpoint,{method:'POST',body,credentials:'omit',cache:'no-store',
+      referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
   }
-  if(google&&document.prerendering)document.addEventListener('prerenderingchange',()=>count(true),{once:true});
-  else count(true);
-  if(google){
-    // GET only. Refresh totals for a page left open, without inventing visits.
-    const refresh=()=>{
-      if(document.prerendering||document.visibilityState!=='visible'||Date.now()-lastRead<60000)return;
-      const rect=box.getBoundingClientRect();
-      if(rect.height&&rect.bottom>0&&rect.top<innerHeight)count();
-    };
-    document.addEventListener('visibilitychange',refresh);
-    window.addEventListener('pageshow',refresh);
-    if('IntersectionObserver' in window)new IntersectionObserver(refresh).observe(box);
-    setInterval(refresh,65000);
-  }
+  if(document.prerendering)document.addEventListener('prerenderingchange',record,{once:true});
+  else record();
 }
 
 function allowAetherMeasurement(){
