@@ -1,13 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(min-height: 860px) and (prefers-color-scheme: dark)" srcset="aether-dark.svg">
-    <source media="(min-height: 860px)" srcset="aether-light.svg">
-    <source media="(min-height: 823px) and (prefers-color-scheme: dark)" srcset="aether-dark-medium.svg">
-    <source media="(min-height: 823px)" srcset="aether-light-medium.svg">
-    <source media="(min-height: 793px) and (prefers-color-scheme: dark)" srcset="aether-dark-standard.svg">
-    <source media="(min-height: 793px)" srcset="aether-light-standard.svg">
-    <source media="(prefers-color-scheme: dark)" srcset="aether-dark-short.svg">
-    <img src="aether-light-short.svg" alt="Aether">
+    <source media="(prefers-color-scheme: dark)" srcset="aether-dark.svg">
+    <img src="aether-light.svg" width="640" alt="Aether">
   </picture>
 </p>
 
@@ -70,6 +64,6 @@ Ask the client to list `aether_capabilities`. The [Study interface](../source/br
 
 [Aether: Paired periodic nuclear–electronic orbital calculations for isotope effects in solids](Aether-arXiv.pdf) · Preprint with supporting information
 
-Version 0.5.0 · [Citation](../CITATION.cff) · [BibTeX](CITATION.bib) · [RIS](CITATION.ris)
+Version 0.5.0 · [Citation (CFF)](CITATION.cff) · [BibTeX](CITATION.bib) · [RIS](CITATION.ris)
 
 The **Aether research engine is fully open source** under the [Apache License 2.0](../LICENSE). This repository includes the Python engine, local study server, MPI driver, molecular renderer and [tests](methods.md#run-the-tests). Desktop and Web applications are distributed separately. External libraries retain their own licenses. See the [copyright notice](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).
