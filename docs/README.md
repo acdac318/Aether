@@ -1,11 +1,17 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="aether-dark.svg">
-    <img src="aether-light.svg" width="640" alt="Aether">
+    <source media="(min-height: 860px) and (prefers-color-scheme: dark)" srcset="aether-dark.svg">
+    <source media="(min-height: 860px)" srcset="aether-light.svg">
+    <source media="(min-height: 823px) and (prefers-color-scheme: dark)" srcset="aether-dark-medium.svg">
+    <source media="(min-height: 823px)" srcset="aether-light-medium.svg">
+    <source media="(min-height: 793px) and (prefers-color-scheme: dark)" srcset="aether-dark-standard.svg">
+    <source media="(min-height: 793px)" srcset="aether-light-standard.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="aether-dark-short.svg">
+    <img src="aether-light-short.svg" alt="Aether">
   </picture>
 </p>
 
-<p align="center"><strong><a href="https://acdac318.github.io/Aether/">Official website</a></strong></p>
+<p align="center"><strong><a href="https://acdac318.github.io/Aether/">Official website</a></strong> · <a href="privacy.md">Privacy &amp; cookies</a></p>
 
 <p align="center"><strong>Fully open-source, general-purpose computational chemistry software</strong></p>
 
