@@ -10,14 +10,14 @@ Each counted page sends the same fixed message to Aether's Google Apps Script. T
 
 ## Google Analytics
 
-Home shows only the cumulative page count. Aether also uses Google Analytics 4. The reporting endpoint can return aggregate country counts estimated by Google from network information, but they do not affect the displayed total.
+Only the site owner can view the analytics dashboard. The public counter accepts page-view messages and returns no statistics. Aether uses Google Analytics 4 for a separate, cumulative breakdown of page views by country. Google estimates the country from network information. Aether does not infer a visitor's country from their browser language or time zone. Google may report fewer views or report them later than the page counter.
 
 The Google tag runs with analytics and advertising storage disabled in every region. It receives a page-view signal with the site root, a generic page title, an empty referrer and ordinary browser, device and network information. The site removes its old analytics cookies. The calculation workspace, embedded copies and desktop software are excluded. The counter and tag receive no molecular inputs or calculation results.
 
 ## Your choices
 
-Open **Total page views → Analytics settings** to stop future counting or resume it without analytics cookies. The site saves an explicit choice in local storage under `aether.ga4.choice`. Previous refusals, Global Privacy Control and Do Not Track are respected. You can still read the aggregate report when measurement is off.
+Open [Analytics settings](https://acdac318.github.io/Aether/#visitors) to stop future counting or resume it without analytics cookies. The site saves an explicit choice in local storage under `aether.ga4.choice`. The site respects previous refusals, Global Privacy Control and Do Not Track.
 
-GitHub Pages hosts this site. Google Apps Script serves the aggregate report. Both services receive ordinary network requests. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [how Google uses data from sites that use its services](https://policies.google.com/technologies/partner-sites).
+GitHub Pages hosts this site. Google Apps Script handles the page counter. Both services receive ordinary network requests. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [how Google uses data from sites that use its services](https://policies.google.com/technologies/partner-sites).
 
 [Contact the maintainer on GitHub](https://github.com/acdac318/Aether/issues). Please keep personal information out of public issues.
