@@ -1,6 +1,6 @@
 # Privacy and cookies
 
-[Official site](https://acdac318.github.io/Aether/) · [Analytics settings](https://acdac318.github.io/Aether/#visitors)
+[Official site](https://acdac318.github.io/Aether/)
 
 ## Total page views
 
@@ -16,7 +16,7 @@ The Google tag runs with analytics and advertising storage disabled in every reg
 
 ## Your choices
 
-Open [Analytics settings](https://acdac318.github.io/Aether/#visitors) to stop future counting or resume it without analytics cookies. The site saves an explicit choice in local storage under `aether.ga4.choice`. The site respects previous refusals, Global Privacy Control and Do Not Track.
+To opt out of future counting, enable Global Privacy Control or Do Not Track in your browser. Aether also honors earlier opt-outs stored on this device under `aether.ga4.choice`.
 
 GitHub Pages hosts this site. Google Apps Script handles the page counter. Both services receive ordinary network requests. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [how Google uses data from sites that use its services](https://policies.google.com/technologies/partner-sites).
 
