@@ -392,6 +392,9 @@ html[data-theme=dark]{--bg:#141516;--ink:#f4f4f6;--sub:#b7bbc4;--surface:#212328
 #database .dbFacets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 #database .dbFacets>*{border:0;background:#f0f3f6;color:#181d25;min-width:0;max-width:100%;flex:1 1 105px;font:inherit;font-size:14px;padding:12px;border-radius:8px}
 #database .dbFacets button{background:transparent;color:#7430a6;cursor:pointer}
+[data-theme=dark] #database .dbFolders button:not([aria-pressed=true]),[data-theme=dark] #database .dbFacets :is(input,select){background:var(--surface);color:var(--ink)}
+[data-theme=dark] #database .dbFolders button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+[data-theme=dark] #database .dbFacets button{color:var(--accent)}
 #database .dbFacets select{cursor:pointer;flex-basis:120px}
 #database [hidden]{display:none}
 
