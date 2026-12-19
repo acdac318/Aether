@@ -11,7 +11,7 @@
 
 Aether is a general-purpose computational chemistry platform with particular strengths in photochemistry, proton transfer and isotope effects. Explore how a molecule absorbs light, trace a proton through a hydrogen bond, or predict how replacing hydrogen with deuterium changes a spectrum. You can also optimize structures, study electronic states and compare material properties. Saved results let you revisit the evidence behind a prediction without repeating the electronic calculation.
 
-[Run your first calculation](#run-your-first-calculation) · [Explore methods](methods.md) · [Connect an AI agent](#connect-an-ai-agent) · [Read the paper (PDF)](Aether-arXiv.pdf) · [Cite Aether](#cite-aether)
+[Run your first calculation](#run-your-first-calculation) · [Explore methods](methods.md) · [Rust acceleration](rust-kernels.md) · [Connect an AI agent](#connect-an-ai-agent) · [Read the paper (PDF)](Aether-arXiv.pdf) · [Cite Aether](#cite-aether)
 
 ## Run your first calculation
 

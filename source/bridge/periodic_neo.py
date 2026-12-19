@@ -964,6 +964,11 @@ def _solve(p,b,start=None,comm=None):
         if np.array_equal(axes,np.eye(3)):
             shells=min(shells,math.prod(n//2+1 for n in grid))
         streamed=overhead+16*nb**2*46+mesh_work*176+8*ns*shells+(160<<20)
+        if os.environ.get('AETHER_RUST_LIBRARY'):
+            workers=int(os.environ.get('AETHER_RUST_THREADS','1'))
+            require(1<=workers<=(os.cpu_count() or 1),'Invalid AETHER_RUST_THREADS')
+            # Per worker: 24 MiB tile, worker-private scratch, output and weights.
+            streamed+=workers*((32<<20)+8*nb*nb)
         if not local_only:streamed+=8*cell.natm**2*700
         if guarded:streamed+=16*nb**2*(16+nk)
         if not sparse:streamed+=8*(npair*ns)**2
@@ -1728,6 +1733,8 @@ def _solve(p,b,start=None,comm=None):
                                   isotopeSeedHits=reused,reciprocalRows=bool(factored or compact),distributedFFT=bool(split),nativeRadial=bool(fused is not None),
                                   distinctZFactors=axial.m if axial is not None else 0,
                                   nativeAxial=bool(axial is not None and axial.native is not None),
+                                  rustTileCalls=getattr(axial,'rust_calls',0),
+                                  rustWorkers=getattr(axial,'rust_workers',0),
                                   axialDensityMatrix=adjoint,
                                   axialPanelFraction=axial.panels.fraction if panels else 1.,
                                   axialPanelRelativeBound=axial.panels.loss if panels else 0.,

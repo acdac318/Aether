@@ -1,0 +1,98 @@
+{
+  "kind": "periodicNEO",
+  "sites": [
+    2,
+    3,
+    5,
+    8
+  ],
+  "cores": 1,
+  "memoryMB": 2304,
+  "maxSeconds": 280,
+  "toleranceHa": 1e-8,
+  "bands": {
+    "cell": [
+      [
+        4.08,
+        0,
+        0
+      ],
+      [
+        0,
+        4.08,
+        0
+      ],
+      [
+        0,
+        0,
+        4.08
+      ]
+    ],
+    "atoms": [
+      {
+        "el": "Li",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "el": "H",
+        "x": 0,
+        "y": 0,
+        "z": 2.04
+      },
+      {
+        "el": "H",
+        "x": 0,
+        "y": 2.04,
+        "z": 0
+      },
+      {
+        "el": "Li",
+        "x": 0,
+        "y": 2.04,
+        "z": 2.04
+      },
+      {
+        "el": "H",
+        "x": 2.04,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "el": "Li",
+        "x": 2.04,
+        "y": 0,
+        "z": 2.04
+      },
+      {
+        "el": "Li",
+        "x": 2.04,
+        "y": 2.04,
+        "z": 0
+      },
+      {
+        "el": "H",
+        "x": 2.04,
+        "y": 2.04,
+        "z": 2.04
+      }
+    ],
+    "basis": "gth-dzvp",
+    "mesh": [
+      1,
+      1,
+      1
+    ],
+    "precision": 0.0001
+  },
+  "gammaKernel": "stream",
+  "radialMode": "stream",
+  "electronicSolver": "full",
+  "fftMesh": [
+    81,
+    81,
+    81
+  ],
+  "localBatches": true
+}

@@ -566,6 +566,106 @@ def _pair_table(z, order):
     return table
 
 
+def _rust_tiles(ax, data, out, *, density):
+    """Bounded independent y tiles. Reduce potential tiles in grid order."""
+    import os
+    lib = os.environ.get('AETHER_RUST_LIBRARY')
+    n,rank = ax.packed_inv.shape
+    if not lib:
+        return False
+    import ctypes
+    from collections import deque
+    from concurrent.futures import ThreadPoolExecutor
+    workers = int(os.environ.get('AETHER_RUST_THREADS', '1'))
+    if not 1 <= workers <= (os.cpu_count() or 1):
+        raise ValueError('AETHER_RUST_THREADS must fit the CPU count')
+    if not os.path.isabs(lib):
+        raise ValueError('AETHER_RUST_LIBRARY must be an absolute path')
+    if workers > 1:
+        from pyscf import lib as pyscf_lib
+        if pyscf_lib.num_threads() > 1 or os.environ.get('OPENBLAS_NUM_THREADS') != '1':
+            raise ValueError('Set PySCF and BLAS threads to 1 for parallel Rust projection')
+    dll = ctypes.CDLL(lib)
+    size_t,ptr = ctypes.c_size_t,ctypes.c_void_p
+    potential = dll.aether_rust_axial_v1
+    potential.argtypes = [size_t]*6 + [ptr]*5
+    adjoint = dll.aether_rust_density_v1
+    adjoint.argtypes = [size_t]*4 + [ptr]*5 + [ctypes.c_double]
+    potential.restype = adjoint.restype = ctypes.c_int
+    plan = ax.panels if ax.screen else None
+    skip = ax._empty_prefix() if plan is not None else 0
+    nz = ax.z.shape[0]
+    if plan is None:
+        m,inv,count = ax.m,ax.packed_inv,len(ax.zz)
+        if ax.zz.shape != (m*(m+1)//2,nz) or ax.zz.dtype != np.float64:
+            raise ValueError('Invalid full axial triangle')
+    else:
+        m,inv,count = plan.m,plan.inv,plan.count-skip
+    if (inv.dtype != np.int32 or not inv.flags.c_contiguous or inv.shape != (n,rank)
+            or inv.min()<0 or inv.max()>=m or data.dtype != np.float64
+            or (density and (not data.flags.c_contiguous or data.shape != (n,n)))):
+        raise ValueError('Inconsistent axial plan')
+    def tile(item,slot):
+        sl,size,vals = item
+        scratch,grouped,buf,ranges = slot
+        if (not vals.flags.c_contiguous or vals.size != n*rank*size
+                or vals.dtype != np.float64 or not 0 < size <= ax.rows):
+            raise ValueError('Inconsistent axial tile')
+        packed = buf[:count*size].reshape(count,size)
+        index,weights = inv.ctypes.data,vals.ctypes.data
+        tmp,k = scratch.ctypes.data,packed.ctypes.data
+        if density:
+            packed.fill(0.)
+            if plan is not None:
+                ax._ranged(True,(n,m,rank,size,index,weights,data.ctypes.data,tmp,k),skip,grouped,ranges)
+                out[sl] = plan.adjoint(packed,skip).ravel()
+            else:
+                if adjoint(n,m,rank,size,index,weights,data.ctypes.data,tmp,k,0.):
+                    raise ValueError('Rust density indices rejected')
+                out[sl] = (packed.T @ ax.zz).ravel()[:sl.stop-sl.start]
+            return
+        v = data[sl].reshape(size,nz)
+        block = np.zeros((n,n))
+        if plan is not None:
+            plan.project(v,skip,packed)
+            ax._ranged(False,(n,m,rank,size,index,weights,k,tmp,block.ctypes.data),skip,grouped,ranges)
+        else:
+            np.matmul(ax.zz,v.T,out=packed)
+            if potential(n,m,rank,size,0,n,index,weights,k,tmp,block.ctypes.data):
+                raise ValueError('Rust potential indices rejected')
+        return block
+
+    def collect(result):
+        if not density:
+            np.add(out,result,out=out)
+    # Keep the original first-use validation of each packed BLAS shape
+    # serial. Subsequently all shared inputs, including the plans, are read-only.
+    tiles = ax._tiles(ax.rows,native=True,align=density and plan is None)
+    # primitive_ranges writes the index list each time. Only the cutoff is shared.
+    def ranges_for_slot():
+        return None if ax.ranges is None else (ax.ranges[0],np.empty_like(ax.ranges[1]))
+    slots = [(*ax._scratch(m,skip),np.empty(count*ax.rows),ranges_for_slot())
+             for _ in range(workers)]
+    if plan is not None:
+        for _ in range(math.ceil(ax.raw.grid[1]/ax.rows)):
+            collect(tile(next(tiles),slots[0]))
+    if workers == 1:
+        for item in tiles:
+            collect(tile(item,slots[0]))
+    else:
+        pending = deque()
+        with ThreadPoolExecutor(workers) as pool:
+            for i,item in enumerate(tiles):
+                if len(pending) == workers:
+                    collect(pending.popleft().result())
+                pending.append(pool.submit(tile,item,slots[i%workers]))
+            for future in pending:
+                collect(future.result())
+    ax.rust_calls = getattr(ax,'rust_calls',0)+1
+    ax.rust_workers = workers
+    return True
+
+
 class Axial:
     """A(z,μ) = Z(z,a) L(a,μ) for each x,y. L has rank terms per AO.
 
@@ -901,13 +1001,14 @@ class Axial:
                     return np.empty((width*lanes,self.rows)),fn
         return np.empty((width,self.rows)),None
 
-    def _ranged(self, density, args, skip=0, grouped=None):
+    def _ranged(self, density, args, skip=0, grouped=None, ranges=None):
         fn = self.native.mapped if self.ranges is None else self.native.ranged
         if skip:
             fn = grouped if grouped is not None else self.native.sparse
         if density:
             fn = fn.density
-        extra = () if self.ranges is None else tuple(a.ctypes.data for a in self.ranges)
+        if ranges is None: ranges = self.ranges
+        extra = () if ranges is None else tuple(a.ctypes.data for a in ranges)
         if skip:
             extra += (skip,)
         fn(*args,self.panels.layout.ctypes.data,*extra)
@@ -923,6 +1024,8 @@ class Axial:
             raise ValueError('Expected a real Gamma coefficient matrix with one row per AO')
         ordered = np.asarray(c[self.order],dtype=np.float64)
         dm = np.ascontiguousarray(2*(ordered @ ordered.T))
+        if _rust_tiles(self,dm,out,density=True):
+            return out
         # Reuse the packed triangle, with a contiguous short view for
         # the last tile. It must start at zero for each adjoint sum.
         skip = self._empty_prefix() if plan is not None else 0
@@ -966,6 +1069,10 @@ class Axial:
         out = np.zeros((n,n))
         if self.native is not None:
             plan = self.panels if self.screen else None
+            if _rust_tiles(self,values,out,density=False):
+                lower = np.tril_indices(n,-1)
+                out[lower[::-1]] = out[lower]
+                return out[np.ix_(self.undo,self.undo)]
             skip = self._empty_prefix() if plan is not None else 0
             scratch,grouped = self._scratch(plan.m if plan is not None else m,skip)
             count = len(self.zz) if plan is None else plan.count-skip
