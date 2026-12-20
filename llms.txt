@@ -14,7 +14,7 @@ For matched calculations use methodComparison. Compare CASCI, VQE and SQD within
 
 [For AI · English reference and executable prompts](./for-ai.html) · [Complete text](./aether-ai.txt)
 
-Aether 0.5.1rc3 compares H/D isotope effects in solids with periodic nuclear–electronic orbital (NEO) calculations on workstation CPUs. The research tools keep a record of calculations, decisions, failures and numerical evidence.
+Aether 0.5.1rc3 is open-source computational chemistry software for spectroscopy, electronic structure, materials and quantum computing. Compare measurements with simulations, follow light-driven reactions or test isotope effects. Research tools record inputs, decisions, failures and numerical evidence.
 
 - Follow isotope substitutions from molecular NEO and proton transfer to periodic electronic structure. Restricted periodic NEO updates electronic and nuclear densities self-consistently. Test the specific approximations against the observable.
 - Compare electronic states, active spaces and independent reference data. Select expensive energy points by their impact on a target. Check withheld points before trusting a prediction.

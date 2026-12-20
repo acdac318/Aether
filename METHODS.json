@@ -11170,6 +11170,7 @@
     "mp2",
     "scs-mp2",
     "uhf",
+    "rohf",
     "lda",
     "custom"
   ],

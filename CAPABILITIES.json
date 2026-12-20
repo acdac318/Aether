@@ -1,6 +1,46 @@
 {
   "format": "aether.ai.capabilities.v1",
   "version": "0.5.1rc3",
+  "standalone": {
+    "file": "aether-core.cjs",
+    "backend": "native-js",
+    "operations": [
+      "doctor",
+      "self-test",
+      "benchmark",
+      "capabilities",
+      "calculate",
+      "validate",
+      "export",
+      "verify",
+      "reproduce"
+    ],
+    "methods": [
+      "rhf",
+      "mp2",
+      "scs-mp2",
+      "uhf",
+      "rohf",
+      "lda",
+      "custom"
+    ],
+    "comparison": {
+      "location": "VALIDATION.json",
+      "methods": [
+        "rhf",
+        "uhf",
+        "rohf",
+        "mp2"
+      ],
+      "kind": "independent fixed-geometry implementation check"
+    },
+    "externalJobs": false
+  },
+  "researchBackends": {
+    "native": "See standalone.methods for native molecular single points.",
+    "python": "See METHODS.json pyscfMethods and jobs for external dependencies and execution routes.",
+    "policy": "An available method has no validation claim unless a matching comparison is recorded."
+  },
   "scope": "Available interfaces in this source tree. Before running, inspect tools/list, installed versions, hardware, local policy and operator approval on the target host.",
   "standard": [
     {
@@ -2007,6 +2047,13 @@
                   "auto",
                   "off"
                 ]
+              },
+              "stateSearch": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "first"
+                ]
               }
             },
             "required": [],
@@ -2064,7 +2111,7 @@
     },
     {
       "name": "aether_calculate",
-      "description": "Supply exactly one of sample, xyz or atoms (Å). Compute RHF, UHF, MP2 or SCS-MP2 with STO-3G, 3-21G or 6-31G, H to Ar, up to 64 basis functions. Use lda for exchange-only LDA-X, limited to 24 basis functions. Use custom for a pair potential or RHF correction. Returns energies in Ha, RHF properties, and frontier gap in eV.",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Compute RHF, UHF, MP2 or SCS-MP2 with STO-3G, 3-21G or 6-31G, H to Ar. Run the CLI capabilities command for basis limits by method. Use lda for exchange-only LDA-X or custom for a pair potential or RHF correction. Returns energy in Ha and, for electronic calculations, properties and a frontier gap in eV when available.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2239,6 +2286,7 @@
               "mp2",
               "scs-mp2",
               "uhf",
+              "rohf",
               "lda",
               "custom"
             ]
@@ -2352,6 +2400,13 @@
                 "enum": [
                   "auto",
                   "off"
+                ]
+              },
+              "stateSearch": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "first"
                 ]
               }
             },
@@ -2555,6 +2610,7 @@
               "mp2",
               "scs-mp2",
               "uhf",
+              "rohf",
               "lda",
               "custom"
             ]
@@ -2868,6 +2924,7 @@
               "mp2",
               "scs-mp2",
               "uhf",
+              "rohf",
               "lda",
               "custom"
             ]
@@ -3387,6 +3444,7 @@
                     "mp2",
                     "scs-mp2",
                     "uhf",
+                    "rohf",
                     "lda",
                     "custom"
                   ]
@@ -3646,6 +3704,7 @@
               "mp2",
               "scs-mp2",
               "uhf",
+              "rohf",
               "lda",
               "custom"
             ]
@@ -3759,6 +3818,13 @@
                 "enum": [
                   "auto",
                   "off"
+                ]
+              },
+              "stateSearch": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "first"
                 ]
               }
             },

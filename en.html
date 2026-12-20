@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr" data-entry="en" translate="no"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>Aether · Open-source quantum chemistry software</title>
+<title>Aether</title>
 <link rel="canonical" href="https://acdac318.github.io/Aether/en.html">
 <link rel="alternate" hreflang="en" href="https://acdac318.github.io/Aether/en.html">
 <link rel="alternate" hreflang="ja" href="https://acdac318.github.io/Aether/ja.html">
@@ -17,12 +17,12 @@
 <link rel="alternate" hreflang="x-default" href="https://acdac318.github.io/Aether/">
 <link rel="manifest" href="./site.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./aether-180.png">
-<meta name="description" content="Aether is open-source quantum chemistry software for H/D isotope effects in solids. Run periodic nuclear–electronic orbital (NEO) calculations on a workstation CPU.">
+<meta name="description" content="Aether · Open-source quantum chemistry software">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://acdac318.github.io/Aether/en.html">
 <meta property="og:site_name" content="Aether">
 <meta property="og:title" content="Aether · Open-source quantum chemistry software">
-<meta property="og:description" content="Aether is open-source quantum chemistry software for H/D isotope effects in solids. Run periodic nuclear–electronic orbital (NEO) calculations on a workstation CPU.">
+<meta property="og:description" content="Aether · Open-source quantum chemistry software">
 <meta property="og:image" content="https://acdac318.github.io/Aether/aether-share.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -30,10 +30,10 @@
 <meta property="og:image:alt" content="Aether">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Aether · Open-source quantum chemistry software">
-<meta name="twitter:description" content="Aether is open-source quantum chemistry software for H/D isotope effects in solids. Run periodic nuclear–electronic orbital (NEO) calculations on a workstation CPU.">
+<meta name="twitter:description" content="Aether · Open-source quantum chemistry software">
 <meta name="twitter:image" content="https://acdac318.github.io/Aether/aether-share.png">
 <meta name="twitter:image:alt" content="Aether">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://acdac318.github.io/Aether/#software","name":"Aether","url":"https://acdac318.github.io/Aether/en.html","description":"Aether is open-source quantum chemistry software for H/D isotope effects in solids. Run periodic nuclear–electronic orbital (NEO) calculations on a workstation CPU.","softwareVersion":"0.5.1rc3","applicationCategory":"ScienceApplication","applicationSubCategory":"Computational chemistry","operatingSystem":"Windows, macOS, Linux, Web","inLanguage":"en","license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"sameAs":"https://github.com/acdac318/Aether","image":"https://acdac318.github.io/Aether/aether-share.png","softwareHelp":"https://acdac318.github.io/Aether/for-ai.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","@id":"https://acdac318.github.io/Aether/#software","name":"Aether","url":"https://acdac318.github.io/Aether/en.html","description":"Aether · Open-source quantum chemistry software","softwareVersion":"0.5.1rc3","applicationCategory":"ScienceApplication","applicationSubCategory":"Computational chemistry","operatingSystem":"Windows, macOS, Linux, Web","inLanguage":"en","license":"https://www.apache.org/licenses/LICENSE-2.0","isAccessibleForFree":true,"sameAs":"https://github.com/acdac318/Aether","image":"https://acdac318.github.io/Aether/aether-share.png","softwareHelp":"https://acdac318.github.io/Aether/for-ai.html"}</script>
 <script>// Shared by the website, package guide and workspace. Run in <head> before paint.
 (()=>{
   const key='aether.appearance',system=matchMedia('(prefers-color-scheme: dark)');
@@ -112,6 +112,7 @@
 })();
 </script>
 
+<meta name="aether-version" content="0.5.1rc3">
 <link rel="help" type="text/html" href="./for-ai.html" title="Aether agent documentation">
 <link rel="alternate" type="text/plain" href="./llms.txt" title="Aether AI index">
 <link rel="alternate" type="text/plain" href="./aether-ai.txt" title="Aether AI manual">
@@ -131,8 +132,8 @@ button,select,input,.btn{display:inline-flex;align-items:center;justify-content:
 select{font-size:15px;padding:9px 11px}
 .btn.primary{background:var(--ink);color:var(--bg);transition:transform .2s,opacity .2s}
 .btn.primary:hover{background:var(--ink);opacity:.86;transform:translateY(-2px)}
-.topbar,.logo,.topbar nav,.siteFooter,.links,.aiActions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.topbar,.siteFooter{justify-content:space-between}
+.topbar,.logo,.topbar nav,.links,.aiActions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.topbar{justify-content:space-between}
 .topbar{min-height:82px;gap:12px}
 .logo{font-weight:660;font-size:25px;letter-spacing:-.8px;gap:7px}
 .logo svg{width:33px}
@@ -140,9 +141,11 @@ select{font-size:15px;padding:9px 11px}
 .githubLink{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin-inline-end:8px;white-space:nowrap}
 @media(max-width:480px){.githubLink{margin-inline-end:0}.githubLink svg{display:none}}
 @media(max-width:340px){header.topbar{margin-inline:-5px}header.topbar nav{gap:5px}}
-.topbar nav,.siteFooter,.back{font-size:15px}
-.siteFooter{padding:36px 0;color:var(--sub)}
+.topbar nav,.back{font-size:15px}
 .front{width:min(100%,1040px);margin:auto}
+.siteFooter,.siteFooter nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px}
+.siteFooter{border-top:1px solid var(--muted);padding:20px 0 36px;margin-top:42px;font-size:15px;justify-content:space-between;color:var(--sub)}
+.siteFooter a{color:var(--ink)}
 .intro{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);gap:4%;align-items:center;padding:clamp(18px,3vw,42px) 0 clamp(28px,4vw,56px)}
 .intro h1{font-size:clamp(76px,9vw,124px);line-height:1.05;letter-spacing:-.065em;margin-inline-start:-.043em;font-weight:590}
 .intro p{font-size:clamp(19px,1.56vw,23px);color:var(--sub);line-height:1.52;max-width:22em;margin:18px 0 28px}
@@ -237,7 +240,6 @@ html[data-theme=dark]{--bg:#141516;--ink:#f4f4f6;--sub:#b7bbc4;--surface:#212328
  .intro p{margin:14px auto 21px}
  #openWeb{width:min(100%,390px);min-height:68px}
  .intro figure{max-width:360px;justify-self:center}
- .siteFooter{gap:14px;font-size:14px}
  .topbar{min-height:68px;padding:10px 0}
  .logo{font-size:22px}.logo svg{width:27px}
  .topbar nav{gap:12px;font-size:14px}
@@ -302,19 +304,6 @@ html[data-theme=dark]{--bg:#141516;--ink:#f4f4f6;--sub:#b7bbc4;--surface:#212328
  .dataRow strong{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-#database .dbFolders{display:flex;gap:10px;overflow:auto;padding:5px 1px 14px;margin:12px auto 0}
-#database .dbFolders button{flex:1 0 145px;background:#f1f3f6;color:#111;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:start;padding:16px;border:0;border-radius:12px;gap:3px}
-#database .dbFolders button[aria-pressed=true]{color:white;background:#202632}
-#database .dbFolders strong{font-size:21px}
-#database .dbFolders span{grid-row:2;grid-column:1/3;font-size:14px;opacity:.8}
-#database .dbFolders small{color:inherit;opacity:.86;font-size:13px}
-#database .dbFacets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-#database .dbFacets>*{border:0;background:#f0f3f6;color:#181d25;min-width:0;max-width:100%;flex:1 1 105px;font:inherit;font-size:14px;padding:12px;border-radius:8px}
-#database .dbFacets button{background:transparent;color:#7430a6;cursor:pointer}
-[data-theme=dark] #database .dbFolders button:not([aria-pressed=true]),[data-theme=dark] #database .dbFacets :is(input,select){background:var(--surface);color:var(--ink)}
-[data-theme=dark] #database .dbFolders button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-[data-theme=dark] #database .dbFacets button{color:var(--accent)}
-#database .dbFacets select{cursor:pointer;flex-basis:120px}
 #database [hidden]{display:none}
 
 html[data-theme=light]{color-scheme:light}
@@ -334,9 +323,6 @@ button#themeToggle.aetherTheme:active{transform:scale(.86)}
 [data-theme=dark] #themeToggle .aeRays{transform:rotate(90deg) scale(.15);opacity:0}
 [data-theme=dark] #themeToggle .aeStar{transform:scale(1);opacity:1;transition-delay:.12s}
 @media(prefers-reduced-motion:reduce){#themeToggle.aetherTheme,#themeToggle svg *{transition:none!important}}
-
-.siteSummary{max-width:1040px;margin:24px auto 0;font-size:15px;line-height:1.55}.siteSummary summary{margin-top:10px;width:fit-content;cursor:pointer;font-weight:550}
-.siteSummary p,.siteSummary nav,.siteSummary .links{margin-top:12px}.siteSummary .links{gap:8px 18px}.siteSummary a{text-decoration:underline;text-underline-offset:3px}
 </style></head><body id="home">
 <header class="topbar"><a class="logo" href="#home" dir="ltr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44" fill="none"><defs><linearGradient id="logoA" x1="7" y1="10" x2="40" y2="35" gradientUnits="userSpaceOnUse"><stop stop-color="#ff108d"/><stop offset=".25" stop-color="#fa26ad"/><stop offset=".56" stop-color="#9669ee"/><stop offset=".78" stop-color="#38bad0"/><stop offset="1" stop-color="#00d6ae"/></linearGradient></defs><path fill="url(#logoA)" d="M2.3 32.4 17.1 6.8c3-5.2 10.4-5.2 13.5 0l15.2 26.5c2.7 4.6-.2 8-4.9 7.7L26 40.1c-5.5-.4-6.5-7.8-1-9.4l6.4-1.8-7.6-13.6L12.2 37c-3.7 7-14 2.7-9.9-4.6Z"/></svg>
 Aether</a><nav>
@@ -346,7 +332,7 @@ Aether</a><nav>
 </nav></header>
 <main><div class="front">
 <section class="intro"><div><h1 dir="ltr">Aether</h1>
-<p><span data-i="headline">Build molecules, run calculations and explore spectra in one workspace.</span></p>
+<p><span data-i="headline">Open-source quantum chemistry software</span></p>
 <a class="btn primary" id="openWeb" data-app href="./Aether.html?lang=en"><span data-i="workspace">Go to workspace</span></a></div>
 <figure><canvas id="orbital" width="800" height="584" role="img" aria-label="Ethylene π orbital as the carbon–carbon bond stretches and contracts"></canvas></figure>
 </section>
@@ -377,39 +363,24 @@ Aether</a><nav>
 </nav>
 <nav id="how" class="researchLinks"><a id="navStart" href="#start">Get started</a><a id="manualTitle" href="#for-human"><span data-i="manual">How to use Aether</span><span aria-hidden="true">→</span></a></nav>
 <nav class="researchLinks"><a href="#problems"><span data-i="problems">Open Problems</span></a><a href="#database"><span data-i="database">Calculation database</span></a><a data-guide id="guide" href="./how-to-make-aether-package.html"><span data-i="extensions">Extensions</span></a></nav>
-<noscript><style>.intro figure,#download-app,#pending,#themeToggle,#lang,#copyCitation,.researchLinks{display:none}.intro{grid-template-columns:1fr}</style>
-<nav class="links"><a href="./Aether.html#tutorial=water&amp;lang=en">How to use Aether</a><a href="./how-to-make-aether-package.html?lang=en">Extensions</a></nav></noscript><section class="siteSummary"><p data-i="overviewLead">Aether is open-source quantum chemistry software for H/D isotope effects in solids. Run periodic nuclear–electronic orbital (NEO) calculations on a workstation CPU.</p><details><summary data-i="overviewTitle">Aether · Open-source quantum chemistry software</summary><p data-i="overviewBody">Use Python or Research Desktop to compare LiH and LiD under matched conditions. Check whether the isotope shift changes as the calculation is refined. Explore molecular orbitals, spectra and photochemistry in the browser.</p>
-<div class="links" lang="en" dir="ltr"><a href="./for-ai.html">For AI</a><a href="./llms.txt">llms.txt</a><a href="./AI_QUICKSTART.md">Python &amp; MCP</a></div>
-<nav class="links" dir="ltr"><a dir="auto" lang="en" hreflang="en" href="./en.html">English</a> <a dir="auto" lang="ja" hreflang="ja" href="./ja.html">日本語</a> <a dir="auto" lang="ko" hreflang="ko" href="./ko.html">한국어</a> <a dir="auto" lang="zh-Hans" hreflang="zh-Hans" href="./zh.html">简体中文</a> <a dir="auto" lang="zh-Hant" hreflang="zh-Hant" href="./zh-TW.html">繁體中文</a> <a dir="auto" lang="ar" hreflang="ar" href="./ar.html">العربية</a> <a dir="auto" lang="hi" hreflang="hi" href="./hi.html">हिन्दी</a> <a dir="auto" lang="de" hreflang="de" href="./de.html">Deutsch</a> <a dir="auto" lang="fr" hreflang="fr" href="./fr.html">Français</a> <a dir="auto" lang="es" hreflang="es" href="./es.html">Español</a></nav></details></section></div></main>
-<footer class="siteFooter"><span dir="ltr">Aether 0.5.1rc3</span><div class="links">
-<a id="agentDocs" href="./for-ai.html" lang="en">API</a><a href="#license"><span data-i="license">License</span></a><a href="#paper"><span data-i="paper">Paper &amp; citation</span></a><a data-guide id="footerGuide" href="./how-to-make-aether-package.html"><span data-i="guideTitle">How to make Aether Package</span></a><a id="privacyLink" href="https://github.com/acdac318/Aether/blob/main/docs/privacy.md" target="_blank" rel="noopener noreferrer"><span data-i="gaPrivacy">Privacy &amp; cookies</span></a>
-<button id="shareOpen" hidden type="button" aria-haspopup="dialog" aria-controls="sharePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></svg><span id="shareLabel">Share</span></button></div></footer>
-<dialog id="sharePanel" aria-labelledby="shareTitle">
-  <header><h2 id="shareTitle" dir="auto">Share Aether</h2><button id="shareClose" type="button" aria-label="Close">×</button></header>
-  <div class="shareBody">
-    <div class="shareMedia" id="shareMedia" hidden>
-      <video id="shareVideo" muted loop playsinline controls preload="auto" aria-label="Aether"></video>
-      <a class="btn" id="shareSave" download>MP4</a>
-    </div>
-    <div class="shareMethods">
-      <p dir="auto" id="shareCaption"></p>
-      <div class="shareDestinations" dir="ltr">
-        <a class="btn" id="shareX" target="_blank" rel="noopener noreferrer">X</a>
-        <a class="btn" id="shareReddit" target="_blank" rel="noopener noreferrer">Reddit</a>
-        <a class="btn" id="shareGmail" target="_blank" rel="noopener noreferrer">Gmail</a>
-      </div>
-      <div class="sharePair">
-        <button id="sharePost"></button><button id="shareURL"></button>
-      </div>
-      <div class="sharePair" dir="ltr">
-        <a class="btn" id="shareGPT" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
-        <a class="btn" id="shareGemini" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
-      </div>
-      <p class="shareHint" id="shareGuide"></p>
-      <button id="shareNative" hidden></button>
-      <output role="status" id="shareMessage"></output>
-      <textarea id="shareManual" readonly hidden dir="auto"></textarea>
-    </div>
+
+<section id="publicVisitors" hidden aria-labelledby="pvHeading">
+  <header class="pvHeading">
+    <h2 id="pvHeading"></h2>
+    <p><span class="pvSince"></span><time dir="ltr" datetime="2026-12-20">2026/12/20</time></p>
+  </header>
+  <figure class="pvMap">
+    <div class="pvScale" aria-hidden="true" hidden><span>1</span><i></i><span></span></div>
+    <div class="pvTip" hidden></div>
+  </figure>
+  <div class="pvSummary">
+    <div class="pvDonut"><div class="pvCenter"><span></span><strong dir="ltr"></strong></div></div>
+    <ol class="pvList"></ol>
   </div>
-</dialog>
-<script src="./aether-site.js?v=370bd873f5c2"></script></body></html>
+</section>
+<footer class="siteFooter"><bdi>Aether 0.5.1rc3</bdi><nav>
+<a href="./for-ai.html">API</a><a href="#license"><span data-i="license">License</span></a><a href="#paper"><span data-i="paper">Paper &amp; citation</span></a><a href="https://github.com/acdac318/Aether/blob/main/docs/privacy.md"><span data-i="gaPrivacy">Privacy &amp; cookies</span></a>
+</nav></footer>
+<noscript><style>.intro figure,#download-app,#pending,#themeToggle,#lang,#copyCitation,.researchLinks{display:none}.intro{grid-template-columns:1fr}</style>
+<nav class="links"><a href="./Aether.html#tutorial=water&amp;lang=en">How to use Aether</a><a href="./how-to-make-aether-package.html?lang=en">Extensions</a></nav></noscript></div></main>
+<script src="./aether-site.js?v=8950927d53d1"></script></body></html>
