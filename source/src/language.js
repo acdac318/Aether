@@ -80,7 +80,7 @@
     local={...translations.other[base()],...translations.other[lang],...extra[lang]};
     document.documentElement.lang=lang;
     document.documentElement.dir=/^(ar|he|fa|ur|ps|sd|ug|yi|dv|ku|ks)(-|$)/.test(lang)?'rtl':'ltr';
-    document.title='Aether — '+translate('量子化学ワークスペース');
+    document.title='Aether';
     $('#langShortcut').textContent=lang.toUpperCase();
     AetherTheme.bind($('#themeToggle'),lang,chooseAppearance);
     if(store.title==='マイプロジェクト')$('#projectName').textContent=translate('マイプロジェクト');

@@ -1,0 +1,48 @@
+#database .dbTools{display:flex;align-items:stretch;gap:.5rem;flex-wrap:wrap}
+#database .dbTools input{flex:1 1 280px;min-width:0;cursor:text;font-weight:400}
+#database :is(input,button){font-size:15px}
+#database #dbShare{margin:14px 0 20px}
+#dbShare summary{font-size:16px;font-weight:550;cursor:pointer;padding:6px 0}
+#dbShare p,#dbStatus,#dbAbout{font-size:15px;color:var(--sub)}
+#dbShare p{margin:.6em 0}
+#database #dbPrompt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border-radius:12px;margin:12px 0;padding:16px;max-height:300px;font:inherit;font-size:15px}
+#dbIndex button,#restoreRows{margin:6px 5px;padding:6px 12px}
+#dbSubmit,#dbAbout a{display:inline-block;margin-inline-end:1rem;font-size:14px;color:var(--accent)}
+#dbSubmit{margin-inline-start:1rem}
+#dbStatus{margin-block-end:10px}
+#database .entries{gap:12px;margin-block-end:16px}
+#database .dbGroup{padding:0;background:var(--surface);border-radius:18px}
+#database .dbGroup summary{display:grid;grid-template-columns:minmax(94px,25%) 1fr 20px;gap:5%;align-items:center;list-style:none;padding:12px clamp(12px,4vw,36px);min-height:100px}
+.dbGroup summary::-webkit-details-marker{display:none}
+.dbGroup canvas{display:block;width:100%;max-width:178px;height:auto;justify-self:center;transition:transform .25s ease-out}
+.dbGroup summary:hover canvas{transform:translateY(-3px)}
+#database .dbName{display:flex;align-items:center;gap:clamp(.5rem,3vw,2.5rem);color:var(--sub);font-size:clamp(15px,2vw,19px)}
+#database .dbName strong{font-size:clamp(23px,3vw,34px);color:var(--ink);margin:0;font-weight:560;min-width:3em}
+.dbArrow{width:11px;height:11px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.dbGroup[open] .dbArrow{transform:rotate(225deg)}
+#database .dbBody{padding:0 clamp(10px,2vw,24px) 22px}
+.dbScroll{overflow:auto;border-radius:12px;background:var(--bg);overscroll-behavior-inline:contain}
+#database table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
+#database :is(th,td){padding:9px 12px;border-bottom:1px solid var(--muted);text-align:start;max-width:24em;white-space:normal;overflow-wrap:anywhere}
+#database td{white-space:nowrap;max-width:none}
+#database td:first-child,#database td:nth-child(2){white-space:normal;min-width:7em;max-width:16em}
+#database th{color:var(--sub);font-weight:500}
+#database td small{display:block}
+#database tr:has(button[aria-pressed=true]){background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+#database td button{padding:6px 10px;font:600 13px monospace}
+#database td button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+#database .dbBody .pager button,#database .dbBody>button{background:var(--bg)}
+#database .dbSource{margin:18px 0 8px;font-size:14px}
+#database .dbSource a{display:inline}
+#database .dbBody pre{white-space:pre;overflow:auto;max-height:300px;margin:8px 0;padding:12px;background:var(--bg);color:var(--ink);border-radius:10px;font-size:13px}
+#dbAbout{margin:26px 0 40px}
+#dbAbout p{margin-bottom:6px}
+@media(max-width:620px){
+ #database .dbName{display:block}
+ #database .dbGroup summary{gap:4%}
+ #database .dbTools input{flex-basis:160px}
+ #database #dbShare input{flex-basis:100%}
+ #dbSubmit{margin-inline-start:0;padding:10px}
+ #database :is(th,td){padding:6px 9px}
+ #database .dbScroll{border-inline-end:1px solid var(--muted)}
+}

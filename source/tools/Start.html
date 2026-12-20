@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aether</title>
+<style>/* GOOGLE_SANS */
+*{box-sizing:border-box}body{margin:auto;max-width:1040px;padding:0 6vw 42px;font:16px/1.6 "Google Sans","Segoe UI",Arial,sans-serif;color:#17191c;background:#fff}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}header{padding:42px 0 30px}b{font-size:26px;letter-spacing:-.7px;display:flex;gap:10px;align-items:center}svg{width:36px}h1{font-size:clamp(28px,4.2vw,46px);letter-spacing:-.035em;line-height:1.24;margin:25px 0 32px}h2{font-size:24px;margin:0;font-weight:600}p{margin:11px 0 23px;color:#4b5260}a{color:#144fd4;text-decoration:none}a:hover{text-decoration:underline}button,select,.launch{font:inherit;padding:11px 15px;line-height:1.5;border:0;border-radius:6px;background:#fff;color:inherit}button,select{cursor:pointer}button{background:#eff1f5;font-size:14px}select{width:100%}.launch{display:block;font-weight:600;text-align:center;background:#1557e7;color:#fff;margin-top:15px}main{display:grid;grid-template-columns:1fr 1fr;gap:18px}section{display:flex;flex-direction:column;padding:29px 27px;background:#f3f5f8;border-radius:14px}section+section{background:#eaf2ff}.controls{margin-top:auto}small{display:block;font-size:14px;line-height:1.6;margin-top:20px;color:#4b5260}nav{justify-content:flex-start;margin:30px 0;font-size:15px}footer{font-size:13px;color:#59616d}html[lang=en] .ja,html[lang=ja] .en{display:none}@media(max-width:710px){main{grid-template-columns:1fr}header{padding-top:22px}section{padding:23px}}
+</style>
+<header><b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44" fill="none"><defs><linearGradient id="logoA" x1="7" y1="10" x2="40" y2="35" gradientUnits="userSpaceOnUse"><stop stop-color="#ff108d"/><stop offset=".25" stop-color="#fa26ad"/><stop offset=".56" stop-color="#9669ee"/><stop offset=".78" stop-color="#38bad0"/><stop offset="1" stop-color="#00d6ae"/></linearGradient></defs><path fill="url(#logoA)" d="M2.3 32.4 17.1 6.8c3-5.2 10.4-5.2 13.5 0l15.2 26.5c2.7 4.6-.2 8-4.9 7.7L26 40.1c-5.5-.4-6.5-7.8-1-9.4l6.4-1.8-7.6-13.6L12.2 37c-3.7 7-14 2.7-9.9-4.6Z"/></svg> Aether</b><button type="button"><span class="en">日本語</span><span class="ja">English</span></button></header>
+<h1 class="en">Where will you work?</h1><h1 class="ja">どこで計算しますか？</h1>
+<main><section><h2>Aether Desktop</h2>
+<p class="en">Use your computer’s CPU, local job queue and project history. Windows and Mac include PySCF. Windows also includes Psi4.</p>
+<p class="ja">PCのCPUで計算し、ジョブと研究履歴を管理します。WindowsとMacはPySCF、WindowsはPsi4も同梱しています。</p>
+<div class="controls"><select id="os" aria-label="Desktop OS" onchange="refresh()"><option value="Windows-Complete-x64">Windows · x64</option><option value="Mac-Apple-Silicon">Mac · Apple silicon</option><option value="Mac-Intel">Mac · Intel</option><option value="Desktop-Linux">Linux</option></select>
+<a class="launch" id="file" download href="Aether-Windows-Complete-x64.zip"><span class="en">Download Desktop</span><span class="ja">Desktop をダウンロード</span></a><small id="tip"></small></div></section>
+<section><h2>Aether Web</h2><p class="en">Build a molecule, run small calculations and prepare input files in your browser. Open an existing .aether file to resume.</p><p class="ja">ブラウザーで分子を描き、小規模計算や入力ファイルの作成ができます。保存済みの .aether を開くと作業を再開できます。</p>
+<div class="controls"><a class="launch" href="Aether.html"><span class="en">Open Web</span><span class="ja">Web を開く</span></a><small class="en">Try Water in the molecule menu. Open Calculation and enter RHF STO-3G SP.</small><small class="ja">分子メニューから水を選び、計算条件に RHF STO-3G SP と入力して始められます。</small></div></section></main>
+<nav><a href="examples/validation.html"><span class="en">Benchmark results</span><span class="ja">計算精度と速度の検証</span></a><a href="how-to-make-aether-package.html">How to make Aether Package</a><a href="Aether_Research.ipynb" download>Colab</a><a href="Aether-Kit.zip" download><span class="en">Source kit</span><span class="ja">ソース一式</span></a><a href="SHA256SUMS.txt">SHA-256</a></nav>
+<footer><span>Aether %%AETHER_VERSION%%</span><span class="en">Unsigned development build · Mac and Linux desktop startup unverified on hardware</span><span class="ja">開発版・未署名　MacとLinuxの実機起動は未検証</span></footer>
+<script>
+/* BROWSER_LOCALE */
+if(typeof AetherLocale!=='undefined')document.documentElement.lang=AetherLocale.select(['en','ja']);
+const os=document.getElementById('os');
+document.querySelector('header button').onclick=()=>{
+ document.documentElement.lang=document.documentElement.lang==='en'?'ja':'en';
+ if(typeof AetherLocale!=='undefined')AetherLocale.choose(document.documentElement.lang);
+ refresh();
+};
+function refresh(){
+ const help=[['Extract the whole ZIP to a short, writable path. Double-click Aether.exe inside.','ZIP全体を短いパスに展開し、中の Aether.exe をダブルクリックします。'],['macOS 14 or later. Extract the ZIP and open Aether Desktop.app.','macOS 14以降。展開後に Aether Desktop.app を開きます。'],['Set up Node.js and Python with PySCF first. See docs/linux.md in the archive.','Node.js と PySCF 導入済みの Python が必要です。初回手順は ZIP 内の docs/linux.md にあります。']];
+ document.getElementById('tip').textContent=help[[0,1,1,2][os.selectedIndex]][Number(document.documentElement.lang==='ja')];
+ document.getElementById('file').href='Aether-'+os.value+'.zip';
+}
+if(/Mac/.test(navigator.platform))os.selectedIndex=1;
+if(/Linux/.test(navigator.platform))os.selectedIndex=3;
+refresh();
+</script></html>

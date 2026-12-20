@@ -104,7 +104,7 @@ export function artifacts(c=citation){
     // The source edition ships an offline Home snapshot. Preserve the versions
     // of its immutable downloads, embedded wheels and historic study records.
     const home=readFileSync(resolve(root,'docs/home.html'),'utf8');
-    const old=home.match(/class="siteFooter"><span dir="ltr">Aether ([\d.rc]+)<\/span>/)?.[1];
+    const old=home.match(/name="aether-version" content="([\d.rc]+)"/)?.[1]??home.match(/class="siteFooter"><span dir="ltr">Aether ([\d.rc]+)<\/span>/)?.[1];
     if(!old)throw Error('Missing Home version in the source snapshot');
     files['docs/home.html']=home.replaceAll(old,(value,index)=>
       /(?:releases\/download\/v|aether_research-|includes Aether Research )$/.test(home.slice(index-40,index)) ? value : c.version);

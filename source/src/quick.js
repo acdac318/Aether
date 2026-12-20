@@ -29,7 +29,7 @@
     const steps=[];
     for(const word of parts){
       const [key,...a]=word.toLowerCase().split(':');
-      if(['rhf','mp2','scs-mp2','uhf','lda'].includes(key)){
+      if(['rhf','mp2','scs-mp2','uhf','rohf','lda'].includes(key)){
         check(a.length<=1,'Use method or method:basis.');
         steps.push({task:'sp',method:key,...(a.length?{basisSet:a[0]}:{})});
       }else if(key==='scan'){
@@ -61,7 +61,7 @@
     'Answer my next calculation request with ONE Markdown link [Run in Aether]('+url+'#run=H2/curve). Replace H2/curve with the appropriate path below. No code, JSON, extra text or invented numbers. For unsupported requests explain what is missing instead.',
     'Use molecule/step/step with no spaces. Examples: H2/curve (22-point RHF curve + RHF, MP2, ideal and finite-shot VQE, SQD); H2O/optfreq/mp2; CH2O/photo; H2/scan:1:2:0.5:1.5:11; H2/vqe:4096/sqd:4096; C2H6O~1/rhf; H2O/md.',
     'Samples: '+Object.keys(samples).join(', ')+'. Other supported condensed formulas yield approximate geometry. Choose an explicit isomer when ambiguous, e.g. C2H6O~0 ethanol, C2H6O~1 dimethyl ether. No user coordinates or external jobs.',
-    'Steps: rhf, uhf, mp2, scs-mp2, lda, rhf:3-21g, mp2:6-31g, opt, freq, optfreq, photo, md, bomd, sqd, vqe (H2 only), scan:i:j:start:end:points (1-based atoms, Å). Use small molecules. Only geometry optimizations change later coordinates.',
+    'Steps: rhf, uhf, rohf, mp2, scs-mp2, lda, rhf:3-21g, mp2:6-31g, opt, freq, optfreq, photo, md, bomd, sqd, vqe (H2 only), scan:i:j:start:end:points (1-based atoms, Å). Use small molecules. Only geometry optimizations change later coordinates.',
     'For materials use bulk/CsPbI3, slab/SrTiO3, interface/SrTiO3/LaAlO3 or similar supported presets for geometric modeling. Protein structure example: protein/demo. Do not promise electronic energies for those.',
     'My request: '
   ].join('\n');

@@ -11,7 +11,7 @@ const state={m:null,method:'rhf',result:null,busy:false,measure:false,job:null,g
 const scene=Renderer.create($('#scene'),$('#axes'),(...a)=>onPick(...a),z=>{$('#percent').textContent=z+'%';cameraSync()});
 const view=scene.state;
 const workerURL=URL.createObjectURL(new Blob([$('#compute').textContent],{type:'text/javascript'}));
-const methodNames={rhf:'Hartree–Fock (RHF)',mp2:'Møller–Plesset (MP2)',lda:'DFT · LDA-X（交換のみ・24 基底まで）',uhf:'非制限 Hartree–Fock (UHF)','scs-mp2':'SCS-MP2'};
+const methodNames={rhf:'Hartree–Fock (RHF)',mp2:'Møller–Plesset (MP2)',lda:'DFT · LDA-X（交換のみ・24 基底まで）',uhf:'非制限 Hartree–Fock (UHF)',rohf:'ROHF','scs-mp2':'SCS-MP2'};
 const custom=()=>store.methods.find(m=>m.id===state.method);
 const level=()=>custom()?.name||((state.method==='lda'?'LDA-X':state.method.toUpperCase())+' / '+(state.m.basisSet||'sto-3g').toUpperCase()+(state.m.frozenCore&&state.method.endsWith('mp2')?' · FC':''));
 const opt=(id,label)=>`<option value="${esc(id)}">${esc(label)}</option>`;
@@ -207,6 +207,16 @@ function chart(es){
     ${ticks.map(i=>`<text x="${x(i)}" y="107" text-anchor="middle" fill="#7383a0">${i+2}</text>`).join('')}</svg></div>`;
 }
 function metric(title,value,unit=''){return `<div class="metric">${title}<b>${value}<span class="metricUnit">${unit}</span></b></div>`}
+function orbitalStatus(s,energy){
+  const ja=globalThis.interfaceLanguage==='ja';
+  const msg={no_negative_mode_found:ja?'負の曲率なし':'No negative mode found',near_zero:ja?'縮退の可能性':'Near-zero mode',unstable:ja?'不安定な解':'Unstable',inconclusive:ja?'判定保留':'Inconclusive',no_rotations:ja?'回転自由度なし':'No orbital rotations'};
+  return (ja?'実軌道の安定性':'Real orbital stability')+' · '+(msg[s.status]||'—')+(s.accepted?' · ΔE '+num(s.first.energy-energy,6)+' Ha '+(ja?'低下':'lower'):'');
+}
+function spinCheck(ro){
+  const ja=globalThis.interfaceLanguage==='ja';
+  return '<div class="resultNote">'+(ja?'UHF にスピン汚染あり。比較用の ROHF':'Spin contamination in UHF. Separate ROHF reference')+'</div>'+
+    (ro.converged?metric('ROHF',num(ro.energy,9),'Ha')+metric('ROHF ⟨S²⟩',num(ro.spinSquared,5))+(ro.stateSearch?'<div class="resultNote">'+esc(orbitalStatus(ro.stateSearch,ro.energy))+'</div>':''):'<div class="resultNote">'+(ja?'ROHF 未収束':'ROHF did not converge')+'</div>');
+}
 function results(){
   const box=$('#results'),r=state.result;
   let content=`<div class="sectionTitle">${ico('ChartNoAxesCombined')}<h2>計算結果</h2><div class="spacer"></div>${r?`<span class="badge">${ico('CircleCheck')} ${r.energies.length?'収束':'完了'}</span>`:''}</div>`;
@@ -221,9 +231,11 @@ function results(){
     (r.format==='aether.external.v1'?chart(r.energies).replaceAll('SCF','計算'):chart(r.energies))+
     (r.correlationEnergy!=null?metric('MP2 相関エネルギー',num(r.correlationEnergy),'Ha'):'')+
     (r.correction!=null&&r.energies.length?metric('独自補正',num(r.correction),'Ha'):'')+
-    (gap!=null?metric('HOMO–LUMO ギャップ',num(gap,3),'eV'):'')+
+    (gap!=null&&state.method!=='rohf'?metric('HOMO–LUMO ギャップ',num(gap,3),'eV'):'')+
     (r.dipoleDebye!=null?metric('双極子モーメント',num(r.dipoleDebye,3),'D'):'')+
     (r.nAlpha!==r.nBeta&&r.spinSquared!=null?metric('スピン ⟨S²⟩',num(r.spinSquared,5)):'')+
+    (r.stateSearch?'<div class="resultNote">'+esc(orbitalStatus(r.stateSearch,r.energy))+'</div>':'')+
+    (r.spinPureReference?spinCheck(r.spinPureReference):'')+
     (r.functional==='LDA_X'?metric('LDA 交換エネルギー',num(r.exchangeEnergy),'Ha')+'<p class="resultNote">交換のみの閉殻 DFT 計算です。相関汎関数は含みません。</p>':'')+
     (r.reused?'<div class="resultNote">'+BrowserReuse.label()+'</div>':'')+
     (r.reuse?.hit?'<div class="resultNote">'+(globalThis.interfaceLanguage==='ja'?'再利用':'Reused')+' · '+esc(r.reuse.source)+' · '+esc(r.reuse.digest.slice(0,12))+'</div>':'')+
@@ -342,7 +354,7 @@ $('#method').onchange=e=>{
   state.method=e.target.value;invalidate();
 };
 $('#basis').onchange=e=>{state.m.basisSet=e.target.value;invalidate()};
-$('#multi').onchange=e=>{const v=e.target.valueAsNumber;state.m.multiplicity=Number.isInteger(v)&&v>0&&v<=64?v:1;if(state.m.multiplicity>1&&!custom())state.method='uhf';invalidate()};
+$('#multi').onchange=e=>{const v=e.target.valueAsNumber;state.m.multiplicity=Number.isInteger(v)&&v>0&&v<=64?v:1;if(state.m.multiplicity>1&&!custom()&&state.method!=='rohf')state.method='uhf';invalidate()};
 $('#frozen').onchange=e=>{state.m.frozenCore=e.target.value==='freeze';invalidate()};
 document.addEventListener('keydown',e=>{
   if(inspector.open&&e.key==='Escape')return;

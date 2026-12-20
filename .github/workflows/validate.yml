@@ -33,6 +33,11 @@ jobs:
         run: python -I -B source/paper/verify.py
       - name: Build the workspace from source
         run: node source/build.mjs
+      - name: Check CLI, replay the molecular comparisons and verify README inputs
+        run: |
+          node --test source/tests/open-shell-state.test.cjs source/tests/version.test.cjs source/tests/validation.test.cjs source/tests/validation-report.test.cjs
+          node source/bridge/aether.cjs self-test
+          node source/bridge/aether.cjs calculate < source/examples/water-rhf.json
       - name: Validate browser NEO and H/D results against reference data
         run: |
           node --test source/tests/browser-neo.test.cjs

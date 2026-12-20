@@ -24,7 +24,7 @@
   const cleanTitleOf=m=>({rhf:'RHF',uhf:'UHF',mp2:'MP2','scs-mp2':'SCS-MP2',...Calculation.methods()})[m]||m;
   function hints(key){
     const v=[];
-    if(['rhf','uhf','lda','mp2','scs-mp2'].includes(key))v.push('Aether');
+    if(['rhf','uhf','rohf','lda','mp2','scs-mp2'].includes(key))v.push('Aether');
     if(Object.hasOwn(PySCFOptions.methods,key))v.push('PySCF');
     if(Object.hasOwn(OrcaLab.choices.method,key))v.push('ORCA');
     if(['rhf','b3lyp','pbe0','dlpno-ccsd','dlpno-ccsd(t)','dlpno-ccsd(t0)'].includes(key))v.push('Psi4');

@@ -15,6 +15,8 @@
        m.custom!=null||m.restart!=null||!['rhf','uhf','mp2','scs-mp2','lda'].includes(m.method)||
        !['sto-3g','3-21g','6-31g'].includes(m.basisSet)||!Number.isInteger(m.charge)||
        !Number.isInteger(m.multiplicity)||m.multiplicity<1||typeof m.frozenCore!=='boolean')return false;
+    // A pre-stability UHF result cannot stand in for a new orbital search.
+    if(m.method==='uhf'&&m.multiplicity>1&&m.tuning?.stateSearch!=='first')return false;
     if(m.tuning!==undefined)globalThis.SCFTuning.checked(m.tuning);
     return Array.isArray(m.atoms)&&m.atoms.length>0&&m.atoms.length<=64&&
       m.atoms.every(a=>fields(a,['el','x','y','z'])&&elements.indexOf(a.el)>0&&[a.x,a.y,a.z].every(scalar));

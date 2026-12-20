@@ -6,7 +6,7 @@
 
 Aether counts each load of its public Home and guide shell, including repeat visits and reloads. Switching languages or moving within the same document does not add a view. This measures page loads, not distinct people. The counter has no scheduled reset.
 
-Only the site owner can view the dashboard. The public endpoint returns no statistics. The calculation workspace, embedded copies and desktop software are excluded. Molecular inputs and calculation results are never sent to the counter.
+Home shows the cumulative page view total and country or region counts since December 20, 2026. Anyone can read those aggregates. The management dashboard remains private. The calculation workspace, embedded copies and desktop software are excluded. Molecular inputs and calculation results are never sent to the counter.
 
 ## Country estimates
 
@@ -18,6 +18,6 @@ The current counter uses no analytics cookies or browser identifiers. It replace
 
 ## Your choices
 
-To opt out of future counting, enable Global Privacy Control or Do Not Track in your browser. Aether also honors earlier opt-outs stored on this device under `aether.ga4.choice`. When opted out, the page skips both the country lookup and the counter request.
+To opt out of future counting, enable Global Privacy Control or Do Not Track in your browser. Aether also honors earlier opt-outs stored on this device under `aether.ga4.choice`. When opted out, the page skips the country lookup and recording. It can still request the public totals without adding a view.
 
 [Contact the maintainer on GitHub](https://github.com/acdac318/Aether/issues). Please keep personal information out of public issues.

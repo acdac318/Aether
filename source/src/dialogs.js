@@ -63,7 +63,7 @@ function checkedProject(obj,hold=false){
     openMolecule({...x.m,name},{result:x.result,run:false,record:false});if(obj.pose)setPose(obj.pose);setMode('orbital');return;
   }
   if(obj.result?.format==='aether.slurm.v1'||obj.result?.format==='aether.external.v1')return loadRemote(obj.result,name);
-  openMolecule(m,{method,run:!hold&&(!!obj.result||store.auto&&!m.source&&(m.multiplicity===1||method==='uhf'))});
+  openMolecule(m,{method,run:!hold&&(!!obj.result||store.auto&&!m.source&&(m.multiplicity===1||method==='uhf'||method==='rohf'))});
   if(obj.pose){try{setPose(obj.pose)}catch{unlockFrame()}}
 }
 function loadRemote(input,name){

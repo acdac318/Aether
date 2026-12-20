@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 364" aria-hidden="true">
+<defs>
+  <linearGradient id="guidePink" x2="1" y2="1"><stop stop-color="#ff108d"/><stop offset="1" stop-color="#fa26ad"/></linearGradient>
+  <linearGradient id="guideMint" x2="1" y2="1"><stop stop-color="#38bad0"/><stop offset="1" stop-color="#00d6ae"/></linearGradient>
+</defs>
+<rect x="85" y="47" width="390" height="255" rx="18" fill="#29293e"/>
+<rect x="94" y="56" width="372" height="234" rx="10" fill="#f4f5fa"/>
+<path fill="#c6c9d8" d="M44 299h472v4c0 10-13 16-26 16H70c-13 0-26-6-26-16z"/>
+<path fill="#999db2" d="M232 299h96c0 5-4 8-9 8h-78c-5 0-9-3-9-8"/>
+<g transform="rotate(-24 280 173)">
+  <path fill="#9669ee" d="M223 164h114v18H223z"/>
+  <circle cx="223" cy="173" r="43" fill="url(#guidePink)"/>
+  <circle cx="337" cy="173" r="43" fill="url(#guideMint)"/>
+</g>
+</svg>

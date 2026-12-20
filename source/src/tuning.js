@@ -1,8 +1,8 @@
 'use strict';
 ;(()=>{
-  const defaults={maxIterations:80,energyTolerance:1e-10,densityTolerance:1e-9,guess:'atomic',diis:true,diisStart:1,diisHistory:8,damping:0,dampingSteps:5,levelShift:0,screening:1e-14,symmetry:'auto'};
+  const defaults={maxIterations:80,energyTolerance:1e-10,densityTolerance:1e-9,guess:'atomic',diis:true,diisStart:1,diisHistory:8,damping:0,dampingSteps:5,levelShift:0,screening:1e-14,symmetry:'auto',stateSearch:'auto'};
   const ranges={maxIterations:[1,1000,1],energyTolerance:[1e-13,1e-4],densityTolerance:[1e-12,1e-3],diisStart:[1,100,1],diisHistory:[2,20,1],damping:[0,.95],dampingSteps:[0,100,1],levelShift:[0,5],screening:[0,1e-6]};
-  const choices={guess:['atomic','core'],symmetry:['auto','off'],diis:[true,false]};
+  const choices={stateSearch:['auto','first'],guess:['atomic','core'],symmetry:['auto','off'],diis:[true,false]};
   const valid=(key,x)=>Object.hasOwn(ranges,key)?Number.isFinite(x)&&x>=ranges[key][0]&&x<=ranges[key][1]&&(!ranges[key][2]||Number.isInteger(x)):Object.hasOwn(choices,key)&&choices[key].includes(x);
   function checked(o){
     if(!o||Array.isArray(o)||typeof o!=='object')throw Error('Use an object for SCF settings.');
@@ -42,6 +42,7 @@
       '<label hidden>'+t('Iteration rules','反復の制御規則')+'<textarea readonly id="scf_iterationRules" rows="3" translate="no"></textarea></label>'+
       '<div class="split">'+select(t('Symmetry','対称性'),id('symmetry'),{auto:t('Auto · verified operations','自動・確認できた対称操作'),off:t('Off','無効')})+
       select(t('Initial density','初期密度'),id('guess'),{atomic:t('Atomic','原子密度'),core:t('Core Hamiltonian','内殻ハミルトニアン')})+
+      select(t('Open-shell state','開殻の解'),id('stateSearch'),{auto:t('Check stability and follow lower states','安定性を検査し、より低い解を探索'),first:t('First stationary point only','最初の停留点のみ')})+
       number('energyTolerance')+number('densityTolerance')+number('maxIterations')+number('screening')+'</div>'+
       '<details><summary>'+t('Convergence controls','収束制御')+'</summary><div class="split">'+select('DIIS',id('diis'),{true:'On',false:'Off'})+
       ['diisStart','diisHistory','damping','dampingSteps','levelShift'].map(number).join('')+'</div></details>'+

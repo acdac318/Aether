@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" fill="currentColor" aria-hidden="true">
+  <defs>
+    <linearGradient id="ovQCore" x1="0" y1="0" x2=".95" y2=".65">
+      <stop stop-color="#ff168e"/>
+      <stop offset=".5" stop-color="#9867ee"/>
+      <stop offset="1" stop-color="#18cbbd"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ovQCore)" d="M57 48h136l-12 40H69zm19 68h98l-9 29H85zm18 57h62l-7 18h-48zm20 45h22v6a6 6 0 0 1-6 6h-10a6 6 0 0 1-6-6z"/>
+  <rect x="23" y="23" width="204" height="18" rx="9"/>
+  <rect x="41" y="95" width="168" height="15" rx="7.5"/>
+  <rect x="61" y="152" width="128" height="14" rx="7"/>
+  <rect x="81" y="198" width="88" height="13" rx="6.5"/>
+</svg>

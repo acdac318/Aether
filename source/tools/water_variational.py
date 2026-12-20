@@ -31,7 +31,7 @@ def read_surface(folder):
     return samples
 
 
-def fit(folder, degree=8, method='composite'):
+def fit(folder, degree=8, method='composite', addition=None):
     samples=read_surface(folder)
     x=np.array([s['x'] for s in samples])
     def col(n):return np.array([s[n] for s in samples])
@@ -42,6 +42,10 @@ def fit(folder, degree=8, method='composite'):
         five=cc+col('hf5')-col('hfT')+col('mp5')-col('mpT')
         methods.update(five=five,limit=five+(col('mp5')-col('mpQ'))*64/61)
     energy=methods[method]
+    if addition is not None:
+        if np.shape(addition)!=energy.shape or not np.isfinite(addition).all():
+            raise ValueError('Expected a finite contribution per geometry')
+        energy=energy+addition
     energy-=energy[0]
     design=features(x,degree)
     train=len(x)-24
@@ -71,7 +75,7 @@ def apply(matrix,x,axis):
     return np.moveaxis(np.tensordot(matrix,x,axes=(1,axis)),0,axis)
 
 
-def hamiltonian(surface,iso,n,na,box):
+def hamiltonian(surface,iso,n,na,box,*,masses=None):
     r,dr,kr=sine(n,box[0]/BOHR,box[1]/BOHR)
     t,dt,kt=sine(na,*np.deg2rad(box[2:]))
     r1,r2=r[:,None,None],r[None,:,None]
@@ -79,8 +83,9 @@ def hamiltonian(surface,iso,n,na,box):
     sint=np.sin(t)
     # Bilinear kinetic form in the transformed volume element.
     # Symmetrizing the angular operator cancels the mixed scalar terms.
-    im=1/(15.99491462*MASS)
-    mu=im+1/({'H':1.00782503,'D':2.01410178}[iso]*MASS)
+    mo,mx=masses if masses is not None else (15.99491462*MASS,{'H':1.00782503,'D':2.01410178}[iso]*MASS)
+    im=1/mo
+    mu=im+1/mx
     gt=mu*(r1**-2+r2**-2)-2*im*cost/(r1*r2)
     hmix=.5*(sint[:,None]+sint[None,:])*dt
     v=surface(r1*BOHR,r2*BOHR,t)
@@ -97,9 +102,9 @@ def hamiltonian(surface,iso,n,na,box):
     return h,r1,r2,t,v.shape
 
 
-def solve(surface,iso,n=20,na=26,box=(.63,1.46,53.,159.)):
+def solve(surface,iso,n=20,na=26,box=(.63,1.46,53.,159.),*,masses=None):
     start=time.perf_counter()
-    h,r1,r2,t,shape=hamiltonian(surface,iso,n,na,box)
+    h,r1,r2,t,shape=hamiltonian(surface,iso,n,na,box,masses=masses)
     init=np.random.default_rng(159).normal(size=h.shape[0])
     e,q=eigsh(h,k=5,which='SA',tol=1.e-11,v0=init)
     residual=max(np.linalg.norm(h@x-a*x) for x,a in zip(q.T,e))

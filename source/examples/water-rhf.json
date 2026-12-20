@@ -1,0 +1,7 @@
+{
+  "xyz": "O 0 0 0\nH -.75716 -.58626 0\nH .75716 -.58626 0",
+  "charge": 0,
+  "multiplicity": 1,
+  "method": "rhf",
+  "basisSet": "sto-3g"
+}

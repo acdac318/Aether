@@ -19,8 +19,8 @@
   const orcaFields=['solver','fit','jfit','cfit','pno','grid','core'];
   const active=o=>Object.keys(o||{}).length>0;
   const names=()=>({...PySCFOptions.bases,...OrcaLab.choices.basis});
-  const methods=()=>({...PySCFOptions.methods,...OrcaLab.choices.method,'dlpno-ccsd(t0)':'DLPNO-CCSD(T0)',lda:'LDA-X'});
-  const versions={rhf:'RHF',uhf:'UHF',mp2:'MP2','scs-mp2':'SCS-MP2',lda:'LDA-X'};
+  const methods=()=>({...PySCFOptions.methods,...OrcaLab.choices.method,rohf:'ROHF','dlpno-ccsd(t0)':'DLPNO-CCSD(T0)',lda:'LDA-X'});
+  const versions={rhf:'RHF',uhf:'UHF',rohf:'ROHF',mp2:'MP2','scs-mp2':'SCS-MP2',lda:'LDA-X'};
   const defaults={method:'rhf',basis:'sto-3g',task:'sp',engine:'auto',resources:'local',dispersion:'none',solvent:'none',scf:'default',cores:1,memoryMB:1024,minutes:30};
   function normalize(input){
     const p={...input};
@@ -119,8 +119,8 @@
     const onlyOrca=active(p.orca)||p.dispersion!=='none'||p.scf!=='default'||!['none','ddcosmo'].includes(p.solvent);
     const derivatives=atoms.length>=2&&['opt','freq','optfreq'].includes(task)&&method!=='lda'&&
       (!method.endsWith('mp2')||p.engine==='native');
-    const native=Object.hasOwn(versions,method)&&(task==='sp'||derivatives)&&['3-21g','6-31g','sto-3g'].includes(basis)&&!onlyPy&&!onlyOrca&&
-      (method==='uhf'||multiplicity===1)&&!PySCFOptions.profile(atoms).heavy;
+    const native=Object.hasOwn(versions,method)&&(task==='sp'||derivatives&&method!=='rohf')&&['3-21g','6-31g','sto-3g'].includes(basis)&&!onlyPy&&!onlyOrca&&
+      (method==='uhf'||method==='rohf'&&task==='sp'||multiplicity===1)&&!PySCFOptions.profile(atoms).heavy;
     function resolve(engine){
     check(p.resources!=='slurm'||engine==='pyscf','Slurm uses the PySCF template.');
     check(!mixed||engine==='pyscf'||engine==='orca','Mixed bases require PySCF or ORCA.');

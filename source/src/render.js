@@ -520,5 +520,5 @@
     function freeze(){cancelAnimationFrame(anim);cancelAnimationFrame(zoomFrame);s.appear=1;spin(false)}
     return {state:s,freeze,load,reset,zoom,spin,update,draw,dispose,revealOrbital};
   }
-  globalThis.Renderer={create,rotate};
+  globalThis.Renderer={create,rotate,net};
 })();

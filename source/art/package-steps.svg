@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
+<symbol id="moleculeStep" viewBox="0 0 120 88">
+  <path d="M46 24 26 44l20 20m28-40 20 20-20 20" fill="none" stroke="#242528" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M67 18 53 70" stroke="#ff108d" stroke-width="8" stroke-linecap="round"/>
+</symbol>
+<symbol id="promptStep" viewBox="0 0 120 88">
+  <path fill="#242528" d="M39 14h42a14 14 0 0 1 14 14v22a14 14 0 0 1-14 14H55L37 77V64A14 14 0 0 1 25 50V28a14 14 0 0 1 14-14"/>
+  <g fill="#bb99ff"><circle cx="46" cy="39" r="4"/><circle cx="60" cy="39" r="4"/><circle cx="74" cy="39" r="4"/></g>
+</symbol>
+<symbol id="importStep" viewBox="0 0 120 88">
+  <path fill="#00d6ae" d="m60 8 33 17-33 17-33-17z"/>
+  <path fill="#242528" d="m27 25 33 17v37L27 62z"/>
+  <path fill="#96999d" d="M93 25 60 42v37l33-17z"/>
+</symbol>
+</svg>

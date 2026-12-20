@@ -1,0 +1,542 @@
+{
+  "ko": {
+    "pc": [
+      "이 페이지에서 웹을 선택하고 물 분자 튜토리얼을 엽니다.",
+      "‘튜토리얼 시작’을 눌러 편집을 시작합니다.",
+      "작업 공간 위쪽에서 ‘구조’를 클릭합니다.",
+      "‘구조 그리기’를 눌러 편집기를 엽니다.",
+      "입력값을 H2O로 바꿉니다. 마지막 글자는 알파벳 O입니다.",
+      "‘그리기’를 누릅니다. 물은 수소 원자 2개와 산소 원자 1개로 이루어집니다.",
+      "아래쪽의 ‘3D로 열기’를 누릅니다.",
+      "계산을 실행해 전자가 어떻게 분포하는지 살펴봅니다.",
+      "‘오비탈’을 눌러 전자 파동의 모양을 봅니다.",
+      "두 색은 서로 반대인 부호를 나타냅니다. 다른 오비탈도 골라 보세요."
+    ],
+    "mobile": [
+      "이 페이지에서 웹을 선택하고 물 분자 튜토리얼을 엽니다.",
+      "‘튜토리얼 시작’을 눌러 편집을 시작합니다.",
+      "오른쪽 위의 ‘메뉴’를 탭합니다.",
+      "메뉴 위쪽의 ‘구조’를 탭합니다.",
+      "‘구조 그리기’를 눌러 편집기를 엽니다.",
+      "입력값을 H2O로 바꿉니다. 마지막 글자는 알파벳 O입니다.",
+      "‘그리기’를 누릅니다. 물은 수소 원자 2개와 산소 원자 1개로 이루어집니다.",
+      "아래쪽의 ‘3D로 열기’를 누릅니다.",
+      "계산을 실행해 전자가 어떻게 분포하는지 살펴봅니다.",
+      "‘오비탈’을 눌러 전자 파동의 모양을 봅니다.",
+      "두 색은 서로 반대인 부호를 나타냅니다. 다른 오비탈도 골라 보세요."
+    ],
+    "desktop": [
+      "‘데스크톱’을 선택하고 다운로드로 이동합니다.",
+      "Mac용 ZIP을 받습니다. 예시에서는 Apple Silicon을 선택합니다.",
+      "다운로드 폴더의 Aether-Mac-Apple-Silicon.zip을 두 번 클릭해 압축을 풉니다.",
+      "압축을 푼 폴더에서 Aether Desktop.app을 엽니다.",
+      "계산한 분자의 ‘결과 보기’를 누릅니다. 예시는 에탄올입니다.",
+      "에너지와 단위, 수렴 그래프를 확인한 뒤 창을 닫습니다.",
+      "‘오비탈’을 클릭해 전자 파동을 봅니다.",
+      "오른쪽 목록에서 다른 오비탈을 골라 모양을 비교합니다."
+    ],
+    "ai": [
+      "‘AI 에이전트’를 선택하고 요청문을 복사합니다.",
+      "Codex에서 빈 작업 폴더를 여세요.",
+      "새 채팅을 열고 메시지 입력란을 클릭합니다.",
+      "Ctrl+V 또는 Command+V로 붙여넣고 보내기 전에 내용을 확인합니다.",
+      "분자와 거리를 확인합니다. H₂는 수소 분자이고 거리는 0.74 Å입니다.",
+      "계산 방법과 단위를 확인하고 ‘보내기’를 클릭합니다.",
+      "입력값과 수렴 여부, 단위를 확인합니다. 실패했다면 이유를 읽어 봅니다."
+    ],
+    "colab": [
+      "Google Colab을 선택하고 ‘노트북 저장’을 누릅니다.",
+      "Google Colab에 로그인하고 ‘파일’을 엽니다.",
+      "‘노트북 업로드’를 선택합니다.",
+      "내려받은 Aether_Start.ipynb를 선택합니다.",
+      "각 셀을 검토합니다. 도구를 설치하고 불러온 다음 계산합니다.",
+      "CPU 런타임을 씁니다. 코드를 확인하고 ‘런타임’에서 ‘모두 실행’을 누릅니다.",
+      "계산이 수렴했는지 확인하고 마지막 셀 아래에서 에너지를 찾습니다.",
+      "마지막 셀에서 distance를 0.74에서 0.90으로 바꿉니다. 옆의 실행 버튼을 누르고 비교합니다.",
+      "시작하기의 Google Colab에서 ‘모두 복사’를 선택해도 됩니다.",
+      "노트북을 만들고 코드 셀 하나에 한 번만 붙여넣습니다.",
+      "코드를 확인하고 실행 버튼을 누릅니다. 셀 아래 탭에서 각 단계를 살펴봅니다.",
+      "‘First calculation’에서 에너지와 수렴 여부를 봅니다. 다른 탭에는 설정이 나옵니다."
+    ]
+  },
+  "zh": {
+    "pc": [
+      "在本页选择网页版，打开水分子教程。",
+      "选择“开始教程”，进入编辑界面。",
+      "点击工作区上方的“结构”。",
+      "选择“绘制结构”，打开编辑器。",
+      "把输入内容改为 H2O。最后一个字符是字母 O。",
+      "选择“绘制”。一个水分子含两个氢原子和一个氧原子。",
+      "点击靠近底部的“在 3D 中打开”。",
+      "运行计算，看看电子如何分布。",
+      "选择“轨道”，查看电子波的形状。",
+      "两种颜色表示相反的符号。试试另一个轨道。"
+    ],
+    "mobile": [
+      "在本页选择网页版，打开水分子教程。",
+      "选择“开始教程”，进入编辑界面。",
+      "轻点右上角的“菜单”。",
+      "轻点菜单上方的“结构”。",
+      "选择“绘制结构”，打开编辑器。",
+      "把输入内容改为 H2O。最后一个字符是字母 O。",
+      "选择“绘制”。一个水分子含两个氢原子和一个氧原子。",
+      "点击靠近底部的“在 3D 中打开”。",
+      "运行计算，看看电子如何分布。",
+      "选择“轨道”，查看电子波的形状。",
+      "两种颜色表示相反的符号。试试另一个轨道。"
+    ],
+    "desktop": [
+      "选择“桌面版”，再点“前往下载”。",
+      "发布后，下载适合 Mac 的 ZIP 文件。这里选 Apple 芯片版。",
+      "在“下载”中双击 Aether-Mac-Apple-Silicon.zip 解压。",
+      "在解压后的文件夹中打开 Aether Desktop.app。",
+      "选一个已计算的分子，点击“查看结果”。这里用乙醇。",
+      "查看能量、单位和收敛曲线，然后关闭对话框。",
+      "点击“轨道”，查看电子波。",
+      "在右侧列表里选择另一个轨道，看看形状的变化。"
+    ],
+    "ai": [
+      "选择“AI 智能体”，复制提示词。",
+      "在 Codex 中打开空文件夹。",
+      "新建对话，点击消息输入框。",
+      "按 Ctrl+V 或 Command+V 粘贴。发送前检查内容。",
+      "核对分子和原子间距。H₂ 是氢分子，间距为 0.74 Å。",
+      "核对方法和单位，然后点击“发送”。",
+      "检查输入、收敛情况和单位。计算失败时，查看原因。"
+    ],
+    "colab": [
+      "选择 Google Colab，然后点击“保存笔记本”。",
+      "登录 Google Colab，打开“文件”菜单。",
+      "选择“上传笔记本”。",
+      "选择已下载的 Aether_Start.ipynb。",
+      "逐个检查单元格。先安装工具，再导入，最后运行计算。",
+      "使用 CPU 运行时。检查代码后，在“运行时”中选择“全部运行”。",
+      "确认计算已收敛，在最后一个单元格下方找到能量。",
+      "在最后一个单元格中将 distance 从 0.74 改为 0.90。点击旁边的运行按钮，比较结果。",
+      "也可以在“开始使用”的 Google Colab 下选择“全部复制”。",
+      "新建笔记本，将内容一次粘贴到一个代码单元格中。",
+      "检查代码，点击运行按钮。切换下方的标签页，查看每一步。",
+      "在“First calculation”中看能量和收敛状态。其他标签页显示设置详情。"
+    ]
+  },
+  "zh-TW": {
+    "pc": [
+      "在本頁選擇網頁版，開啟水分子教學。",
+      "選擇「開始教學」，進入編輯畫面。",
+      "按一下工作區上方的「結構」。",
+      "選擇「繪製結構」，開啟編輯器。",
+      "把輸入內容改成 H2O。最後一個字元是英文字母 O。",
+      "選擇「繪製」。一個水分子含兩個氫原子和一個氧原子。",
+      "選擇靠近底部的「以 3D 開啟」。",
+      "執行計算，看看電子如何分布。",
+      "選擇「軌域」，查看電子波的形狀。",
+      "兩種顏色代表相反的正負號。試試另一個軌域。"
+    ],
+    "mobile": [
+      "在本頁選擇網頁版，開啟水分子教學。",
+      "選擇「開始教學」，進入編輯畫面。",
+      "輕觸右上角的「選單」。",
+      "輕觸選單上方的「結構」。",
+      "選擇「繪製結構」，開啟編輯器。",
+      "把輸入內容改成 H2O。最後一個字元是英文字母 O。",
+      "選擇「繪製」。一個水分子含兩個氫原子和一個氧原子。",
+      "選擇靠近底部的「以 3D 開啟」。",
+      "執行計算，看看電子如何分布。",
+      "選擇「軌域」，查看電子波的形狀。",
+      "兩種顏色代表相反的正負號。試試另一個軌域。"
+    ],
+    "desktop": [
+      "選擇「桌面版」，再按「前往下載」。",
+      "發布後，下載適合 Mac 的 ZIP 檔。這裡選 Apple 晶片版。",
+      "在「下載項目」按兩下 Aether-Mac-Apple-Silicon.zip 來解壓縮。",
+      "在解壓縮後的資料夾開啟 Aether Desktop.app。",
+      "選一個已計算的分子，按「檢視結果」。這裡以乙醇為例。",
+      "查看能量、單位和收斂曲線，再關閉對話框。",
+      "按一下「軌域」，查看電子波。",
+      "在右側清單中選擇另一個軌域，看看形狀的變化。"
+    ],
+    "ai": [
+      "選擇「AI 代理程式」，複製提示詞。",
+      "在 Codex 中開啟空資料夾。",
+      "開始新對話，按一下訊息輸入欄。",
+      "按 Ctrl+V 或 Command+V 貼上。傳送前先檢查內容。",
+      "確認分子和原子間距。H₂ 是氫分子，間距為 0.74 Å。",
+      "確認方法與單位，再按「傳送」。",
+      "檢查輸入值、收斂狀態與單位。若計算失敗，請查看原因。"
+    ],
+    "colab": [
+      "選擇 Google Colab，再按「儲存筆記本」。",
+      "登入 Google Colab，開啟「檔案」選單。",
+      "選擇「上傳筆記本」。",
+      "選取已下載的 Aether_Start.ipynb。",
+      "逐一檢查儲存格。先安裝工具，再匯入，最後執行計算。",
+      "使用 CPU 執行階段。檢查程式碼後，在「執行階段」中選擇「全部執行」。",
+      "確認計算已收斂，在最後一個儲存格下方找到能量。",
+      "在最後一格把 distance 從 0.74 改為 0.90。按旁邊的執行按鈕，比較結果。",
+      "也可以在「開始使用」的 Google Colab 下選擇「全部複製」。",
+      "建立筆記本，將內容一次貼到一個程式碼儲存格中。",
+      "確認程式碼後按執行按鈕。切換下方分頁，查看每一步。",
+      "在「First calculation」查看能量和收斂狀態。其他分頁會顯示設定。"
+    ]
+  },
+  "ar": {
+    "pc": [
+      "في هذه الصفحة، اختر «الويب» وافتح درس جزيء الماء.",
+      "اختر «بدء الدرس» للعمل في المحرر.",
+      "انقر على «البنية» أعلى مساحة العمل.",
+      "اختر «رسم البنية» لفتح المحرر.",
+      "اكتب H2O مكان النص الموجود. الرمز الأخير هو الحرف O.",
+      "اختر «رسم». يتألف جزيء الماء من ذرتي هيدروجين وذرة أكسجين.",
+      "اختر «فتح بعرض ثلاثي الأبعاد» قرب أسفل الشاشة.",
+      "شغّل الحساب لمعرفة كيفية توزّع الإلكترونات.",
+      "اختر «المدارات» لرؤية شكل الموجة الإلكترونية.",
+      "يشير اللونان إلى إشارتين متعاكستين. جرّب مدارًا آخر."
+    ],
+    "mobile": [
+      "في هذه الصفحة، اختر «الويب» وافتح درس جزيء الماء.",
+      "اختر «بدء الدرس» للعمل في المحرر.",
+      "اضغط على «القائمة» أعلى اليمين.",
+      "اضغط على «البنية» أعلى القائمة.",
+      "اختر «رسم البنية» لفتح المحرر.",
+      "اكتب H2O مكان النص الموجود. الرمز الأخير هو الحرف O.",
+      "اختر «رسم». يتألف جزيء الماء من ذرتي هيدروجين وذرة أكسجين.",
+      "اختر «فتح بعرض ثلاثي الأبعاد» قرب أسفل الشاشة.",
+      "شغّل الحساب لمعرفة كيفية توزّع الإلكترونات.",
+      "اختر «المدارات» لرؤية شكل الموجة الإلكترونية.",
+      "يشير اللونان إلى إشارتين متعاكستين. جرّب مدارًا آخر."
+    ],
+    "desktop": [
+      "اختر «سطح المكتب» ثم «الانتقال إلى التنزيلات».",
+      "عند توفره، نزّل ملف ZIP لجهاز Mac. نختار هنا Apple silicon.",
+      "انقر مرتين على Aether-Mac-Apple-Silicon.zip في التنزيلات لفك الضغط.",
+      "افتح Aether Desktop.app من المجلد الناتج.",
+      "اختر جزيئًا اكتمل حسابه وانقر على «عرض النتائج». نستخدم الإيثانول هنا.",
+      "تحقّق من الطاقة ووحدتها ومنحنى التقارب. أغلق النافذة.",
+      "انقر على «المدارات» لمعاينة الموجة الإلكترونية.",
+      "اختر مدارًا آخر من القائمة على اليمين لتغيير العرض."
+    ],
+    "ai": [
+      "اختر «وكيل الذكاء الاصطناعي» وانسخ نص الطلب.",
+      "افتح مجلداً فارغاً في Codex.",
+      "افتح محادثة جديدة وانقر على حقل الرسالة.",
+      "الصق النص باستخدام Ctrl+V أو Command+V. راجع الطلب قبل إرساله.",
+      "تحقّق من الجزيء والمسافة. الرمز H₂ يعني جزيء الهيدروجين والمسافة بين النواتين 0.74 Å.",
+      "تحقّق من الطريقة والوحدات ثم انقر على «إرسال».",
+      "راجع المدخلات والتقارب والوحدات. إذا فشل الحساب، اقرأ السبب."
+    ],
+    "colab": [
+      "اختر Google Colab ثم «حفظ دفتر الملاحظات».",
+      "سجّل الدخول إلى Google Colab وافتح قائمة «ملف».",
+      "اختر «تحميل دفتر ملاحظات».",
+      "اختر ملف Aether_Start.ipynb الذي نزّلته.",
+      "راجع كل خلية. ثبّت الأدوات أولًا، ثم استوردها وشغّل الحساب.",
+      "استخدم بيئة تشغيل بمعالج CPU. راجع الشفرة ثم اختر «تشغيل الكل» من «وقت التشغيل».",
+      "تأكّد من تقارب الحساب وابحث عن الطاقة أسفل الخلية الأخيرة.",
+      "غيّر قيمة distance من 0.74 إلى 0.90 في الخلية الأخيرة. اضغط على زر التشغيل بجانبها وقارن النتائج.",
+      "يمكنك أيضًا اختيار «نسخ الكل» ضمن Google Colab في صفحة «البدء».",
+      "أنشئ دفترًا جديدًا والصق كل النص دفعة واحدة في خلية شفرة واحدة.",
+      "راجع الشفرة واضغط على زر التشغيل. تنقّل بين علامات التبويب أسفل الخلية لمراجعة الخطوات.",
+      "يعرض «First calculation» الطاقة أو حالة التقارب، وتعرض علامات التبويب الأخرى تفاصيل الإعداد."
+    ]
+  },
+  "hi": {
+    "pc": [
+      "इस पेज पर “वेब” चुनें और पानी का ट्यूटोरियल खोलें।",
+      "एडिटर में काम करने के लिए “ट्यूटोरियल शुरू करें” चुनें।",
+      "कार्यक्षेत्र में ऊपर “संरचना” पर क्लिक करें।",
+      "एडिटर खोलने के लिए “संरचना बनाएँ” चुनें।",
+      "पहले से लिखे टेक्स्ट की जगह H2O लिखें। आखिरी अक्षर अंग्रेज़ी का O है।",
+      "“बनाएँ” चुनें। पानी के एक अणु में हाइड्रोजन के दो और ऑक्सीजन का एक परमाणु होता है।",
+      "नीचे की ओर “3D में खोलें” चुनें।",
+      "इलेक्ट्रॉन कैसे फैले हैं, यह जानने के लिए गणना चलाएँ।",
+      "इलेक्ट्रॉन की तरंग का आकार देखने के लिए “ऑर्बिटल” चुनें।",
+      "दो रंग धन और ऋण चिह्न दिखाते हैं। कोई दूसरा ऑर्बिटल चुनकर देखें।"
+    ],
+    "mobile": [
+      "इस पेज पर “वेब” चुनें और पानी का ट्यूटोरियल खोलें।",
+      "एडिटर में काम करने के लिए “ट्यूटोरियल शुरू करें” चुनें।",
+      "ऊपर दाईं ओर “मेन्यू” पर टैप करें।",
+      "मेन्यू में ऊपर “संरचना” पर टैप करें।",
+      "एडिटर खोलने के लिए “संरचना बनाएँ” चुनें।",
+      "पहले से लिखे टेक्स्ट की जगह H2O लिखें। आखिरी अक्षर अंग्रेज़ी का O है।",
+      "“बनाएँ” चुनें। पानी के एक अणु में हाइड्रोजन के दो और ऑक्सीजन का एक परमाणु होता है।",
+      "नीचे की ओर “3D में खोलें” चुनें।",
+      "इलेक्ट्रॉन कैसे फैले हैं, यह जानने के लिए गणना चलाएँ।",
+      "इलेक्ट्रॉन की तरंग का आकार देखने के लिए “ऑर्बिटल” चुनें।",
+      "दो रंग धन और ऋण चिह्न दिखाते हैं। कोई दूसरा ऑर्बिटल चुनकर देखें।"
+    ],
+    "desktop": [
+      "“डेस्कटॉप” चुनें और फिर “डाउनलोड पर जाएँ” दबाएँ।",
+      "उपलब्ध होने पर Mac की ZIP फ़ाइल सहेजें। यहाँ Apple silicon चुनें।",
+      "Downloads में Aether-Mac-Apple-Silicon.zip पर दो बार क्लिक करके इसे खोलें।",
+      "खुले हुए फ़ोल्डर में Aether Desktop.app खोलें।",
+      "जिस अणु की गणना हो चुकी है, उसके लिए “परिणाम देखें” दबाएँ। यहाँ उदाहरण इथेनॉल का है।",
+      "ऊर्जा, इकाई और अभिसरण का ग्राफ़ जाँचें। विंडो बंद करें।",
+      "इलेक्ट्रॉन की तरंग देखने के लिए “ऑर्बिटल” पर क्लिक करें।",
+      "दाईं ओर की सूची से कोई दूसरा ऑर्बिटल चुनकर देखें कि दृश्य कैसे बदलता है।"
+    ],
+    "ai": [
+      "“AI एजेंट” चुनें और प्रॉम्प्ट कॉपी करें।",
+      "Codex में खाली फ़ोल्डर खोलें।",
+      "नई चैट खोलें और संदेश लिखने वाली जगह पर क्लिक करें।",
+      "Ctrl+V या Command+V से पेस्ट करें। भेजने से पहले अनुरोध जाँच लें।",
+      "अणु और दूरी जाँचें। H₂ हाइड्रोजन का अणु है और दोनों नाभिकों के बीच की दूरी 0.74 Å है।",
+      "तरीका और इकाइयाँ जाँचें, फिर “भेजें” पर क्लिक करें।",
+      "इनपुट, अभिसरण और इकाइयाँ जाँचें। अगर गणना विफल हुई तो कारण पढ़ें।"
+    ],
+    "colab": [
+      "Google Colab चुनें और फिर “नोटबुक सेव करें” दबाएँ।",
+      "Google Colab में साइन इन करें और “फ़ाइल” खोलें।",
+      "“नोटबुक अपलोड करें” चुनें।",
+      "डाउनलोड की गई Aether_Start.ipynb फ़ाइल चुनें।",
+      "हर सेल को जाँचें। पहले टूल इंस्टॉल करें, फिर उन्हें इंपोर्ट करें और गणना चलाएँ।",
+      "CPU रनटाइम इस्तेमाल करें। कोड जाँचें, फिर “रनटाइम” में “सभी चलाएँ” चुनें।",
+      "जाँचें कि गणना अभिसरित हुई है। आखिरी सेल के नीचे ऊर्जा देखें।",
+      "आखिरी सेल में distance को 0.74 से बदलकर 0.90 करें। बगल में ▶ दबाएँ और परिणाम मिलाएँ।",
+      "या “शुरुआत करें” में Google Colab के नीचे “सभी कॉपी करें” चुनें।",
+      "नई नोटबुक बनाएँ। पूरा कोड एक ही बार में एक कोड सेल में पेस्ट करें।",
+      "कोड जाँचें और ▶ दबाएँ। हर चरण देखने के लिए सेल के नीचे टैब बदलें।",
+      "“First calculation” में ऊर्जा या अभिसरण की स्थिति देखें। बाकी टैब में सेटअप का विवरण है।"
+    ]
+  },
+  "de": {
+    "pc": [
+      "Wähle auf dieser Seite die Webversion und öffne das Wasser-Tutorial.",
+      "Wähle „Tutorial starten“, um im Editor zu arbeiten.",
+      "Klicke oben im Arbeitsbereich auf „Struktur“.",
+      "Öffne den Editor über „Struktur zeichnen“.",
+      "Gib statt des bisherigen Texts H2O ein. Das letzte Zeichen ist der Buchstabe O.",
+      "Wähle „Zeichnen“. Ein Wassermolekül hat zwei Wasserstoffatome und ein Sauerstoffatom.",
+      "Wähle unten „In 3D öffnen“.",
+      "Starte die Berechnung, um die Verteilung der Elektronen zu bestimmen.",
+      "Unter „Orbitale“ siehst du die Form einer Elektronenwelle.",
+      "Die Farben stehen für entgegengesetzte Vorzeichen. Probiere ein anderes Orbital aus."
+    ],
+    "mobile": [
+      "Wähle auf dieser Seite die Webversion und öffne das Wasser-Tutorial.",
+      "Wähle „Tutorial starten“, um im Editor zu arbeiten.",
+      "Tippe oben rechts auf „Menü“.",
+      "Tippe oben im Menü auf „Struktur“.",
+      "Öffne den Editor über „Struktur zeichnen“.",
+      "Gib statt des bisherigen Texts H2O ein. Das letzte Zeichen ist der Buchstabe O.",
+      "Wähle „Zeichnen“. Ein Wassermolekül hat zwei Wasserstoffatome und ein Sauerstoffatom.",
+      "Wähle unten „In 3D öffnen“.",
+      "Starte die Berechnung, um die Verteilung der Elektronen zu bestimmen.",
+      "Unter „Orbitale“ siehst du die Form einer Elektronenwelle.",
+      "Die Farben stehen für entgegengesetzte Vorzeichen. Probiere ein anderes Orbital aus."
+    ],
+    "desktop": [
+      "Wähle „Desktop“ und dann „Zu den Downloads“.",
+      "Lade die ZIP-Datei für deinen Mac herunter, sobald sie verfügbar ist. Hier wählen wir Apple Silicon.",
+      "Doppelklicke in Downloads auf Aether-Mac-Apple-Silicon.zip, um sie zu entpacken.",
+      "Öffne Aether Desktop.app im entpackten Ordner.",
+      "Wähle ein bereits berechnetes Molekül und klicke auf „Ergebnisse anzeigen“. Hier ist es Ethanol.",
+      "Prüfe Energie, Einheit und Konvergenzkurve. Schließe den Dialog.",
+      "Klicke auf „Orbitale“, um eine Elektronenwelle zu sehen.",
+      "Wähle rechts ein anderes Orbital, um die Ansicht zu wechseln."
+    ],
+    "ai": [
+      "Wähle „KI-Agent“ und kopiere die Anweisung.",
+      "Öffnen Sie einen leeren Ordner in Codex.",
+      "Starte einen neuen Chat und klicke ins Nachrichtenfeld.",
+      "Füge den Text mit Strg+V oder Command+V ein. Prüfe ihn vor dem Senden.",
+      "Prüfe Molekül und Abstand. H₂ ist Wasserstoff, der Kernabstand beträgt 0,74 Å.",
+      "Prüfe Methode und Einheiten und klicke auf „Senden“.",
+      "Prüfe Eingaben, Konvergenz und Einheiten. Lies bei einem Fehler die Begründung."
+    ],
+    "colab": [
+      "Wähle „Google Colab“ und dann „Notebook speichern“.",
+      "Melde dich bei Google Colab an und öffne „Datei“.",
+      "Wähle „Notebook hochladen“.",
+      "Wähle die heruntergeladene Datei Aether_Start.ipynb.",
+      "Prüfe alle Zellen. Installiere die Programme, importiere sie und starte die Berechnung.",
+      "Nutze eine CPU-Laufzeit. Prüfe den Code und wähle unter „Laufzeit“ die Option „Alle ausführen“.",
+      "Prüfe die Konvergenz. Die Energie steht unter der letzten Zelle.",
+      "Ändere in der letzten Zelle distance von 0.74 auf 0.90. Klicke auf ▶ und vergleiche die Ergebnisse.",
+      "Alternativ kannst du unter „Erste Schritte“ bei Google Colab „Alles kopieren“ wählen.",
+      "Erstelle ein Notebook. Füge alles auf einmal in eine Codezelle ein.",
+      "Prüfe den Code und klicke auf ▶. Die Tabs unter der Zelle zeigen die einzelnen Schritte.",
+      "„First calculation“ zeigt Energie oder Konvergenzstatus. Die anderen Tabs zeigen die Einrichtung."
+    ]
+  },
+  "fr": {
+    "pc": [
+      "Sur cette page, choisissez « Web » et ouvrez le tutoriel sur l’eau.",
+      "Choisissez « Démarrer le tutoriel » pour accéder à l’éditeur.",
+      "Cliquez sur « Structure » en haut de l’espace de travail.",
+      "Choisissez « Dessiner une structure » pour ouvrir l’éditeur.",
+      "Remplacez le texte par H2O. Le dernier caractère est la lettre O.",
+      "Choisissez « Dessiner ». L’eau contient deux atomes d’hydrogène et un d’oxygène.",
+      "Choisissez « Ouvrir en 3D » en bas de l’écran.",
+      "Lancez le calcul pour connaître la répartition des électrons.",
+      "Choisissez « Orbitales » pour voir la forme d’une onde électronique.",
+      "Les deux couleurs indiquent des signes opposés. Essayez une autre orbitale."
+    ],
+    "mobile": [
+      "Sur cette page, choisissez « Web » et ouvrez le tutoriel sur l’eau.",
+      "Choisissez « Démarrer le tutoriel » pour accéder à l’éditeur.",
+      "Appuyez sur « Menu » en haut à droite.",
+      "Appuyez sur « Structure » en haut du menu.",
+      "Choisissez « Dessiner une structure » pour ouvrir l’éditeur.",
+      "Remplacez le texte par H2O. Le dernier caractère est la lettre O.",
+      "Choisissez « Dessiner ». L’eau contient deux atomes d’hydrogène et un d’oxygène.",
+      "Choisissez « Ouvrir en 3D » en bas de l’écran.",
+      "Lancez le calcul pour connaître la répartition des électrons.",
+      "Choisissez « Orbitales » pour voir la forme d’une onde électronique.",
+      "Les deux couleurs indiquent des signes opposés. Essayez une autre orbitale."
+    ],
+    "desktop": [
+      "Choisissez « Bureau », puis « Téléchargements ».",
+      "Dès sa sortie, téléchargez le ZIP pour Mac. Ici, choisissez Apple Silicon.",
+      "Dans Téléchargements, double-cliquez sur Aether-Mac-Apple-Silicon.zip pour le décompresser.",
+      "Dans le dossier obtenu, ouvrez Aether Desktop.app.",
+      "Pour une molécule déjà calculée, cliquez sur « Voir les résultats ». Ici, c’est l’éthanol.",
+      "Vérifiez l’énergie, l’unité et la courbe de convergence. Fermez la fenêtre.",
+      "Cliquez sur « Orbitales » pour observer une onde électronique.",
+      "Choisissez une autre orbitale dans la liste à droite pour changer de vue."
+    ],
+    "ai": [
+      "Choisissez « Agent IA » et copiez la consigne.",
+      "Ouvrez un dossier vide dans Codex.",
+      "Ouvrez une nouvelle discussion et cliquez dans le champ de saisie.",
+      "Collez le texte avec Ctrl+V ou Command+V. Relisez-le avant de l’envoyer.",
+      "Vérifiez la molécule et la distance. H₂ est le dihydrogène et les noyaux sont distants de 0,74 Å.",
+      "Vérifiez la méthode et les unités, puis cliquez sur « Envoyer ».",
+      "Vérifiez les données, la convergence et les unités. En cas d’échec, consultez le motif."
+    ],
+    "colab": [
+      "Choisissez Google Colab, puis « Enregistrer le notebook ».",
+      "Connectez-vous à Google Colab et ouvrez « Fichier ».",
+      "Choisissez « Importer un notebook ».",
+      "Sélectionnez le fichier Aether_Start.ipynb téléchargé.",
+      "Vérifiez chaque cellule. Installez les outils, importez-les, puis lancez le calcul.",
+      "Utilisez un processeur CPU. Vérifiez le code et choisissez « Tout exécuter » dans « Exécution ».",
+      "Vérifiez la convergence du calcul et repérez l’énergie sous la dernière cellule.",
+      "Dans la dernière cellule, passez distance de 0.74 à 0.90. Cliquez sur ▶ et comparez.",
+      "Autre option, choisissez « Tout copier » sous Google Colab dans « Premiers pas ».",
+      "Créez un notebook. Collez tout en une fois dans une seule cellule de code.",
+      "Vérifiez le code et cliquez sur ▶. Les onglets sous la cellule détaillent chaque étape.",
+      "« First calculation » donne l’énergie ou l’état de convergence. Les autres onglets détaillent la configuration."
+    ]
+  },
+  "es": {
+    "pc": [
+      "En esta página, elige «Web» y abre el tutorial del agua.",
+      "Selecciona «Iniciar tutorial» para trabajar en el editor.",
+      "Haz clic en «Estructura», arriba del espacio de trabajo.",
+      "Selecciona «Dibujar estructura» para abrir el editor.",
+      "Reemplaza el texto por H2O. El último carácter es la letra O.",
+      "Elige «Dibujar». El agua tiene dos átomos de hidrógeno y uno de oxígeno.",
+      "Selecciona «Abrir en 3D» en la parte inferior.",
+      "Ejecuta el cálculo para averiguar cómo se distribuyen los electrones.",
+      "Elige «Orbitales» para ver la forma de una onda electrónica.",
+      "Los colores indican signos opuestos. Prueba con otro orbital."
+    ],
+    "mobile": [
+      "En esta página, elige «Web» y abre el tutorial del agua.",
+      "Selecciona «Iniciar tutorial» para trabajar en el editor.",
+      "Toca «Menú» arriba a la derecha.",
+      "Toca «Estructura» en la parte superior del menú.",
+      "Selecciona «Dibujar estructura» para abrir el editor.",
+      "Reemplaza el texto por H2O. El último carácter es la letra O.",
+      "Elige «Dibujar». El agua tiene dos átomos de hidrógeno y uno de oxígeno.",
+      "Selecciona «Abrir en 3D» en la parte inferior.",
+      "Ejecuta el cálculo para averiguar cómo se distribuyen los electrones.",
+      "Elige «Orbitales» para ver la forma de una onda electrónica.",
+      "Los colores indican signos opuestos. Prueba con otro orbital."
+    ],
+    "desktop": [
+      "Elige «Escritorio» y luego «Ir a descargas».",
+      "Cuando esté disponible, descarga el ZIP para Mac. Aquí elegimos Apple Silicon.",
+      "Haz doble clic en Aether-Mac-Apple-Silicon.zip en Descargas para descomprimirlo.",
+      "Abre Aether Desktop.app en la carpeta descomprimida.",
+      "Para una molécula ya calculada, haz clic en «Ver resultados». Aquí usamos etanol.",
+      "Revisa la energía, la unidad y la curva de convergencia. Cierra la ventana.",
+      "Haz clic en «Orbitales» para observar una onda electrónica.",
+      "Elige otro orbital de la lista de la derecha para cambiar la vista."
+    ],
+    "ai": [
+      "Elige «Agente de IA» y copia la instrucción.",
+      "Abre una carpeta vacía en Codex.",
+      "Abre un chat nuevo y haz clic en el campo de mensaje.",
+      "Pega el texto con Ctrl+V o Command+V. Revísalo antes de enviarlo.",
+      "Comprueba la molécula y la distancia. H₂ es hidrógeno y la separación es de 0,74 Å.",
+      "Revisa el método y las unidades. Haz clic en «Enviar».",
+      "Revisa los datos, la convergencia y las unidades. Si falló el cálculo, lee el motivo."
+    ],
+    "colab": [
+      "Elige «Google Colab» y luego «Guardar cuaderno».",
+      "Inicia sesión en Google Colab y abre «Archivo».",
+      "Selecciona «Subir cuaderno».",
+      "Elige el archivo Aether_Start.ipynb que descargaste.",
+      "Revisa cada celda. Instala las herramientas, impórtalas y ejecuta el cálculo.",
+      "Usa una CPU. Revisa el código y elige «Ejecutar todas» en «Entorno de ejecución».",
+      "Comprueba si el cálculo convergió y busca la energía debajo de la última celda.",
+      "En la última celda, cambia distance de 0.74 a 0.90. Pulsa ▶ y compara los resultados.",
+      "También puedes elegir «Copiar todo» en Google Colab dentro de «Primeros pasos».",
+      "Crea un cuaderno. Pega todo de una vez en una sola celda de código.",
+      "Revisa el código y pulsa ▶. Cambia de pestaña bajo la celda para revisar cada paso.",
+      "«First calculation» muestra la energía o la convergencia. Las demás pestañas detallan la configuración."
+    ]
+  },
+  "ja": {
+    "pc": [
+      "このページで「Web」を選び、水のチュートリアルを開きます。",
+      "「Start tutorial」で作業画面に進みます。",
+      "上の「Structure」をクリックします。",
+      "「Draw structure」で分子を作る画面を開きます。",
+      "文字を消して H2O と入力します。最後は数字のゼロではなく、酸素の O です。",
+      "「Draw」を選ぶと、水素2つと酸素1つがつながります。",
+      "下の「Open in 3D」で立体表示にします。",
+      "「Run calculation」を押して、電子の並び方を調べます。",
+      "「Orbitals」を押すと、電子の波の形が見えます。",
+      "2色は波の山と谷を表します。別の番号も試しましょう。"
+    ],
+    "mobile": [
+      "このページで「Web」を選び、水のチュートリアルを開きます。",
+      "「Start tutorial」で作業画面に進みます。",
+      "右上の「Menu」をタップします。",
+      "「Structure」をタップします。",
+      "「Draw structure」で分子を作る画面を開きます。",
+      "文字を消して H2O と入力します。最後は数字のゼロではなく、酸素の O です。",
+      "「Draw」を選ぶと、水素2つと酸素1つがつながります。",
+      "下の「Open in 3D」で立体表示にします。",
+      "「Run calculation」を押して、電子の並び方を調べます。",
+      "「Orbitals」を押すと、電子の波の形が見えます。",
+      "2色は波の山と谷を表します。別の番号も試しましょう。"
+    ],
+    "ai": [
+      "「AI agent」で「Copy prompt」を押します。",
+      "Codexで空の作業フォルダを開きます。",
+      "新しいチャットで入力欄をクリックします。",
+      "コピーした文章を貼り付け、送る前に読み返します。",
+      "H₂は水素分子。原子間の距離は0.74 Åです。",
+      "計算方法と単位を確認して送信します。",
+      "入力条件、収束、単位を確認します。失敗した場合は理由を読みましょう。"
+    ],
+    "desktop": [
+      "「Desktop」で「Go to downloads」を選びます。",
+      "配布開始後、Mac用のZIPを保存します。ここではAppleシリコン版を選びます。",
+      "ダウンロードしたZIPをダブルクリックして展開します。",
+      "フォルダの中の「Aether Desktop.app」を開きます。",
+      "計算済みの分子で「View results」を押します。例はエタノールです。",
+      "エネルギーと単位、計算の進み方を確認したら閉じます。",
+      "「Orbitals」で電子の波の形を表示します。",
+      "右の一覧で別の番号を選び、形を比べてみましょう。"
+    ],
+    "colab": [
+      "「Google Colab」で「Save notebook」を押します。",
+      "Google Colabにログインし「File」を開きます。",
+      "「Upload notebook」を選びます。",
+      "保存した Aether_Start.ipynb を選びます。",
+      "上から順に、準備、読み込み、計算の内容を確認します。",
+      "CPUを選び、コードを確認したら「Runtime」から「Run all」を押します。",
+      "計算が収束したら、最後の欄の下にエネルギーが表示されます。",
+      "最後の distance を0.74から0.90に変えて、左の再生ボタンを押します。",
+      "「Copy all」で一度にコピーして使う方法もあります。",
+      "新規ノートブックを開き、1つのコード欄に貼り付けます。",
+      "コードを確認して実行します。下のタブで手順を確認できます。",
+      "「First calculation」に結果が出ます。ほかのタブは準備の内容です。"
+    ]
+  }
+}

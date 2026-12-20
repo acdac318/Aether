@@ -1,0 +1,124 @@
+/* Home, feature chapters and getting started */
+.researchLinks.exploreLinks{grid-template-columns:1fr;margin-bottom:12px}
+#how{grid-template-columns:repeat(2,minmax(0,1fr))}
+#how a{justify-content:center;text-wrap:balance;text-align:center}
+@media(max-width:560px){#how{gap:10px}#how a{padding:14px 6px;font-size:clamp(14px,3.7vw,17px);gap:6px}}
+.exploreLinks a{justify-content:center;text-align:center;text-wrap:balance}
+.ov{--signal:linear-gradient(102deg,#f81389,#9867ed 56%,#22bdc6);--rule:color-mix(in srgb,var(--ink) 17%,transparent);--tone:#8846be}
+.ovBody{font-size:clamp(16px,1.6vw,18px);line-height:1.7}
+.ovBody:lang(ja){line-break:strict;word-break:auto}
+.ovIndex,.ovSplit,.ovWatch{display:grid;align-items:center;gap:clamp(28px,6vw,84px);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ovIndex{border-block:1px solid var(--ink);padding:36px 0;margin-bottom:22px}
+.ovBrand{display:flex;align-items:center;justify-content:center;font-size:clamp(46px,6.1vw,82px);font-weight:660;line-height:1.2;letter-spacing:-.04em;gap:.22em}
+.ovBrand svg{width:1.28em;flex:none}
+.ovIndex button{width:100%;background:none;display:grid;grid-template-columns:45px 1fr 30px;text-align:start;padding:14px 6px;transition:padding .24s;border-radius:0}
+.ovIndex button+button{border-top:1px solid var(--rule)}
+.ovIndex button:hover{padding-inline:14px;color:var(--tone)}
+.ovIndex button span{text-align:right;transition:transform .24s}
+.ovIndex button:hover span{transform:translateY(3px)}
+.ovIndex button small,.ovKicker{color:var(--sub);font:500 14px/1.6 'Google Sans',system-ui,sans-serif;letter-spacing:.04em}
+.ovBrands{display:grid;gap:clamp(18px,2vw,28px);width:100%;margin:0;justify-items:center}
+.ovBrands>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,380px);gap:clamp(18px,2vw,28px) 0}
+.ovBrands>div>div{display:grid;justify-items:center;align-content:start;gap:7px;font-size:clamp(14px,1.4vw,18px);font-weight:550;letter-spacing:-.02em}
+.ovBrands span,.ovBrands svg{display:block;width:clamp(32px,4vw,55px);aspect-ratio:1;height:auto}
+.ovMachine{height:100%;width:100%;display:grid;place-items:center}
+.ovMachine svg{display:block;width:100%;height:100%;max-height:270px}
+#ov-quantum .ovVisual{padding:8px}
+.ovBody>section[id^=ov-]{padding:40px 0;scroll-margin-top:12px;outline:none}
+.ovBody>section[id^=ov-]+section{border-top:1px solid var(--rule)}
+.ovKicker{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.ovKicker span:before{content:'';display:inline-block;width:28px;height:3px;background:var(--signal);vertical-align:middle;margin-inline-end:10px}
+.ovKicker button{font-size:20px;height:40px;width:40px;padding:0;border-radius:50%}
+.ovBody h2{font-size:clamp(24px,2.5vw,34px);line-height:1.35;letter-spacing:-.04em;text-wrap:balance}
+.ovBody h3{font-size:clamp(22px,2vw,29px);margin-bottom:14px}
+.ovVisual{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface);border-radius:20px;min-height:340px;overflow:hidden;text-align:center;padding:26px 10px;aspect-ratio:1.37}
+.ovResult{font-size:16px}
+.ovCompare{margin:22px 0 16px}
+.ovModes,.ovActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ovModes button{font-size:14px;padding:7px 13px;border-radius:999px;min-height:38px}
+.ov button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+.ovLink{display:inline-block;font-size:16px;padding:7px 0;font-weight:600;border-bottom:1px solid var(--ink)}
+.ovLink:hover{text-decoration:none;color:var(--tone)}
+.ovLink span{display:inline-block;margin-left:8px}
+.ovEnd{padding:50px 0;border-top:1px solid var(--rule)}
+.ovModes{margin:0 0 36px;gap:10px}
+.ovModes button,.ovActions .btn{padding:10px 18px;font-size:16px;border-radius:999px;min-height:46px}
+.ovWatch{align-items:start;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:4%;margin:0 0 20px}
+.ovWatch video{display:block;width:100%;max-height:78svh;aspect-ratio:16/10;object-fit:contain;background:var(--surface);border-radius:14px}
+.ovWatch video::cue{white-space:pre-line;font-family:'Google Sans',system-ui,sans-serif;color:white;background-color:rgba(10,11,14,.88)}
+#watch-mobile video{aspect-ratio:390/844;width:min(100%,32svh);margin:auto;border-radius:26px}
+@media(min-width:931px){#watch-mobile{grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);align-items:center}}
+.ovWatch h2,.ovEnd h2{font-size:clamp(24px,2.6vw,34px);margin-bottom:20px}
+.ovWatch ol{counter-reset:how;list-style:none;padding:0;font-size:16px;margin:0}
+.ovWatch li{display:grid;grid-template-columns:30px 1fr;gap:12px;margin:14px 0}
+.ovWatch li:before{counter-increment:how;content:counter(how);width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);font-size:14px;line-height:27px;text-align:center;font-variant-numeric:tabular-nums}
+.ovActions{gap:10px 16px;margin:24px 0}
+.ovPrompt,#ovFeedback{font-size:15px;line-height:1.7}
+.ovPrompt{overflow-wrap:anywhere;padding-inline-start:16px;border-inline-start:3px solid var(--tone);color:var(--sub)}
+#ovFeedback{color:var(--tone);padding-block:4px 26px}
+#ovManual{width:100%;height:120px}
+[data-theme=dark] .ov{--tone:#d19aff}
+@media(max-width:930px){
+ .ovBrand{font-size:clamp(41px,6.1vw,58px)}
+ .ovWatch{grid-template-columns:1fr;gap:22px}
+ .ovVisual{aspect-ratio:auto}
+}
+@media(max-width:720px){
+ .ovIndex,.ovSplit{grid-template-columns:1fr}
+ .ovIndex{gap:20px;padding:26px 0 18px}
+ .ovBrand{font-size:clamp(42px,10vw,56px);padding-block:10px}
+ .ovMachine svg{max-height:190px}
+ .ovVisual{min-height:225px;max-height:330px}
+ .ovBody>section[id^=ov-]{padding:25px 0 46px}
+ .ovModes{gap:7px;margin-bottom:22px}
+ .ovModes button{padding:8px 12px;font-size:14px;min-height:41px}
+ .ovActions .btn{font-size:15px}
+ .topbar nav{gap:10px}
+ .topbar select{max-width:96px}
+}
+@media(max-width:440px){
+ .topbar{gap:8px}
+ .topbar nav{gap:8px;font-size:13px}
+ .topbar select{max-width:78px}
+ .topbar .logo{font-size:20px;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){.ov *,.ov *:after,.ov *:before{animation:none!important;transition:none!important}}
+.ovModel{display:grid;place-items:center;width:100%;touch-action:pan-y;cursor:grab}
+.ovModel svg{display:block;width:100%;height:auto;max-height:310px}
+.ovModel:active{cursor:grabbing}
+.ovModel.preview{cursor:auto;pointer-events:none}
+.human .preview svg{animation:none;width:100%;height:auto;max-height:160px}
+.human th .preview{width:72px;min-width:56px}
+.human .hu-lead .preview svg{max-height:260px}
+.ovTopics{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
+.ovTopics a{font-size:14px;min-height:40px;display:inline-flex;align-items:center;padding:7px 15px;border:1px solid var(--rule);border-radius:99px;transition:transform .16s}
+.ovTopics a:first-of-type,.ovTopics a:hover{background:var(--ink);color:var(--bg);text-decoration:none}
+.ovTopics a:hover{transform:translateY(-1px)}
+.ovCompare{border-top:1px solid var(--rule);margin-bottom:0}
+.ovCompare summary{cursor:pointer;padding:12px 0;color:var(--ink);font-size:14px}
+.ovCompare summary:hover{color:var(--ink)}
+.ovCompare[open] summary{margin-bottom:10px}
+#for-human.topicActive{display:block}
+#illustrated [id^=topic-]:target{outline:none;text-decoration:underline;text-underline-offset:6px;text-decoration-color:#c94eaa}
+#problems .entry{background:transparent;border:1px solid var(--rule,var(--muted));border-radius:12px}
+#problems .entry[open]{border-color:var(--ink)}
+#problems .entry small,#problems .entry a{color:var(--ink)}
+#problems .entry small:before{content:'';display:inline-block;width:24px;height:3px;vertical-align:middle;margin-inline-end:9px;background:linear-gradient(105deg,#fd1388,#9466e9,#23b6c2)}
+#problems .entry a{text-decoration:underline;text-underline-offset:3px}
+#problems .entry code{color:var(--sub)}
+#problems .browse .json{background:var(--ink);color:var(--bg)}
+@media(max-width:720px){
+  .ovSplit{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+  .ovResult{display:contents}
+  .ovVisual{order:3;min-height:180px;max-height:265px}
+  .ovTopics,.ovResult>.ovLink{order:5;align-self:start}
+  .ovCompare{order:6;margin-top:0}
+  .ovKicker{margin-bottom:0}
+  .ovModel svg{max-height:218px}
+  .human .hu-lead .preview{grid-row:1}
+}
+@media(max-width:950px){.ovIndex button{grid-template-columns:30px 1fr 20px}}
+.ovNitrogen{position:relative}
+.ovNitrogen .ovModel{position:absolute;right:10%;bottom:0;width:42%}
+#problems .entry a.ovRelated{display:inline-flex;padding:9px 15px;background:var(--ink);color:var(--bg);border-radius:40px;text-decoration:none}
+.ovTopicLink:hover,#problems .entry a.ovRelated:hover{opacity:.8}

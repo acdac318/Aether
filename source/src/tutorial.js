@@ -30,10 +30,10 @@ const ja=()=>interfaceLanguage==='ja';
 const isomer=k=>k==='ether'||k==='ethanol';
 const language=()=>({'zh-Hans':'zh','zh-Hant':'zh-TW'})[interfaceLanguage]||interfaceLanguage;
 const topics={
- water:['How does a water molecule move?','水分子はどう動く？','Find three ways water vibrates. One changes the angle between the bonds. Two change their lengths.','水分子の動きを3種類見つけましょう。水素の間の角度が変わる動きが1つ、結合が伸び縮みする動きが2つあります。'],
- ether:['Same formula, different molecule','同じ化学式でも形が違う？','Find the oxygen atom and check what it connects to. Then compare two molecules made of exactly the same atoms.','酸素がどの原子とつながっているかを見て、同じ種類・数の原子でできた2つの分子を見分けましょう。'],
+ water:['How does a water molecule move?','水分子はどう動く？','Find three ways water vibrates. One changes the angle between the bonds. Two change their lengths.','水分子の動きを3種類見つけます。水素の間の角度が変わる動きが1つ、結合が伸び縮みする動きが2つあります。'],
+ ether:['Same formula, different molecule','同じ化学式でも形が違う？','Check which atoms bond to oxygen. Calculate both isomers and compare their structures, energies and dipole moments.','酸素がどの原子とつながっているかを確認します。2つの異性体を計算し、構造、エネルギー、双極子モーメントを比較します。'],
  curve:['How far apart do two atoms sit?','水素の間隔はどこで決まる？','Move two hydrogen atoms apart. Look for the lowest point on the energy curve to find their preferred distance.','水素原子の間隔を変えて、エネルギーが最も低くなる距離を探します。'],
- photo:['Which light can a molecule absorb?','分子が吸収する光は？','Sunglasses block some kinds of light better than others. Test a tiny molecule to see which light it takes in most easily.','サングラスは通しやすい光と通しにくい光があります。小さな粒の集まり「分子」でも、どんな光を吸収しやすいか調べてみましょう。'],
+ photo:['Which light can a molecule absorb?','分子が吸収する光は？','Sunglasses block some kinds of light better than others. Test a tiny molecule to see which light it takes in most easily.','サングラスは通しやすい光と通しにくい光があります。小さな粒の集まり「分子」でも、どんな光を吸収しやすいか調べます。'],
  emission:['What light could come back out?','光が出るとしたら、どんな光？','A molecule can change shape after it takes in light. Calculate how the energy it could give back depends on its shape.','光を受け取った分子は、形が変わることがあります。もし光を出すなら、形によってどれだけのエネルギーを返せるか計算します。'],
  isotope:['What changes with heavier hydrogen?','水素が重くなるとどうなる？','Compare the spread of a hydrogen nucleus and its heavier isotope, deuterium, with the same bond length.','結合の長さは変えずに、水素と、より重い重水素の原子核がどのくらい広がるかを比べます。'],
  barrier:['How does ammonia turn inside out?','アンモニアはどう裏返る？','Compare the starting and ending shapes. The highest point along their path is a candidate for the reaction barrier.','傘のような形をしたアンモニアが裏返る前後を見ます。途中で最もエネルギーが高い形が、反応の山場の候補です。'],
@@ -43,14 +43,14 @@ const topics={
  dynamics:['Watch water change over time','時間とともに水はどう動く？','Simulate short steps in time. Check whether the total energy stays nearly constant.','ほんの短い時間ごとに水の動きを計算し、全体のエネルギーが大きくずれていないか確認します。'],
  pcet:['Does heavier hydrogen move as easily?','重い水素も同じ速さで移動する？','Change one distance and compare how fast hydrogen and deuterium transfer in a simple model.','モデルの距離を1つ変えて、水素と重水素が移動する速さの比を比べます。'],
  diamond:['Why is it hard for diamond to carry electricity?','ダイヤモンドに電気が流れにくいのはなぜ？','To carry current, an electron needs enough energy to cross a gap. Calculate the smallest jump in a model of diamond.','電気を運ぶ粒「電子」が自由に動くには、エネルギーの段差を越える必要があります。ダイヤモンドのモデルでいちばん低い段差を計算します。'],
- neo:['Where is a hydrogen nucleus?','水素の原子核はどこにある？','Treat one nucleus as a cloud of probability. Learn to check that the cloud accounts for one particle.','片方の原子核を、存在する確率の広がりとして扱います。全体で原子核1個分になるかを確認しましょう。']
+ neo:['Where is a hydrogen nucleus?','水素の原子核はどこにある？','Treat one nucleus as a cloud of probability. Learn to check that the cloud accounts for one particle.','片方の原子核を、存在する確率の広がりとして扱います。全体で原子核1個分になるかを確認します。']
 };
 topics.assqd=['How far apart do nitrogen atoms settle?', '窒素の2つの原子、どれくらい離れると安定する？',
   'Most of the air around you is nitrogen. Take one pair of nitrogen atoms. Try different ways to find their most stable spacing on a graph.',
   '空気の大部分は窒素。小さな粒が2つずつつながっています。粒の間隔を変えて、いちばん落ち着く場所をグラフで探します。'];
 topics.kernel=['Can you predict the missing dots?','隠した点を予測できる？',
   'We have answers for 30 distances between atoms. Hide half of them, let the computer predict the missing answers, then check how close it got.',
-  '小さな粒を引き離すときのエネルギーを30か所で調べました。半分の答えを隠して、コンピューターの予想と比べてみましょう。'];
+  '小さな粒を引き離すときのエネルギーを30か所で調べました。半分の答えを隠して、コンピューターの予想と比べます。'];
 topics.mobius=['How does an orbital twist around the ring?','輪を一周すると軌道はどうねじれる？','Turn the published C₁₃Cl₂ orbital in 3D, then draw your own ring and compute its orbitals.','論文の C₁₃Cl₂ の軌道を回して観察し、自分で作った輪の軌道も計算します。'];
 const topic=key=>topics[isomer(key)?'ether':key];
 const title=key=>key==='mobius'||['en','ja'].includes(language())?topic(key)[+ja()]:key==='assqd'?globalThis.kernelHeading(language())[2]:key==='kernel'?globalThis.kernelHeading(language())[0]:text()[exercises[key][0]];
@@ -246,7 +246,7 @@ const label=i=>(labels[language()]||labels.en)[i];
 let guided=!!lessonSession,clearStep=()=>{},liveCue=null,preparedFor=null;
 function resumePractice(){
   // Return to a workspace action, never import a sample over the user's molecule.
-  if(preparedFor?.key===active&&preparedFor.m===state.m)chooseExperiment(active);
+  if(preparedFor?.key===active&&preparedFor.m===state.m)chooseExperiment(active,preparedFor.previous);
   else practiceStart(active);
 }
 function cue(anchor,body,position,count,next,back,action,onStop,dispose,chapter,retry,passive=false){
@@ -403,6 +403,7 @@ const structures={mobius:'C13Cl2',water:'H2O',curve:'H2',ether:'C2H6O',ethanol:'
 const alternative={H2O:'O',H2:'[H][H]','N#N':'N2','C=O':'CH2O',NH3:'N'};
 const studyName=key=>tr(...labNames[key]);
 function overview(key){
+  if(isomer(key))return globalThis.isomerLesson(language()).steps;
   if(key==='mobius')return [tr('Rotate the published orbital','論文の軌道を回す'),tr('Draw and tilt C₁₃Cl₂','輪を描いて傾ける'),tr('Calculate and compare orbitals','軌道を計算して見比べる')];
   if(key==='water')return [tr('Draw water · H2O','水を描く · H2O'),tr('Run · Explore electrons','計算を実行 · 電子を見る'),tr('Measure · Plot IR','距離を測る · IRを見る')];
   if(key==='assqd')return [tr('Draw N#N','N#N を描く'),tr('Build & compress a circuit','回路を組み、圧縮する'),tr('Measure · Plot · Compare','測定 · 作図 · 比較')];
@@ -453,12 +454,12 @@ function menuStep(section,action,words,done,lead=''){
   };
   const open=()=>{
     const sub=$('#menu [data-section='+section+']');
-    if(top!==btn&&sub)requireAction(sub,tr('Open ','選んでください → ')+sub.textContent,1,2,reveal,{retry});
+    if(top!==btn&&sub)requireAction(sub,tr('Open ','選択します → ')+sub.textContent,1,2,reveal,{retry});
     else reveal();
   };
   requireAction(top,lead+tr('Click ','画面上部の「')+top.textContent.trim()+tr(' in the toolbar.','」を押します。'),1,2,open,{retry});
 }
-function practiceStart(key){
+function practiceStart(key,previous){
   active=key;preparedFor=null;globalThis.tutorialReport=null;clearStep();
   if(!structures[key])return chooseExperiment(key);
   menuStep('edit','[data-action=formula]',tr('Select Draw a structure to enter a chemical formula.','「構造を描く」を選び、分子の材料を入力します。'),()=>{
@@ -469,7 +470,7 @@ function practiceStart(key){
       const matches=()=>clean()===formula||clean()===alternative[formula];
       const drawn=()=>{
         if(!matches()||$('#formulaApply').disabled)return entry();
-        const open=()=>requireAction($('#formulaApply'),tr('Check the drawing, then choose Open in 3D.','絵を確かめたら「3D で開く」を押します。'),3,3,()=>chooseExperiment(key),
+        const open=()=>requireAction($('#formulaApply'),tr('Check the drawing, then choose Open in 3D.','絵を確かめたら「3D で開く」を押します。'),3,3,()=>chooseExperiment(key,previous),
           {valid:()=>matches()&&!$('#formulaApply').disabled&&(!isomer(key)||+$('#formulaIsomer').value===+(key==='ether'))});
         if(key==='ether')requireAction($('#formulaIsomer'),tr('Select dimethyl ether. Its oxygen links both carbon atoms.','「異性体」でジメチルエーテルを選びます。酸素が炭素2つの間に入ります。'),2,3,open,{event:'change',valid:()=>+$('#formulaIsomer').value===1});
         else if(key==='ethanol'&&+$('#formulaIsomer').value!==0)requireAction($('#formulaIsomer'),tr('Choose ethanol.','エタノールを選びます。'),2,3,open,{event:'change',valid:()=>+$('#formulaIsomer').value===0});
@@ -496,7 +497,7 @@ function practiceStart(key){
     });
     apply.addEventListener('click',()=>{
       if(!input.value.trim()&&guided&&practice&&active===key&&!apply.disabled){
-        clearStep();requestAnimationFrame(()=>{if(guided&&active===key)chooseExperiment(key)});
+        clearStep();requestAnimationFrame(()=>{if(guided&&active===key)chooseExperiment(key,previous)});
       }
     },{capture:true});
   },key==='mobius'?goal('mobius')+' ':key==='assqd'?tr('Draw two nitrogen atoms and find the most stable spacing. ','窒素の原子を2つ描き、安定する間隔を調べます。'):'');
@@ -528,14 +529,15 @@ function finishLesson(key,summary,back){
   if(active!==key||!guided)return;
   showConclusion(key,{conclusion:()=>summary},back,()=>{practice=false;pendingTask=null;clearStep()});
 }
-function chooseExperiment(key){
-  preparedFor={key,m:state.m};
+function chooseExperiment(key,previous){
+  preparedFor={key,m:state.m,previous};
   const live=()=>guided&&practice&&active===key;
   const ctx={key,runStudy,cue,requireAction,menuStep,tr,live,draw:practiceStart,skipSave:skipSave(),
     conclude:(summary,back)=>finishLesson(key,summary,back)};
   if(key==='mobius')return ringOrbitals(ctx);
   if(key==='water')return waterOrbitals();
-  if(['photo','curve','dynamics','ether','ethanol','barrier','emission','spectra'].includes(key))return globalThis.molecularCoach(ctx);
+  if(isomer(key))return globalThis.molecularCoach({...ctx,isomerWords:globalThis.isomerLesson(language()),previous});
+  if(['photo','curve','dynamics','barrier','emission','spectra'].includes(key))return globalThis.molecularCoach(ctx);
   const action=routes[key],section=['interface','protein'].includes(key)?'research':'calc';
   const label=menuEntries()[section].find(([name])=>name===action)?.[1]||studyName(key);
   menuStep(section,'[data-action='+action+']',tr('Choose ','「')+label+tr('.','」を押します。'),()=>{
@@ -552,7 +554,7 @@ function publishedRing(){
   else if(studio.field!=='cube')showStudySurface('cube',studio.cubeIso);
   const chapter=tr('Published data','論文のデータ');
   const rotate=()=>cue($('#fieldIso'),tr('Drag the ring. Red and blue mark the two signs of the wave when the ring gains an electron.',
-    '輪をドラッグしてみましょう。赤と青は、電子を1個受け取るときの波のプラスとマイナスです。'),1,2,compare,null,null,null,null,chapter,rotate);
+    '輪をドラッグします。赤と青は、電子を1個受け取るときの波のプラスとマイナスです。'),1,2,compare,null,null,null,null,chapter,rotate);
   const compare=()=>cue($('#fieldIso'),tr('The orbital axes turn 90° per lap here. An ordinary Möbius strip turns 180°. Next, calculate the filled and empty orbitals in a new tab.',
     'この輪では軌道の向きが一周で90°変わります。ふつうのメビウスの帯は180°です。次は別のタブで、電子が入った軌道と空の軌道を計算します。'),
     2,2,()=>practiceStart('mobius'),rotate,tr('Draw a ring','輪を描く'),null,null,chapter,compare);
@@ -590,12 +592,12 @@ function ringOrbitals({live,conclude}){
       if(test())next();else requestAnimationFrame(()=>wait(test,next));
     };
     ask($('#next'),tr('Run the calculation in the lower right. Wait for the energy to settle in Tasks.',
-      '右下の「計算を実行」を押します。タスクでエネルギーが落ち着くまで待ちましょう。'),5,()=>{
+      '右下の「計算を実行」を押します。タスクでエネルギーが落ち着くまで待ちます。'),5,()=>{
       const tab=$$('[data-action=taskPanel]').find(el=>el.getClientRects().length);
       if(state.busy&&tab)cue(tab,tr('The orbitals are being calculated. You can check progress here.','軌道を計算中です。ここから進み具合を確認できます。'),5,8,null,null,null,null,null,chapter,null,true);
       wait(()=>!state.busy,()=>{
         const r=state.result;
-        if(!r?.basis||r.converged===false)return cue($('#next'),state.failed||tr('Check convergence before reading the orbitals.','収束を確認してから軌道を見ましょう。'),5,8,run);
+        if(!r?.basis||r.converged===false)return cue($('#next'),state.failed||tr('Check convergence before reading the orbitals.','収束を確認してから軌道を見ます。'),5,8,run);
         const {h,l}=frontier(r);
         const show=()=>ask($('.tabs [data-key=orbital]'),tr('Select Orbitals. HOMO is the last orbital filled with electrons.','「分子軌道」を押します。最初に開く HOMO は電子が入る最後の軌道です。'),6,()=>{
           wait(()=>!state.grid,()=>{
@@ -603,11 +605,11 @@ function ringOrbitals({live,conclude}){
             const pick=$('#mo');
             if(!pick)return show();
             ask(pick,tr('Follow the colored lobes around the ring. Now choose LUMO, the first empty orbital, to compare.',
-              '輪に沿って2色のふくらみをたどりましょう。次に「LUMO」を選び、電子が入っていない最初の軌道と比べます。'),7,()=>{
+              '輪に沿って2色のふくらみをたどります。次に「LUMO」を選び、電子が入っていない最初の軌道と比べます。'),7,()=>{
               wait(()=>!state.grid,()=>{
                 if(state.result!==r||!view.mesh?.points?.length||state.mo!==l)return show();
                 const inspect=()=>cue($('#iso'),tr('Lower the isovalue to see more of the wave. Drag to look from the side. The colors show opposite signs.',
-                  '「等値面」の値を下げると波が広く見えます。ドラッグして横からも見ましょう。2色は波の符号です。'),8,8,()=>{
+                  '「等値面」の値を下げると波が広く見えます。ドラッグして横からも見ます。2色は波の符号です。'),8,8,()=>{
                   const gap=(r.orbitals[l].energy-r.orbitals[h].energy)*Ha;
                   conclude({value:gap.toFixed(3)+' eV',
                     message:tr('HOMO–LUMO gap at the chosen tilt of ±'+Math.abs(angle)+'°. You are viewing orbital '+(state.mo+1)+' of '+r.orbitals.length+'.',
@@ -826,7 +828,7 @@ function intro(){
       if(!screen.open)return;
       guided=withGuide;screen.close();screen.remove();
       if(id==='mobius')return publishedRing();
-      practiceStart(id);
+      practiceStart(isomer(id)?'ether':id);
     };
     if(!screen.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return launch();
     screen.inert=true;

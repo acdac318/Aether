@@ -7,7 +7,7 @@ name = "aether-research"
 dynamic = ["version"]
 license = "Apache-2.0"
 license-files = ["LICENSE", "docs/LICENSE-pyscf-properties.txt", "docs/NOTICE", "docs/THIRD_PARTY_NOTICES.md"]
-description = "Periodic nuclear-electronic orbital calculations for hydrogen and deuterium isotope effects on workstation CPUs"
+description = "Open-source computational chemistry for experiments, theory and quantum computing. Compare spectra, model light-driven reactions, study isotope effects and automate reproducible calculations."
 readme = "docs/README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.23", "scipy>=1.9", "pyscf>=2.14,<3"]

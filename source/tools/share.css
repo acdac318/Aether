@@ -1,7 +1,6 @@
-.intro figure{position:relative}
-.intro #shareOpen{position:absolute;inset-inline-end:0;bottom:-12px;background:var(--bg);border:1px solid var(--muted);gap:8px;font-size:15px;line-height:1.2;padding:11px 16px;border-radius:30px;transition:background .22s}
-.intro #shareOpen:hover{background:var(--surface)}
-.intro #shareOpen svg{width:18px;height:18px}
+.siteFooter #shareOpen{color:var(--ink);background:var(--bg);border:1px solid var(--muted);gap:8px;font-size:15px;line-height:1.2;padding:11px 16px;border-radius:30px;transition:background .22s}
+.siteFooter #shareOpen:hover{background:var(--surface)}
+.siteFooter #shareOpen svg{width:18px;height:18px}
 #sharePanel{color:var(--ink);background:var(--bg);border:0;border-radius:24px;width:min(760px,94vw);max-width:94vw;max-height:92dvh;padding:24px;margin:auto;box-shadow:0 20px 96px #0003;overscroll-behavior:contain}
 #sharePanel::backdrop{background:#12132270;backdrop-filter:blur(8px)}
 body:has(#sharePanel[open]){overflow:hidden}
@@ -20,7 +19,7 @@ body:has(#sharePanel[open]){overflow:hidden}
 #shareGuide,#shareMessage{font-size:14px;line-height:1.45;color:var(--sub)}
 #shareMessage{font-weight:550;color:var(--ink)}
 #shareManual{background:var(--surface);color:var(--ink);font:inherit;font-size:14px;border:0;border-radius:10px;min-height:90px;padding:8px;max-width:100%}
-@media(max-width:780px){.intro #shareOpen{bottom:-3px;font-size:14px;padding:9px 13px}}
+@media(max-width:780px){.siteFooter #shareOpen{font-size:14px;padding:9px 13px}}
 @media(max-width:650px){
  #sharePanel{padding:16px}
  .shareBody{grid-template-columns:100%;gap:16px}
@@ -30,7 +29,7 @@ body:has(#sharePanel[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:no-preference){
  #sharePanel[open]{animation:showShares .21s ease-out}
- .intro #shareOpen:hover svg{transform:translateY(-2px);transition:transform .23s}
+ .siteFooter #shareOpen:hover svg{transform:translateY(-2px);transition:transform .23s}
  @keyframes showShares{from{opacity:0;transform:scale(.97) translateY(10px)}}
 }
 

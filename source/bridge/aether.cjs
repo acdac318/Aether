@@ -43,7 +43,7 @@ const tuning=object(Object.fromEntries(Object.keys(SCFTuning.defaults).map(k=>{
     k==='diis'?{type:'boolean'}:choice(...SCFTuning.choices[k])];
 })));
 const local = {
-  ...molecular,method:choice('rhf','mp2','scs-mp2','uhf','lda','custom'),basisSet:choice('sto-3g','3-21g','6-31g'),multiplicity:integer(1,64),frozenCore:{type:'boolean'},
+  ...molecular,method:choice('rhf','mp2','scs-mp2','uhf','rohf','lda','custom'),basisSet:choice('sto-3g','3-21g','6-31g'),multiplicity:integer(1,64),frozenCore:{type:'boolean'},
   custom:object({
     name:str('Display name.',48),
     type:choice('pairs','correction'),
@@ -95,7 +95,7 @@ const specs = {
   },['couplingEV','lambdaEV','deltaGEV','donorCm','acceptorCm','displacementA'])],
   reference:['Look up a bundled RHF or MP2 energy. Exact axis, atom order, coordinates in Å and default protocol. Returns hit=false for any miss. No execution.',object({atoms:{type:'array',items:atom,minItems:2,maxItems:2},method:choice('rhf','mp2'),basisSet:local.basisSet,charge:integer(-99,99),multiplicity:integer(1,64),frozenCore:{type:'boolean'},tuning},['atoms','method','basisSet'])],
   samples:['List bundled molecules and XYZ coordinates. No calculation.',object({})],
-  calculate:[source+'Compute RHF, UHF, MP2 or SCS-MP2 with STO-3G, 3-21G or 6-31G, H to Ar, up to 64 basis functions. Use lda for exchange-only LDA-X, limited to 24 basis functions. Use custom for a pair potential or RHF correction. Returns energies in Ha, RHF properties, and frontier gap in eV.',object({
+  calculate:[source+'Compute RHF, UHF, MP2 or SCS-MP2 with STO-3G, 3-21G or 6-31G, H to Ar. Run the CLI capabilities command for basis limits by method. Use lda for exchange-only LDA-X or custom for a pair potential or RHF correction. Returns energy in Ha and, for electronic calculations, properties and a frontier gap in eV when available.',object({
     ...local,tuning,full:{type:'boolean',description:'Include full basis and orbital coefficients. Default false.'}
   })],
   dynamics:[source+'Run numerical optimization and/or frequency analysis locally. Returns coordinates, convergence and trajectory, normal modes, IR and thermal data when applicable.',object({
@@ -188,7 +188,8 @@ function compute(project, full) {
   const i=r.orbitals.findLastIndex(o=>o.occupation>0),h=r.orbitals[i],l=r.orbitals[i+1];
   const {basis,orbitals,restart,...summary} = r;
   const out = {...base,basisSet:'STO-3G',...summary,energy:r.energy+correction,
-    propertyMethod:['uhf','lda'].includes(method)?method:'rhf',homo:h.energy,lumo:l?.energy??null,gapEV:l?(l.energy-h.energy)*E_VOLT:null};
+    propertyMethod:['uhf','rohf','lda'].includes(method)?method:'rhf',homo:h.energy,lumo:l?.energy??null,gapEV:l&&method!=='rohf'?(l.energy-h.energy)*E_VOLT:null};
+  out.validation = require('./validation.cjs').assess(project,r);
   if (custom) {
     out.baseEnergy = r.energy;
     out.correction = correction;
@@ -196,6 +197,15 @@ function compute(project, full) {
   }
   if (full) Object.assign(out,{basis,orbitals,restart});
   return out;
+}
+
+function molecularInput(input){
+  validate(specs.calculate[1],input);
+  return makeProject(input,geometry(input));
+}
+function localOperations(validation,version,engineSHA256,citation,standalone){
+  return {version,validation,engineSHA256,citation,standalone,normalize:molecularInput,
+    calculate:input=>compute(molecularInput(input),input.full)};
 }
 
 function execute(op, a) {
@@ -478,8 +488,28 @@ async function cli() {
   const [op,inline,...extra]=process.argv.slice(2);
   if (!op || op==='--help' || op==='help') {
     output({usage:'node bridge/aether.cjs <operation> [inline JSON or XYZ, else stdin]',version:INFO.version,versionCommand:'node bridge/aether.cjs --version',operations:Object.keys(specs),
+      localChecks:['doctor','capabilities','self-test [--quick|--standard|--full]','benchmark','validate [--states]','export --publication [directory]','export --supporting-information [directory]','export --figures [directory]','verify <directory>','reproduce <directory>'],
       session:'node bridge/aether.cjs session (JSON stdin, AETHER_SESSION required)',mcp:'node bridge/aether.cjs mcp [--project]',schema:'node bridge/aether.cjs tools'});
     return;
+  }
+  // File export and replay are local CLI operations only, never MCP tools.
+  if(['doctor','capabilities','self-test','benchmark','validate','export','verify','reproduce'].includes(op)){
+    const fs=require('node:fs'),path=require('node:path');
+    require('../src/scf-rules.js');
+    const engine=require('node:crypto').createHash('sha256');
+    for(const name of ['model','molecular-symmetry','chem','scf-rules','tuning'])
+      engine.update(fs.readFileSync(path.join(__dirname,'../src/'+name+'.js'),'utf8').replace(/\r\n?/g,'\n'));
+    let citation='';
+    if(op==='export'){
+      const file=['../CITATION.cff','../../docs/CITATION.cff','../docs/CITATION.cff']
+        .map(n=>path.join(__dirname,n)).find(p=>fs.existsSync(p));
+      if(!file)throw Error('Missing CITATION.cff in the Aether distribution.');
+      citation=fs.readFileSync(file,'utf8');
+    }
+    const context=localOperations(require('./validation.cjs'),version,engine.digest('hex'),citation,false);
+    const result=await require('./research-cli.cjs').run(process.argv.slice(2),context);
+    if(result.passed===false)process.exitCode=2;
+    return output(result);
   }
   check(!extra.length,'引数は 1 つの JSON または XYZ にまとめてください。');
   if (op==='tools') return output({tools});
