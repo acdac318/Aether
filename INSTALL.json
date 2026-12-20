@@ -1,14 +1,43 @@
 {
   "version": "0.5.1rc3",
-  "commit": "99e199a33dd035eb3bf79110ea5e2f35716e7f72",
+  "commit": "918f77ad7b97264adea8caaf7a24fa7618df8005",
   "name": "Aether",
+  "browserFallback": {
+    "url": "https://acdac318.github.io/Aether/Aether.html?lang=en#run=H2/rhf:sto-3g",
+    "tool": "Interactive browser with JavaScript",
+    "triggers": "Could not resolve host, ENOTFOUND, EAI_AGAIN or a blocked desktop download",
+    "input": "Neutral singlet H2, 0.74 angstrom, RHF/STO-3G. Only use this link for that input.",
+    "action": "Open the entire URL including #run= in a fresh browser tab. Wait for Research record. If needed, use Tasks → Calculation plan → Open result.",
+    "save": "Individual files → JSON → Aether-study.json",
+    "require": [
+      "complete === true",
+      "rows[0].ok === true",
+      "rows[0].converged === true",
+      "Number.isFinite(rows[0].energyHa)"
+    ],
+    "report": [
+      "software",
+      "plan.xyz",
+      "plan.charge",
+      "plan.multiplicity",
+      "plan.steps[0]",
+      "rows[0].iterations",
+      "rows[0].energyHa",
+      "rows[0].scfHa"
+    ]
+  },
+  "offlineKit": {
+    "url": "https://acdac318.github.io/Aether/Aether-AI.zip",
+    "verify": "node check-kit.cjs",
+    "figures": "node aether-core.cjs export --figures figures < input.json"
+  },
   "repository": "https://github.com/acdac318/Aether",
   "defaultBranch": "main",
   "repositorySourceRoot": "source/",
   "readme": "docs/README.md",
   "cli": "source/bridge/aether.cjs",
   "engine": "source/src/chem.js",
-  "sourceZip": "https://github.com/acdac318/Aether/archive/99e199a33dd035eb3bf79110ea5e2f35716e7f72.zip",
+  "sourceZip": "https://github.com/acdac318/Aether/archive/918f77ad7b97264adea8caaf7a24fa7618df8005.zip",
   "quickStart": {
     "workingDirectory": "source/",
     "runtime": "node",
@@ -16,7 +45,7 @@
     "checkRuntime": "node --version",
     "clone": "git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether",
     "enter": "cd Aether/source",
-    "checkout": "git checkout --detach 99e199a33dd035eb3bf79110ea5e2f35716e7f72",
+    "checkout": "git checkout --detach 918f77ad7b97264adea8caaf7a24fa7618df8005",
     "versionCommand": "node bridge/aether.cjs --version",
     "expectedVersion": "0.5.1rc3",
     "verify": "git rev-parse HEAD",
@@ -62,24 +91,32 @@
   },
   "alternatives": [
     {
-      "path": "aether-core.cjs",
-      "action": "Use the matching standalone engine. Verify SHA-256, run doctor and self-test, then calculate."
+      "url": "https://acdac318.github.io/Aether/Aether.html?lang=en#run=H2/rhf:sto-3g",
+      "tool": "Interactive browser with JavaScript",
+      "triggers": "Could not resolve host, ENOTFOUND, EAI_AGAIN or a blocked desktop download",
+      "input": "Neutral singlet H2, 0.74 angstrom, RHF/STO-3G. Only use this link for that input.",
+      "action": "Open the entire URL including #run= in a fresh browser tab. Wait for Research record. If needed, use Tasks → Calculation plan → Open result.",
+      "save": "Individual files → JSON → Aether-study.json",
+      "require": [
+        "complete === true",
+        "rows[0].ok === true",
+        "rows[0].converged === true",
+        "Number.isFinite(rows[0].energyHa)"
+      ],
+      "report": [
+        "software",
+        "plan.xyz",
+        "plan.charge",
+        "plan.multiplicity",
+        "plan.steps[0]",
+        "rows[0].iterations",
+        "rows[0].energyHa",
+        "rows[0].scfHa"
+      ]
     },
     {
-      "sourceZip": "https://github.com/acdac318/Aether/archive/99e199a33dd035eb3bf79110ea5e2f35716e7f72.zip",
-      "action": "Extract and enter source/ inside the directory containing pyproject.toml."
-    },
-    {
-      "clone": "git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether",
-      "action": "Run in a fresh parent folder. Check the commit before running the CLI."
-    },
-    {
-      "commit": "99e199a33dd035eb3bf79110ea5e2f35716e7f72",
-      "action": "If DNS lookup fails in the terminal, use a GitHub connector to fetch each exact path and ref from MINIMAL_RUNTIME.json. Verify every digest."
-    },
-    {
-      "manifest": "https://acdac318.github.io/Aether/MINIMAL_RUNTIME.json",
-      "action": "Use pinned raw URLs or GitHub Contents API, preserve paths and verify hashes."
+      "url": "https://acdac318.github.io/Aether/Aether-AI.zip",
+      "action": "Use a browser download if terminal DNS fails. Extract into a shared folder and run node check-kit.cjs with Node.js 22+."
     },
     {
       "detect": [
@@ -87,6 +124,26 @@
         "src/chem.js"
       ],
       "action": "Check the current folder and its source/ directory for a local copy. Record its actual version."
+    },
+    {
+      "path": "aether-core.cjs",
+      "action": "Use the matching standalone engine. Verify SHA-256, run doctor and self-test, then calculate."
+    },
+    {
+      "sourceZip": "https://github.com/acdac318/Aether/archive/918f77ad7b97264adea8caaf7a24fa7618df8005.zip",
+      "action": "Extract and enter source/ inside the directory containing pyproject.toml."
+    },
+    {
+      "clone": "git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether",
+      "action": "Run in a fresh parent folder. Check the commit before running the CLI."
+    },
+    {
+      "commit": "918f77ad7b97264adea8caaf7a24fa7618df8005",
+      "action": "If DNS lookup fails in the terminal, use a GitHub connector to fetch each exact path and ref from MINIMAL_RUNTIME.json. Verify every digest."
+    },
+    {
+      "manifest": "https://acdac318.github.io/Aether/MINIMAL_RUNTIME.json",
+      "action": "Use pinned raw URLs or GitHub Contents API, preserve paths and verify hashes."
     },
     {
       "url": "https://acdac318.github.io/Aether/Aether.html",

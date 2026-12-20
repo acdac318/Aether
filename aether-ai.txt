@@ -1,5 +1,7 @@
 # Aether 0.5.1rc3 · AI operations manual
 
+**No desktop download or terminal DNS?** [Run H₂ in a browser](https://acdac318.github.io/Aether/Aether.html?lang=en#run=H2/rhf:sto-3g) with JavaScript. Keep the entire #run= fragment. This starts a real neutral singlet H₂ calculation at 0.74 Å with RHF/STO-3G. Open a new tab. For other inputs use [the workspace](https://acdac318.github.io/Aether/Aether.html) with the requested geometry and method. If the terminal reports EAI_AGAIN or cannot resolve a host, use an interactive browser. For local figure export, download https://acdac318.github.io/Aether/Aether-AI.zip in the browser. See the installation section below for offline commands.
+
 Use the web app address for [AETHER_WEB_URL]. The web app is Aether.html next to this guide in Pages, or index.html in the Web archive.
 
 ## Research capabilities and measured limits
@@ -56,22 +58,38 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
 ## A first study from an AI client
 
+## Choose the available route
+
+**No desktop download or terminal DNS?** [Run H₂ in a browser](https://acdac318.github.io/Aether/Aether.html?lang=en#run=H2/rhf:sto-3g) with JavaScript. Keep the entire #run= fragment. This starts a real neutral singlet H₂ calculation at 0.74 Å with RHF/STO-3G. Open a new tab. For other inputs use [the workspace](https://acdac318.github.io/Aether/Aether.html) with the requested geometry and method.
+
+1. If Git or the terminal reports Could not resolve host, ENOTFOUND, EAI_AGAIN or a blocked desktop download, switch tools. Browser access is independent of terminal DNS. Do not retry the same blocked network through raw GitHub, the API or curl.
+2. Read **Research record**. Individual files → JSON → Aether-study.json. Check complete, rows[0].ok and rows[0].converged, then report rows[0].iterations and rows[0].energyHa with the actual input. An interactive browser can run the solver. Reading a search result alone cannot.
+3. If you also need the starter images, use your browser to download the [offline AI kit](https://acdac318.github.io/Aether/Aether-AI.zip) to a folder shared with the terminal. Extract the full ZIP. From the directory containing check-kit.cjs, use Node.js 22+ with no network or package install:
+
+    node check-kit.cjs
+    node aether-core.cjs calculate < input.json
+    node aether-core.cjs export --figures figures < input.json
+
+In PowerShell use `Get-Content -Raw input.json | node aether-core.cjs calculate` and `Get-Content -Raw input.json | node aether-core.cjs export --figures figures`. Use a new output directory. Return homo.png, scf.svg and result.json from it. The bundled input.json is the H₂ example only.
+
+4. If fully offline, use an existing kit or source checkout. If only a read-only search tool works, give the runnable link and request Aether-study.json. Identify any missing outputs. Never report a reference energy as a new calculation or silently replace a method.
+
 ## First calculation from a clean folder
 
-Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/99e199a33dd035eb3bf79110ea5e2f35716e7f72.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
+Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/918f77ad7b97264adea8caaf7a24fa7618df8005.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
 
-**Restricted AI environments** · A “Could not resolve host” error may reflect the terminal network policy. Record the route and error. Verify access independently before reporting an outage. If you have the single-file build, compare its SHA-256 with INSTALL.json. Run node aether-core.cjs --version, then node aether-core.cjs doctor, then node aether-core.cjs self-test. Use node aether-core.cjs calculate with the same JSON input. A GitHub connector can retrieve the exact paths at the commit in MINIMAL_RUNTIME.json. Verify all hashes.
+If you have the single-file build, compare its SHA-256 with INSTALL.json. Run node aether-core.cjs --version, then node aether-core.cjs doctor, then node aether-core.cjs self-test. Use node aether-core.cjs calculate with the same JSON input. A GitHub connector can retrieve the exact paths at the commit in MINIMAL_RUNTIME.json. Verify all hashes.
 
 From a fresh parent folder with Git installed, run these commands in order.
 
     node --version
     git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether
     cd Aether/source
-    git checkout --detach 99e199a33dd035eb3bf79110ea5e2f35716e7f72
+    git checkout --detach 918f77ad7b97264adea8caaf7a24fa7618df8005
     git rev-parse HEAD
     node bridge/aether.cjs --version
 
-Expect Aether 0.5.1rc3 at commit 99e199a33dd035eb3bf79110ea5e2f35716e7f72. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
+Expect Aether 0.5.1rc3 at commit 918f77ad7b97264adea8caaf7a24fa7618df8005. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
 
 In that source directory run **one** of the following commands for neutral singlet H2 at 0.74 Å.
 

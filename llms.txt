@@ -14,6 +14,20 @@ For matched calculations use methodComparison. Compare CASCI, VQE and SQD within
 
 [For AI · English reference and executable prompts](./for-ai.html) · [Complete text](./aether-ai.txt)
 
+**No desktop download or terminal DNS?** [Run H₂ in a browser](https://acdac318.github.io/Aether/Aether.html?lang=en#run=H2/rhf:sto-3g) with JavaScript. Keep the entire #run= fragment. This starts a real neutral singlet H₂ calculation at 0.74 Å with RHF/STO-3G. Open a new tab. For other inputs use [the workspace](https://acdac318.github.io/Aether/Aether.html) with the requested geometry and method.
+
+1. If Git or the terminal reports Could not resolve host, ENOTFOUND, EAI_AGAIN or a blocked desktop download, switch tools. Browser access is independent of terminal DNS. Do not retry the same blocked network through raw GitHub, the API or curl.
+2. Read **Research record**. Individual files → JSON → Aether-study.json. Check complete, rows[0].ok and rows[0].converged, then report rows[0].iterations and rows[0].energyHa with the actual input. An interactive browser can run the solver. Reading a search result alone cannot.
+3. If you also need the starter images, use your browser to download the [offline AI kit](https://acdac318.github.io/Aether/Aether-AI.zip) to a folder shared with the terminal. Extract the full ZIP. From the directory containing check-kit.cjs, use Node.js 22+ with no network or package install:
+
+    node check-kit.cjs
+    node aether-core.cjs calculate < input.json
+    node aether-core.cjs export --figures figures < input.json
+
+In PowerShell use `Get-Content -Raw input.json | node aether-core.cjs calculate` and `Get-Content -Raw input.json | node aether-core.cjs export --figures figures`. Use a new output directory. Return homo.png, scf.svg and result.json from it. The bundled input.json is the H₂ example only.
+
+4. If fully offline, use an existing kit or source checkout. If only a read-only search tool works, give the runnable link and request Aether-study.json. Identify any missing outputs. Never report a reference energy as a new calculation or silently replace a method.
+
 Aether 0.5.1rc3 is open-source computational chemistry software for spectroscopy, electronic structure, materials and quantum computing. Compare measurements with simulations, follow light-driven reactions or test isotope effects. Research tools record inputs, decisions, failures and numerical evidence.
 
 - Follow isotope substitutions from molecular NEO and proton transfer to periodic electronic structure. Restricted periodic NEO updates electronic and nuclear densities self-consistently. Test the specific approximations against the observable.

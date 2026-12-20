@@ -2,6 +2,12 @@
   "version": "0.5.1rc3",
   "failures": [
     {
+      "symptom": "Could not resolve host, ENOTFOUND, EAI_AGAIN or a blocked desktop download",
+      "action": "Open the entire URL including #run= in a fresh browser tab. Wait for Research record. If needed, use Tasks → Calculation plan → Open result.",
+      "url": "https://acdac318.github.io/Aether/Aether.html?lang=en#run=H2/rhf:sto-3g",
+      "kit": "https://acdac318.github.io/Aether/Aether-AI.zip"
+    },
+    {
       "symptom": "tool not found",
       "action": "Check the server name and tools/list. Start Study for aether_crystal. Enable --project only for paired operations."
     },

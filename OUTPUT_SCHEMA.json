@@ -1,6 +1,6 @@
 {
   "version": "0.5.1rc3",
-  "commit": "99e199a33dd035eb3bf79110ea5e2f35716e7f72",
+  "commit": "918f77ad7b97264adea8caaf7a24fa7618df8005",
   "energyUnit": "Ha",
   "scope": "One successful built-in RHF or MP2 single point via node bridge/aether.cjs calculate",
   "transport": {
