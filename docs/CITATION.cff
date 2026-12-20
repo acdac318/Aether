@@ -6,7 +6,7 @@ authors:
   - family-names: "Miura"
     given-names: "Rinka"
     orcid: "https://orcid.org/0009-0003-6502-2243"
-version: "0.5.1rc1"
+version: "0.5.1rc2"
 license: Apache-2.0
 repository-code: "https://github.com/acdac318/Aether"
 url: "https://acdac318.github.io/Aether/"

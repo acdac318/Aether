@@ -27,7 +27,7 @@ These bridge modules load code by path. The table is generated from Python synta
 | [method_comparison.py](../source/bridge/method_comparison.py) | [24](../source/bridge/method_comparison.py#L24) |
 | [mlp_search.py](../source/bridge/mlp_search.py) | [18](../source/bridge/mlp_search.py#L18) |
 | [mp2_derivatives.py](../source/bridge/mp2_derivatives.py) | [470](../source/bridge/mp2_derivatives.py#L470) |
-| [multicomponent.py](../source/bridge/multicomponent.py) | [397](../source/bridge/multicomponent.py#L397), [531](../source/bridge/multicomponent.py#L531), [1171](../source/bridge/multicomponent.py#L1171) |
+| [multicomponent.py](../source/bridge/multicomponent.py) | [397](../source/bridge/multicomponent.py#L397), [531](../source/bridge/multicomponent.py#L531), [1230](../source/bridge/multicomponent.py#L1230) |
 | [neo_geometry.py](../source/bridge/neo_geometry.py) | [14](../source/bridge/neo_geometry.py#L14), [16](../source/bridge/neo_geometry.py#L16) |
 | [nuclear_path.py](../source/bridge/nuclear_path.py) | [86](../source/bridge/nuclear_path.py#L86) |
 | [observable_study.py](../source/bridge/observable_study.py) | [18](../source/bridge/observable_study.py#L18) |

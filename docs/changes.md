@@ -1,6 +1,12 @@
 # Aether releases
 
-## 0.5.1rc1 · local release candidate
+## 0.5.1rc2 · molecular isotope scans
+
+- Adds three optional [NEO-HF scan settings](neo-moving.md#shared-fixed-block-forked-workers-and-energy-acceptance). Workers can share fixed-centre integrals. Single-threaded POSIX callers can also choose forked workers. The default still uses spawn and checks the converged state.
+- Offers an energy-only acceptance criterion for scans that use only total energies. Keep the default state criterion for densities and derived properties.
+- Includes [paired timings and numerical checks](neo104.json) for all three settings with one and four workers.
+
+## 0.5.1rc1 · initial release candidate
 
 - Exposes the offline workspace source and an auditable build, plus its English errors and translations.
 - Ships the benchmark index, source measurements, numerical checks and the reproducibility files for the periodic isotope study.
@@ -8,7 +14,6 @@
 - Rechecks the occupied state and the unshifted orbital gradient after a narrowly failed SCF verification. Preserves the original thresholds and iteration budget. See the [independent Psi4 comparison](validation.md#check-the-state-after-scf).
 - Adds guarded coupled electronic and nuclear updates, packed electron–nucleus integrals, H/D reuse and ordered molecular NEO-HF scans. Includes the CPU and Rust paths described in the [numerical notes](hf101.md).
 - Adds [energy-only calculations](neo-scan.md#energy-only-check) for repeated H/D scans when the clamped reference and spatial profiles are not required.
-- Adds opt-in [scan options](neo-moving.md#shared-fixed-block-forked-workers-and-energy-acceptance): a fixed-centre integral block shared by all workers, forked workers on POSIX and an energy acceptance for energy-only scans. Defaults are unchanged.
 - Uses the unambiguous Python import `aether_research`. The short import remains a compatibility alias for existing scripts. Install from this repository.
 
 ## 0.5.0 · manuscript study

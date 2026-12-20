@@ -154,7 +154,7 @@ def stamp():
 
 
 def versions():
-    out={'python':platform.python_version(),'aether':'0.5.1rc1'}
+    out={'python':platform.python_version(),'aether':'0.5.1rc2'}
     for lib in ('numpy','scipy','pyscf','qiskit-aer'):
         try:out[lib]=importlib.metadata.version(lib)
         except importlib.metadata.PackageNotFoundError:out[lib]=None

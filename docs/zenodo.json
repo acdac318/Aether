@@ -1,6 +1,6 @@
 {
   "title": "Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids",
-  "version": "0.5.1rc1",
+  "version": "0.5.1rc2",
   "description": "Compute H/D isotope effects in solids on a CPU workstation using periodic nuclear–electronic orbitals. Compare paired runs and recheck band-gap shifts from saved spectra.",
   "creators": [
     {
