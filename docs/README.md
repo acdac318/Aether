@@ -96,6 +96,8 @@ All three programs agreed within 0.000003 D on three fixed-geometry RHF/6-31G ca
 
 ## Connect an AI agent
 
+Check the CLI version from the repository root with `node source/bridge/aether.cjs --version`. If you are already in `source/`, use `node bridge/aether.cjs --version`. Both commands print the version on one line and exit without starting a calculation.
+
 The [AI guide](https://acdac318.github.io/Aether/for-ai.html) includes prompts for starting a study. Point a Model Context Protocol (MCP) client at the installed environment’s Python interpreter and start the server from the repository root. Use a private study directory outside the checkout.
 
 ~~~sh
@@ -106,9 +108,11 @@ Ask the client to list `aether_capabilities`. The [Study API](../source/bridge/s
 
 ## Cite Aether
 
-This tree identifies the **0.5.1rc3 release candidate**. For a new calculation record the exact revision with `git rev-parse HEAD`. The manuscript reports results for the earlier **0.5.0** study. Its archived inputs and outputs are in [source/paper](../source/paper/README.md). Cite the relevant methods, data and external engines alongside the software.
+Record the [software version](../source/bridge/VERSION) and the exact revision with `git rev-parse HEAD`. The manuscript reports results for the earlier **0.5.0** study. Its archived inputs and outputs are in [source/paper](../source/paper/README.md). Cite the relevant methods, data and external engines alongside the software.
 
 [Citation (CFF)](CITATION.cff) · [BibTeX](CITATION.bib) · [RIS](CITATION.ris) · [Change log](changes.md)
+
+For maintainers, change only `source/bridge/VERSION` to set the release number. Run `node source/build.mjs` to refresh generated files and `node --test source/tests/version.test.cjs` to check them. Record the generated changes with the version change. Keep the original versions of archived research and previously released downloads.
 
 Maintainer · [Rinka Miura](https://orcid.org/0009-0003-6502-2243) · [Questions and reproducible issues](https://github.com/acdac318/Aether/issues)
 

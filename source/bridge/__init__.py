@@ -7,11 +7,11 @@ import os
 import re
 
 from . import basis, jobs
-from .study_api import Study, crystal, studies
+from .study_api import Study, crystal, studies, AETHER_VERSION as __version__
 from .qcschema import from_atomic_input, to_atomic_result, run_atomic_input
 from .project import Project, ProjectError, Workflow, Job, Molecule, Results, resources, methods
 
-__version__ = "0.5.1rc3"
+
 def gfn2_xtb(atoms, **options):
     """Isolated-molecule native xTB gradients, displacements or a partial Cartesian Hessian."""
     return crystal_study(dict(kind="gfn2Xtb", atoms=atoms, **options))

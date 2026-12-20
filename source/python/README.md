@@ -1,12 +1,13 @@
-# Aether Research 0.5.1rc3
+# Aether Research
 
-Aether Research provides a Python API for periodic nuclear–electronic orbital (NEO) calculations of H/D isotope effects in crystals on workstation CPUs. It also runs molecular electronic structure calculations with [PySCF](https://pyscf.org/). Aether job and result records use JSON-compatible data. Install the supplied release candidate wheel from its directory with Python 3.10 or later.
+Aether Research provides a Python API for periodic nuclear–electronic orbital (NEO) calculations of H/D isotope effects in crystals on workstation CPUs. It also runs molecular electronic structure calculations with [PySCF](https://pyscf.org/). Aether job and result records use JSON-compatible data. Use Python 3.10 or later. In a source checkout, run the following command from the directory containing pyproject.toml.
 
 ```sh
-python -m pip install ./aether_research-0.5.1rc3-py3-none-any.whl
+python -m pip install .
+python -c "import aether_research as ae; print(ae.__version__)"
 ```
 
-This command uses the local distribution. An index connection may be needed for missing Python dependencies. No Aether account, browser or ORCA installation is required. The supplied notebook contains an identical, hashed wheel. For local use, choose a Python environment supported by PySCF. Use an existing Linux environment under WSL if needed.
+If you have a wheel, replace the dot with its exact local path. An index connection may be needed for missing Python dependencies. No Aether account, browser or ORCA installation is required. For local use, choose a Python environment supported by PySCF. Use an existing Linux environment under WSL if needed.
 
 ### Use the local Job Center
 
@@ -52,7 +53,7 @@ Check spin, basis and numerical settings for each problem. Large systems can nee
 
 ### Optional independent Psi4 backend
 
-The wheel also exports `compute_psi4`. Install Psi4 separately in the active Python environment, for example through conda-forge. If using a dedicated Psi4 environment without PySCF, install the supplied wheel there with `python -m pip install --no-deps ./aether_research-0.5.1rc3-py3-none-any.whl` and use only `compute_psi4`. The two drivers run independently.
+The wheel also exports `compute_psi4`. Install Psi4 separately in the active Python environment, for example through conda-forge. If using a dedicated Psi4 environment without PySCF, install the supplied wheel there with `python -m pip install --no-deps --no-index --find-links . aether-research` and use only `compute_psi4`. The two drivers run independently.
 
 ```python
 from aether_research import compute_psi4

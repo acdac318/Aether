@@ -4,6 +4,15 @@
 // Native PySCF is opt-in via a separate flag and a locally configured Python.
 const { Worker, isMainThread, parentPort, workerData } = require('node:worker_threads');
 const { once } = require('node:events');
+const version = require('node:fs').readFileSync(require('node:path').join(__dirname, 'VERSION'), 'ascii').trim();
+if (!/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:rc[1-9]\d*)?$/.test(version))
+  throw new Error('Invalid Aether bridge/VERSION');
+const INFO = {name:'aether', version};
+// Version probes need neither the calculation modules nor a read from stdin.
+if (isMainThread && require.main === module && process.argv.length === 3 && process.argv[2] === '--version') {
+  process.stdout.write(INFO.version + '\n');
+  return;
+}
 require('../src/model.js');
 require('../src/chem.js');
 require('../src/quantum.js');
@@ -14,7 +23,6 @@ const { Molecule, Methods, Chem, Quantum, Cluster } = globalThis;
 
 const MAX = 2 * 1024 * 1024;
 const PROJECT = 'aether.project.v1';
-const INFO = {name:'aether',version:'0.5.0'};
 const E_VOLT = 27.211386245981;
 const object = (properties, required=[]) => ({type:'object', properties, required, additionalProperties:false});
 const integer = (minimum, maximum) => ({type:'integer',minimum,maximum});
@@ -469,7 +477,7 @@ async function serve(python,paired=false) {
 async function cli() {
   const [op,inline,...extra]=process.argv.slice(2);
   if (!op || op==='--help' || op==='help') {
-    output({usage:'node bridge/aether.cjs <operation> [inline JSON or XYZ, else stdin]',operations:Object.keys(specs),
+    output({usage:'node bridge/aether.cjs <operation> [inline JSON or XYZ, else stdin]',version:INFO.version,versionCommand:'node bridge/aether.cjs --version',operations:Object.keys(specs),
       session:'node bridge/aether.cjs session (JSON stdin, AETHER_SESSION required)',mcp:'node bridge/aether.cjs mcp [--project]',schema:'node bridge/aether.cjs tools'});
     return;
   }

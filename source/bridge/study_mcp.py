@@ -173,7 +173,7 @@ def main():
             if method=='initialize':
                 v=params.get('protocolVersion')
                 result=dict(protocolVersion=v if v in ('2024-11-05','2025-03-26','2025-06-18','2025-11-25') else '2025-06-18',
-                            capabilities=dict(tools={}),serverInfo=dict(name='aether-studies',version='0.5.1rc3'))
+                            capabilities=dict(tools={}),serverInfo=dict(name='aether-studies',version=api['AETHER_VERSION']))
             elif method=='ping':result={}
             elif method=='tools/list':result=dict(tools=[schema(k) for k in tools])
             elif method=='tools/call':

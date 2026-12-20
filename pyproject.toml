@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aether-research"
-version = "0.5.1rc3"
+dynamic = ["version"]
 license = "Apache-2.0"
 license-files = ["LICENSE", "docs/LICENSE-pyscf-properties.txt", "docs/NOTICE", "docs/THIRD_PARTY_NOTICES.md"]
 description = "Periodic nuclear-electronic orbital calculations for hydrogen and deuterium isotope effects on workstation CPUs"
@@ -26,8 +26,11 @@ test = ["pytest>=8,<10"]
 package-dir = {aether_research = "source/bridge", aether = "source/python/src/aether"}
 packages = ["aether_research", "aether"]
 
+[tool.setuptools.dynamic]
+version = {file = ["source/bridge/VERSION"]}
+
 [tool.setuptools.package-data]
-aether_research = ["gamma_radial.c", "observation_core.cjs", "hybrid_plot.html"]
+aether_research = ["VERSION", "gamma_radial.c", "observation_core.cjs", "hybrid_plot.html"]
 
 [project.urls]
 Homepage = "https://acdac318.github.io/Aether/"

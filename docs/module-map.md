@@ -43,7 +43,7 @@ These bridge modules load code by path. The table is generated from Python synta
 | [response.py](../source/bridge/response.py) | [146](../source/bridge/response.py#L146) |
 | [roquo_sqd.py](../source/bridge/roquo_sqd.py) | [79](../source/bridge/roquo_sqd.py#L79), [81](../source/bridge/roquo_sqd.py#L81) |
 | [salmon_local.py](../source/bridge/salmon_local.py) | [31](../source/bridge/salmon_local.py#L31) |
-| [study_api.py](../source/bridge/study_api.py) | [110](../source/bridge/study_api.py#L110) |
+| [study_api.py](../source/bridge/study_api.py) | [119](../source/bridge/study_api.py#L119) |
 | [study_mcp.py](../source/bridge/study_mcp.py) | [8](../source/bridge/study_mcp.py#L8), [133](../source/bridge/study_mcp.py#L133) |
 | [target_grid.py](../source/bridge/target_grid.py) | [105](../source/bridge/target_grid.py#L105), [198](../source/bridge/target_grid.py#L198), [311](../source/bridge/target_grid.py#L311) |
 | [theory.py](../source/bridge/theory.py) | [18](../source/bridge/theory.py#L18) |

@@ -22,6 +22,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
+if __package__:
+    # Importing a wheel directly also works when its files have no filesystem path.
+    from importlib.resources import files as _resources
+    _version_file = _resources(__package__).joinpath("VERSION")
+else:
+    _version_file = HERE / "VERSION"
+AETHER_VERSION = _version_file.read_text(encoding="ascii").strip()
+if not re.fullmatch(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:rc[1-9]\d*)?", AETHER_VERSION):
+    raise ValueError("Invalid Aether VERSION")
 
 _BUSY=object()
 _CPU_JOBS=('pyscf','bands','periodicNEO','localNEO','activeSpace','selectedCI','gfn2Xtb',
@@ -154,7 +163,7 @@ def stamp():
 
 
 def versions():
-    out={'python':platform.python_version(),'aether':'0.5.1rc3'}
+    out={'python':platform.python_version(),'aether':AETHER_VERSION}
     for lib in ('numpy','scipy','pyscf','qiskit-aer'):
         try:out[lib]=importlib.metadata.version(lib)
         except importlib.metadata.PackageNotFoundError:out[lib]=None
