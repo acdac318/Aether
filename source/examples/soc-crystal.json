@@ -1,0 +1,17 @@
+{
+  "kind": "abinitioSOC",
+  "atoms": [
+    {"el":"C","x":0,"y":0,"z":0},
+    {"el":"C","x":0.89175,"y":0.89175,"z":0.89175}
+  ],
+  "cell": [[0,1.7835,1.7835],[1.7835,0,1.7835],[1.7835,1.7835,0]],
+  "mesh": [2,2,2],
+  "basis": "sto-3g",
+  "xc": "lda,vwn",
+  "precision": 0.000001,
+  "gridLevel": 2,
+  "toleranceHa": 1e-9,
+  "cores": 2,
+  "memoryMB": 2048,
+  "maxSeconds": 720
+}

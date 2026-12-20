@@ -1,0 +1,54 @@
+/* Match the command bar proportions, while leaving sufficient touch targets. */
+.aePick.aeUnit{flex:none;direction:ltr}
+.aePick.aeUnit .aePickButton{min-height:32px;gap:5px;font-size:15px;padding:5px 9px;border-radius:7px}
+.aeMenu.aeUnitList{width:152px;border-radius:13px}
+.aeMenu.aeUnitList [role=option]{border-radius:8px}
+/* Reserve a column for the widest unit. Neither digit carries nor a shorter
+   unit label should move the menu trigger or the adjacent dipole reading. */
+#energy:has(.energyRoll),#resultEnergy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;direction:ltr;letter-spacing:0;font-variant-numeric:tabular-nums}
+#energy .aePickButton,#resultEnergy .aePickButton{justify-content:space-between}
+#summaryBlock:has(#energy .aeUnit){width:218px;flex-shrink:0;align-items:end}
+.valueLabel:has(+ #resultEnergy){text-align:right}
+#energy .energyRoll,#resultEnergy .energyRoll{justify-self:end}
+#summaryBlock #energy:has(.energyRoll){width:100%;column-gap:5px;overflow:visible}
+#energy .aePickButton{width:6.5em;font-size:12px;gap:2px;padding:3px 6px;min-height:24px;border-radius:5px}
+#energy .aePickButton svg{width:13px;height:13px}
+#resultEnergy{margin-block:5px;container-type:inline-size}
+#resultEnergy .aePickButton{width:6.7em;min-height:36px}
+#resultEnergy .energyRoll{font-size:clamp(16px,calc((100cqi - 110px)/8.8),33px)}
+#panel label .aePick.aeUnit,#panel label .aePick.aeUnit .aePickButton{width:100%;justify-content:space-between}
+#panel label .aePick.aeUnit .aePickButton{padding:10px 12px}
+@media(max-width:735px){
+  footer:has(#energy .aeUnit){grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+  #summaryBlock:has(#energy .aeUnit){max-width:57vw;justify-self:end}
+  #energy .aePickButton{min-height:30px}
+}
+@media(max-width:375px){
+  #summaryBlock #energy:has(.energyRoll){font-size:12px;column-gap:3px}
+  #energy .aePickButton{font-size:11px;padding-inline:4px;width:6.15em}
+}
+/* End every wheel on its real text node, on exactly the same baseline as
+   the resting value. The button and chevron never ride on the reel. */
+.energyRoll{display:inline-grid;vertical-align:middle;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.36;direction:ltr;letter-spacing:0;font-kerning:none}
+.aeUnit .aePickButton bdi{flex:1;min-width:0;text-align:left;direction:ltr}
+.erLine{display:block;text-align:right;position:relative;line-height:inherit;white-space:nowrap}
+.erLine>span{display:inline-block;vertical-align:top;position:relative;text-align:center}
+.aeUnit .erLine>span{width:100%;text-align:left}
+.erLine>.erResize{overflow-x:clip;overflow-y:visible}
+.erResize[data-reserve]::before{content:attr(data-reserve);visibility:hidden}
+.erAbove,.erBelow{position:absolute;left:0;width:100%;line-height:inherit;white-space:pre;pointer-events:none;user-select:none}
+.erAbove{bottom:100%}
+.erBelow{top:100%}
+.erAbove::before,.erBelow::before{content:attr(data-rows)}
+/* Keep the same text antialiasing on the last moving and first still frames. */
+.erLine{overflow:hidden;mask-image:linear-gradient(transparent,#000 12% 88%,transparent)}
+.erReels::after{content:'';position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(.065em);mask-image:linear-gradient(#000 3%,transparent 15% 85%,#000 97%)}
+@media(prefers-reduced-motion:no-preference){
+  .erReels::after{animation:erFocus 300ms linear both}
+  @keyframes erFocus{0%,65%{opacity:1}90%,100%{opacity:0}}
+  .aeUnit .aePickButton svg:last-child{transition:transform .3s cubic-bezier(.11,.81,.22,1)}
+  .aeMenu.aeUnitList{animation-timing-function:cubic-bezier(.11,.81,.22,1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .aeUnit .aePickButton svg:last-child{transition:none}
+}

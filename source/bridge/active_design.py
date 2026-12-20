@@ -27,6 +27,8 @@ def calculate(job):
         mf.max_memory=mem
         s=mf.get_ovlp()
         accepted=[]
+        solved={}
+        reused=0
         for i,mo in spaces.orbitals.items():
             r=spaces.rows[i]
             n,e=r['orbitals'],r['electrons']
@@ -36,6 +38,20 @@ def calculate(job):
                 r.update(error=str(exc),alternatives=['DMRG','SHCI'])
                 continue
             try:
+                # AVAS/DMET thresholds may yield bit-identical canonical MOs.
+                # Reuse only from this RHF instance with the same core, active
+                # size, electronic sector and ordered coefficient matrix.
+                cache_key=(n,e,r['core'],mo.shape,mo.dtype.str)
+                source=next((k for k in solved.get(cache_key,[])
+                             if np.array_equal(mo,spaces.orbitals[k])),None)
+                if source is not None:
+                    from copy import deepcopy
+                    for key in ('solver','energyHa','naturalOccupations','spinSquare','orbitalEntropyNats'):
+                        r[key]=deepcopy(spaces.rows[source][key])
+                    r['reusedCandidateIndex']=source
+                    accepted.append(i)
+                    reused+=1
+                    continue
                 solver,row=cas['solve'](mf,n,e,[],mode='casci',conv_tol=1.e-10,max_cycle=120,initial_mo=mo)
                 # The reference and checked CI root are singlets. Entropies refer to the projected MO basis.
                 one,two=solver.fcisolver.make_rdm12(solver.ci,n,solver.nelecas)
@@ -50,6 +66,7 @@ def calculate(job):
                 r.update(solver='CASCI',energyHa=row['energy'],naturalOccupations=row['occupations'],
                          spinSquare=row['spinSquare'],orbitalEntropyNats=entropy)
                 accepted.append(i)
+                solved.setdefault(cache_key,[]).append(i)
             except (ValueError,RuntimeError,MemoryError,np.linalg.LinAlgError) as exc:
                 r['error']=str(exc)
         def contains(a,b):
@@ -78,5 +95,5 @@ def calculate(job):
         if rec is None:warnings.append('No resolved recommendation. Enlarge the space or test other labels.')
         return dict(kind='activeSpace',format='aether.active-space.v1',reference=states.report(),
                     candidates=spaces.rows,comparisons=checks,converged=bool(accepted),toleranceHa=tol,
-                    recommendedIndex=rec,warnings=warnings)
+                    reusedCandidates=reused,successfulSolves=len(accepted)-reused,recommendedIndex=rec,warnings=warnings)
 

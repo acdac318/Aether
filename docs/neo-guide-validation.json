@@ -1,0 +1,760 @@
+{
+  "scope": "Molecular NEO smoke tests only. One cold Study.execute call per process including solver imports. Process peak includes interpreter and libraries. No physical accuracy claim.",
+  "platform": "win32",
+  "python": "3.13.12",
+  "cases": [
+    {
+      "kind": "NEO-HF",
+      "engine": "PySCF 2.15.1",
+      "energyHa": -1.0762393186675332,
+      "converged": true,
+      "warnings": [
+        "Finite fixed-center basis. The clamped-to-quantum energy change is not an isotope shift or a reaction energy.",
+        "Mean-field electron\u2013nucleus coupling omits dynamical correlation."
+      ],
+      "seconds": 3.6461552000000665,
+      "cpuSeconds": 2.28125,
+      "peakProcessMiB": 130.02734375,
+      "template": {
+        "kind": "NEO-HF",
+        "name": "H2",
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0.74
+          }
+        ],
+        "charge": 0,
+        "multiplicity": 1,
+        "method": "rhf",
+        "basis": "sto-3g",
+        "cores": 1,
+        "memoryMB": 1024,
+        "maxSeconds": 120,
+        "nuclei": [
+          {
+            "atom": 1,
+            "isotope": "H"
+          }
+        ]
+      },
+      "observedOutputs": [
+        "atoms",
+        "basis",
+        "charge",
+        "clampedEnergyHa",
+        "components",
+        "converged",
+        "energyHa",
+        "engine",
+        "format",
+        "kind",
+        "maxGradientHaBohr",
+        "method",
+        "modes",
+        "multiplicity",
+        "name",
+        "nuclearBasis",
+        "nuclei",
+        "optimized",
+        "referenceMethod",
+        "shieldings",
+        "trace",
+        "warnings"
+      ],
+      "sha256": "ef85b5b0aebecb42e4d793bf3870c8173c8a189bbfd47237ded049efe247ae20",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1"
+    },
+    {
+      "kind": "NEO-DFT",
+      "engine": "PySCF 2.15.1",
+      "energyHa": -1.1413857486601797,
+      "converged": true,
+      "warnings": [
+        "Finite fixed-center basis. The clamped-to-quantum energy change is not an isotope shift or a reaction energy.",
+        "Approximate epc17-2 correlation. Check functional and basis dependence."
+      ],
+      "seconds": 8.023977000000741,
+      "cpuSeconds": 4.203125,
+      "peakProcessMiB": 128.9140625,
+      "template": {
+        "kind": "NEO-DFT",
+        "name": "H2",
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0.74
+          }
+        ],
+        "charge": 0,
+        "multiplicity": 1,
+        "method": "pbe0",
+        "basis": "sto-3g",
+        "cores": 1,
+        "memoryMB": 1024,
+        "maxSeconds": 120,
+        "nuclei": [
+          {
+            "atom": 1,
+            "isotope": "H"
+          }
+        ],
+        "epc": "epc17-2"
+      },
+      "observedOutputs": [
+        "atoms",
+        "basis",
+        "charge",
+        "clampedEnergyHa",
+        "components",
+        "converged",
+        "electronicXC",
+        "energyHa",
+        "engine",
+        "epFunctional",
+        "epGrid",
+        "format",
+        "kind",
+        "maxGradientHaBohr",
+        "method",
+        "modes",
+        "multiplicity",
+        "name",
+        "nuclearBasis",
+        "nuclei",
+        "optimized",
+        "referenceMethod",
+        "shieldings",
+        "trace",
+        "warnings"
+      ],
+      "sha256": "7e8821db44bc205a7d84df24a3e75a6e91d538867a5bdb8c0902a4d53a0b46dc",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1"
+    },
+    {
+      "kind": "NEO-TDDFT",
+      "engine": "PySCF 2.15.1",
+      "energyHa": -1.1413857486601797,
+      "converged": true,
+      "residualHa": 3.0527780749808936e-15,
+      "responseDimension": 23,
+      "warnings": [
+        "Finite fixed-center basis. The clamped-to-quantum energy change is not an isotope shift or a reaction energy.",
+        "Approximate epc17-2 correlation. Check functional and basis dependence.",
+        "Adiabatic singlet response. Low roots can be predominantly nuclear. The protonMetric field sums signed H/D response weights."
+      ],
+      "seconds": 6.206375800000387,
+      "cpuSeconds": 4.0,
+      "peakProcessMiB": 136.4296875,
+      "template": {
+        "kind": "NEO-TDDFT",
+        "name": "H2",
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0.74
+          }
+        ],
+        "charge": 0,
+        "multiplicity": 1,
+        "method": "pbe0",
+        "basis": "sto-3g",
+        "cores": 1,
+        "memoryMB": 1024,
+        "maxSeconds": 120,
+        "nuclei": [
+          {
+            "atom": 1,
+            "isotope": "H"
+          }
+        ],
+        "epc": "epc17-2",
+        "roots": 3
+      },
+      "observedOutputs": [
+        "atoms",
+        "basis",
+        "charge",
+        "clampedEnergyHa",
+        "components",
+        "converged",
+        "electronicXC",
+        "energyHa",
+        "engine",
+        "epFunctional",
+        "epGrid",
+        "format",
+        "kind",
+        "maxGradientHaBohr",
+        "method",
+        "modes",
+        "multiplicity",
+        "name",
+        "nuclearBasis",
+        "nuclei",
+        "optimized",
+        "referenceMethod",
+        "residualHa",
+        "responseDimension",
+        "responseSolver",
+        "shieldings",
+        "states",
+        "trace",
+        "warnings"
+      ],
+      "sha256": "df9fbd20d08c38e5f159c278f6310353bde2f2b676a0bcb582f8838e2c101049",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1"
+    },
+    {
+      "kind": "NEO-FCI",
+      "engine": "PySCF 2.15.1",
+      "energyHa": -1.1118231920417778,
+      "converged": true,
+      "residualHa": 2.6931184081469245e-15,
+      "estimatedArrayMiB": 4,
+      "correlationHa": -0.02641383689160981,
+      "determinantProducts": 230,
+      "warnings": [
+        "Singlet CI within the selected finite bases. Low roots can be predominantly nuclear.",
+        "Intensities use the total charge dipole in the length gauge."
+      ],
+      "seconds": 2.9668740999986767,
+      "cpuSeconds": 2.15625,
+      "peakProcessMiB": 132.875,
+      "template": {
+        "kind": "NEO-FCI",
+        "name": "H2",
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0.74
+          }
+        ],
+        "charge": 0,
+        "multiplicity": 1,
+        "method": "rhf",
+        "basis": "3-21g",
+        "cores": 1,
+        "memoryMB": 1024,
+        "maxSeconds": 120,
+        "nuclei": [
+          {
+            "atom": 1,
+            "isotope": "H"
+          }
+        ],
+        "roots": 3
+      },
+      "observedOutputs": [
+        "atoms",
+        "basis",
+        "charge",
+        "clampedEnergyHa",
+        "converged",
+        "correlationHa",
+        "determinantProducts",
+        "determinantsPerSpin",
+        "electronicSinglets",
+        "electrons",
+        "energyHa",
+        "engine",
+        "estimatedArrayMiB",
+        "format",
+        "groundResidualHa",
+        "iterations",
+        "kind",
+        "matvecs",
+        "maxGradientHaBohr",
+        "maxSubspace",
+        "method",
+        "modes",
+        "multiplicity",
+        "name",
+        "nuclearBasis",
+        "nuclei",
+        "optimized",
+        "reference",
+        "referenceMethod",
+        "residualHa",
+        "shieldings",
+        "solver",
+        "states",
+        "warnings"
+      ],
+      "sha256": "16b8081c1014c0e26a885d620470c3c33033aecba7e78a29a9d6662028ceb919",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1"
+    },
+    {
+      "kind": "NEO-CASCI",
+      "engine": "PySCF 2.15.1",
+      "energyHa": -1.0934353844743256,
+      "converged": true,
+      "residualHa": 8.620319702435517e-16,
+      "estimatedArrayMiB": 1,
+      "correlationHa": -0.008026029324157635,
+      "determinantProducts": 69,
+      "warnings": [
+        "Singlet CI within the selected finite bases. Low roots can be predominantly nuclear.",
+        "Intensities use the total charge dipole in the length gauge.",
+        "Fixed NEO-HF orbitals. Check sensitivity to the active space and the nuclear basis."
+      ],
+      "seconds": 4.977004100001068,
+      "cpuSeconds": 2.890625,
+      "peakProcessMiB": 131.21875,
+      "template": {
+        "kind": "NEO-CASCI",
+        "name": "H2",
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0.74
+          }
+        ],
+        "charge": 0,
+        "multiplicity": 1,
+        "method": "rhf",
+        "basis": "3-21g",
+        "cores": 1,
+        "memoryMB": 1024,
+        "maxSeconds": 120,
+        "nuclei": [
+          {
+            "atom": 1,
+            "isotope": "H"
+          }
+        ],
+        "activeElectrons": 2,
+        "activeOrbitals": 2,
+        "roots": 3
+      },
+      "observedOutputs": [
+        "activeElectrons",
+        "activeIndices",
+        "activeNaturalOccupations",
+        "activeOrbitals",
+        "atoms",
+        "basis",
+        "charge",
+        "clampedEnergyHa",
+        "converged",
+        "correlationHa",
+        "determinantProducts",
+        "determinantsPerSpin",
+        "electronicSinglets",
+        "electrons",
+        "energyHa",
+        "engine",
+        "estimatedArrayMiB",
+        "format",
+        "groundResidualHa",
+        "inactiveOrbitals",
+        "iterations",
+        "kind",
+        "matvecs",
+        "maxGradientHaBohr",
+        "maxSubspace",
+        "method",
+        "modes",
+        "multiplicity",
+        "name",
+        "nuclearBasis",
+        "nuclei",
+        "optimized",
+        "reference",
+        "referenceMethod",
+        "residualHa",
+        "shieldings",
+        "solver",
+        "states",
+        "warnings"
+      ],
+      "sha256": "7b03398eadd8e8a7d6a3706bd5824b8c36f6835837376a6c71cf7cc02748310c",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1"
+    },
+    {
+      "kind": "NEO-CASSCF",
+      "engine": "PySCF 2.15.1",
+      "energyHa": -1.1049769587799279,
+      "converged": true,
+      "residualHa": 1.3076209550013056e-16,
+      "ciDimension": 69,
+      "correlationHa": -0.019567603629759844,
+      "orbitalRotations": 4,
+      "warnings": [
+        "Ground-state active-space solution with the full chosen nuclear basis. Check local stationarity and active-space dependence."
+      ],
+      "seconds": 3.3711565999983577,
+      "cpuSeconds": 2.5,
+      "peakProcessMiB": 130.734375,
+      "template": {
+        "kind": "NEO-CASSCF",
+        "name": "H2",
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0.74
+          }
+        ],
+        "charge": 0,
+        "multiplicity": 1,
+        "method": "rhf",
+        "basis": "3-21g",
+        "cores": 1,
+        "memoryMB": 1024,
+        "maxSeconds": 120,
+        "nuclei": [
+          {
+            "atom": 1,
+            "isotope": "H"
+          }
+        ],
+        "activeElectrons": 2,
+        "activeOrbitals": 2
+      },
+      "observedOutputs": [
+        "activeElectrons",
+        "activeNaturalOccupations",
+        "activeOrbitals",
+        "atoms",
+        "basis",
+        "charge",
+        "ciDimension",
+        "ciSolver",
+        "clampedEnergyHa",
+        "converged",
+        "correlationHa",
+        "energyHa",
+        "engine",
+        "format",
+        "inactiveOrbitals",
+        "initialCIHa",
+        "iterations",
+        "kind",
+        "maxGradientHaBohr",
+        "method",
+        "modes",
+        "multiplicity",
+        "name",
+        "nuclearBasis",
+        "nuclei",
+        "optimized",
+        "orbitalGradientNorm",
+        "orbitalRotations",
+        "reference",
+        "referenceMethod",
+        "residualHa",
+        "shieldings",
+        "warnings"
+      ],
+      "sha256": "6fc46a1edc224520bb6483bae26285c89333aebe028da122654fe77f0b5e916d",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1"
+    },
+    {
+      "kind": "NEO-MP2",
+      "engine": "PySCF 2.15.1",
+      "energyHa": -1.090074661866468,
+      "converged": true,
+      "correlationHa": -0.013835343198934811,
+      "warnings": [
+        "Energies include multicomponent correlation. Nuclear densities and profiles are NEO-HF reference quantities.",
+        "Nuclei are distinguishable. Check the electronic and nuclear bases and the quality of the single reference."
+      ],
+      "seconds": 3.4945446999990963,
+      "cpuSeconds": 2.28125,
+      "peakProcessMiB": 131.4453125,
+      "template": {
+        "kind": "NEO-MP2",
+        "name": "H2",
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0.74
+          }
+        ],
+        "charge": 0,
+        "multiplicity": 1,
+        "method": "rhf",
+        "basis": "sto-3g",
+        "cores": 1,
+        "memoryMB": 1024,
+        "maxSeconds": 120,
+        "nuclei": [
+          {
+            "atom": 1,
+            "isotope": "H"
+          }
+        ]
+      },
+      "observedOutputs": [
+        "atoms",
+        "basis",
+        "charge",
+        "clampedEnergyHa",
+        "converged",
+        "correlationHa",
+        "densityMethod",
+        "energyHa",
+        "engine",
+        "format",
+        "kind",
+        "maxGradientHaBohr",
+        "method",
+        "modes",
+        "mp2",
+        "multiplicity",
+        "name",
+        "nuclearBasis",
+        "nuclei",
+        "optimized",
+        "reference",
+        "referenceMethod",
+        "shieldings",
+        "warnings"
+      ],
+      "sha256": "ad3c129aa69bf07bb50c21c6d997fd054748110b6a940eec0a8b930f0bc3a761",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1"
+    },
+    {
+      "kind": "NEO-CCSD",
+      "engine": "PySCF 2.15.1",
+      "energyHa": -1.0974412686441124,
+      "converged": true,
+      "mixedSpinOrbitals": 27,
+      "triplesHa": 0.0,
+      "correlationHa": -0.02120194997657926,
+      "warnings": [
+        "Energies include multicomponent correlation. Nuclear densities and profiles are NEO-HF reference quantities.",
+        "Nuclei are distinguishable. Check the electronic and nuclear bases and the quality of the single reference."
+      ],
+      "seconds": 5.0625011999982235,
+      "cpuSeconds": 2.96875,
+      "peakProcessMiB": 141.97265625,
+      "template": {
+        "kind": "NEO-CCSD",
+        "name": "H2",
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0.74
+          }
+        ],
+        "charge": 0,
+        "multiplicity": 1,
+        "method": "rhf",
+        "basis": "sto-3g",
+        "cores": 1,
+        "memoryMB": 1024,
+        "maxSeconds": 120,
+        "nuclei": [
+          {
+            "atom": 1,
+            "isotope": "H"
+          }
+        ]
+      },
+      "observedOutputs": [
+        "atoms",
+        "basis",
+        "ccsdCorrelationHa",
+        "charge",
+        "clampedEnergyHa",
+        "converged",
+        "correlationHa",
+        "densityMethod",
+        "discardedMP2Ha",
+        "doublesNorm",
+        "energyHa",
+        "engine",
+        "forbiddenAmplitudeNorm",
+        "format",
+        "fullSpaceMP2",
+        "kind",
+        "maxGradientHaBohr",
+        "method",
+        "mixedSpinOrbitals",
+        "modes",
+        "mp2",
+        "multiplicity",
+        "name",
+        "nuclearBasis",
+        "nuclei",
+        "optimized",
+        "reference",
+        "referenceMethod",
+        "retainedVirtuals",
+        "shieldings",
+        "singlesNorm",
+        "triplesHa",
+        "truncatedVirtuals",
+        "warnings"
+      ],
+      "sha256": "d65946ca3105263fb8877b1cf954f2440ae212edf24ce7556bd76f5bd0d962e5",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1"
+    },
+    {
+      "kind": "NEO-CCSD(T)",
+      "engine": "PySCF 2.15.1",
+      "energyHa": -1.0974515283888104,
+      "converged": true,
+      "mixedSpinOrbitals": 27,
+      "triplesHa": -1.0259744697997261e-05,
+      "correlationHa": -0.021212209721277256,
+      "warnings": [
+        "Energies include multicomponent correlation. Nuclear densities and profiles are NEO-HF reference quantities.",
+        "Nuclei are distinguishable. Check the electronic and nuclear bases and the quality of the single reference."
+      ],
+      "seconds": 4.331377200000134,
+      "cpuSeconds": 2.59375,
+      "peakProcessMiB": 141.6171875,
+      "template": {
+        "kind": "NEO-CCSD(T)",
+        "name": "H2",
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 0.74
+          }
+        ],
+        "charge": 0,
+        "multiplicity": 1,
+        "method": "rhf",
+        "basis": "sto-3g",
+        "cores": 1,
+        "memoryMB": 1024,
+        "maxSeconds": 120,
+        "nuclei": [
+          {
+            "atom": 1,
+            "isotope": "H"
+          }
+        ]
+      },
+      "observedOutputs": [
+        "atoms",
+        "basis",
+        "ccsdCorrelationHa",
+        "charge",
+        "clampedEnergyHa",
+        "converged",
+        "correlationHa",
+        "densityMethod",
+        "discardedMP2Ha",
+        "doublesNorm",
+        "energyHa",
+        "engine",
+        "forbiddenAmplitudeNorm",
+        "format",
+        "fullSpaceMP2",
+        "kind",
+        "maxGradientHaBohr",
+        "method",
+        "mixedSpinOrbitals",
+        "modes",
+        "mp2",
+        "multiplicity",
+        "name",
+        "nuclearBasis",
+        "nuclei",
+        "optimized",
+        "reference",
+        "referenceMethod",
+        "retainedVirtuals",
+        "shieldings",
+        "singlesNorm",
+        "triplesHa",
+        "truncatedVirtuals",
+        "warnings"
+      ],
+      "sha256": "e9cab7d54f63c2b68d6248040e5c40b4e212962e2997f82ac61770c54305e0c0",
+      "numpy": "2.4.4",
+      "scipy": "1.17.1"
+    }
+  ],
+  "sources": {
+    "bridge/theory.py": "be18046ce8aa51300589f4180e7d33217266e621c4ff44c70efe9a38ac20a4ee",
+    "bridge/multicomponent.py": "ed9d4df025439a5d5d7563195f3dec15dad55aea4c109ad63130d79ee162c85c",
+    "bridge/study_api.py": "6e8a89cc7190b55ad1c48c2bab97451a2afb63fb96c0e01b0a75d2c89d2850df",
+    "bridge/aether_scf.py": "41cf785434bde89ccbb54e1038d6b69579aebb2ba8355d03fa14accabfa46c03",
+    "tools/neo_guide_check.py": "3c62abd6e6f4c6aa8f13e933dbca2ec0aa97b67cfe0aeef433084adc0c1ccac4"
+  }
+}

@@ -71,11 +71,19 @@ def _unitary(h, scale):
         return np.exp(-1j * scale * h)
     if n == 2:
         mid = (h[..., 0, 0].real + h[..., 1, 1].real) / 2
-        diff = h - mid[..., None, None] * np.eye(2)
-        r = scale * np.hypot(diff[..., 0, 0].real, np.abs(diff[..., 0, 1]))
-        return (np.exp(-1j * scale * mid)[..., None, None] *
-                (np.cos(r)[..., None, None] * np.eye(2)
-                 - 1j * scale * np.sinc(r / np.pi)[..., None, None] * diff))
+        # Form the four entries directly. This avoids allocating a full
+        # grid of identity matrices and of traceless Hamiltonians each step.
+        upper = h[..., 0, 0] - mid
+        r = scale * np.hypot(upper.real, np.abs(h[..., 0, 1]))
+        phase = np.exp(-1j * scale * mid)
+        cosine = np.cos(r)
+        coeff = 1j * scale * np.sinc(r / np.pi)
+        u = np.empty(h.shape,dtype=np.complex128)
+        u[...,0,0] = phase * (cosine - coeff*upper)
+        u[...,1,1] = phase * (cosine - coeff*(h[...,1,1]-mid))
+        u[...,0,1] = phase * (-coeff*h[...,0,1])
+        u[...,1,0] = phase * (-coeff*h[...,1,0])
+        return u
     e, u = np.linalg.eigh(h)
     return (u * np.exp(-1j * scale * e)[..., None, :]) @ u.conj().swapaxes(-1, -2)
 
@@ -289,7 +297,12 @@ def propagate(model, light=None, sample=None):
     field, pulses = _pulse_train(light)
     dipole = _matrix(model["dipole"], shape, n, "dipole") if "dipole" in model else None
     _require(not pulses or dipole is not None, "A pulsed experiment requires a dipole matrix")
-    local = _unitary(v, dt/(2 * HBAR))
+    angle = dt/(2 * HBAR)
+    local = _unitary(v, angle)
+    no_local = v.ndim == 2 and not np.any(v)
+    # On a spatially uniform doublet, the field-dependent rotation is common
+    # to every grid point and preparation. Batch it across adjacent steps.
+    uniform_pulse = bool(pulses and n == 2 and v.ndim == 2 and dipole.ndim == 2)
     channels, width, scale, attenuation = _sinks(model.get("products", []), axes, n, dt)
     detectors = _detectors(model, axes, n)
     preparations, size, kind, omitted = _prepared(model["initial"], temperature, masses)
@@ -307,6 +320,9 @@ def propagate(model, light=None, sample=None):
         high_k |= np.abs(k.reshape(line)) >= .8*np.pi/(x[1]-x[0])
         edge |= ((x == x[0]) | (x == x[-1])).reshape(line)
     kinetic = np.exp(-1j*dt/HBAR * kinetic)[..., None]
+    # Flatten the static masks only once. Indexing the original arrays with
+    # boolean masks searched the entire grid twice at every time step.
+    edge_sites, tail_sites = np.flatnonzero(edge), np.flatnonzero(high_k)
     checkpoints = list(range(0, steps, stride)) + [steps]
     populations = np.zeros((len(checkpoints), n))
     means = np.zeros((len(checkpoints), dim))
@@ -327,12 +343,21 @@ def propagate(model, light=None, sample=None):
                 weights.append(w)
             psi[i] = math.sqrt(w) * _packet(p, axes, n)
         lost = np.zeros(len(channels))
+        flat = (len(chunk),math.prod(shape),n)
+        if channels:
+            probability = np.empty(shape+(n,))
+            partial = np.empty_like(probability)
 
         def absorb():
-            probability = np.sum(np.abs(psi)**2, axis=0) * scale
+            if len(chunk)==1:
+                np.abs(psi[0],out=probability)
+                np.square(probability,out=probability)
+            else:
+                np.sum(np.abs(psi)**2, axis=0, out=probability)
+            np.multiply(probability,scale,out=probability)
             for i, w in enumerate(channels.values()):
-                lost[i] += np.sum(probability * w)
-            psi[:] *= attenuation
+                lost[i] += np.multiply(probability,w,out=partial).sum()
+            np.multiply(psi,attenuation,out=psi)
 
         def record(i):
             density = np.sum(np.abs(psi)**2, axis=0)
@@ -356,19 +381,33 @@ def propagate(model, light=None, sample=None):
             initial_flux[i] += 2/HBAR * np.sum(rho * w)
         idx = 1
         for step in range(1, steps + 1):
-            strength = field((step-.5) * dt)
-            u = _unitary(v - DEBYE * strength * dipole, dt/(2 * HBAR)) if strength else local
+            if uniform_pulse:
+                if (step-1)%256==0:
+                    block = np.array([field((s-.5)*dt) for s in range(step,min(step+256,steps+1))])
+                    ops = _unitary(v-DEBYE*block[:,None,None]*dipole,angle)
+                u = ops[(step-1)%256]
+            else:
+                strength = field((step-.5) * dt) if pulses else 0
+                u = _unitary(v - DEBYE * strength * dipole,angle) if strength else local
             if channels:
                 absorb()
-            psi = np.einsum("...ij,b...j->b...i", u, psi)
-            psi = fft.fftn(psi, axes=spatial, norm="ortho", workers=1, overwrite_x=True)
-            tail[step - 1] += np.sum(np.abs(psi[:, high_k, :])**2)
+            if u is not local or not no_local:
+                psi = np.einsum("...ij,b...j->b...i", u, psi)
+            if dim==1:
+                psi = fft.fft(psi, axis=1, norm="ortho", workers=1, overwrite_x=True)
+            else:
+                psi = fft.fftn(psi, axes=spatial, norm="ortho", workers=1, overwrite_x=True)
+            tail[step - 1] += (np.abs(psi.reshape(flat)[:, tail_sites, :])**2).sum()
             psi *= kinetic
-            psi = fft.ifftn(psi, axes=spatial, norm="ortho", workers=1, overwrite_x=True)
-            psi = np.einsum("...ij,b...j->b...i", u, psi)
+            if dim==1:
+                psi = fft.ifft(psi, axis=1, norm="ortho", workers=1, overwrite_x=True)
+            else:
+                psi = fft.ifftn(psi, axes=spatial, norm="ortho", workers=1, overwrite_x=True)
+            if u is not local or not no_local:
+                psi = np.einsum("...ij,b...j->b...i", u, psi)
             if channels:
                 absorb()
-            boundary[step] += np.sum(np.abs(psi[:, edge, :])**2)
+            boundary[step] += (np.abs(psi.reshape(flat)[:, edge_sites, :])**2).sum()
             if step == checkpoints[idx]:
                 record(idx)
                 idx += 1

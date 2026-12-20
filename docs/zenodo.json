@@ -1,18 +1,23 @@
 {
-  "title": "Aether: Molecular workspace",
-  "version": "0.5.0",
-  "description": "Research source edition of Aether. Local electronic structure, periodic nuclear-electronic orbital calculations, isotope comparisons, molecular rendering, and reproducible studies with Python and MCP.",
+  "title": "Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids",
+  "version": "0.5.1rc1",
+  "description": "Compute H/D isotope effects in solids on a CPU workstation using periodic nuclear–electronic orbitals. Compare paired runs and recheck band-gap shifts from saved spectra.",
   "creators": [
     {
-      "name": "Miura, Rinka"
+      "name": "Miura, Rinka",
+      "orcid": "0009-0003-6502-2243"
     }
   ],
   "license": "Apache-2.0",
   "upload_type": "software",
   "keywords": [
-    "computational chemistry",
-    "nuclear-electronic orbitals",
+    "quantum chemistry",
     "isotope effects",
-    "scientific software"
+    "periodic neo",
+    "nuclear quantum effects",
+    "computational chemistry",
+    "pyscf",
+    "materials science",
+    "open science"
   ]
 }

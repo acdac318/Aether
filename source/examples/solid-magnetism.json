@@ -1,0 +1,13 @@
+{
+  "kind": "solidProperties",
+  "task": "magnetism",
+  "model": "p-shell",
+  "socEV": 0.12,
+  "stonerEV": 1.6,
+  "temperatureK": 300,
+  "electrons": 2,
+  "grid": 10,
+  "fieldT": 0,
+  "sigmaEV": 0.5,
+  "piEV": -0.1
+}

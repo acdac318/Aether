@@ -12,9 +12,9 @@ For lithium hydride, [screened exchange at X](lih-screened.md) lets you separate
 
 ## Molecular structure and spectra
 
-Start with [molecular calculations](../source/bridge/jobs.py) for electronic energies and properties. For a sequence of small displacements, a [semiempirical calculation](gfn2-xtb.md) can reuse electronic states and evaluate gradients with a separately installed library.
+Start with [molecular calculations](molecules.md) for electronic energies and properties. For a sequence of small displacements, a [semiempirical calculation](gfn2-xtb.md) can reuse electronic states and evaluate gradients with a separately installed library.
 
-Use [electronic transitions](../source/bridge/photophysics.py) to explore absorption, then [excited-state paths](../source/bridge/excited_path.py) to study how the geometry changes. The [molecular renderer](../source/src/figure.js) produces figures in a local JavaScript runtime. See its [examples](../source/tests/figure.test.cjs).
+Use [electronic transitions](photophysics.md) to explore absorption, then [excited-state paths](../source/bridge/excited_path.py) to study how the geometry changes. The [molecular renderer](../source/src/figure.js) produces figures in a local JavaScript runtime. See its [examples](../source/tests/figure.test.cjs).
 
 ## Proton transfer and tunnelling
 

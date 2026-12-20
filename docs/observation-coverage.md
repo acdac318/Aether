@@ -1,23 +1,21 @@
-# Quantum Observation の対応範囲
+# Quantum Observation coverage
 
-230項目の検討リストを元の番号順にまとめました。**利用可**は記載した処理を呼び出せる範囲、**部分**は指定したモデルや外部入力が必要な範囲です。**未対応**はこの計算経路に機能がなく、**未確認**は検証の根拠が不足しています。各行の判定は該当する処理だけに適用します。
+Numbers refer to the original 230 research questions. A working calculation can still depend on a supplied physical model or measured parameters. The scope below applies to each operation separately.
 
-| 番号 | 対象 | 利用可・部分対応の範囲 | 制限と未確認事項 |
-|---|---|---|---|
-| 1–12 | 試料と初期状態 | **利用可**　[混合試料](observation-sample.md)の温度、圧力または濃度、同位体組成、配座・回転・電子準位、配向から吸収重みと収率を求め、指定した標準偏差・共分散から不確かさを伝播。[振動の熱集団](../source/bridge/observation_wave.py)と[初期密度行列](../source/bridge/observation_open.py)にも対応。 | **部分**　準位と成分別断面積は外部入力。誤差伝播は局所的な一次近似。**未対応**　クラスター分布や成分別の反応モデルを試料名から自動生成する処理。 |
-| 13–30 | 光源と吸収光子数 | **利用可**　[波長・帯域幅・偏光・光子束・照射時間](../source/bridge/observation_core.cjs)を指定。[複数パルス](../source/bridge/observation_open.py)にガウス形、矩形、位相、遅延、チャープを設定。**部分**　断面積、濃度、光路長、面積がそろえば単一光子モデルで吸収数を推定。 | **未対応**　ビームの空間伝播や多光子吸収断面積の自動決定。励起とプローブの相互作用は入力モデルに依存する。 |
-| 31–53 | 多状態のエネルギー面 | **利用可**　[複数の結合長・角度・ねじれ角](observation-pes.md)を走査。PySCFの一重項CASCIと状態平均CASSCFで活性軌道を選び、波動関数の重なりで根と符号を追跡。外部表を格子内で補間。**部分**　準縮退と回避交差候補を表示。 | **未対応**　この経路でのNEVPT2、CASPT2、MRCI、非断熱結合、透熱化、円錐交差の確定、スピン軌道結合と項間交差の第一原理計算。双極子や閾値は別入力。機械学習補間の精度は**未確認**。 |
-| 54–76 | 核波束と時間発展 | **利用可**　[多次元の分割演算子法](../source/bridge/observation_wave.py)で結合した透熱面を伝播。複素吸収ポテンシャルによる流出と確率収支を記録し、時間刻みと格子を別々に検査。**部分**　干渉やトンネル透過は与えたポテンシャルに依存。 | 等間隔の直交座標と一定の有効質量が前提。**未対応**　この経路でのChebyshev法、Krylov法、MCTDH、テンソルネットワーク、表面ホッピング、Ehrenfest法、幾何学的位相と再交差の自動補正。スピンとエネルギー収束は個別確認が必要。 |
-| 77–95 | 生成物と競合経路 | **利用可**　[指定した経路](../source/bridge/observation_core.cjs)の元素数と電荷、解離閾値、生成物数、残存率、分岐率、波長依存性を検査。**部分**　内部転換、放射、再結合は指定した遷移や損失として扱える。 | **未対応**　競合経路の自動列挙、生成物の量子状態別の運動エネルギー・放出角、二次反応の自動予測。波束の境界吸収率をそのまま光子あたりの絶対収率には換算できない。 |
-| 96–115 | 量子測定 | **利用可**　[エルミート観測量、時刻指定、一般化測定と測定後の状態](../source/bridge/observation_open.py)を計算。[回路](observation-quantum.md)では生の計数、確率、観測量の標準誤差を保存。**部分**　結合を除いた対照計算を比較。 | **未対応**　汎用の多時刻相関、もつれ解析、状態トモグラフィーと装置系統誤差の一括推定。 |
-| 116–135 | 分光と装置応答 | **利用可**　[検出器モデル](../source/bridge/observation_instrument.py)で吸光度、過渡吸収、蛍光、レーザー誘起蛍光、飛行時間信号を計算。効率、時間・波長分解能、飽和、雑音、校正を設定。**部分**　光子数や断面積、イオン情報は入力する。 | **未対応**　この経路での赤外遷移、光電子スペクトル、質量断片化と速度マップ画像の第一原理予測。実装置の校正精度は**未確認**。 |
-| 136–163 | 量子回路とIBM接続 | **利用可**　[Qiskit Aerと回路出力](observation-quantum.md)で有限系の時間発展、干渉、確率標本化を区別。OpenQASM・QPY、深さ、2量子ビットゲート数を記録。**部分**　IBMの指定機種・利用枠を事前確認し、承認後に送信、別操作で結果を回収。 | 有限電子系の回路合成には古典対角化が必要。[核座標のQFT伝播](observation-qft.md)は1軸1状態のシミュレーションに限定。**未対応**　多次元QFT伝播と自動誤差緩和。認証や残り枠に左右される実機実行はオフライン試験の対象外。 |
-| 164–189 | 実測との比較と再現 | **利用可**　[計画と予測の固定、別操作での照合](../source/tools/observation_replay.py)、[条件・単位・校正の分離](../source/bridge/observation_validation.py)、MAE、RMSE、確率分布の全変動距離を記録。**部分**　独立な正規誤差と標準誤差を明示したスカラーに対し、Bonferroni補正を伴う両側の同等性検定（TOST）と区間を計算。 | 公表された誤差幅だけなら感度分析まで。**未対応**　DOIからの実測値自動抽出、図の自動数値化、施設間系統差の推定、未測定条件への妥当性の自動認定。ファイルの照合だけでは独立した盲検を証明できない。 |
-| 190–209 | 古典・回路・実機の性能比較 | **利用可**　[同一モデルの古典伝播と理想回路](../source/tests/observation_quantum_test.py)を照合し、回路準備・標本化・実経過時間、測定回数を記録。**部分**　提供される場合に実機利用秒数を保存。実機対理想、理想対実測、実機対実測を分ける。 | **未確認**　同一精度での端から端までの速度優位、メモリと総費用の優位、装置差と物理モデル誤差の因果的分離。 |
-| 210–230 | 溶媒、緩和、温度、同位体 | **利用可**　[有限状態のLindblad方程式](../source/bridge/observation_open.py)で濃度依存の緩和・遷移と事象数を評価。[質量と温度を指定した波束](../source/tests/observation_wave_test.py)で同位体条件を比較。**部分**　吸光度と消光の濃度依存性は入力した係数に基づく。 | **未対応**　明示溶媒・誘電応答・QM/MMからの自動構築、溶媒かご効果、衝突、非マルコフ浴、スペクトル密度、二次反応速度の自動導出。 |
+| Items | Operation | What runs locally | What still requires evidence or external input |
+| --- | --- | --- | --- |
+| 1–12 | Sample | [Mixtures and thermal populations](observation-sample.md), isotope fractions, orientation, initial density matrices and first-order propagation of specified uncertainties | Energy levels and component cross sections come from the user. No automatic cluster ensemble follows from a sample name. |
+| 13–30 | Light | [Pulse-driven electronic propagation](observation-open.md), fields, specified transition dipoles and time sequences | Calibrated absorption and multiphoton signals require a suitable Hamiltonian and field model. |
+| 31–53 | Molecular model | [Potential surfaces](observation-pes.md) and checks on supplied energies, coupled states and coordinates | A table alone cannot certify diabatic continuity, branch completeness or accuracy at a conical intersection. |
+| 54–76 | Nuclear dynamics | [Multistate wave packets](observation-wave.md), time steps, absorbing boundaries and probability accounting | Grid and time convergence must be tested for each surface. General high-dimensional condensed-phase dynamics remain outside this path. |
+| 77–95 | Products | Channel-specific flux and yields for the model supplied | Missing competing products can bias yields even when the propagation is exact. |
+| 96–115 | Observation | [Quantum observations](quantum-observation.md) and time-dependent model signals | Operator definitions and mappings to the laboratory observable must be supplied and justified. |
+| 116–135 | Instrument | [Detector response](observation-instrument.md), resolution, calibration and simulated signals | A response function alone cannot connect a population to a fluorescence measurement. |
+| 136–163 | Quantum device | [Circuit preparation and local checks](observation-quantum.md), optional explicit hardware submission and retrieval. [QFT propagation](observation-qft.md) covers a single coordinate and state in simulation. | Hardware requires credentials and an approved allocation. Offline tests never submit jobs. No general multidimensional QFT solver or automatic error mitigation. |
+| 164–189 | Validation | [Freeze and replay](../source/tools/observation_replay.py), [measurement rules](../source/bridge/observation_validation.py), absolute and squared errors, distribution distances, equivalence intervals under declared assumptions | Independent blinding and applicability to a new experimental setting require additional evidence. |
+| 190–209 | Performance | [Classical and circuit checks](../source/tests/observation_quantum_test.py) with preparation, sampling and timing records | The tests do not establish end-to-end quantum advantage at equal accuracy. |
+| 210–230 | Environment | [Finite-state open systems](observation-open.md), supplied relaxation rates and mass- or temperature-dependent wave packet inputs | Explicit solvent, cage effects, non-Markovian baths and first-principles environment couplings require other models. |
 
-## 判定を再確認する
+## Verify the scope
 
-ソースのルートで `python tests/observation_validation_test.py` と `python tests/observation_pes_test.py` を実行できます。後者の実分子計算にはPySCFが必要です。[波束の検査](../source/tests/observation_wave_test.py)、[装置応答の検査](../source/tests/observation_instrument_test.py)、[回路の検査](../source/tests/observation_quantum_test.py)も個別に実行できます。回路のオフライン検査では実機に送信しません。
-
-数値計算の収束、装置による回路の再現、化学実験との同等性は別々に評価します。この一覧は実験の代替を承認するものではありません。
+Run `python -m pytest -q source/tests` after the [test installation](validation.md#run-the-tests). The local quantum extra enables circuit tests. See [the numerical checks](../source/tests) for the actual inputs, tolerances and observables.

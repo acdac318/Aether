@@ -1,0 +1,44 @@
+.aePick,.aeMenu{--pick-fg:#18191d;--pick-bg:#fff;--pick-tint:#f2f3f6;--pick-meta:#606370;--pick-line:#17182018;--pick-press:#e9ebef}
+[data-theme=dark] :is(.aePick,.aeMenu){--pick-fg:#f6f6f9;--pick-bg:#212328;--pick-tint:#2c2f37;--pick-meta:#c4c7d1;--pick-line:#ffffff1c;--pick-press:#393e48}
+.aePick{display:inline-flex;position:relative;min-width:0;vertical-align:middle;max-width:100%}
+.aePick.aePick select{position:absolute;inset:0 auto auto 0;min-width:0;min-height:0;border:0;width:1px;height:1px;clip-path:inset(50%);pointer-events:none;padding:0;margin:0}
+.aePick.aePick .aePickButton{box-sizing:border-box;background:var(--pick-tint);color:var(--pick-fg);display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:7px 11px;min-width:0;max-width:100%;min-height:40px;border-radius:11px;font:500 15px/1.3 'Google Sans',system-ui,sans-serif;letter-spacing:normal;text-align:start;cursor:pointer;border:none;transition:background .18s,box-shadow .18s}
+.aePick.aeEdition .aePickButton,.aePick.aeFull .aePickButton{background:var(--pick-bg);justify-content:space-between}
+.aePick.aeFull,.aePick.aeFull .aePickButton,.aePick.aeEdition .aePickButton{width:100%}
+.aePick.aeEdition{width:184px;direction:ltr}
+[data-theme=dark] .aePick.aeEdition .aePickButton,[data-theme=dark] .aePick.aeFull .aePickButton{background:var(--pick-tint)}
+[data-theme=dark] .aePick.aePick .aePickButton:is(:hover,[aria-expanded=true]){background:var(--pick-press)}
+.aeFull .aePickButton bdi{margin-inline-end:auto}
+.aePick .aePickButton bdi{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.aePickButton svg{flex:none}
+.aePickButton svg:last-child{width:16px;transition:transform .34s cubic-bezier(.2,1.35,.33,1)}
+.aePick .aePickButton[aria-expanded=true] svg:last-child{transform:rotate(-180deg)}
+.aePick.aePick .aePickButton:is(:hover,[aria-expanded=true]){background:var(--pick-press)}
+.aePickButton:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.aeMenu.aeMenu{inset:auto;position:fixed;z-index:2147483646;box-sizing:border-box;display:flex;flex-direction:column;gap:5px;width:max-content;min-width:180px;max-width:calc(100vw - 24px);margin:0;padding:6px;overflow:hidden;color:var(--pick-fg);background:var(--pick-bg);border:1px solid var(--pick-line);border-radius:17px;box-shadow:0 12px 42px #10122320,0 2px 7px #10122308;font:500 15px/1.35 'Google Sans',system-ui,sans-serif;letter-spacing:0;text-align:start;direction:ltr;user-select:none}
+.aeMenu.aeLangList{width:248px}
+.aeMenu.aeLangList:has(input){width:380px}
+.aeMenu.aeMenu input[type=search]{flex:none;font:inherit;margin:2px;width:calc(100% - 4px);padding:11px 12px;border-radius:11px;background:var(--pick-tint);color:var(--pick-fg);border:none}
+.aeMenu.aeMenu input[type=search]:focus{outline:1px solid var(--pick-meta);outline-offset:0}
+.aeMenu .aeEmpty{padding:12px;color:var(--pick-meta);text-align:center;font-size:14px}
+.aeOptions{position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;outline:none}
+.aeOptions [role=option]{border-radius:11px;padding:9px 11px;display:flex;align-items:center;gap:14px;min-height:42px;cursor:pointer;transition:background .13s}
+.aeOptions [role=option][hidden]{display:none}
+.aeOptions [role=option] bdi{color:var(--pick-meta);font:550 11px/1.2 'Google Sans',system-ui,sans-serif;letter-spacing:.05em;min-width:40px}
+.aeOptions [role=option] svg{margin-left:auto;opacity:0;flex:none}
+.aeOptions [aria-selected=true] svg{opacity:1}
+.aeOptions [aria-selected=true]{font-weight:650}
+.aeOptions .aeCurrent,.aeOptions [role=option]:hover{background:var(--pick-tint)}
+.aeOptions:hover [role=option].aeCurrent:not(:hover){background:transparent}
+.aeOptions [role=option] bdi{white-space:nowrap}
+.aeOptions [role=option] span{overflow-wrap:anywhere}
+@media(forced-colors:active){.aeOptions .aeCurrent{outline:1px solid Highlight;outline-offset:-2px}}
+@media(prefers-reduced-motion:no-preference){
+ .aeMenu{animation:aePickIn .23s cubic-bezier(.18,.92,.29,1.06)}
+ @keyframes aePickIn{from{opacity:0;transform:translateY(-4px) scale(.945)}}
+}
+@media(max-width:540px){
+ .aePick.aePick .aePickButton{gap:5px;min-height:38px;font-size:14px;padding:7px 9px}
+ .aePick.aeLocale:not(.aeFull) .aePickButton svg:first-child{display:none}
+ .aeMenu.aeMenu input[type=search]{font-size:16px}
+}

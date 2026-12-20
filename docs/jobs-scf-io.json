@@ -1,0 +1,331 @@
+{
+  "pyscf": "2.15.1",
+  "numpy": "2.4.4",
+  "os": "Windows",
+  "machine": "AMD64",
+  "sourceSHA256": {
+    "old": "5a3c5e9dc0ff9246d41818f742fc967d47ca986f59adb2c098b00abf20e43ebb",
+    "new": "106a55acfc4a4ccf8affa5ab7776acb2cee0624f2cf239abd50767e33604b517"
+  },
+  "cases": {
+    "NO radical": {
+      "input": {
+        "method": "uhf",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 2,
+        "cores": 1,
+        "memoryMB": 1024,
+        "task": "sp",
+        "atoms": [
+          {
+            "el": "N",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "O",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.15
+          }
+        ],
+        "pyscf": {
+          "convTol": 1e-10
+        }
+      },
+      "checkpointDumps": {
+        "old": 18,
+        "new": 0
+      },
+      "seconds": {
+        "old": [
+          0.5175476000003982,
+          0.5602596999960952,
+          0.6041530999937095,
+          0.5031493999995291
+        ],
+        "new": [
+          0.10950069999671541,
+          0.10620499998913147,
+          0.14926459999696817,
+          0.12857299999450333
+        ]
+      },
+      "order": [
+        "old",
+        "new",
+        "new",
+        "old",
+        "old",
+        "new",
+        "new",
+        "old"
+      ],
+      "medianSeconds": {
+        "old": 0.5389036499982467,
+        "new": 0.11903684999560937
+      },
+      "speedup": 4.52720019068149,
+      "energyHa": -129.26049205257914,
+      "scfCalls": 1,
+      "identicalObservations": [
+        "energy",
+        "energies",
+        "scfEnergy",
+        "charges",
+        "dipole",
+        "orbitals",
+        "spinSquare",
+        "spinPopulations",
+        "effectiveSCFTolerance"
+      ],
+      "observationsSHA256": "28bda3656c0b215d846e58e6d9614ebfc127422aaaad8f80680e2b27a645dcf3"
+    },
+    "N2 stretch": {
+      "input": {
+        "method": "rhf",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "cores": 1,
+        "memoryMB": 1024,
+        "task": "sp",
+        "atoms": [
+          {
+            "el": "N",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "N",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.65
+          }
+        ],
+        "pyscf": {
+          "convTol": 1e-10,
+          "aetherSCF": "auto"
+        }
+      },
+      "checkpointDumps": {
+        "old": 9,
+        "new": 0
+      },
+      "seconds": {
+        "old": [
+          0.2797627999971155,
+          0.2920795999962138,
+          0.2942285000026459,
+          0.25781219999771565
+        ],
+        "new": [
+          0.09530810000433121,
+          0.06661759999406058,
+          0.07983289999538101,
+          0.06564120000984985
+        ]
+      },
+      "order": [
+        "old",
+        "new",
+        "new",
+        "old",
+        "old",
+        "new",
+        "new",
+        "old"
+      ],
+      "medianSeconds": {
+        "old": 0.28592119999666465,
+        "new": 0.0732252499947208
+      },
+      "speedup": 3.9046804212655917,
+      "energyHa": -108.55774363885288,
+      "scfCalls": 1,
+      "identicalObservations": [
+        "energy",
+        "energies",
+        "scfEnergy",
+        "charges",
+        "dipole",
+        "orbitals",
+        "spinSquare",
+        "effectiveSCFTolerance"
+      ],
+      "observationsSHA256": "17212cc0775594b623114bb4b5c69f1f59dd627a703f6dd9575cf43abc74e32a"
+    },
+    "H2CO": {
+      "input": {
+        "method": "pbe0",
+        "basis": "6-31g*",
+        "charge": 0,
+        "multiplicity": 1,
+        "cores": 1,
+        "memoryMB": 1024,
+        "task": "sp",
+        "atoms": [
+          {
+            "el": "C",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "O",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.21
+          },
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": 0.94,
+            "z": -0.58
+          },
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": -0.94,
+            "z": -0.58
+          }
+        ],
+        "pyscf": {
+          "convTol": 1e-10,
+          "grid": 0
+        }
+      },
+      "checkpointDumps": {
+        "old": 10,
+        "new": 0
+      },
+      "seconds": {
+        "old": [
+          0.5163896000012755,
+          0.5236854999966454,
+          0.4866992000024766,
+          0.49447069999587256
+        ],
+        "new": [
+          0.251482899999246,
+          0.2527771000022767,
+          0.25161710000247695,
+          0.2518001999997068
+        ]
+      },
+      "order": [
+        "old",
+        "new",
+        "new",
+        "old",
+        "old",
+        "new",
+        "new",
+        "old"
+      ],
+      "medianSeconds": {
+        "old": 0.505430149998574,
+        "new": 0.2517086500010919
+      },
+      "speedup": 2.0079967454292156,
+      "energyHa": -114.38408354091246,
+      "scfCalls": 1,
+      "identicalObservations": [
+        "energy",
+        "energies",
+        "scfEnergy",
+        "charges",
+        "dipole",
+        "orbitals",
+        "spinSquare",
+        "effectiveSCFTolerance"
+      ],
+      "observationsSHA256": "4208b9d485daac2eabdb9349f9a6005ff7bcbb75c21ee002d35a4b8e2149dd8f"
+    },
+    "H2O optimization": {
+      "input": {
+        "method": "rhf",
+        "basis": "3-21g",
+        "charge": 0,
+        "multiplicity": 1,
+        "cores": 1,
+        "memoryMB": 1024,
+        "task": "opt",
+        "atoms": [
+          {
+            "el": "O",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": 0.756,
+            "z": 0.586
+          },
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": -0.756,
+            "z": 0.586
+          }
+        ],
+        "pyscf": {
+          "convTol": 1e-10
+        }
+      },
+      "checkpointDumps": {
+        "old": 50,
+        "new": 0
+      },
+      "seconds": {
+        "old": [
+          1.371360499993898,
+          1.2302545999991708,
+          1.3152930999931414,
+          1.1859211000119103
+        ],
+        "new": [
+          0.17357939999783412,
+          0.17306749999988824,
+          0.20531869999831542,
+          0.1777183999947738
+        ]
+      },
+      "order": [
+        "old",
+        "new",
+        "new",
+        "old",
+        "old",
+        "new",
+        "new",
+        "old"
+      ],
+      "medianSeconds": {
+        "old": 1.272773849996156,
+        "new": 0.17564889999630395
+      },
+      "speedup": 7.2461247979516985,
+      "energyHa": -75.58595974288173,
+      "scfCalls": 7,
+      "identicalObservations": [
+        "energy",
+        "energies",
+        "scfEnergy",
+        "charges",
+        "dipole",
+        "orbitals",
+        "spinSquare",
+        "maxGradientHaBohr",
+        "trajectory",
+        "effectiveSCFTolerance"
+      ],
+      "observationsSHA256": "ef6e5fd6cb70c468c7d916c295f271c11150a79ea4892f7179c04b9b2c4b775e"
+    }
+  }
+}

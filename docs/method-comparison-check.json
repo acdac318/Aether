@@ -1,0 +1,589 @@
+{
+  "format": "aether.method-comparison.cross.v1",
+  "versions": {
+    "node": "v26.13.0",
+    "pyscf": "2.15.1",
+    "numpy": "2.4.4"
+  },
+  "settings": {
+    "basis": "sto-3g",
+    "charge": 0,
+    "multiplicity": 1,
+    "shots": 4096,
+    "seed": 27,
+    "toleranceHa": 1e-08,
+    "pyscfRHFConvTol": 1e-12,
+    "pyscfCIConvTol": 1e-12
+  },
+  "definitions": [
+    "Deltas are Web minus PySCF energies in Ha, including nuclear repulsion.",
+    "Canonical CASCI uses independent RHF orbitals. Degenerate shells can rotate.",
+    "Matched RHF and MP2 use independent PySCF orbitals and integrals.",
+    "Matched CASCI, VQE and SQD use Web orbitals and PySCF integrals.",
+    "VQE replays the reported gates. SQD reuses counts and projects onto singlets.",
+    "This checks solver arithmetic. It does not evaluate physical accuracy."
+  ],
+  "cases": 13,
+  "maxAbsoluteMatchedDeltaHa": {
+    "RHF": 8.350014013558393e-10,
+    "MP2": 1.5728431890238426e-09,
+    "CASCI": 6.50871356810967e-10,
+    "VQE": 6.508145133921062e-10,
+    "SQD": 6.508571459562518e-10
+  },
+  "systems": [
+    {
+      "name": "H2",
+      "atomsAngstrom": [
+        {
+          "el": "H",
+          "x": -0.37,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": 0.37,
+          "y": 0,
+          "z": 0
+        }
+      ],
+      "webOrbitalOrthogonalityMaxError": 1.0115356330331338e-09,
+      "cases": [
+        {
+          "activeElectrons": 2,
+          "activeOrbitals": 2,
+          "splitAfterOrbitals": [],
+          "webHa": {
+            "RHF": -1.1167593073689408,
+            "MP2": -1.1298973809707404,
+            "CASCI": -1.137283834483954,
+            "VQE": -1.1372838344839973,
+            "SQD": -1.137283834483954
+          },
+          "pyscfCanonicalCASCIHa": -1.1372838344885023,
+          "canonicalDeltaHa": 4.548361687284341e-12,
+          "pyscfMatchedHa": {
+            "RHF": -1.1167593073964255,
+            "MP2": -1.1298973809859585,
+            "CASCI": -1.137283834698412,
+            "VQE": -1.137283834698412,
+            "SQD": -1.1372838346984115
+          },
+          "matchedDeltaHa": {
+            "RHF": 2.7484681197620375e-11,
+            "MP2": 1.5218049043141946e-11,
+            "CASCI": 2.1445800690855776e-10,
+            "VQE": 2.1441470821059738e-10,
+            "SQD": 2.1445756281934791e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": -4.3298697960381105e-11,
+            "SQD": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "LiH",
+      "atomsAngstrom": [
+        {
+          "el": "Li",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": 0,
+          "y": 0,
+          "z": 1.6
+        }
+      ],
+      "webOrbitalOrthogonalityMaxError": 9.326170946621914e-10,
+      "cases": [
+        {
+          "activeElectrons": 2,
+          "activeOrbitals": 2,
+          "splitAfterOrbitals": [],
+          "webHa": {
+            "RHF": -7.861864769771567,
+            "MP2": -7.874768865240935,
+            "CASCI": -7.862128833335006,
+            "VQE": -7.862114245189906,
+            "SQD": -7.861864769771566
+          },
+          "pyscfCanonicalCASCIHa": -7.862128833408403,
+          "canonicalDeltaHa": 7.339728824717895e-11,
+          "pyscfMatchedHa": {
+            "RHF": -7.861864769808656,
+            "MP2": -7.874768865814066,
+            "CASCI": -7.862128833489351,
+            "VQE": -7.862114245344289,
+            "SQD": -7.861864769925933
+          },
+          "matchedDeltaHa": {
+            "RHF": 3.708855444983783e-11,
+            "MP2": 5.731308760914544e-10,
+            "CASCI": 1.5434498124022866e-10,
+            "VQE": 1.5438317291227577e-10,
+            "SQD": 1.5436718570072117e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": 0.01458814509991413,
+            "SQD": 0.2640635634394428
+          }
+        },
+        {
+          "activeElectrons": 4,
+          "activeOrbitals": 4,
+          "splitAfterOrbitals": [
+            4
+          ],
+          "webHa": {
+            "RHF": -7.861864769771567,
+            "MP2": -7.874768865240935,
+            "CASCI": -7.863061095419454,
+            "VQE": -7.8629884053402135,
+            "SQD": -7.86268894133067
+          },
+          "pyscfCanonicalCASCIHa": -7.8630610954842775,
+          "canonicalDeltaHa": 6.482370196181364e-11,
+          "pyscfMatchedHa": {
+            "RHF": -7.861864769808656,
+            "MP2": -7.874768865814066,
+            "CASCI": -7.8630610955745235,
+            "VQE": -7.862988405495449,
+            "SQD": -7.8626889414858985
+          },
+          "matchedDeltaHa": {
+            "RHF": 3.708855444983783e-11,
+            "MP2": 5.731308760914544e-10,
+            "CASCI": 1.5506973483070396e-10,
+            "VQE": 1.552358241951879e-10,
+            "SQD": 1.552287187678303e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": 0.07269007924026738,
+            "SQD": 0.3721540887839936
+          }
+        },
+        {
+          "activeElectrons": 4,
+          "activeOrbitals": 6,
+          "splitAfterOrbitals": [],
+          "webHa": {
+            "RHF": -7.861864769771567,
+            "MP2": -7.874768865240935,
+            "CASCI": -7.882324378864964,
+            "VQE": -7.877901255519306,
+            "SQD": -7.882122664454576
+          },
+          "pyscfCanonicalCASCIHa": -7.882324378883506,
+          "canonicalDeltaHa": 1.8541612689659814e-11,
+          "pyscfMatchedHa": {
+            "RHF": -7.861864769808656,
+            "MP2": -7.874768865814066,
+            "CASCI": -7.882324378979056,
+            "VQE": -7.877901255641763,
+            "SQD": -7.8821226645709
+          },
+          "matchedDeltaHa": {
+            "RHF": 3.708855444983783e-11,
+            "MP2": 5.731308760914544e-10,
+            "CASCI": 1.1409184708099929e-10,
+            "VQE": 1.2245759961615477e-10,
+            "SQD": 1.163247276281254e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": 4.4231233456581975,
+            "SQD": 0.2017144103882984
+          }
+        }
+      ]
+    },
+    {
+      "name": "H2O",
+      "atomsAngstrom": [
+        {
+          "el": "O",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": -0.75716,
+          "y": -0.58626,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": 0.75716,
+          "y": -0.58626,
+          "z": 0
+        }
+      ],
+      "webOrbitalOrthogonalityMaxError": 1.1684053724536625e-09,
+      "cases": [
+        {
+          "activeElectrons": 2,
+          "activeOrbitals": 2,
+          "splitAfterOrbitals": [],
+          "webHa": {
+            "RHF": -74.96299161484647,
+            "MP2": -74.99851974868267,
+            "CASCI": -74.96424022047754,
+            "VQE": -74.96424022047756,
+            "SQD": -74.96299161484647
+          },
+          "pyscfCanonicalCASCIHa": -74.96424022038016,
+          "canonicalDeltaHa": -9.737277650856413e-11,
+          "pyscfMatchedHa": {
+            "RHF": -74.9629916147492,
+            "MP2": -74.99851974853108,
+            "CASCI": -74.96424022091975,
+            "VQE": -74.96424022091972,
+            "SQD": -74.96299161529578
+          },
+          "matchedDeltaHa": {
+            "RHF": -9.727330052555772e-11,
+            "MP2": -1.5158718724705977e-10,
+            "CASCI": 4.4221337702765595e-10,
+            "VQE": 4.4215653360879514e-10,
+            "SQD": 4.4930459353054175e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": -2.8421709430404007e-11,
+            "SQD": 1.2486056310621052
+          }
+        },
+        {
+          "activeElectrons": 4,
+          "activeOrbitals": 4,
+          "splitAfterOrbitals": [],
+          "webHa": {
+            "RHF": -74.96299161484647,
+            "MP2": -74.99851974868267,
+            "CASCI": -74.97041651560292,
+            "VQE": -74.97031541462324,
+            "SQD": -74.97004487445173
+          },
+          "pyscfCanonicalCASCIHa": -74.97041651548687,
+          "canonicalDeltaHa": -1.1604583960433956e-10,
+          "pyscfMatchedHa": {
+            "RHF": -74.9629916147492,
+            "MP2": -74.99851974853108,
+            "CASCI": -74.97041651602558,
+            "VQE": -74.97031541505713,
+            "SQD": -74.97004487488564
+          },
+          "matchedDeltaHa": {
+            "RHF": -9.727330052555772e-11,
+            "MP2": -1.5158718724705977e-10,
+            "CASCI": 4.22659240939538e-10,
+            "VQE": 4.338858161645476e-10,
+            "SQD": 4.33914237873978e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": 0.10110097967697129,
+            "SQD": 0.37164115119026064
+          }
+        },
+        {
+          "activeElectrons": 8,
+          "activeOrbitals": 6,
+          "splitAfterOrbitals": [],
+          "webHa": {
+            "RHF": -74.96299161484647,
+            "MP2": -74.99851974868267,
+            "CASCI": -75.01244269021494,
+            "VQE": -74.98802799028807,
+            "SQD": -75.011579089871
+          },
+          "pyscfCanonicalCASCIHa": -75.01244269003105,
+          "canonicalDeltaHa": -1.8388846001471393e-10,
+          "pyscfMatchedHa": {
+            "RHF": -74.9629916147492,
+            "MP2": -74.99851974853108,
+            "CASCI": -75.01244269048951,
+            "VQE": -74.98802799066772,
+            "SQD": -75.0115790901533
+          },
+          "matchedDeltaHa": {
+            "RHF": -9.727330052555772e-11,
+            "MP2": -1.5158718724705977e-10,
+            "CASCI": 2.745679239524179e-10,
+            "VQE": 3.7964298371662153e-10,
+            "SQD": 2.822986289174878e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": 24.41469992686507,
+            "SQD": 0.8636003439335127
+          }
+        }
+      ]
+    },
+    {
+      "name": "N2",
+      "atomsAngstrom": [
+        {
+          "el": "N",
+          "x": -0.549,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "el": "N",
+          "x": 0.549,
+          "y": 0,
+          "z": 0
+        }
+      ],
+      "webOrbitalOrthogonalityMaxError": 2.456879033552184e-09,
+      "cases": [
+        {
+          "activeElectrons": 2,
+          "activeOrbitals": 2,
+          "splitAfterOrbitals": [
+            8
+          ],
+          "webHa": {
+            "RHF": -107.49597503080277,
+            "MP2": -107.65017359581037,
+            "CASCI": -107.49793269629484,
+            "VQE": -107.49793269629488,
+            "SQD": -107.49793269629484
+          },
+          "pyscfCanonicalCASCIHa": -107.49793269608242,
+          "canonicalDeltaHa": -2.1242385628283955e-10,
+          "pyscfMatchedHa": {
+            "RHF": -107.49597503059056,
+            "MP2": -107.65017359531706,
+            "CASCI": -107.49793269676337,
+            "VQE": -107.49793269676339,
+            "SQD": -107.49793269676339
+          },
+          "matchedDeltaHa": {
+            "RHF": -2.1221069346211152e-10,
+            "MP2": -4.933156105835224e-10,
+            "CASCI": 4.685318799602101e-10,
+            "VQE": 4.685034582507797e-10,
+            "SQD": 4.685460908149253e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": -4.263256414560601e-11,
+            "SQD": 0.0
+          }
+        },
+        {
+          "activeElectrons": 4,
+          "activeOrbitals": 4,
+          "splitAfterOrbitals": [
+            5
+          ],
+          "webHa": {
+            "RHF": -107.49597503080277,
+            "MP2": -107.65017359581037,
+            "CASCI": -107.53586229948219,
+            "VQE": -107.53586184107206,
+            "SQD": -107.53568195873268
+          },
+          "pyscfCanonicalCASCIHa": -107.53586229918984,
+          "canonicalDeltaHa": -2.923457032011356e-10,
+          "pyscfMatchedHa": {
+            "RHF": -107.49597503059056,
+            "MP2": -107.65017359531706,
+            "CASCI": -107.53586229983276,
+            "VQE": -107.5358618414226,
+            "SQD": -107.53568195908443
+          },
+          "matchedDeltaHa": {
+            "RHF": -2.1221069346211152e-10,
+            "MP2": -4.933156105835224e-10,
+            "CASCI": 3.5056757496931823e-10,
+            "VQE": 3.505391532598878e-10,
+            "SQD": 3.5174707591068e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": 0.00045841012763503386,
+            "SQD": 0.18034074950890044
+          }
+        },
+        {
+          "activeElectrons": 6,
+          "activeOrbitals": 6,
+          "splitAfterOrbitals": [],
+          "webHa": {
+            "RHF": -107.49597503080277,
+            "MP2": -107.65017359581037,
+            "CASCI": -107.62201465629514,
+            "VQE": -107.57537307112925,
+            "SQD": -107.6207915693887
+          },
+          "pyscfCanonicalCASCIHa": -107.62201465586439,
+          "canonicalDeltaHa": -4.3074521727248793e-10,
+          "pyscfMatchedHa": {
+            "RHF": -107.49597503059056,
+            "MP2": -107.65017359531706,
+            "CASCI": -107.6220146565119,
+            "VQE": -107.5753730713681,
+            "SQD": -107.6207915696108
+          },
+          "matchedDeltaHa": {
+            "RHF": -2.1221069346211152e-10,
+            "MP2": -4.933156105835224e-10,
+            "CASCI": 2.1675816697097616e-10,
+            "VQE": 2.388560460531153e-10,
+            "SQD": 2.2210144834389212e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": 46.64158516588657,
+            "SQD": 1.2230869064353556
+          }
+        }
+      ]
+    },
+    {
+      "name": "HF",
+      "atomsAngstrom": [
+        {
+          "el": "H",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "el": "F",
+          "x": 0,
+          "y": 0,
+          "z": 0.917
+        }
+      ],
+      "webOrbitalOrthogonalityMaxError": 9.224538910501678e-10,
+      "cases": [
+        {
+          "activeElectrons": 2,
+          "activeOrbitals": 2,
+          "splitAfterOrbitals": [
+            4
+          ],
+          "webHa": {
+            "RHF": -98.57077998608696,
+            "MP2": -98.58812430429192,
+            "CASCI": -98.57152739342882,
+            "VQE": -98.57152739342884,
+            "SQD": -98.57077998608696
+          },
+          "pyscfCanonicalCASCIHa": -98.5715273933558,
+          "canonicalDeltaHa": -7.30295823814231e-11,
+          "pyscfMatchedHa": {
+            "RHF": -98.57077998601407,
+            "MP2": -98.5881243041741,
+            "CASCI": -98.57152739365192,
+            "VQE": -98.5715273936519,
+            "SQD": -98.57077998631284
+          },
+          "matchedDeltaHa": {
+            "RHF": -7.288747383427108e-11,
+            "MP2": -1.178221964437398e-10,
+            "CASCI": 2.2309620817395626e-10,
+            "VQE": 2.2306778646452585e-10,
+            "SQD": 2.2588153569813585e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": -1.4210854715202004e-11,
+            "SQD": 0.7474073418620719
+          }
+        }
+      ]
+    },
+    {
+      "name": "N2-stretched",
+      "atomsAngstrom": [
+        {
+          "el": "N",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "el": "N",
+          "x": 0,
+          "y": 0,
+          "z": 2.2
+        }
+      ],
+      "webOrbitalOrthogonalityMaxError": 4.49785209077902e-10,
+      "cases": [
+        {
+          "activeElectrons": 2,
+          "activeOrbitals": 2,
+          "splitAfterOrbitals": [
+            6,
+            8
+          ],
+          "webHa": {
+            "RHF": -106.75183126535264,
+            "MP2": -107.93423780739235,
+            "CASCI": -107.00106129338879,
+            "VQE": -107.00106129338883,
+            "SQD": -107.0010612933888
+          },
+          "pyscfCanonicalCASCIHa": -106.9663010715301,
+          "canonicalDeltaHa": -0.03476022185868999,
+          "pyscfMatchedHa": {
+            "RHF": -106.75183126618764,
+            "MP2": -107.9342378058195,
+            "CASCI": -107.00106129403966,
+            "VQE": -107.00106129403964,
+            "SQD": -107.00106129403966
+          },
+          "matchedDeltaHa": {
+            "RHF": 8.350014013558393e-10,
+            "MP2": -1.5728431890238426e-09,
+            "CASCI": 6.50871356810967e-10,
+            "VQE": 6.508145133921062e-10,
+            "SQD": 6.508571459562518e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": -4.263256414560601e-11,
+            "SQD": -1.4210854715202004e-11
+          }
+        },
+        {
+          "activeElectrons": 6,
+          "activeOrbitals": 6,
+          "splitAfterOrbitals": [],
+          "webHa": {
+            "RHF": -106.75183126535264,
+            "MP2": -107.93423780739235,
+            "CASCI": -107.43261066708627,
+            "VQE": -107.33657301298295,
+            "SQD": -107.4325757463693
+          },
+          "pyscfCanonicalCASCIHa": -107.43261066706648,
+          "canonicalDeltaHa": -1.978150976356119e-11,
+          "pyscfMatchedHa": {
+            "RHF": -106.75183126618764,
+            "MP2": -107.9342378058195,
+            "CASCI": -107.43261066733959,
+            "VQE": -107.336573013355,
+            "SQD": -107.43257574662405
+          },
+          "matchedDeltaHa": {
+            "RHF": 8.350014013558393e-10,
+            "MP2": -1.5728431890238426e-09,
+            "CASCI": 2.533226961531909e-10,
+            "VQE": 3.7204017644398846e-10,
+            "SQD": 2.547579924794263e-10
+          },
+          "activeSolverErrorMilliHa": {
+            "VQE": 96.03765410331278,
+            "SQD": 0.03492071697053234
+          }
+        }
+      ]
+    }
+  ]
+}

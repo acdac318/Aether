@@ -1,0 +1,53 @@
+.formulaPanel.widePanel{width:min(1200px,calc(100vw - 32px));border-radius:14px;max-height:96dvh}
+.formulaPanel .sectionHeading{padding:15px 22px 10px}
+.formulaPanel .sectionHeading h2{font-size:18px;font-weight:620}
+.formulaPanel .panelBody{padding:0 20px 14px;gap:0}
+.formulaWorkbench{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;--silver:var(--field)}
+.formulaWorkbench [hidden]{display:none!important}
+.formulaEntry,.skTop,#formulaElements,.skActions,.formulaFooter,.skFiles,#formulaExamples,.skViewport{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.formulaEntry{align-items:end;gap:8px}
+.formulaEntry label,.skSetting label,.skNote label{font-size:12px;min-width:0;color:#56595d;margin:0}
+.formulaEntry>label:first-child{flex:1;min-width:min(250px,100%)}
+.formulaEntry input,.formulaEntry select,.skSetting select,.skNote input{height:35px;min-height:35px;font-size:14px;background:var(--silver);border-radius:6px;padding:5px 12px;box-shadow:none}
+.formulaEntry input{font:14px Consolas,ui-monospace,monospace}
+.formulaEntry .select select,.skSetting .select select{padding-right:32px}
+.formulaEntry .btn{background:#212326;color:white;height:35px;min-height:35px;padding:4px 20px;border-radius:6px;font-size:13px}
+.skFiles{margin-left:auto}
+.skBtn,.skTop button,#formulaExamples button{font-size:13px;height:32px;padding:0 10px;font-weight:500;border-radius:5px}
+.skTop{justify-content:space-between;padding:4px 0}
+#formulaElements button{font:600 15px Arial,sans-serif;min-width:30px;padding:0 6px}
+.formulaPanes{display:grid;gap:3px;grid-template-columns:87px minmax(0,1fr) 224px;background:var(--silver);border-radius:8px;padding:3px}
+.formulaTools{display:grid;padding:6px 4px;gap:3px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.formulaTools button{height:34px;color:#212329;border-radius:5px;font-size:14px}
+.formulaTools button:hover,#formulaElements button:hover{background:#e6e8eb}
+.formulaTools button svg{width:22px;height:22px}
+.formulaTools button[aria-pressed=true],#formulaElements button[aria-pressed=true]{color:var(--accent-text);background:var(--blue)}
+.formulaStage{position:relative;overflow:hidden;background:#fff;color:#111317;min-height:400px}
+#formulaCanvas{position:absolute;inset:0;width:100%;height:100%;outline:none;user-select:none;touch-action:none;cursor:crosshair}
+#formulaCanvas g[data-link]:hover,#formulaCanvas g[data-node]:hover{cursor:pointer}
+#formulaCanvas g[data-link]:hover{stroke:var(--linkcolor,var(--blue))}
+#formulaCanvas g[data-node]:hover .hit{fill:#1c6dfa20}
+.skViewport{position:absolute;bottom:9px;left:9px;color:#54585e;background:var(--silver);border-radius:5px;gap:0}
+.skViewport button{height:26px;font-variant-numeric:tabular-nums;font-size:12px}
+.skAside{display:flex;flex-direction:column;gap:12px;padding:0 12px 12px;min-width:0}
+.formulaPreview{height:162px;position:relative;overflow:hidden}
+.formulaPreview span{font-size:11px;position:absolute;top:6px;color:#777}
+#formulaPreview{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#formulaComposition{font-weight:560;font-size:14px;text-align:center;overflow-wrap:anywhere}
+.skSetting{display:grid;gap:8px}
+.skSetting label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px;color:#333}
+.skSetting label:first-child{display:grid;gap:4px;font-size:11px;color:#616368}
+.skSetting select,.skNote input{background:white;width:100%}
+.skSetting input{min-height:0;min-width:0;width:15px;height:15px;accent-color:var(--blue)}
+#formulaExamples{margin-top:auto}
+#formulaExamples button{height:25px;background:#fff;font:13px Arial,sans-serif}
+.skInfo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;color:#666;font-size:12px}
+#formulaWarning.error{color:#ac4027}
+#formulaUndo,#formulaRedo{font-size:22px;font-weight:400}
+.formulaFooter #formulaApply{margin-left:auto;min-height:36px;font-size:13px;border-radius:6px}
+@media(max-width:1000px){.formulaPanes{grid-template-columns:82px minmax(0,1fr) 179px}.skAside{padding:0 7px 7px}}
+@media(max-width:760px){.formulaPanel .panelBody{padding:0 10px 10px}.formulaPanel.widePanel{width:calc(100vw - 10px)}
+.formulaPanes{grid-template-columns:1fr}.formulaTools{display:flex;overflow:auto;flex-wrap:nowrap}.formulaTools button{min-width:35px}
+.skAside{display:grid;grid-template-columns:1fr 1fr;align-items:center}.formulaStage{min-height:260px}.formulaPreview{height:100px}.skSetting{grid-column:2;grid-row:1/3}
+#formulaElements{flex-wrap:nowrap;max-width:100%;overflow:auto}.skBtn{padding:0 6px}.formulaEntry{gap:4px}.skFiles{margin:0}
+.formulaEntry>label:first-child{flex-basis:100%}.skActions{margin-left:auto}.formulaFooter #formulaApply{margin-left:0}}

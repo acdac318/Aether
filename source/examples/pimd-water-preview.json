@@ -1,0 +1,226 @@
+{
+  "kind": "atomPimd",
+  "format": "aether.atom-pimd.v1",
+  "settings": {
+    "temperatureK": 300,
+    "beads": 2,
+    "replicas": 1,
+    "dtFs": 0.1,
+    "frictionFs": 10,
+    "steps": 3,
+    "burnIn": 1,
+    "stride": 1,
+    "seed": 142,
+    "cores": 1,
+    "memoryMB": 1024,
+    "maxSeconds": 300,
+    "kind": "atomPimd",
+    "atoms": [
+      {
+        "el": "O",
+        "massU": 15.994915,
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "el": "H",
+        "massU": 1.007825,
+        "x": 0.75695,
+        "y": 0,
+        "z": 0.58588
+      },
+      {
+        "el": "H",
+        "massU": 1.007825,
+        "x": -0.75695,
+        "y": 0,
+        "z": 0.58588
+      }
+    ],
+    "probe": [
+      0,
+      1
+    ],
+    "potential": {
+      "type": "pyscf",
+      "method": "PBE",
+      "basis": "sto-3g",
+      "gridLevel": 1,
+      "auditEvery": 4,
+      "toleranceHa": 1e-10
+    },
+    "safety": {
+      "minContactA": 0.6,
+      "maxForceEVPerA": 30
+    }
+  },
+  "engine": "Aether · BCOCB / PILE · pyscf",
+  "converged": true,
+  "convergenceScope": "trajectory finished only",
+  "physicalConvergence": "unresolved",
+  "warnings": [
+    "Equilibrium sampling only. The fictitious bead motion is not a real-time trajectory.",
+    "Check timestep, bead count, cell size, burn-in and independent starts. Replica SE excludes systematic error.",
+    "Isolated, restricted singlet Born–Oppenheimer surface. Check state stability, basis, grid and SCF tolerance separately.",
+    "Single replica. Sampling error not estimated."
+  ],
+  "statistics": {
+    "energyEV": -2046.8917176741916,
+    "potentialEV": -2047.0136602613138,
+    "kineticEV": 0.12194258712238441,
+    "energySEEV": null,
+    "energyPerReplicaEV": [
+      -2046.8917176741916
+    ],
+    "framesPerReplica": 3,
+    "configurationsEvaluated": 10,
+    "rmsGyrationA": 0.009056044531886178,
+    "pairMeanA": 0.9631494616489058,
+    "pairStdA": 0.0021495839668479225,
+    "sites": {
+      "largestForce": {
+        "atom": 0,
+        "step": 4,
+        "replica": 0,
+        "bead": 1,
+        "normEVPerA": 6.407091243884825
+      },
+      "closestPair": {
+        "atom": 0,
+        "step": 4,
+        "replica": 0,
+        "bead": 1,
+        "neighbor": 2,
+        "distanceA": 0.9441902292179186
+      },
+      "siteEvaluations": 30
+    },
+    "electronic": {
+      "version": "2.15.1",
+      "method": "PBE",
+      "basis": "sto-3g",
+      "charge": 0,
+      "gridLevel": 1,
+      "toleranceHa": 1e-10,
+      "maxCycles": 80,
+      "reuseDensity": true,
+      "auditEvery": 4,
+      "orbitalCount": 7,
+      "geometryEvaluations": 9,
+      "duplicateGeometries": 1,
+      "scfCalls": 11,
+      "scfCycles": 69,
+      "warmStarts": 8,
+      "coldRetries": 0,
+      "coldChecks": 2,
+      "maxAuditEnergyEV": 1.5916157281026244e-12,
+      "maxAuditForceEVPerA": 5.529084612376778e-07
+    }
+  },
+  "accuracy": {},
+  "atoms": [
+    {
+      "el": "O",
+      "massU": 15.994915,
+      "gyrationA": 0.0012692026605814713,
+      "largestForceEVPerA": 6.407091243884825,
+      "nearestDistanceA": 0.9441902292179186,
+      "lastCentroidA": [
+        -0.0005623753374614868,
+        -0.0032571032378768535,
+        -0.001351862574495442
+      ]
+    },
+    {
+      "el": "H",
+      "massU": 1.007825,
+      "gyrationA": 0.00884994969797369,
+      "largestForceEVPerA": 4.1357676604751825,
+      "nearestDistanceA": 0.9571983477315451,
+      "lastCentroidA": [
+        0.7595968091976747,
+        0.0036465559100510507,
+        0.5938991951649044
+      ]
+    },
+    {
+      "el": "H",
+      "massU": 1.007825,
+      "gyrationA": 0.01288810857497038,
+      "largestForceEVPerA": 5.140380789067423,
+      "nearestDistanceA": 0.9441902292179186,
+      "lastCentroidA": [
+        -0.7588868697892694,
+        7.987527772311434e-05,
+        0.5875856336302885
+      ]
+    }
+  ],
+  "summary": "PIMD · 3 atoms · 2 beads · 1 replicas · pyscf · -682.297 eV/atom",
+  "boxA": null,
+  "elapsedSeconds": 8.199748300001374,
+  "table": {
+    "columns": [
+      "Step",
+      "Potential (meV/atom)",
+      "Centroid-virial kinetic (meV/atom)",
+      "Total (meV/atom)"
+    ],
+    "rows": [
+      [
+        1,
+        -682334.2781334757,
+        39.515717183445865,
+        -682294.7624162922
+      ],
+      [
+        2,
+        -682336.0113512093,
+        40.00296219098697,
+        -682296.0083890184
+      ],
+      [
+        3,
+        -682337.8867537712,
+        40.6475290407948,
+        -682297.2392247304
+      ]
+    ]
+  },
+  "chart": {
+    "x": [
+      1,
+      2,
+      3
+    ],
+    "xLabel": "Production step",
+    "yLabel": "Running mean (meV/atom)",
+    "series": [
+      {
+        "label": "Potential",
+        "values": [
+          -682334.2781334757,
+          -682336.0113512093,
+          -682337.8867537712
+        ]
+      },
+      {
+        "label": "Centroid-virial kinetic",
+        "values": [
+          39.515717183445865,
+          40.00296219098697,
+          40.6475290407948
+        ]
+      },
+      {
+        "label": "Total",
+        "values": [
+          -682294.7624162922,
+          -682296.0083890184,
+          -682297.2392247304
+        ]
+      }
+    ]
+  }
+}

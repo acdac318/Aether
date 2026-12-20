@@ -1,0 +1,224 @@
+{
+  "input": {
+    "kind": "targetGrid",
+    "task": "minimum",
+    "atoms": [
+      {
+        "el": "N",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      {
+        "el": "N",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.1
+      }
+    ],
+    "method": "PBE0",
+    "basis": "cc-pvdz",
+    "cores": 1,
+    "charge": 0,
+    "bond": [
+      1,
+      2
+    ],
+    "startA": 1.05,
+    "endA": 1.65,
+    "count": 5,
+    "maxPoints": 5,
+    "curvatureEVPerA2": 500.0,
+    "toleranceEV": 0.01,
+    "audit": true
+  },
+  "platform": "Windows",
+  "machine": "AMD64",
+  "pyscf": "2.15.1",
+  "numpy": "2.4.4",
+  "sourceSHA256": {
+    "old": {
+      "target_grid.py": "0e95d430b1919805359feb465f3c3bb9ef2aab1c217dcd625aa5835bcf2d1faa",
+      "aether_scf.py": "475ab686100abf2af4b742be284b5b01e51305b798c62e23e848d4467d403ca2"
+    },
+    "new": {
+      "target_grid.py": "5742580c8e27cc7fda14f6a8daba3b76ac37f71063144a925bda8d92c570c7c7",
+      "aether_scf.py": "b82751e1c2ff41c6b13f38d7a4b57038fc1ea99ff95305bc8fac7a17ef8cfd51"
+    }
+  },
+  "setup": {
+    "old": {
+      "aoCalls": 543
+    },
+    "new": {
+      "aoCalls": 5
+    }
+  },
+  "order": [
+    "old",
+    "new",
+    "new",
+    "old"
+  ],
+  "seconds": {
+    "old": [
+      6.229939299999387,
+      5.929093600003398
+    ],
+    "new": [
+      3.7583780999993905,
+      3.7638563999935286
+    ]
+  },
+  "maxAbsEnergyDifferenceEV": 0.0,
+  "result": {
+    "kind": "targetGrid",
+    "format": "aether.target-grid.v1",
+    "settings": {
+      "cores": 1,
+      "memoryMB": 1024,
+      "maxSeconds": 300,
+      "audit": true,
+      "kind": "targetGrid",
+      "task": "minimum",
+      "atoms": [
+        {
+          "el": "N",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "el": "N",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.1
+        }
+      ],
+      "method": "PBE0",
+      "basis": "cc-pvdz",
+      "charge": 0,
+      "bond": [
+        1,
+        2
+      ],
+      "startA": 1.05,
+      "endA": 1.65,
+      "count": 5,
+      "maxPoints": 5,
+      "curvatureEVPerA2": 500.0,
+      "toleranceEV": 0.01
+    },
+    "engine": "PySCF 2.15.1 \u00b7 PBE0/cc-pvdz",
+    "warnings": [
+      "One-dimensional rigid scan. Only the second atom moves. A user-supplied curvature bound is conditional.",
+      "Grid accuracy does not establish basis, state continuity, geometry or physical accuracy."
+    ],
+    "converged": true,
+    "physicalConvergence": "unresolved",
+    "scope": "all-points",
+    "summary": "5 / 5 \u00b7 all-points \u00b7 -2976.96867782 eV",
+    "sampled": 5,
+    "total": 5,
+    "lowerEV": -2976.9686778176365,
+    "upperEV": -2976.9686778176365,
+    "table": {
+      "columns": [
+        "Points",
+        "Lower (eV)",
+        "Upper (eV)"
+      ],
+      "rows": [
+        [
+          2,
+          -2995.599561142613,
+          -2976.9686778176365
+        ],
+        [
+          3,
+          -2981.2831875153593,
+          -2976.9686778176365
+        ],
+        [
+          4,
+          -2977.4140708373347,
+          -2976.9686778176365
+        ],
+        [
+          5,
+          -2976.9686778176365,
+          -2976.9686778176365
+        ]
+      ]
+    },
+    "chart": {
+      "x": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "xLabel": "Points",
+      "yLabel": "eV",
+      "series": [
+        {
+          "label": "Upper",
+          "values": [
+            -2976.9686778176365,
+            -2976.9686778176365,
+            -2976.9686778176365,
+            -2976.9686778176365
+          ]
+        },
+        {
+          "label": "Lower",
+          "values": [
+            -2995.599561142613,
+            -2981.2831875153593,
+            -2977.4140708373347,
+            -2976.9686778176365
+          ]
+        }
+      ]
+    },
+    "estimateEV": -2976.9686778176365,
+    "bestDistanceA": 1.05,
+    "selected": [
+      0,
+      4,
+      2,
+      1,
+      3
+    ],
+    "selectedEV": [
+      -2976.9686778176365,
+      -2969.2304444615957,
+      -2974.347697207117,
+      -2976.5912381853145,
+      -2971.71267472064
+    ],
+    "audit": {
+      "gridMinEV": -2976.9686778176365,
+      "absoluteErrorEV": 0.0,
+      "additionalPoints": 0,
+      "maxDiscreteCurvature": 82.93783759446453,
+      "agrees": true,
+      "verifiedEnvelope": true,
+      "energiesEV": [
+        -2976.9686778176365,
+        -2976.5912381853145,
+        -2974.347697207117,
+        -2971.71267472064,
+        -2969.2304444615957
+      ]
+    },
+    "estimatedCost": 5.0,
+    "forecastElectronicCalls": 5,
+    "actualElectronicCalls": 5
+  },
+  "medianSeconds": {
+    "old": 6.0795164500013925,
+    "new": 3.7611172499964596
+  },
+  "speedup": 1.6164123705548172
+}

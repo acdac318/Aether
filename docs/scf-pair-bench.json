@@ -1,0 +1,460 @@
+{
+  "pyscf": "2.15.1",
+  "numpy": "2.4.4",
+  "os": "Windows",
+  "machine": "AMD64",
+  "threads": 1,
+  "memoryMB": 1024,
+  "tolHa": 1e-12,
+  "gradTol": 1e-07,
+  "sourceSHA256": {
+    "previous": "6a0f838502ecd9aff1f7e5a3f6fa907043ccb25f035fabb998f16355c327535d",
+    "current": "475ab686100abf2af4b742be284b5b01e51305b798c62e23e848d4467d403ca2"
+  },
+  "cases": [
+    {
+      "name": "N2 stretch",
+      "geometry": "N 0 0 0; N 0 0 1.65",
+      "spin": 0,
+      "basis": "cc-pvtz",
+      "mode": "auto",
+      "runs": {
+        "previous": [
+          {
+            "seconds": 0.4266955999919446,
+            "energyHa": -108.58372891124478,
+            "cycles": 12,
+            "gradient": 5.310639761039117e-09,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.49373770000238437,
+            "energyHa": -108.58372891124478,
+            "cycles": 12,
+            "gradient": 5.310639761039117e-09,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.570339600002626,
+            "energyHa": -108.58372891124478,
+            "cycles": 12,
+            "gradient": 5.310639761039117e-09,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.5369845999957761,
+            "energyHa": -108.58372891124478,
+            "cycles": 12,
+            "gradient": 5.310639761039117e-09,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          }
+        ],
+        "current": [
+          {
+            "seconds": 0.3206471000012243,
+            "energyHa": -108.58372891124469,
+            "cycles": 12,
+            "gradient": 5.303739537539238e-09,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.34873850000440143,
+            "energyHa": -108.58372891124469,
+            "cycles": 12,
+            "gradient": 5.303739537539238e-09,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.3834601999988081,
+            "energyHa": -108.58372891124469,
+            "cycles": 12,
+            "gradient": 5.303739537539238e-09,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.6127931999944849,
+            "energyHa": -108.58372891124469,
+            "cycles": 12,
+            "gradient": 5.303739537539238e-09,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          }
+        ]
+      },
+      "maxEnergyDeltaHa": 8.526512829121202e-14,
+      "minOccupiedCosine": 0.9999999999997824,
+      "maxDensityDelta": 5.172529071728604e-13,
+      "maxSpinDelta": 0.0,
+      "maxRebuildErrorHa": 2.842170943040401e-14,
+      "medianSeconds": {
+        "previous": 0.5153611499990802,
+        "current": 0.36609935000160476
+      },
+      "speedup": 1.4077084539943083
+    },
+    {
+      "name": "O2 triplet",
+      "geometry": "O 0 0 0; O 0 0 1.21",
+      "spin": 2,
+      "basis": "cc-pvtz",
+      "mode": "auto",
+      "runs": {
+        "previous": [
+          {
+            "seconds": 0.6551347999920836,
+            "energyHa": -149.67472478508444,
+            "cycles": 12,
+            "gradient": 1.0358181403208975e-08,
+            "warnings": [],
+            "spinSquared": 2.042821756934245,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.7403378999879351,
+            "energyHa": -149.67472478508444,
+            "cycles": 12,
+            "gradient": 1.0358181403208975e-08,
+            "warnings": [],
+            "spinSquared": 2.042821756934245,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.8143651999998838,
+            "energyHa": -149.67472478508444,
+            "cycles": 12,
+            "gradient": 1.0358181403208975e-08,
+            "warnings": [],
+            "spinSquared": 2.042821756934245,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.6638617999997223,
+            "energyHa": -149.67472478508444,
+            "cycles": 12,
+            "gradient": 1.0358181403208975e-08,
+            "warnings": [],
+            "spinSquared": 2.042821756934245,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          }
+        ],
+        "current": [
+          {
+            "seconds": 0.5072691000095801,
+            "energyHa": -149.6747247850845,
+            "cycles": 12,
+            "gradient": 1.0358171558096034e-08,
+            "warnings": [],
+            "spinSquared": 2.0428217569342486,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.5508995999989565,
+            "energyHa": -149.6747247850845,
+            "cycles": 12,
+            "gradient": 1.0358171558096034e-08,
+            "warnings": [],
+            "spinSquared": 2.0428217569342486,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.4984641000046395,
+            "energyHa": -149.6747247850845,
+            "cycles": 12,
+            "gradient": 1.0358171558096034e-08,
+            "warnings": [],
+            "spinSquared": 2.0428217569342486,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.48209269999642856,
+            "energyHa": -149.6747247850845,
+            "cycles": 12,
+            "gradient": 1.0358171558096034e-08,
+            "warnings": [],
+            "spinSquared": 2.0428217569342486,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          }
+        ]
+      },
+      "maxEnergyDeltaHa": 5.684341886080802e-14,
+      "minOccupiedCosine": 0.9999999999998928,
+      "maxDensityDelta": 3.833044992518353e-14,
+      "maxSpinDelta": 3.552713678800501e-15,
+      "maxRebuildErrorHa": 2.842170943040401e-14,
+      "medianSeconds": {
+        "previous": 0.7020998499938287,
+        "current": 0.5028666000071098
+      },
+      "speedup": 1.3961950345954612
+    },
+    {
+      "name": "NO radical",
+      "geometry": "N 0 0 0; O 0 0 1.15",
+      "spin": 1,
+      "basis": "cc-pvtz",
+      "mode": "auto",
+      "runs": {
+        "previous": [
+          {
+            "seconds": 1.137588700003107,
+            "energyHa": -129.29675853280668,
+            "cycles": 21,
+            "gradient": 2.419575765929552e-08,
+            "warnings": [],
+            "spinSquared": 0.7934361960680221,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 1.2291256000025896,
+            "energyHa": -129.29675853280668,
+            "cycles": 21,
+            "gradient": 2.419575765929552e-08,
+            "warnings": [],
+            "spinSquared": 0.7934361960680221,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 1.3326746000093408,
+            "energyHa": -129.29675853280668,
+            "cycles": 21,
+            "gradient": 2.419575765929552e-08,
+            "warnings": [],
+            "spinSquared": 0.7934361960680221,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 1.298231400010991,
+            "energyHa": -129.29675853280668,
+            "cycles": 21,
+            "gradient": 2.419575765929552e-08,
+            "warnings": [],
+            "spinSquared": 0.7934361960680221,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          }
+        ],
+        "current": [
+          {
+            "seconds": 0.4741224000026705,
+            "energyHa": -129.29675853280645,
+            "cycles": 21,
+            "gradient": 2.419576091890095e-08,
+            "warnings": [],
+            "spinSquared": 0.7934361960680318,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.5601441000035265,
+            "energyHa": -129.29675853280645,
+            "cycles": 21,
+            "gradient": 2.419576091890095e-08,
+            "warnings": [],
+            "spinSquared": 0.7934361960680318,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.6496228000032715,
+            "energyHa": -129.29675853280645,
+            "cycles": 21,
+            "gradient": 2.419576091890095e-08,
+            "warnings": [],
+            "spinSquared": 0.7934361960680318,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 0.6339433999964967,
+            "energyHa": -129.29675853280645,
+            "cycles": 21,
+            "gradient": 2.419576091890095e-08,
+            "warnings": [],
+            "spinSquared": 0.7934361960680318,
+            "packed": true,
+            "shared": false,
+            "ao": 60
+          }
+        ]
+      },
+      "maxEnergyDeltaHa": 2.2737367544323206e-13,
+      "minOccupiedCosine": 0.9999999999999978,
+      "maxDensityDelta": 9.356404540028507e-14,
+      "maxSpinDelta": 9.769962616701378e-15,
+      "maxRebuildErrorHa": 1.7053025658242404e-13,
+      "medianSeconds": {
+        "previous": 1.2636785000067903,
+        "current": 0.5970437500000116
+      },
+      "speedup": 2.116559297382756
+    },
+    {
+      "name": "N2 two starts",
+      "geometry": "N 0 0 0; N 0 0 1.10",
+      "spin": 0,
+      "basis": "cc-pvtz",
+      "mode": "search",
+      "runs": {
+        "previous": [
+          {
+            "seconds": 4.163398000004236,
+            "energyHa": -108.98300653224148,
+            "cycles": 11,
+            "gradient": 1.6003744888485075e-08,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 3.9841073999996297,
+            "energyHa": -108.98300653224148,
+            "cycles": 11,
+            "gradient": 1.6003744888485075e-08,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 3.6730318999907468,
+            "energyHa": -108.98300653224148,
+            "cycles": 11,
+            "gradient": 1.6003744888485075e-08,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          },
+          {
+            "seconds": 4.039938100002473,
+            "energyHa": -108.98300653224148,
+            "cycles": 11,
+            "gradient": 1.6003744888485075e-08,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": false,
+            "shared": false,
+            "ao": 60
+          }
+        ],
+        "current": [
+          {
+            "seconds": 2.9453932999895187,
+            "energyHa": -108.98300653224142,
+            "cycles": 10,
+            "gradient": 1.6066843572739582e-08,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": true,
+            "shared": true,
+            "ao": 60
+          },
+          {
+            "seconds": 2.367297900011181,
+            "energyHa": -108.98300653224142,
+            "cycles": 10,
+            "gradient": 1.6066843572739582e-08,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": true,
+            "shared": true,
+            "ao": 60
+          },
+          {
+            "seconds": 3.090761300001759,
+            "energyHa": -108.98300653224142,
+            "cycles": 10,
+            "gradient": 1.6066843572739582e-08,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": true,
+            "shared": true,
+            "ao": 60
+          },
+          {
+            "seconds": 3.4200058999995235,
+            "energyHa": -108.98300653224142,
+            "cycles": 10,
+            "gradient": 1.6066843572739582e-08,
+            "warnings": [],
+            "spinSquared": null,
+            "packed": true,
+            "shared": true,
+            "ao": 60
+          }
+        ]
+      },
+      "maxEnergyDeltaHa": 5.684341886080802e-14,
+      "minOccupiedCosine": 0.9999999999999843,
+      "maxDensityDelta": 3.106908972108635e-08,
+      "maxSpinDelta": 0.0,
+      "maxRebuildErrorHa": 0.0,
+      "medianSeconds": {
+        "previous": 4.0120227500010515,
+        "current": 3.018077299995639
+      },
+      "speedup": 1.3293306801674194
+    }
+  ]
+}

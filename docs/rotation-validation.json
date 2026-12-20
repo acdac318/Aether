@@ -1,0 +1,224 @@
+{
+  "format": "aether.rotation.study.v1",
+  "source": "docs/rotation-study.md",
+  "solver": "BO radial nuclear motion, sixth-order FD and sine Galerkin",
+  "methodScope": "Retrospective comparison. Published electronic curve. No fitted shifts. The thresholds are specific to isotope differences.",
+  "provenance": {
+    "format": "aether.rotation.v1",
+    "python": "3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.28000-SP0",
+    "solverSeconds": 0.5362196000005497,
+    "energySource": "https://doi.org/10.1063/1.2173250",
+    "comparisonSource": "https://doi.org/10.1016/j.jms.2014.03.011",
+    "trace": [
+      "examples/rotation-curve.csv",
+      "prediction.json",
+      "examples/rotation-reference.csv",
+      "comparison.json",
+      "spectra.csv",
+      "convergence.csv",
+      "figure.svg",
+      "manuscript.md"
+    ],
+    "files": {
+      "bridge/radial_levels.py": "374f4613a443923a2d4c12e1d6ba2aaa35da23b9d8a15c18a129fdde9afa610d",
+      "comparison.json": "f585ffbc9952084ac8e4434bf61f42586d1acb371db9136cfaecae65c223a1f6",
+      "convergence.csv": "e7a33b4b90b3c4614f5dde3f54600c8f6c653a87383f24587edc6033d6389121",
+      "examples/rotation-curve.csv": "560be4e9e21dd1dd2d530467e3920563dde782022b931c8d27ff0e3e9ff18367",
+      "examples/rotation-reference.csv": "b879917d248a104b540fbf18570bdc8dcbb902dd55f5fd5665e389a72c1fcbf7",
+      "examples/rotation-study.json": "21f0a26cb6e9b54455e8c6bde15548dfeac4a2f13fbf7b46dce640b854271d52",
+      "figure.svg": "2443b87e28057c7b29618c8866bbc024c07f3ba0bd605e0310de889b17a07544",
+      "manuscript.md": "0da5b003e2f83790a71bf59038a1336ca8c152ff289b00cb95fc48ae31e10719",
+      "plan.json": "c26f6b70469abe51650e26b5a7362e00b096268d6b5ea3399ff178cc0922fe8d",
+      "prediction.json": "d698ec9131be3b14c3bb4461b0eac952ea67267be65d594477202d19e30295be",
+      "references.bib": "0748e55e9be2a55af764ebccd990895788d3a502399ba9e67c6978d8e7132de2",
+      "reproduce.py": "5ffcd4845fcd92a2ec487ccd4a8a720f60f1de5d003f37facbb9eaf7f36ab650",
+      "requirements.txt": "6df17c107efc672228c9e9aab19fef2250c6d7a8224f7e60020779a274f99496",
+      "spectra.csv": "a98c90e175c4d7ce90b2d23d208340db1cfc07b609a02d92cde454119cc9226d",
+      "tools/rotation_study.py": "a31f1abf2fe79fe413daa1adc86093067f6ceefe4017524dd3bb287be3690e9f"
+    }
+  },
+  "checksCm1": {
+    "grid-720": {
+      "interval": 0.000002243722974526463,
+      "softening": 1.950866135302931e-10,
+      "curvature": 2.942215360235423e-10
+    },
+    "grid-1440": {
+      "interval": 3.5136508813593537e-8,
+      "softening": 3.901732270605862e-10,
+      "curvature": 1.3146745914127678e-9
+    },
+    "box": {
+      "interval": 0.000003209809619875159,
+      "softening": 3.1798435884411447e-7,
+      "curvature": 9.176574167213403e-8
+    },
+    "spline7": {
+      "interval": 6.72516762278974e-8,
+      "softening": 3.849891072604805e-9,
+      "curvature": 2.3392203729599714e-9
+    },
+    "spline11": {
+      "interval": 2.0175320969428867e-8,
+      "softening": 1.4133547665551305e-9,
+      "curvature": 3.558852768037468e-9
+    },
+    "sine64": {
+      "interval": 7.79891706770286e-10,
+      "softening": 4.87943907501176e-10,
+      "curvature": 1.7566890164744109e-9
+    },
+    "sine96": {
+      "interval": 9.74978320300579e-10,
+      "softening": 5.857145879417658e-10,
+      "curvature": 1.8535502022132277e-9
+    }
+  },
+  "HDcurvatureCm1": 0.017831804159868625,
+  "units": "cm^-1",
+  "lines": [
+    {
+      "species": "H2",
+      "J": 0,
+      "calculatedBO": 4163.403495657817,
+      "referenceBO": 4163.4035,
+      "diffBO": -0.000004342183274275158,
+      "experiment": 4161.16636,
+      "sigma": 0.00015,
+      "diffExperiment": 2.237135657816907
+    },
+    {
+      "species": "H2",
+      "J": 1,
+      "calculatedBO": 4157.4837489811725,
+      "referenceBO": 4157.4837,
+      "diffBO": 0.000048981172767526004,
+      "experiment": 4155.254,
+      "sigma": 0.00021,
+      "diffExperiment": 2.2297489811726336
+    },
+    {
+      "species": "H2",
+      "J": 2,
+      "calculatedBO": 4145.680547525225,
+      "referenceBO": 4145.6805,
+      "diffBO": 0.000047525224545097444,
+      "experiment": 4143.46553,
+      "sigma": 0.00015,
+      "diffExperiment": 2.215017525224539
+    },
+    {
+      "species": "HD",
+      "J": 0,
+      "calculatedBO": 3633.7195520022733,
+      "referenceBO": 3633.71956,
+      "diffBO": -0.00000799772669779486,
+      "experiment": 3632.16052,
+      "sigma": 0.00022,
+      "diffExperiment": 1.5590320022733977
+    },
+    {
+      "species": "HD",
+      "J": 1,
+      "calculatedBO": 3629.8596891799807,
+      "referenceBO": null,
+      "diffBO": null,
+      "experiment": 3628.3045,
+      "sigma": 0.00022,
+      "diffExperiment": 1.5551891799805162
+    },
+    {
+      "species": "HD",
+      "J": 2,
+      "calculatedBO": 3622.1577953395554,
+      "referenceBO": null,
+      "diffBO": null,
+      "experiment": null,
+      "sigma": null,
+      "diffExperiment": null
+    },
+    {
+      "species": "D2",
+      "J": 0,
+      "calculatedBO": 2994.4408368627846,
+      "referenceBO": 2994.44084,
+      "diffBO": -0.0000031372155717690475,
+      "experiment": 2993.61706,
+      "sigma": 0.00015,
+      "diffExperiment": 0.823776862784598
+    },
+    {
+      "species": "D2",
+      "J": 1,
+      "calculatedBO": 2992.3294997205285,
+      "referenceBO": 2992.3295,
+      "diffBO": -2.7947135095018893e-7,
+      "experiment": 2991.50706,
+      "sigma": 0.00015,
+      "diffExperiment": 0.8224397205285641
+    },
+    {
+      "species": "D2",
+      "J": 2,
+      "calculatedBO": 2988.1133622153025,
+      "referenceBO": 2988.1133,
+      "diffBO": 0.00006221530247785267,
+      "experiment": 2987.29352,
+      "sigma": 0.00015,
+      "diffExperiment": 0.8198422153022875
+    }
+  ],
+  "maxPublishedBODifference": 0.00006221530247785267,
+  "comparedBO": 7,
+  "comparedExperiment": 8,
+  "isotope": {
+    "softening": {
+      "value": 3.8084095343883746,
+      "referenceContributions": {
+        "BO": 3.8084600000001956,
+        "adiabatic": -0.00544,
+        "nonadiabatic": -0.0009199999999999209,
+        "relQED": 0.000059999999999999724,
+        "totalTheory": 3.8022399999995287,
+        "measured": 3.802360000000135
+      },
+      "experimentSigmaIndependent": 0.0003340658617698013,
+      "calculatedMinusMeasured": 0.006049534388239408,
+      "absoluteModelSteps": 0.0064199999999999206,
+      "changeToHigherTheory": 0.006169534388845932,
+      "numericalSensitivity": 3.1798435884411447e-7,
+      "target": 0.01,
+      "numerical": true,
+      "independentBO": true,
+      "modelSensitivityPass": true,
+      "experimentPass": true,
+      "status": "supported-at-target"
+    },
+    "curvature": {
+      "value": 0.02975511805516362,
+      "referenceContributions": {
+        "BO": 0.02992000000176631,
+        "adiabatic": -0.00017999999999984695,
+        "nonadiabatic": -0.00023999999999974042,
+        "relQED": -0.0002800000000000005,
+        "totalTheory": 0.02957999999898675,
+        "measured": 0.02979000000141241
+      },
+      "experimentSigmaIndependent": 0.0009079647570252934,
+      "calculatedMinusMeasured": -0.000034881946248788154,
+      "absoluteModelSteps": 0.0006999999999995879,
+      "changeToHigherTheory": 0.0001751180561768706,
+      "numericalSensitivity": 9.176574167213403e-8,
+      "target": 0.002,
+      "numerical": true,
+      "independentBO": true,
+      "modelSensitivityPass": true,
+      "experimentPass": true,
+      "status": "supported-at-target"
+    }
+  },
+  "interpretation": "Retrospective, target-specific check with unknown correlations of line errors and no rigorous uncertainty bound.",
+  "absoluteSpectrum": "unresolved",
+  "novelty": "not established"
+}

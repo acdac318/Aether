@@ -1,0 +1,33 @@
+{
+  "kind": "solidProperties",
+  "task": "defects",
+  "hostEV": -200,
+  "gapEV": 3.2,
+  "vbmEV": -4,
+  "fermiEV": 1.6,
+  "muEV": {
+    "O": -5
+  },
+  "deltaAtoms": {
+    "O": -1
+  },
+  "states": [
+    {
+      "charge": 2,
+      "totalEV": -184.7,
+      "alignmentEV": 0.05,
+      "correctionEV": 0.2
+    },
+    {
+      "charge": 1,
+      "totalEV": -187.41,
+      "alignmentEV": 0.01,
+      "correctionEV": 0.1
+    },
+    {
+      "charge": 0,
+      "totalEV": -189.8
+    }
+  ],
+  "illustrative": true
+}

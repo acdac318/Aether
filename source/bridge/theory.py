@@ -1,11 +1,21 @@
 """Small closed-shell spectra for the local Aether bridge. JSON in/out."""
 import contextlib
+from functools import lru_cache
+from importlib import import_module
 import json
 import math
 import os
 from pathlib import Path
 import runpy
 import sys
+
+
+@lru_cache(maxsize=8)
+def _engine(filename):
+    """Load a trusted sibling once. No geometry, job or SCF data is cached."""
+    if __package__:
+        return vars(import_module('.'+Path(filename).stem,__package__))
+    return runpy.run_path(str(Path(__file__).with_name(filename)))
 
 
 # Keep the Study help and the input validator on the same method limits.
@@ -23,7 +33,7 @@ def check(condition, msg):
 
 def calculate(s, advanced=False):
     common_neo={'gradientSymmetry','nuclearBasis','optimizeNuclearBasis','gradient','neoOptimize'}
-    extra=common_neo|{'nuclearMixer','nuclei','maxCycle','occupied','virtual','roots','root','track','steps','epc','activeElectrons','activeOrbitals','ccVirtuals','responseSolver'} if advanced else set()
+    extra=common_neo|{'nuclearMixer','nuclei','maxCycle','occupied','virtual','roots','root','track','steps','epc','activeElectrons','activeOrbitals','ccVirtuals','responseSolver','neoDftSolver'} if advanced else set()
     check(isinstance(s, dict) and set(s) <= extra | {
         'atoms','kind','name','charge','multiplicity','method','basis','optimize',
         'maxSeconds','memoryMB','cores'}, 'Unknown spectrum option')
@@ -43,7 +53,7 @@ def calculate(s, advanced=False):
                   'Optimize the nuclear basis separately and use the resulting exponents for geometry calculations')
             check(not (kind=='NEO-TDDFT' and (s.get('gradient') or s.get('neoOptimize'))),
                   'NEO-TDDFT gradients are unavailable')
-            check(s.get('responseSolver','auto') in ('auto','iterative','direct'),'Invalid response solver')
+            check(s.get('responseSolver','auto') in ('auto','iterative','direct','mo'),'Invalid response solver')
             if 'ccVirtuals' in s:
                 cap=s['ccVirtuals']
                 check(isinstance(cap,dict) and 0<len(cap)<=2 and set(cap)<={'electronic','nuclear'} and
@@ -56,6 +66,7 @@ def calculate(s, advanced=False):
                 check(all(type(s.get(key,2)) is int for key in ('activeElectrons','activeOrbitals')),
                       'Use integer activeElectrons and activeOrbitals')
             if kind in ('NEO-DFT','NEO-TDDFT'):
+                check(s.get('neoDftSolver','standard') in ('standard','semi'),'Invalid neoDftSolver')
                 functional=s.get('epc','epc17-2')
                 check(functional in ('none','epc17-2','epc17-1','mass-epc17-2'),'Unsupported electron–proton correlation functional')
                 check(len(s['nuclei'])<=4 and all(isinstance(q,dict) and
@@ -72,6 +83,7 @@ def calculate(s, advanced=False):
             'TDA':{'root','roots','steps','track'}}[kind]
         if kind.startswith('NEO'):
             extra_allowed |= common_neo
+            if kind in ('NEO-DFT','NEO-TDDFT'):extra_allowed.add('neoDftSolver')
             if kind=='NEO-TDDFT':extra_allowed.add('responseSolver')
             if kind.startswith('NEO-CC'):extra_allowed.add('ccVirtuals')
             if s.get('neoOptimize'):extra_allowed.add('steps')
@@ -108,15 +120,15 @@ def calculate(s, advanced=False):
     ao_limit=limits.get('maxElectronicAO',80 if advanced else 160)
     check(0 < mol.nelectron < 2*mol.nao and mol.nao <= ao_limit, f'Use virtual orbitals and up to {ao_limit} AOs')
     check(np.min(gto.inter_distance(mol) + np.eye(mol.natm)*100) > .45, 'Check overlapping atoms')
-    jobs = runpy.run_path(str(Path(__file__).with_name('jobs.py')))
+    jobs = _engine('jobs.py')
 
     if advanced:
         if kind.startswith('NEO'):
             q = len(s['nuclei'])
-            specs=runpy.run_path(str(Path(__file__).with_name('multicomponent.py')))
+            specs=_engine('multicomponent.py')
             specs['preflight'](mol,s,q,memory)
     if method!='rhf':
-        grid_kernel=runpy.run_path(str(Path(__file__).with_name('aether_scf.py')))['grid_kernel']
+        grid_kernel=_engine('aether_scf.py')['grid_kernel']
     def solve(m, dm0=None):
         mf = scf.RHF(m) if method=='rhf' else dft.RKS(m, xc=method)
         # Displaced solves receive the reference density directly in memory.
@@ -124,6 +136,8 @@ def calculate(s, advanced=False):
         mf.conv_tol = 1e-11
         mf.max_cycle = 100
         if method=='rhf':
+            if advanced and kind=='NEO-HF':
+                specs['prepare_packed'](mf,s)
             mf.kernel(dm0=dm0)
         else:
             grid_kernel(mf,dm0=dm0)
@@ -146,14 +160,14 @@ def calculate(s, advanced=False):
         script = 'multicomponent.py' if kind.startswith('NEO') else {'DeltaSCF':'photophysics.py','TDA':'excited_path.py'}[kind]
         if s.get('gradient') or s.get('neoOptimize'):
             script='neo_geometry.py'
-        result = runpy.run_path(str(Path(__file__).with_name(script)))['calculate'](mol,mf,s)
+        result = _engine(script)['calculate'](mol,mf,s)
         out.update(result)
         out.update(format='aether.quantum-study.v1',basis=basis,referenceMethod=method.upper())
         return out
     if maxgrad > 3e-5 and kind=='IR':
         out['warnings'].append('Geometry is not stationary. Optimize before interpreting harmonic modes.')
     if kind=='NMR':
-        nmr = runpy.run_path(str(Path(__file__).with_name('prop_nmr_rhf.py')))['NMR'](mf)
+        nmr = _engine('prop_nmr_rhf.py')['NMR'](mf)
         nmr.gauge_orig = None
         nmr.cphf = True
         sigma = np.asarray(nmr.kernel())

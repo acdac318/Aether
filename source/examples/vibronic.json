@@ -1,0 +1,25 @@
+{
+  "kind": "vibronic",
+  "bands": {
+    "kind": "bands",
+    "atoms": [
+      {"el": "H", "x": 0, "y": 0, "z": 0},
+      {"el": "H", "x": 0, "y": 0, "z": 0.98092008}
+    ],
+    "cell": [[3.25, 0, 0], [0, 3.25, 0], [0, 0, 3.25]],
+    "basis": "gth-szv",
+    "pseudo": "gth-pade",
+    "xc": "lda,vwn",
+    "mesh": [1, 1, 1],
+    "pdos": false,
+    "cores": 2,
+    "precision": 0.00001
+  },
+  "massesU": [1.007825, 1.007825],
+  "isotopeMassesU": [2.014102, 2.014102],
+  "repeat": [1, 1, 1],
+  "stepA": 0.01,
+  "fftMesh": [35, 35, 35],
+  "temperaturesK": [0, 100, 200, 300, 500],
+  "maxSeconds": 1200
+}

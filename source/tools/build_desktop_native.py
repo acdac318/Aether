@@ -19,7 +19,9 @@ TARGETS = {
     'Mac': ('x86_64-apple-darwin', 'aarch64-apple-darwin'),
 }
 SOURCES = ('rust/lib.rs', 'bridge/gamma_radial.c')
-EXPORTS = ('aether_rust_axial_v1', 'aether_rust_density_v1', 'aether_fock_v1')
+EXPORTS = ('aether_rust_axial_v1', 'aether_rust_density_v1', 'aether_fock_v1', 'aether_exchange_s8_v1',
+           'aether_vwn_args_v1', 'aether_vwn_sum_v1', 'aether_lc_plane_v1',
+           'aether_spin_pair_v1', 'aether_diis_fock_v1', 'aether_rhf_s8_v1')
 
 
 def libraries(target):
@@ -74,7 +76,7 @@ def package(osname, directory=OUT):
     return files
 
 
-def build(target, linker, zig):
+def build(target, linker, zig, reuse_radial=False):
     arch = target.split('-')[0]
     mac, win = 'apple' in target, 'windows' in target
     zig_target = arch + ('-macos' if mac else '-windows-gnu' if win else '-linux-gnu')
@@ -85,6 +87,16 @@ def build(target, linker, zig):
         for src, name in zip(SOURCES, libraries(target)):
             obj, path = tmp / 'library.o', tmp / name
             rust = src.endswith('.rs')
+            if not rust and reuse_radial:
+                # Never link or execute the prior library in the build process.
+                # Reuse only a local artifact verified against its source and target.
+                meta = json.loads((folder/'manifest.json').read_bytes())
+                prior = (folder/name).read_bytes()
+                if (meta['target'] != target or meta['sources'][src] != sources()[src]
+                        or meta['sha256'][name] != digest(prior)):
+                    raise ValueError('Changed radial kernel. Rebuild both kernels.')
+                check_target(target, prior)
+                continue
             if rust:
                 subprocess.run(['rustc', '--edition=2021', '-Copt-level=3', '-Cpanic=abort',
                                 '--crate-type=cdylib', '--target', target, '--emit=obj', src, '-o', obj],
@@ -109,9 +121,10 @@ def build(target, linker, zig):
             subprocess.run([linker, '-flavor', *args, obj], check=True)
             check_target(target, path.read_bytes())
         meta = dict(target=target, sources=sources(),
-                    sha256={name: digest((tmp/name).read_bytes()) for name in libraries(target)})
+                    sha256={name: digest((tmp/name).read_bytes() if (tmp/name).is_file() else prior) for name in libraries(target)})
         for name in libraries(target):
-            (tmp/name).replace(folder/name)
+            if (tmp/name).is_file():
+                (tmp/name).replace(folder/name)
         (folder/'manifest.json').write_text(json.dumps(meta,indent=2)+'\n', encoding='utf8')
         print(target, meta['sha256'], flush=True)
 
@@ -120,6 +133,7 @@ if __name__ == '__main__':
     targets = [t for group in TARGETS.values() for t in group]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('targets',nargs='*',help='Rust triples. Default builds all desktop targets.')
+    parser.add_argument('--reuse-radial',action='store_true',help='Verify and keep the matching local C kernel when rebuilding Rust only')
     parser.add_argument('--zig',default='zig')
     args = parser.parse_args()
     if not set(args.targets).issubset(targets):
@@ -129,4 +143,4 @@ if __name__ == '__main__':
                 if line.startswith('host:'))
     linker = root / 'lib/rustlib' / host / 'bin' / ('rust-lld.exe' if sys.platform=='win32' else 'rust-lld')
     for target in args.targets or targets:
-        build(target,linker,args.zig)
+        build(target,linker,args.zig,args.reuse_radial)

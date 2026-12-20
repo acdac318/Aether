@@ -65,9 +65,27 @@ def _blur(x, y, fwhm, boundary):
     result = np.empty(len(x))
     lows = np.maximum(0, bounds.searchsorted(x-8*sigma)-1)
     highs = np.minimum(len(x), bounds.searchsorted(x+8*sigma))
-    for j, (a, b) in enumerate(zip(lows, highs)):
-        cdf = ndtr((bounds[a:b+1]-x[j])/sigma)
-        result[j] = np.dot(np.diff(cdf), y[a:b])
+    # Evaluate the CDF in bounded blocks, retaining the original integration
+    # bounds and the same per-row dot product even on irregular delay grids.
+    # Clipping the padded tail to b gives exactly zero extra weight.
+    max_width = int(np.max(highs-lows))
+    block = min(512,max(1,65536//(1+max_width)))
+    if block==1 or len(x)<16:
+        for j,(a,b) in enumerate(zip(lows,highs)):
+            result[j] = np.dot(np.diff(ndtr((bounds[a:b+1]-x[j])/sigma)), y[a:b])
+        return result
+    for start in range(0,len(x),block):
+        stop = min(start+block,len(x))
+        lo,hi = lows[start:stop],highs[start:stop]
+        width = int(np.max(hi-lo))
+        idx = np.minimum(lo[:,None]+np.arange(width+1),hi[:,None])
+        values = bounds[idx]
+        values -= x[start:stop,None]
+        values /= sigma
+        ndtr(values,out=values)
+        weight = np.diff(values,axis=1)
+        for j,(a,b) in enumerate(zip(lo,hi)):
+            result[start+j] = np.dot(weight[j,:b-a], y[a:b])
     return result
 
 

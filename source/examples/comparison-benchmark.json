@@ -1,0 +1,546 @@
+{
+  "format": "aether.comparison-benchmark.v1",
+  "kind": "comparisonBenchmark",
+  "baselineId": "RHF",
+  "methods": [
+    {
+      "id": "RHF",
+      "label": "RHF/cc-pVDZ",
+      "engine": "classical"
+    },
+    {
+      "id": "MP2",
+      "label": "MP2/cc-pVDZ",
+      "engine": "classical"
+    }
+  ],
+  "references": [
+    {
+      "id": "N2-re",
+      "molecule": "N2",
+      "property": "re",
+      "unit": "Å",
+      "value": 1.097685,
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "14N2",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "sourceType": "experiment",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=1000",
+      "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+      "sigma": null
+    },
+    {
+      "id": "N2-omega_e",
+      "molecule": "N2",
+      "property": "omega_e",
+      "unit": "cm⁻¹",
+      "value": 2358.57,
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "14N2",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "sourceType": "experiment",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=1000",
+      "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+      "sigma": null
+    },
+    {
+      "id": "CO-re",
+      "molecule": "CO",
+      "property": "re",
+      "unit": "Å",
+      "value": 1.128323,
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "12C16O",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "sourceType": "experiment",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C630080&Mask=1000",
+      "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+      "sigma": null
+    },
+    {
+      "id": "CO-omega_e",
+      "molecule": "CO",
+      "property": "omega_e",
+      "unit": "cm⁻¹",
+      "value": 2169.81358,
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "12C16O",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "sourceType": "experiment",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C630080&Mask=1000",
+      "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+      "sigma": null
+    },
+    {
+      "id": "HF-re",
+      "molecule": "HF",
+      "property": "re",
+      "unit": "Å",
+      "value": 0.916808,
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "1H19F",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "sourceType": "experiment",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7664393&Mask=1000",
+      "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+      "sigma": null
+    },
+    {
+      "id": "HF-omega_e",
+      "molecule": "HF",
+      "property": "omega_e",
+      "unit": "cm⁻¹",
+      "value": 4138.32,
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "1H19F",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "sourceType": "experiment",
+      "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7664393&Mask=1000",
+      "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+      "sigma": null
+    }
+  ],
+  "results": [
+    {
+      "referenceId": "N2-re",
+      "methodId": "RHF",
+      "molecule": "N2",
+      "property": "re",
+      "unit": "Å",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "14N2",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 1.0773009061776226,
+      "converged": true,
+      "wallSeconds": [
+        3.618620599998394,
+        3.34411249999539,
+        3.7556162999972003
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "N2-RHF",
+      "diagnostics": {
+        "scfCycles": 146,
+        "gradientEvaluations": 16,
+        "massesU": [
+          14.003074,
+          14.003074
+        ],
+        "forceResidualHaBohr": 1.256687198747386e-09,
+        "refinementCm1": 1.196497123601148e-06
+      }
+    },
+    {
+      "referenceId": "N2-omega_e",
+      "methodId": "RHF",
+      "molecule": "N2",
+      "property": "omega_e",
+      "unit": "cm⁻¹",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "14N2",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 2758.2843814510757,
+      "converged": true,
+      "wallSeconds": [
+        3.618620599998394,
+        3.34411249999539,
+        3.7556162999972003
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "N2-RHF",
+      "diagnostics": {
+        "scfCycles": 146,
+        "gradientEvaluations": 16,
+        "massesU": [
+          14.003074,
+          14.003074
+        ],
+        "forceResidualHaBohr": 1.256687198747386e-09,
+        "refinementCm1": 1.196497123601148e-06
+      }
+    },
+    {
+      "referenceId": "N2-re",
+      "methodId": "MP2",
+      "molecule": "N2",
+      "property": "re",
+      "unit": "Å",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "14N2",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 1.1293001713896977,
+      "converged": true,
+      "wallSeconds": [
+        4.6201657000056,
+        4.887971399999515,
+        6.954840799997328
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "N2-MP2",
+      "diagnostics": {
+        "scfCycles": 156,
+        "seededSCF": 0,
+        "maxResponseResidual": 6.9510061070167325e-12,
+        "gradientEvaluations": 16,
+        "massesU": [
+          14.003074,
+          14.003074
+        ],
+        "forceResidualHaBohr": 6.414726527737002e-10,
+        "refinementCm1": 1.3810973541694693e-05
+      }
+    },
+    {
+      "referenceId": "N2-omega_e",
+      "methodId": "MP2",
+      "molecule": "N2",
+      "property": "omega_e",
+      "unit": "cm⁻¹",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "14N2",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 2176.232242897538,
+      "converged": true,
+      "wallSeconds": [
+        4.6201657000056,
+        4.887971399999515,
+        6.954840799997328
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "N2-MP2",
+      "diagnostics": {
+        "scfCycles": 156,
+        "seededSCF": 0,
+        "maxResponseResidual": 6.9510061070167325e-12,
+        "gradientEvaluations": 16,
+        "massesU": [
+          14.003074,
+          14.003074
+        ],
+        "forceResidualHaBohr": 6.414726527737002e-10,
+        "refinementCm1": 1.3810973541694693e-05
+      }
+    },
+    {
+      "referenceId": "CO-re",
+      "methodId": "RHF",
+      "molecule": "CO",
+      "property": "re",
+      "unit": "Å",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "12C16O",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 1.1101433817574489,
+      "converged": true,
+      "wallSeconds": [
+        3.554306000005454,
+        3.6094186999980593,
+        4.0114953000011155
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "CO-RHF",
+      "diagnostics": {
+        "scfCycles": 215,
+        "gradientEvaluations": 17,
+        "massesU": [
+          12.0,
+          15.994915
+        ],
+        "forceResidualHaBohr": 3.0535574069290305e-12,
+        "refinementCm1": 1.7266802842641482e-05
+      }
+    },
+    {
+      "referenceId": "CO-omega_e",
+      "methodId": "RHF",
+      "molecule": "CO",
+      "property": "omega_e",
+      "unit": "cm⁻¹",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "12C16O",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 2431.5777775234515,
+      "converged": true,
+      "wallSeconds": [
+        3.554306000005454,
+        3.6094186999980593,
+        4.0114953000011155
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "CO-RHF",
+      "diagnostics": {
+        "scfCycles": 215,
+        "gradientEvaluations": 17,
+        "massesU": [
+          12.0,
+          15.994915
+        ],
+        "forceResidualHaBohr": 3.0535574069290305e-12,
+        "refinementCm1": 1.7266802842641482e-05
+      }
+    },
+    {
+      "referenceId": "CO-re",
+      "methodId": "MP2",
+      "molecule": "CO",
+      "property": "re",
+      "unit": "Å",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "12C16O",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 1.1466744367609856,
+      "converged": true,
+      "wallSeconds": [
+        6.152671800002281,
+        5.84524319999764,
+        5.86220129999856
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "CO-MP2",
+      "diagnostics": {
+        "scfCycles": 217,
+        "seededSCF": 0,
+        "maxResponseResidual": 9.24548675225982e-12,
+        "gradientEvaluations": 17,
+        "massesU": [
+          12.0,
+          15.994915
+        ],
+        "forceResidualHaBohr": 1.4576038154245907e-09,
+        "refinementCm1": 6.776138434361201e-06
+      }
+    },
+    {
+      "referenceId": "CO-omega_e",
+      "methodId": "MP2",
+      "molecule": "CO",
+      "property": "omega_e",
+      "unit": "cm⁻¹",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "12C16O",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 2116.747166456432,
+      "converged": true,
+      "wallSeconds": [
+        6.152671800002281,
+        5.84524319999764,
+        5.86220129999856
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "CO-MP2",
+      "diagnostics": {
+        "scfCycles": 217,
+        "seededSCF": 0,
+        "maxResponseResidual": 9.24548675225982e-12,
+        "gradientEvaluations": 17,
+        "massesU": [
+          12.0,
+          15.994915
+        ],
+        "forceResidualHaBohr": 1.4576038154245907e-09,
+        "refinementCm1": 6.776138434361201e-06
+      }
+    },
+    {
+      "referenceId": "HF-re",
+      "methodId": "RHF",
+      "molecule": "HF",
+      "property": "re",
+      "unit": "Å",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "1H19F",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 0.9014858498444653,
+      "converged": true,
+      "wallSeconds": [
+        1.581878000004508,
+        2.15791889999673,
+        1.5760843000025488
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "HF-RHF",
+      "diagnostics": {
+        "scfCycles": 173,
+        "gradientEvaluations": 16,
+        "massesU": [
+          1.007825,
+          18.998403
+        ],
+        "forceResidualHaBohr": 1.7180359357382713e-09,
+        "refinementCm1": 1.555989820190007e-05
+      }
+    },
+    {
+      "referenceId": "HF-omega_e",
+      "methodId": "RHF",
+      "molecule": "HF",
+      "property": "omega_e",
+      "unit": "cm⁻¹",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "1H19F",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 4440.827387621466,
+      "converged": true,
+      "wallSeconds": [
+        1.581878000004508,
+        2.15791889999673,
+        1.5760843000025488
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "HF-RHF",
+      "diagnostics": {
+        "scfCycles": 173,
+        "gradientEvaluations": 16,
+        "massesU": [
+          1.007825,
+          18.998403
+        ],
+        "forceResidualHaBohr": 1.7180359357382713e-09,
+        "refinementCm1": 1.555989820190007e-05
+      }
+    },
+    {
+      "referenceId": "HF-re",
+      "methodId": "MP2",
+      "molecule": "HF",
+      "property": "re",
+      "unit": "Å",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "1H19F",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 0.9193467096539226,
+      "converged": true,
+      "wallSeconds": [
+        2.269384400002309,
+        2.678267600000254,
+        2.8007397999972454
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "HF-MP2",
+      "diagnostics": {
+        "scfCycles": 187,
+        "seededSCF": 0,
+        "maxResponseResidual": 4.48980473634327e-12,
+        "gradientEvaluations": 17,
+        "massesU": [
+          1.007825,
+          18.998403
+        ],
+        "forceResidualHaBohr": 2.5757174171303632e-14,
+        "refinementCm1": 1.4351810932566877e-05
+      }
+    },
+    {
+      "referenceId": "HF-omega_e",
+      "methodId": "MP2",
+      "molecule": "HF",
+      "property": "omega_e",
+      "unit": "cm⁻¹",
+      "conditions": {
+        "phase": "gas",
+        "isotopologue": "1H19F",
+        "state": "X",
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "value": 4171.631165086073,
+      "converged": true,
+      "wallSeconds": [
+        2.269384400002309,
+        2.678267600000254,
+        2.8007397999972454
+      ],
+      "timingScope": "joint distance and harmonic frequency, warm process",
+      "runId": "HF-MP2",
+      "diagnostics": {
+        "scfCycles": 187,
+        "seededSCF": 0,
+        "maxResponseResidual": 4.48980473634327e-12,
+        "gradientEvaluations": 17,
+        "massesU": [
+          1.007825,
+          18.998403
+        ],
+        "forceResidualHaBohr": 2.5757174171303632e-14,
+        "refinementCm1": 1.4351810932566877e-05
+      }
+    }
+  ],
+  "environment": {
+    "pyscf": "2.15.1",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "threads": 1,
+    "basis": "cc-pVDZ",
+    "correlation": "all-electron",
+    "repeats": 3
+  }
+}

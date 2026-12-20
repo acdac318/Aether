@@ -1,0 +1,15 @@
+{
+  "kind": "transferRoutes",
+  "offsetSpanFs": 14,
+  "surface": {
+    "kind": "instanton",
+    "durationFs": 60,
+    "beadCounts": [33, 65, 129, 257],
+    "coordinates": [
+      {"label": "H1", "massU": 1.007825, "startA": -0.4, "endA": 0.4, "barrierEV": 0.14, "deuterate": true},
+      {"label": "H2", "massU": 1.007825, "startA": -0.4, "endA": 0.4, "barrierEV": 0.12, "deuterate": true},
+      {"label": "framework", "massU": 40, "startA": -0.04, "endA": 0.04, "forceEVPerA2": 10, "shiftsA": {"H1": 0.15, "H2": 0.165}}
+    ],
+    "couplings": [{"a": "H1", "b": "H2", "strengthEV": 0.005}]
+  }
+}

@@ -1,0 +1,736 @@
+{
+  "format": "aether.hubbard-benchmark.v1",
+  "measurement": "1 thread, elapsed seconds, warmed on six sites, new basis and vectors each sweep",
+  "hardware": "ARMv8 (64-bit) Family 8 Model 2 Revision 201, Qualcomm Technologies Inc",
+  "small": {
+    "job": {
+      "kind": "hubbardRing",
+      "sites": 6,
+      "uOverT": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        16,
+        24
+      ]
+    },
+    "platform": "AMD64",
+    "python": "3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]",
+    "threads": 1,
+    "timeUnit": "second",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "measurements": [
+      {
+        "liebWuSeconds": 0.011362799996277317,
+        "basisSeconds": 0.0023176999966381118,
+        "lanczosSeconds": 0.01267579999694135,
+        "referenceTotalSeconds": 0.015000300001702271,
+        "errors": {
+          "energyOverT": 7.882583474838611e-15,
+          "doubleOccupancy": 8.326672684688674e-17
+        }
+      },
+      {
+        "basisSeconds": 0.0016158000071300194,
+        "lanczosSeconds": 0.008926299997256137,
+        "referenceTotalSeconds": 0.010545400000410154,
+        "liebWuSeconds": 0.009483699992415495,
+        "errors": {
+          "energyOverT": 7.882583474838611e-15,
+          "doubleOccupancy": 8.326672684688674e-17
+        }
+      },
+      {
+        "liebWuSeconds": 0.0090176999947289,
+        "basisSeconds": 0.0014825999969616532,
+        "lanczosSeconds": 0.008973899995908141,
+        "referenceTotalSeconds": 0.010458799995831214,
+        "errors": {
+          "energyOverT": 7.882583474838611e-15,
+          "doubleOccupancy": 8.326672684688674e-17
+        }
+      }
+    ],
+    "fixedSpinDimension": "400",
+    "orbitDimension": 26,
+    "independentRoots": 4,
+    "reference": [
+      {
+        "uOverT": 2,
+        "energyOverT": -5.409456845100596,
+        "doubleOccupancy": 0.18081638288069435,
+        "residual": 3.21785172949338e-15
+      },
+      {
+        "uOverT": 4,
+        "energyOverT": -3.6687061788729576,
+        "doubleOccupancy": 0.11106591666007347,
+        "residual": 1.4393856935292644e-15
+      },
+      {
+        "uOverT": 6,
+        "energyOverT": -2.648517564261174,
+        "doubleOccupancy": 0.06368854948724509,
+        "residual": 3.2159176668570776e-15
+      },
+      {
+        "uOverT": 8,
+        "energyOverT": -2.0481308860914527,
+        "doubleOccupancy": 0.03911479034290092,
+        "residual": 1.3896454870832967e-15
+      },
+      {
+        "uOverT": 10,
+        "energyOverT": -1.6643627332873305,
+        "doubleOccupancy": 0.026116372254716903,
+        "residual": 2.026361806639241e-15
+      },
+      {
+        "uOverT": 12,
+        "energyOverT": -1.3998574826520065,
+        "doubleOccupancy": 0.018594691027605276,
+        "residual": 2.4013532409676456e-15
+      },
+      {
+        "uOverT": 16,
+        "energyOverT": -1.0603936670402738,
+        "doubleOccupancy": 0.010750148815509786,
+        "residual": 7.209618068510337e-15
+      },
+      {
+        "uOverT": 24,
+        "energyOverT": -0.7123998912086414,
+        "doubleOccupancy": 0.004883867839917762,
+        "residual": 1.1587396069595417e-14
+      }
+    ],
+    "actual": [
+      {
+        "uOverT": 2.0,
+        "energyOverT": -5.409456845100601,
+        "energyPerSiteOverT": -0.9015761408501001,
+        "doubleOccupancy": 0.18081638288069443,
+        "kineticOverT": -7.579253439668934,
+        "localMoment": 0.6383672342386111,
+        "residual": 2.220446049250313e-16,
+        "iterations": 12,
+        "continuationPoints": 3,
+        "retries": 0
+      },
+      {
+        "uOverT": 4.0,
+        "energyOverT": -3.6687061788729576,
+        "energyPerSiteOverT": -0.6114510298121596,
+        "doubleOccupancy": 0.11106591666007339,
+        "kineticOverT": -6.3342881787147185,
+        "localMoment": 0.7778681666798533,
+        "residual": 2.220446049250313e-16,
+        "iterations": 4,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 6.0,
+        "energyOverT": -2.648517564261176,
+        "energyPerSiteOverT": -0.4414195940435293,
+        "doubleOccupancy": 0.06368854948724509,
+        "kineticOverT": -4.941305345801999,
+        "localMoment": 0.8726229010255098,
+        "residual": 2.220446049250313e-16,
+        "iterations": 4,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 8.0,
+        "energyOverT": -2.0481308860914553,
+        "energyPerSiteOverT": -0.3413551476819092,
+        "doubleOccupancy": 0.03911479034290096,
+        "kineticOverT": -3.9256408225507013,
+        "localMoment": 0.9217704193141981,
+        "residual": 4.440892098500626e-16,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 10.0,
+        "energyOverT": -1.6643627332873314,
+        "energyPerSiteOverT": -0.2773937888812219,
+        "doubleOccupancy": 0.02611637225471691,
+        "kineticOverT": -3.231345068570346,
+        "localMoment": 0.9477672554905662,
+        "residual": 2.220446049250313e-16,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 12.0,
+        "energyOverT": -1.3998574826520072,
+        "energyPerSiteOverT": -0.2333095804420012,
+        "doubleOccupancy": 0.018594691027605262,
+        "kineticOverT": -2.738675236639586,
+        "localMoment": 0.9628106179447895,
+        "residual": 2.220446049250313e-16,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 16.0,
+        "energyOverT": -1.0603936670402776,
+        "energyPerSiteOverT": -0.17673227784004628,
+        "doubleOccupancy": 0.010750148815509827,
+        "kineticOverT": -2.092407953329221,
+        "localMoment": 0.9784997023689803,
+        "residual": 2.220446049250313e-16,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 24.0,
+        "energyOverT": -0.7123998912086336,
+        "energyPerSiteOverT": -0.11873331520143893,
+        "doubleOccupancy": 0.004883867839917765,
+        "kineticOverT": -1.4156768601567917,
+        "localMoment": 0.9902322643201644,
+        "residual": 2.886579864025407e-15,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      }
+    ],
+    "sourceSHA256": "156595b5b6a1a0d82abc04805e6016d4a8a67ef8d0f518b2b2eb424d435ec24b",
+    "testSHA256": "50b94e0e0ccb7be420b06f887b400ec15fceaedc1860c1b682ea6e9e5e5d1217",
+    "medianSeconds": {
+      "liebWuSeconds": 0.009483699992415495,
+      "basisSeconds": 0.0016158000071300194,
+      "lanczosSeconds": 0.008973899995908141,
+      "referenceTotalSeconds": 0.010545400000410154
+    },
+    "speedWithSetup": 1.1119499782620437,
+    "speedWithoutReferenceSetup": 0.9462446094968143,
+    "peakProcessMiB": 71.88671875
+  },
+  "medium": {
+    "job": {
+      "kind": "hubbardRing",
+      "sites": 10,
+      "uOverT": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        16,
+        24
+      ]
+    },
+    "platform": "AMD64",
+    "python": "3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]",
+    "threads": 1,
+    "timeUnit": "second",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "measurements": [
+      {
+        "liebWuSeconds": 0.009240700004738756,
+        "basisSeconds": 0.006971299997530878,
+        "lanczosSeconds": 0.048311599995940924,
+        "referenceTotalSeconds": 0.05528629999025725,
+        "errors": {
+          "energyOverT": 9.769962616701378e-15,
+          "doubleOccupancy": 5.551115123125783e-16
+        }
+      },
+      {
+        "basisSeconds": 0.007794799996190704,
+        "lanczosSeconds": 0.04686440000659786,
+        "referenceTotalSeconds": 0.05466280000109691,
+        "liebWuSeconds": 0.01023189999978058,
+        "errors": {
+          "energyOverT": 9.769962616701378e-15,
+          "doubleOccupancy": 5.551115123125783e-16
+        }
+      },
+      {
+        "liebWuSeconds": 0.010618200001772493,
+        "basisSeconds": 0.007353400011197664,
+        "lanczosSeconds": 0.04851330000383314,
+        "referenceTotalSeconds": 0.05586970000877045,
+        "errors": {
+          "energyOverT": 9.769962616701378e-15,
+          "doubleOccupancy": 5.551115123125783e-16
+        }
+      }
+    ],
+    "fixedSpinDimension": "63504",
+    "orbitDimension": 1682,
+    "independentRoots": 7,
+    "reference": [
+      {
+        "uOverT": 2,
+        "energyOverT": -8.638415739962317,
+        "doubleOccupancy": 0.178874066282188,
+        "residual": 5.744494487294121e-14
+      },
+      {
+        "uOverT": 4,
+        "energyOverT": -5.834322635772549,
+        "doubleOccupancy": 0.10408490811724096,
+        "residual": 5.956023242823004e-15
+      },
+      {
+        "uOverT": 6,
+        "energyOverT": -4.254559411302541,
+        "doubleOccupancy": 0.0592558747282657,
+        "residual": 1.488502734445627e-13
+      },
+      {
+        "uOverT": 8,
+        "energyOverT": -3.3149967290878175,
+        "doubleOccupancy": 0.0371207752395428,
+        "residual": 3.4342255008763205e-15
+      },
+      {
+        "uOverT": 10,
+        "energyOverT": -2.703690916537361,
+        "doubleOccupancy": 0.025126724924628474,
+        "residual": 8.475482234263159e-15
+      },
+      {
+        "uOverT": 12,
+        "energyOverT": -2.277918496410478,
+        "doubleOccupancy": 0.018021507498982552,
+        "residual": 8.328096681170556e-15
+      },
+      {
+        "uOverT": 16,
+        "energyOverT": -1.7277680139417677,
+        "doubleOccupancy": 0.010481264981891976,
+        "residual": 4.248949121290006e-14
+      },
+      {
+        "uOverT": 24,
+        "energyOverT": -1.161390987277159,
+        "doubleOccupancy": 0.004774514564738647,
+        "residual": 2.0810054451915004e-13
+      }
+    ],
+    "actual": [
+      {
+        "uOverT": 2.0,
+        "energyOverT": -8.638415739962323,
+        "energyPerSiteOverT": -0.8638415739962323,
+        "doubleOccupancy": 0.17887406628218855,
+        "kineticOverT": -12.215897065606093,
+        "localMoment": 0.6422518674356229,
+        "residual": 1.3322676295501878e-14,
+        "iterations": 12,
+        "continuationPoints": 3,
+        "retries": 0
+      },
+      {
+        "uOverT": 4.0,
+        "energyOverT": -5.834322635772546,
+        "energyPerSiteOverT": -0.5834322635772546,
+        "doubleOccupancy": 0.10408490811724094,
+        "kineticOverT": -9.997718960462183,
+        "localMoment": 0.7918301837655182,
+        "residual": 2.220446049250313e-16,
+        "iterations": 4,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 6.0,
+        "energyOverT": -4.25455941130254,
+        "energyPerSiteOverT": -0.425455941130254,
+        "doubleOccupancy": 0.05925587472826564,
+        "kineticOverT": -7.8099118949984785,
+        "localMoment": 0.8814882505434687,
+        "residual": 1.6653345369377348e-16,
+        "iterations": 4,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 8.0,
+        "energyOverT": -3.3149967290878273,
+        "energyPerSiteOverT": -0.33149967290878274,
+        "doubleOccupancy": 0.03712077523954288,
+        "kineticOverT": -6.284658748251258,
+        "localMoment": 0.9257584495209142,
+        "residual": 1.9984014443252818e-15,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 10.0,
+        "energyOverT": -2.7036909165373677,
+        "energyPerSiteOverT": -0.2703690916537368,
+        "doubleOccupancy": 0.02512672492462851,
+        "kineticOverT": -5.216363409000218,
+        "localMoment": 0.9497465501507429,
+        "residual": 1.1102230246251565e-16,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 12.0,
+        "energyOverT": -2.277918496410481,
+        "energyPerSiteOverT": -0.2277918496410481,
+        "doubleOccupancy": 0.01802150749898255,
+        "kineticOverT": -4.440499396288386,
+        "localMoment": 0.9639569850020349,
+        "residual": 2.220446049250313e-16,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 16.0,
+        "energyOverT": -1.7277680139417702,
+        "energyPerSiteOverT": -0.172776801394177,
+        "doubleOccupancy": 0.010481264981891985,
+        "kineticOverT": -3.404770411044488,
+        "localMoment": 0.979037470036216,
+        "residual": 2.220446049250313e-16,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 24.0,
+        "energyOverT": -1.1613909872771613,
+        "energyPerSiteOverT": -0.11613909872771613,
+        "doubleOccupancy": 0.004774514564738694,
+        "kineticOverT": -2.3072744828144476,
+        "localMoment": 0.9904509708705226,
+        "residual": 1.509903313490213e-14,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      }
+    ],
+    "sourceSHA256": "156595b5b6a1a0d82abc04805e6016d4a8a67ef8d0f518b2b2eb424d435ec24b",
+    "testSHA256": "50b94e0e0ccb7be420b06f887b400ec15fceaedc1860c1b682ea6e9e5e5d1217",
+    "medianSeconds": {
+      "liebWuSeconds": 0.01023189999978058,
+      "basisSeconds": 0.007353400011197664,
+      "lanczosSeconds": 0.048311599995940924,
+      "referenceTotalSeconds": 0.05528629999025725
+    },
+    "speedWithSetup": 5.40332684950428,
+    "speedWithoutReferenceSetup": 4.721664597677552,
+    "peakProcessMiB": 73.2421875
+  },
+  "single": {
+    "job": {
+      "kind": "hubbardRing",
+      "sites": 14,
+      "uOverT": [
+        12.0
+      ]
+    },
+    "platform": "AMD64",
+    "python": "3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]",
+    "threads": 1,
+    "timeUnit": "second",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "measurements": [
+      {
+        "liebWuSeconds": 0.0014960999978939071,
+        "basisSeconds": 0.7889473999966867,
+        "lanczosSeconds": 1.9144985000020824,
+        "referenceTotalSeconds": 2.7034558999876026,
+        "errors": {
+          "energyOverT": 5.329070518200751e-15,
+          "doubleOccupancy": 3.0531133177191805e-16
+        }
+      },
+      {
+        "basisSeconds": 0.6255985000025248,
+        "lanczosSeconds": 1.8597257000074023,
+        "referenceTotalSeconds": 2.485335799996392,
+        "liebWuSeconds": 0.0017305999936070293,
+        "errors": {
+          "energyOverT": 5.329070518200751e-15,
+          "doubleOccupancy": 3.0531133177191805e-16
+        }
+      },
+      {
+        "liebWuSeconds": 0.0011206000053789467,
+        "basisSeconds": 0.6567918000073405,
+        "lanczosSeconds": 1.9630080999922939,
+        "referenceTotalSeconds": 2.619810200005304,
+        "errors": {
+          "energyOverT": 5.329070518200751e-15,
+          "doubleOccupancy": 3.0531133177191805e-16
+        }
+      }
+    ],
+    "fixedSpinDimension": "11778624",
+    "orbitDimension": 211514,
+    "independentRoots": 10,
+    "reference": [
+      {
+        "uOverT": 12.0,
+        "energyOverT": -3.170331795921599,
+        "doubleOccupancy": 0.017915429619340294,
+        "residual": 1.1111262506015202e-12
+      }
+    ],
+    "actual": [
+      {
+        "uOverT": 12.0,
+        "energyOverT": -3.1703317959215935,
+        "energyPerSiteOverT": -0.2264522711372567,
+        "doubleOccupancy": 0.01791542961933999,
+        "kineticOverT": -6.180123971970712,
+        "localMoment": 0.96416914076132,
+        "residual": 3.3306690738754696e-16,
+        "iterations": 4,
+        "continuationPoints": 0,
+        "retries": 0
+      }
+    ],
+    "sourceSHA256": "156595b5b6a1a0d82abc04805e6016d4a8a67ef8d0f518b2b2eb424d435ec24b",
+    "testSHA256": "50b94e0e0ccb7be420b06f887b400ec15fceaedc1860c1b682ea6e9e5e5d1217",
+    "medianSeconds": {
+      "liebWuSeconds": 0.0014960999978939071,
+      "basisSeconds": 0.6567918000073405,
+      "lanczosSeconds": 1.9144985000020824,
+      "referenceTotalSeconds": 2.619810200005304
+    },
+    "speedWithSetup": 1751.0929775371087,
+    "speedWithoutReferenceSetup": 1279.6594497006645,
+    "peakProcessMiB": 214.7421875
+  },
+  "large": {
+    "job": {
+      "kind": "hubbardRing",
+      "sites": 14,
+      "uOverT": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        16,
+        24
+      ]
+    },
+    "platform": "AMD64",
+    "python": "3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]",
+    "threads": 1,
+    "timeUnit": "second",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "measurements": [
+      {
+        "liebWuSeconds": 0.009344599995529279,
+        "basisSeconds": 0.6435847999964608,
+        "lanczosSeconds": 8.37623639999947,
+        "referenceTotalSeconds": 9.019831300000078,
+        "errors": {
+          "energyOverT": 1.687538997430238e-13,
+          "doubleOccupancy": 1.2490009027033011e-14
+        }
+      },
+      {
+        "basisSeconds": 0.9531199999910314,
+        "lanczosSeconds": 9.070881399995415,
+        "referenceTotalSeconds": 10.024015299990424,
+        "liebWuSeconds": 0.019937500008381903,
+        "errors": {
+          "energyOverT": 1.687538997430238e-13,
+          "doubleOccupancy": 1.2490009027033011e-14
+        }
+      },
+      {
+        "liebWuSeconds": 0.020492399999056943,
+        "basisSeconds": 1.0690921000059461,
+        "lanczosSeconds": 7.138600799997221,
+        "referenceTotalSeconds": 8.207706300003338,
+        "errors": {
+          "energyOverT": 1.687538997430238e-13,
+          "doubleOccupancy": 1.2490009027033011e-14
+        }
+      }
+    ],
+    "fixedSpinDimension": "11778624",
+    "orbitDimension": 211514,
+    "independentRoots": 10,
+    "reference": [
+      {
+        "uOverT": 2,
+        "energyOverT": -11.954347864784566,
+        "doubleOccupancy": 0.1779626399604071,
+        "residual": 2.5094382310603173e-13
+      },
+      {
+        "uOverT": 4,
+        "energyOverT": -8.088349103862244,
+        "doubleOccupancy": 0.10172018383248356,
+        "residual": 5.4107036998537826e-12
+      },
+      {
+        "uOverT": 6,
+        "energyOverT": -5.916488503130477,
+        "doubleOccupancy": 0.058553490368679774,
+        "residual": 2.404033424646636e-12
+      },
+      {
+        "uOverT": 8,
+        "energyOverT": -4.613102625985347,
+        "doubleOccupancy": 0.03685602634561408,
+        "residual": 2.460117521694882e-12
+      },
+      {
+        "uOverT": 10,
+        "energyOverT": -3.7628537321682276,
+        "doubleOccupancy": 0.02497345499952556,
+        "residual": 1.776220120829779e-12
+      },
+      {
+        "uOverT": 12,
+        "energyOverT": -3.1703317959215807,
+        "doubleOccupancy": 0.017915429619339954,
+        "residual": 5.86328964640368e-13
+      },
+      {
+        "uOverT": 16,
+        "energyOverT": -2.4046309946536213,
+        "doubleOccupancy": 0.010419965819022695,
+        "residual": 3.106474823403605e-13
+      },
+      {
+        "uOverT": 24,
+        "energyOverT": -1.616351762508211,
+        "doubleOccupancy": 0.004746446133070078,
+        "residual": 6.457689320246195e-13
+      }
+    ],
+    "actual": [
+      {
+        "uOverT": 2.0,
+        "energyOverT": -11.954347864784735,
+        "energyPerSiteOverT": -0.8538819903417668,
+        "doubleOccupancy": 0.17796263996041958,
+        "kineticOverT": -16.93730178367648,
+        "localMoment": 0.6440747200791608,
+        "residual": 4.440892098500626e-16,
+        "iterations": 13,
+        "continuationPoints": 3,
+        "retries": 0
+      },
+      {
+        "uOverT": 4.0,
+        "energyOverT": -8.088349103862253,
+        "energyPerSiteOverT": -0.5777392217044467,
+        "doubleOccupancy": 0.1017201838324933,
+        "kineticOverT": -13.784679398481877,
+        "localMoment": 0.7965596323350134,
+        "residual": 4.440892098500626e-16,
+        "iterations": 4,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 6.0,
+        "energyOverT": -5.91648850313048,
+        "energyPerSiteOverT": -0.4226063216521771,
+        "doubleOccupancy": 0.05855349036867855,
+        "kineticOverT": -10.83498169409948,
+        "localMoment": 0.8828930192626429,
+        "residual": 4.440892098500626e-16,
+        "iterations": 4,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 8.0,
+        "energyOverT": -4.61310262598535,
+        "energyPerSiteOverT": -0.329507330427525,
+        "doubleOccupancy": 0.03685602634561457,
+        "kineticOverT": -8.740977576694181,
+        "localMoment": 0.9262879473087708,
+        "residual": 1.9984014443252818e-15,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 10.0,
+        "energyOverT": -3.76285373216823,
+        "energyPerSiteOverT": -0.26877526658344497,
+        "doubleOccupancy": 0.024973454999525472,
+        "kineticOverT": -7.259137432101796,
+        "localMoment": 0.9500530900009491,
+        "residual": 1.1102230246251565e-16,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 12.0,
+        "energyOverT": -3.1703317959215935,
+        "energyPerSiteOverT": -0.2264522711372567,
+        "doubleOccupancy": 0.01791542961933999,
+        "kineticOverT": -6.180123971970712,
+        "localMoment": 0.96416914076132,
+        "residual": 4.440892098500626e-16,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 16.0,
+        "energyOverT": -2.4046309946536217,
+        "energyPerSiteOverT": -0.17175935676097298,
+        "doubleOccupancy": 0.010419965819022714,
+        "kineticOverT": -4.73870333811471,
+        "localMoment": 0.9791600683619546,
+        "residual": 4.440892098500626e-16,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      },
+      {
+        "uOverT": 24.0,
+        "energyOverT": -1.6163517625082147,
+        "energyPerSiteOverT": -0.11545369732201534,
+        "doubleOccupancy": 0.004746446133070139,
+        "kineticOverT": -3.2111576632197814,
+        "localMoment": 0.9905071077338597,
+        "residual": 2.0872192862952943e-14,
+        "iterations": 3,
+        "continuationPoints": 0,
+        "retries": 0
+      }
+    ],
+    "sourceSHA256": "156595b5b6a1a0d82abc04805e6016d4a8a67ef8d0f518b2b2eb424d435ec24b",
+    "testSHA256": "50b94e0e0ccb7be420b06f887b400ec15fceaedc1860c1b682ea6e9e5e5d1217",
+    "medianSeconds": {
+      "liebWuSeconds": 0.019937500008381903,
+      "basisSeconds": 0.9531199999910314,
+      "lanczosSeconds": 8.37623639999947,
+      "referenceTotalSeconds": 9.019831300000078
+    },
+    "speedWithSetup": 452.4053314712507,
+    "speedWithoutReferenceSetup": 420.1247095412176,
+    "peakProcessMiB": 216.18359375
+  }
+}

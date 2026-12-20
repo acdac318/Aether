@@ -1,0 +1,291 @@
+{
+  "run": 85,
+  "date": "2026-12-17",
+  "system": "Ice Ic 2x2x2, 192 atoms, 128 H sites, 384 AO, Gamma, 247^3",
+  "scope": "Windows x64 NumPy 2.4.4, one thread, idle priority. Real AO factors, seeded test operators. Other calculations active. No new SCF trajectory.",
+  "sourceSHA256": {
+    "periodic_neo.py": "daaa1da283bbb0139031b2d48b2fe0252f47b00f8fda765a4301f94f7bc8f50a",
+    "separable_ao.py": "180cba5f7ac414230d2e859f82c5cceb8b82c668d935dd32b5135d90a6e83247"
+  },
+  "localWheelAndSdistMatch": true,
+  "forwardPacking": [
+    {
+      "strict": false,
+      "wallMS84": {
+        "median": 5.5751,
+        "minimum": 5.2524,
+        "maximum": 6.3287,
+        "n": 12
+      },
+      "wallMS85": {
+        "median": 2.94245,
+        "minimum": 2.6524,
+        "maximum": 3.5156,
+        "n": 12
+      },
+      "ratio": 1.894713589015956,
+      "tracedBytes84": 13471400,
+      "tracedBytes85": 6733512,
+      "identicalBytes": true,
+      "forwardAndReverseSHA256": [
+        [
+          "6f8ac44e0059a6327a775efcbcd53f58f22307f2bae8ff08f80e641ac0b8b1aa",
+          "8a3e0834d312bf129fd25cb6fdb87d10cad9dcb548e1376e00eff2bac2683545"
+        ],
+        [
+          "f4dd98b194ec40ee4398ee1d966367cdb5f0f656f96489fb41471b2f00eed981",
+          "30bba71ab7a4d18a80b5a58ea7804dc590b27cfdf5546fa3e78e4433fd080dc2"
+        ]
+      ],
+      "before": {
+        "fraction": 0.27817461340760036,
+        "groups": 50,
+        "skipped": 1476,
+        "entries": 841412,
+        "padded": 867480,
+        "reserve": 97991616,
+        "available": 24332784,
+        "allowance": 1.734723475976807e-18,
+        "loss": 4.323118186251799e-19,
+        "hasPacked": true,
+        "hasReverse": true
+      },
+      "transitionCount": 12,
+      "maxTrialReserveBytes": 94015688,
+      "maxFullReserveBytes": 94015688,
+      "intoTrialMS": {
+        "median": 0.013899999430577736,
+        "minimum": 0.009999999747378752,
+        "maximum": 0.02680000034160912,
+        "n": 12
+      },
+      "toFullMS": {
+        "median": 0.011999999514955562,
+        "minimum": 0.008499999239575118,
+        "maximum": 0.01469999915570952,
+        "n": 12
+      }
+    },
+    {
+      "strict": true,
+      "wallMS84": {
+        "median": 10.23435,
+        "minimum": 9.7424,
+        "maximum": 10.7342,
+        "n": 12
+      },
+      "wallMS85": {
+        "median": 4.98585,
+        "minimum": 3.9866,
+        "maximum": 5.7935,
+        "n": 12
+      },
+      "ratio": 2.052679081801498,
+      "tracedBytes84": 25183940,
+      "tracedBytes85": 12590076,
+      "identicalBytes": true,
+      "forwardAndReverseSHA256": [
+        [
+          "49431531cd5f0deb7af2feac557187060734cf77183fb7d76e50b03a42afd290",
+          "61c962a7e488ca6810c575fab9d899a080cd4378cb18cb731d4970784cf9d0d9"
+        ],
+        [
+          "0f533722b6a1f8c3bb15c79d8543c3e4dc448005990b4f0b7ad9ec184c00209b",
+          "f48023f70fe9a12db6633af148795554c320e41e27b83604843f135614393ec5"
+        ]
+      ],
+      "before": {
+        "fraction": 0.520906768863137,
+        "groups": 48,
+        "skipped": 1343,
+        "entries": 1575619,
+        "padded": 1597048,
+        "reserve": 97991616,
+        "available": 18459128,
+        "allowance": 4.930380657631324e-32,
+        "loss": 1.2261739401187656e-32,
+        "hasPacked": false,
+        "hasReverse": false
+      },
+      "transitionCount": 12,
+      "maxTrialReserveBytes": 87752180,
+      "maxFullReserveBytes": 99294852,
+      "intoTrialMS": {
+        "median": 19.628500000180793,
+        "minimum": 17.87009999861766,
+        "maximum": 31.256100000973674,
+        "n": 12
+      },
+      "toFullMS": {
+        "median": 21.531600000344042,
+        "minimum": 19.62910000111151,
+        "maximum": 23.94099999946775,
+        "n": 12
+      }
+    }
+  ],
+  "fullTableLayoutMedianMS": {
+    "old": 17.1432,
+    "align": 17.462049999999998,
+    "tiled": 60.67045,
+    "chunked": 18.49815
+  },
+  "planeControl": {
+    "x": [
+      0,
+      61,
+      123,
+      185
+    ],
+    "columns": 256,
+    "nodes": 244036,
+    "wallSeconds": {
+      "full": {
+        "potential": {
+          "median": 0.2727129499999137,
+          "minimum": 0.2443688999992446,
+          "maximum": 0.3044104000000516,
+          "n": 8
+        },
+        "density": {
+          "median": 0.13939350000055128,
+          "minimum": 0.1259029000011651,
+          "maximum": 0.15329409999867494,
+          "n": 8
+        },
+        "both": {
+          "median": 0.41156094999951165,
+          "minimum": 0.3702755000012985,
+          "maximum": 0.45770769999944605,
+          "n": 8
+        }
+      },
+      "trial": {
+        "potential": {
+          "median": 0.09321480000016891,
+          "minimum": 0.08211689999916416,
+          "maximum": 0.10415629999988596,
+          "n": 8
+        },
+        "density": {
+          "median": 0.0875186000002941,
+          "minimum": 0.07886650000000373,
+          "maximum": 0.09277119999933348,
+          "n": 8
+        },
+        "both": {
+          "median": 0.18363399999998364,
+          "minimum": 0.16099020000001474,
+          "maximum": 0.19472679999853426,
+          "n": 8
+        }
+      }
+    },
+    "trialVsFull": 2.2412023372553467,
+    "maxPotentialAbs": 1.7763568394002505e-15,
+    "maxDensityAbs": 1.5543122344752192e-15,
+    "maxRelativeAdjoint": 3.1959159644586627e-16,
+    "trialBitwiseMatches84": true,
+    "restoredFullBitwiseMatches84": true,
+    "interpretation": "Spatial screening from #84, x64 without ARM packing. Not #85 or converged SCF speedup."
+  },
+  "directReference": {
+    "points": 16620,
+    "method": "Original four AO primitives, explicit signed Gram and occupied norms, no packing",
+    "full": {
+      "absPotential": 1.3322676295501878e-15,
+      "absDensity": 9.992007221626409e-16
+    },
+    "trial": {
+      "absPotential": 1.7763568394002505e-15,
+      "absDensity": 8.881784197001252e-16
+    }
+  },
+  "arm64VersusX64": {
+    "count": 4,
+    "fallbackBothDirections": true,
+    "acceptedMatchesHostBits": true,
+    "maxRawDifferences": {
+      "forwardDiff": 1.0658141036401503e-14,
+      "adjointDiff": 4.440892098500626e-15,
+      "relativeAdjointError": 1.4815566048545522e-15
+    }
+  },
+  "tests": {
+    "axial_ranges": {
+      "passed": 15,
+      "skipped": 2
+    },
+    "axial_panels": {
+      "passed": 3,
+      "skipped": 0
+    },
+    "axial_ao": {
+      "passed": 10,
+      "skipped": 0
+    },
+    "periodic_grid_reductions": {
+      "passed": 6,
+      "skipped": 0
+    }
+  },
+  "fullSCF": {
+    "status": "deferred for active research",
+    "targetToleranceHa": 1e-11,
+    "endToEndSpeedup": null,
+    "convergence": null,
+    "occupiedStateDifference": null,
+    "physicalConvergence": "unresolved",
+    "strictPanelsDefault": false,
+    "lastVerifiedRun": 83,
+    "lastVerifiedToleranceHa": 1e-08,
+    "lastVerifiedSolverSeconds": 147.786
+  },
+  "controls": {
+    "work/performance85/tight-base-input.json": "9cc07f1a7ed4924fa2db1861d9bc76c51b9bb8ad80892fbd4106cf5a3dcb045d",
+    "work/performance85/tight-diis-input.json": "6a52c680b15d9b7cdaa8e151b01e5466097b77e9f8b488cb359e4c8224da62a4",
+    "bridge/periodic_neo.py": "daaa1da283bbb0139031b2d48b2fe0252f47b00f8fda765a4301f94f7bc8f50a",
+    "bridge/gamma_fields.py": "94e68ee341d3b427f59e70ac7fec006dd3060d54e39be8e76790226a2e367643",
+    "bridge/separable_ao.py": "180cba5f7ac414230d2e859f82c5cceb8b82c668d935dd32b5135d90a6e83247",
+    "work/performance83/final.so": "0042865d4c56e8ace3980adeb2ead3b5a2d73afbfae69c69333e81f2189a7b4a",
+    "work/ice-ic-128.json": "32e88609b27925e17da153394cd16d5ba876605b939e9fcc13c87f4fb4aaa311",
+    "work/performance82/ice-paired.json": "a8683f7907cc7282adcbb81036c296b65e07b03b575c3f916fceb7039ee49152"
+  },
+  "evidenceSHA256": {
+    "tight-base-input.json": "9cc07f1a7ed4924fa2db1861d9bc76c51b9bb8ad80892fbd4106cf5a3dcb045d",
+    "tight-diis-input.json": "6a52c680b15d9b7cdaa8e151b01e5466097b77e9f8b488cb359e4c8224da62a4",
+    "compare.py": "13a6dc3ad9ea4c53935982ce8cc2945ea4dcb327ca16ab9cb2a4671ab3e4a8a0",
+    "run.sh": "712f6f56618cb207ec915787c9e468d6f427985e4124a8987ec2d59e42693b6d",
+    "packs.py": "0c3d57c87e848334f33d33c91b5ddaae9fc83c744f66569fb0b0e2359ce75f33",
+    "packs.json": "1a2c2e75d23f942611e5c3298ad097158b51ba61089f105ac966348673a313a1",
+    "probe.py": "c4ac5d8c888434900e119a7cd4314a93e4b275702f85f2f1e9555e43b997f8df",
+    "table_layout.py": "736970d40658da35bb80e728d17e3965e600380fb0f895e007fefec5ccd2fa8f",
+    "table_layout.json": "0686292006291a5a6a05d11a21bb713f84dd71acd186f7bf0abed74b22f43cf2",
+    "swap_check.py": "f63dfa89f9e117de393e141bfc14e698533187ed75c5c91f1a03567ef1064e08",
+    "swaps.jsonl": "cdcaa938b34d23c3ee5cb54b8eca3f882895e7270d2bd578986ed3c80f2e2c9f",
+    "final-swaps.jsonl": "b2ea135578721954e9856381a3ac5c98f8a77eb1dcb0bf6f8363a9bd685b625a",
+    "planes.py": "89cd34e357d82aa41bb1fa91290bd8e054943984e67fced170149f7663860781",
+    "arm_check.py": "235993273531c39e8caf71c01eae85f21503d2dc7a0af69ce98372b09212a064",
+    "arm_worker.py": "9e10d3b8991583df3e85d43f298da197aaf7970a33dab0eaddbd33fea011027b",
+    "native.json": "716b00728b68c31313d14a6f7a4795949d7af6e6fd23440d4927d15cd92d181a",
+    "build.ps1": "234ce36ca9088ec1df9f2df5eec4a671139c56736b15fef3f575bfe263db578c",
+    "x64.ps1": "1957d5fa1892ec77f2b125bfd10dcd2615a77694b55cce87717de8ed2225fa1e",
+    "x64.dll": "9c3a1b4fe22ac7a89bd04e59bbb8a03db7281025fff91ea733b6dd9415234d48",
+    "gamma.dll": "a883626274936f7d5184424ef489fce7e23793637938c5c0510e5fdc313ca4c6",
+    "../performance84/strict_ao.py": "0085ae908545a81414765c48c71d34949e92d29f397e5e5244b0c23b1e634e83",
+    "../performance70/factors.npz": "8be583f201a8bbde64c4d730b6eb8cf4451b1c48116c6f91a937365bf13d2be8",
+    "../../bridge/gamma_radial.c": "6100c8d5d7218598d311804a47abecf7a1832e097cd216ca5e07bd5c437483e0",
+    "../../tests/axial_ranges_test.py": "f9953844b8cbed3becdb1ee6f2213b79e4611e4a4ed30d326fd528fbb5a89da4",
+    "plane-0.json": "6be7e73af78959bc877712b921cd02ea6a6eb64c0e3240dd6549ee9571df920b",
+    "plane-1.json": "e0ce73a25a5c442a032e9e89381931f7435b8c05c914c5d08a2d29da217399ca",
+    "plane-2.json": "9168d65505b41266d1cd506edd6537d75ed1ec4069475603c19e583ae9c2beaa",
+    "plane-3.json": "7b8629709e8ddaff8110e43b886d6ab814c747cf3e8d787723aa90f45ed5b803",
+    "direct.py": "59a71e4175c185cc842f32a93f18ca7eecaf7274d4682aa8bf071410981e9fa4",
+    "direct.json": "f2413a408308d64b807e9f66f80dc511cff7750e82b8e32c2c2eec3511759a4c",
+    "axial_ranges_test.log": "8601eee157fc03a2f0c345420b7c1c2f5880848fb6e767bf6c58f20f7de447f0",
+    "axial_panels_test.log": "f226ddaf7fcaed9f992456e383dbf48878f4acd51690b7dc04c4fc76914da274",
+    "axial_ao_test.log": "5d5145ca0f8e5d303a31f10fcc7486b0257f001d2241fa0a72d8ccc5bc1698ac",
+    "periodic_grid_reductions_test.log": "5fe07823f1929aebffbfe630498e9805ea103505c512925e42f6feee8eea5de8",
+    "allocation_error.log": "aff293390008c2bc5446e882596319413942d9d0daf8744b4177332bee4b4b85"
+  }
+}

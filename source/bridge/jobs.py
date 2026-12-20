@@ -569,6 +569,9 @@ def run(spec, *, verbose=4, assets=None):
         if verbose:
             print("AETHER_STEP scf", scf_cycles, float(energy), flush=True)
 
+    from pathlib import Path
+    import runpy
+    StageAudit=runpy.run_path(str(Path(__file__).with_name("scf_control.py")))["StageAudit"]
     # Only use the grid cache with ordinary fixed-geometry PySCF KS stages.
     # The Aether controller already has its own stage-local AO cache.
     cache_ks = (o["aetherSCF"]=="off" and method in DFT and method not in ("custom-xc","b2plyp")
@@ -649,12 +652,14 @@ def run(spec, *, verbose=4, assets=None):
         execution["scfCalls"] += 1
         macrocycles = 0
 
+        audit=None
         def capture(env):
             nonlocal macrocycles
             if "imacro" in env:
                 macrocycles = max(macrocycles,int(env["imacro"])+1)
             if env.get("e_tot") is not None:
                 history.append(float(env["e_tot"]))
+                if audit is not None:audit.observe(history[-1],env)
                 step(history[-1])
 
         if assets and assets.pending:
@@ -702,6 +707,8 @@ def run(spec, *, verbose=4, assets=None):
                 execution["fallback"]="GPU setup unavailable: "+type(error).__name__
 
         def stage(name, initial):
+            nonlocal audit
+            audit=StageAudit()
             start, first = time.perf_counter(), len(history)
             if verbose:
                 print("AETHER_STEP device", execution["device"], execution.get("cudaDevice", -1), flush=True)
@@ -716,6 +723,9 @@ def run(spec, *, verbose=4, assets=None):
             require(np.isfinite(energy), "Nonfinite SCF energy in "+name)
             row = dict(name=name, cycles=macrocycles if name=="AH-Newton" else int(getattr(mf,"cycles",None) or len(history)-first),
                        seconds=time.perf_counter()-start, energyHa=energy, converged=bool(mf.converged), **stats)
+            if name in ("CDIIS","EDIIS"):
+                check=audit.report(mf.conv_tol,getattr(mf,"conv_tol_grad",None))
+                if check is not None:row["callbackAudit"]=check
             execution["stages"].append(row)
             del execution["stages"][:-24]
             if verbose:

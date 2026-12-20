@@ -1,0 +1,20 @@
+{
+  "kind": "phaseDiagram",
+  "synthetic": true,
+  "phases": [
+    {"name":"Li","composition":{"Li":1},"energyEV":-2},
+    {"name":"C6","composition":{"C":6},"energyEV":-42},
+    {"name":"LiC12","composition":{"Li":1,"C":12},"energyEV":-86.6},
+    {"name":"LiC6","composition":{"Li":1,"C":6},"energyEV":-44.4},
+    {"name":"LiC6 alternative","composition":{"Li":1,"C":6},"energyEV":-44.05},
+    {"name":"Li3C24","composition":{"Li":3,"C":24},"energyEV":-175.13}
+  ],
+  "battery": {
+    "ion":"Li",
+    "host":{"C":6},
+    "valence":1,
+    "maxX":1,
+    "hostMassGmol":72.066,
+    "ionMassGmol":6.94
+  }
+}

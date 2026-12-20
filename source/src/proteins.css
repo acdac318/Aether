@@ -1,0 +1,52 @@
+#panel:has(.prSpace){width:min(1180px,97vw);max-height:96dvh}
+#panel:has(.prSpace) .panelBody{padding-top:2px;gap:4px}
+.prSpace{display:grid;min-width:0;gap:14px;direction:ltr}
+.prSpace small{display:block;color:#637085;font-size:12px;line-height:1.55}
+.prSpace .btn{min-height:32px;padding:7px 12px;font-size:13px;border-radius:11px}
+.prTop,.prSave,.prForm,.prFilters,.prNear,.prPager,.prNumbers,.prControls{display:flex;align-items:center;gap:9px;min-width:0}
+.prTop,.prSave,.prForm{flex-wrap:wrap}
+.prTop strong,.prNear b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
+.prTop span,.prSave span,.prPager,.prQuality{font-size:13px;color:#59708c}
+.prColumns{display:grid;gap:20px;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr)}
+.prLeft,.prSide{display:flex;flex-direction:column;min-width:0;gap:9px}
+.prCanvas{position:relative;overflow:hidden;border-radius:20px;flex:auto;background:#f0f5fb}
+.prCanvas canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.prCanvas canvas:active{cursor:grabbing}
+.prCanvas{min-height:clamp(345px,42vh,520px)}
+.prControls{position:absolute;right:13px;bottom:14px;gap:3px;flex-wrap:wrap;background:#fffffff0;border-radius:14px;padding:3px;box-shadow:0 2px 6px #39558212}
+.prControls .btn{background:transparent;padding:5px 10px}
+.prControls .btn:hover{background:#e2edfa}
+#prNote{position:absolute;top:15px;left:15px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;background:#fff;color:#2d4b69;border-radius:9px;padding:5px 10px;font:600 13px/1.45 'Google Sans','Segoe UI',sans-serif}
+.prNumbers{padding:7px 6px;gap:18px}
+.prNumbers strong{color:#1454bf;white-space:nowrap;font-size:20px;font-variant-numeric:tabular-nums}
+.prNumbers div{flex:1;min-width:0}
+.prNumbers span{display:block;color:#345989;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.prNumbers #prB{color:#a44915}
+.prSpace label{min-width:0;flex:1;gap:4px;font-size:12px;color:#53647a}
+.prSpace select,.prSpace input{padding:6px 9px;width:100%;background:#f3f5f8;color:#233854;min-width:0;min-height:32px;font-size:13px;border-radius:8px;line-height:1.35}
+.prSpace select{appearance:auto}
+.prForm,.prFilters{align-items:flex-end}
+.prForm label{min-width:84px}
+.prSave label{flex:none;min-width:150px}
+.prNear,.prPager{justify-content:space-between;font-size:13px}
+.prNear label{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;flex:none}
+.prNear input{width:75px}
+.prPager button{font-size:21px!important;padding:0 13px!important;line-height:1}
+.prList{height:clamp(116px,17vh,185px);overflow:auto;border:1px solid #e4e9ef;border-radius:12px;padding:3px;scrollbar-width:thin}
+.prList button{display:flex;width:100%;justify-content:space-between;padding:6px 10px;gap:6px;font-size:12px;color:#223a53;font-variant-numeric:tabular-nums}
+.prList button b,.prList button span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.prList button span{color:#57718c}
+.prList .prCurrent{background:#e5efff;color:#124cb5}
+.prQuality{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 15px}
+.prQuality div{display:flex;gap:5px;justify-content:space-between}
+.prQuality b{color:#1a3354}
+#prContacts{height:clamp(110px,16vh,160px)}
+@media(max-width:820px){
+  .prColumns{grid-template-columns:minmax(0,1fr)}
+  .prCanvas{min-height:330px}
+  .prNumbers{gap:7px}
+  .prNumbers strong{font-size:17px}
+  .prControls{right:7px;bottom:9px}
+  .prControls .btn{padding:4px 7px}
+  .prQuality{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

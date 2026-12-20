@@ -1,0 +1,22 @@
+{
+  "kind": "targetGrid",
+  "task": "gap",
+  "mesh": [
+    96,
+    96,
+    96
+  ],
+  "occupied": 1,
+  "gapEV": 3,
+  "hoppingEV": [
+    0.21,
+    0.17,
+    0.12
+  ],
+  "toleranceEV": 0.001,
+  "maxPoints": 50000,
+  "audit": false,
+  "cores": 1,
+  "memoryMB": 1024,
+  "maxSeconds": 120
+}

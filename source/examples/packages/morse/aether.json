@@ -1,0 +1,34 @@
+{
+  "format": "aether.package.v1",
+  "id": "morse-h2",
+  "name": "Morse curve for hydrogen",
+  "version": "1.0.0",
+  "authors": ["Aether example contributors"],
+  "packagers": ["Aether example contributors"],
+  "license": "CC-BY-4.0",
+  "kind": "extension",
+  "category": "education",
+  "tags": ["morse", "potential-energy", "hydrogen"],
+  "description": "Compare a short, near-equilibrium and stretched H₂ bond with a teaching potential in Hartree. Sample parameters are illustrative.",
+  "extension": {
+    "format": "aether.extension.v1",
+    "name": "Morse curve for hydrogen",
+    "parameters": {
+      "depth": {"label": "Well depth (Ha)", "default": 0.15, "min": 0.001, "max": 1},
+      "r0": {"label": "Equilibrium distance (Å)", "default": 0.74, "min": 0.3, "max": 2},
+      "width": {"label": "Inverse width (1/Å)", "default": 2, "min": 0.1, "max": 8}
+    },
+    "methods": [
+      {
+        "name": "Morse H₂",
+        "type": "pairs",
+        "terms": [{"pair": ["H", "H"], "expression": "$depth*((1-exp(-$width*(r-$r0)))^2-1)"}]
+      }
+    ],
+    "molecules": [
+      {"name": "H₂ short", "xyz": "H 0 0 0\nH 0 0 0.60"},
+      {"name": "H₂ minimum", "xyz": "H 0 0 0\nH 0 0 0.74"},
+      {"name": "H₂ stretched", "xyz": "H 0 0 0\nH 0 0 1.20"}
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+#panel:has(#matApp){width:min(1090px,calc(100vw - 28px))}
+#matApp{display:grid;grid-template-columns:minmax(232px,.49fr) minmax(0,1fr);align-items:start;gap:26px}
+#matApp [hidden],#matApp :is(.matError,.matAlert):empty{display:none}
+#matApp :is(aside,#mat-builder,.matSlab,.matFilm,.matMain){display:grid;gap:12px;min-width:0}
+#matApp .matMain{gap:10px}
+#matApp :is(.matSlab,.matFilm){padding-top:12px;border-top:1px solid #e6e9eb}
+#matApp .matColumns{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:9px}
+#matApp label{gap:5px;font-size:12px}
+#matApp :is(input,select){min-height:36px;font-size:13px;border-radius:9px;padding-inline:9px}
+#matApp select{padding-inline-end:27px}
+#matApp .matTick{flex-direction:row;align-items:center;gap:7px;line-height:1.55}
+#matApp input[type=checkbox]{min-height:0;flex-shrink:0}
+#matApp .matRow,#matApp .matLegend{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#matApp .btn{min-height:36px;padding:8px 13px;font-size:13px}
+#matApp .matPlot{border-radius:17px;background:linear-gradient(170deg,#fafbfc,#f1f4f8);padding:11px 15px}
+#matApp .matTop{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+#matApp .matTop b{font-size:15px;overflow-wrap:anywhere}
+#matApp .matTop .btn{background:white;padding:5px 10px;min-height:28px;font-size:12px;box-shadow:0 1px 3px #34455f14}
+#matApp .matTop .btn:hover{background:#e2ebfb}
+#matApp canvas{display:block;width:100%;height:clamp(240px,36vh,378px);touch-action:none;cursor:grab}
+#matApp canvas:active{cursor:grabbing}
+#matApp .matLegend{gap:6px 16px;justify-content:center;color:#39465d;font-size:12px}
+#matApp .matLegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px}
+#matApp .matStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#matApp .matStats small,#matApp .matStats strong{display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#matApp .matStats small,#matApp .matHelp{font-size:12px;color:#596579;line-height:1.55;overflow-wrap:anywhere}
+#matApp .matStats strong{font-size:14px;font-weight:600}
+#matApp .matError,#matApp .matAlert{color:#8a4c10;background:#fff5e3;padding:9px 13px;border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+#matApp .matError{color:#a03933;background:#fff2f1}
+#matApp details{font-size:13px;font-weight:550;border-top:1px solid #e6e9eb;padding-top:8px}
+#matApp details>*+*{margin-top:10px}
+#mat-planes{display:grid;gap:4px;max-height:180px;overflow:auto}
+#mat-planes button{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:start;padding:5px 9px;font-weight:400;background:#f6f7fa}
+#mat-upf{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+@media(max-width:760px){
+  #matApp{grid-template-columns:1fr;gap:18px}
+  #matApp aside{grid-template-columns:1fr 1fr;align-items:center}
+  #mat-builder,#mat-error{grid-column:1/-1}
+  #matApp .matStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #matApp .matMain{min-width:0}
+  #matApp canvas{height:250px}
+}

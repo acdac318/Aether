@@ -1,0 +1,4336 @@
+{
+  "format": "aether.periodic-lih-study.v1",
+  "physicalConvergence": "unresolved",
+  "description": "D minus H. Fixed 4.08 Å cell with radial quantum H or D. See periodic-neo.md for assumptions and controls.",
+  "basis": [
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            4,
+            4,
+            4
+          ],
+          "basis": "gth-szv",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 3.5394359000056284,
+      "solveSeconds": 2.869472799997311,
+      "aoSeconds": 0.6576292000099784,
+      "checkSeconds": null,
+      "gridError": 1.9095836023552692e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 3,
+        "smallestRelativeSingularValue": 0.11318066251326969,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09316952764137396,
+      "dRmsA": 0.07757327612462359,
+      "energyHa": [
+        -7.93626684556933,
+        -7.895297646042816,
+        -7.906993939963168
+      ],
+      "cycles": [
+        11,
+        6,
+        7
+      ],
+      "raw": {
+        "vbmChangeMeV": -95.34057648157068,
+        "cbmChangeMeV": 11.058741748040113,
+        "HgapEV": 3.4570259182105754,
+        "DgapEV": 3.563425236440186,
+        "shiftMeV": 106.3993182296108,
+        "vbmH": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmH": [
+          0.0,
+          0.0,
+          -0.5
+        ],
+        "vbmD": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmD": [
+          0.0,
+          0.0,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            4,
+            4,
+            4
+          ],
+          "basis": "gth-dzvp",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 5.62423139999737,
+      "solveSeconds": 5.614118299999973,
+      "aoSeconds": 3.2008323000045493,
+      "checkSeconds": null,
+      "gridError": 2.531308496145357e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 19,
+        "smallestRelativeSingularValue": 0.0006556867082194565,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09983200569955361,
+      "dRmsA": 0.0825618662564341,
+      "energyHa": [
+        -7.972702688878218,
+        -7.936232405370884,
+        -7.946488345824079
+      ],
+      "cycles": [
+        10,
+        8,
+        8
+      ],
+      "raw": {
+        "vbmChangeMeV": -61.08742740084205,
+        "cbmChangeMeV": 10.691929727419947,
+        "HgapEV": 2.425784880224854,
+        "DgapEV": 2.497564237353116,
+        "shiftMeV": 71.77935712826189,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            4,
+            4,
+            4
+          ],
+          "basis": "gth-tzvp",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 7.82940729999973,
+      "solveSeconds": 7.820292900010827,
+      "aoSeconds": 5.023419900011504,
+      "checkSeconds": null,
+      "gridError": 3.064215547965432e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 24,
+        "smallestRelativeSingularValue": 2.350208843252844e-09,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09975681440091326,
+      "dRmsA": 0.08234947537552118,
+      "energyHa": [
+        -7.973593760764368,
+        -7.936820740474724,
+        -7.947110863703162
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -62.960910053325605,
+        "cbmChangeMeV": 10.595531375241052,
+        "HgapEV": 2.45319685885949,
+        "DgapEV": 2.526753300288057,
+        "shiftMeV": 73.55644142856698,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            4,
+            4,
+            4
+          ],
+          "basis": "gth-tzv2p",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 11.780548199996701,
+      "solveSeconds": 11.765878000005614,
+      "aoSeconds": 8.012959300001967,
+      "checkSeconds": null,
+      "gridError": 3.064215547965432e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 32,
+        "smallestRelativeSingularValue": 7.99017106413215e-11,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09981717403324997,
+      "dRmsA": 0.08238708365216019,
+      "energyHa": [
+        -7.973735932272021,
+        -7.9369865901284795,
+        -7.947265728845381
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -63.273149294655994,
+        "cbmChangeMeV": 10.81276790584118,
+        "HgapEV": 2.4524327974175995,
+        "DgapEV": 2.5265187146180965,
+        "shiftMeV": 74.08591720049706,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            8,
+            8,
+            8
+          ],
+          "basis": "gth-szv",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 5.713801999998395,
+      "solveSeconds": 5.704024499995285,
+      "aoSeconds": 3.3962479000038,
+      "checkSeconds": null,
+      "gridError": 1.9095836023552692e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 3,
+        "smallestRelativeSingularValue": 0.11318066251326969,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09279011117032847,
+      "dRmsA": 0.07727818585134295,
+      "energyHa": [
+        -7.93531715627959,
+        -7.894046272109778,
+        -7.905835065810431
+      ],
+      "cycles": [
+        11,
+        7,
+        6
+      ],
+      "raw": {
+        "vbmChangeMeV": -96.50805282708342,
+        "cbmChangeMeV": 10.763226779617163,
+        "HgapEV": 3.41372841297921,
+        "DgapEV": 3.52099969258591,
+        "shiftMeV": 107.27127960670035,
+        "vbmH": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmH": [
+          0.0,
+          0.0,
+          -0.5
+        ],
+        "vbmD": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmD": [
+          0.0,
+          0.0,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            8,
+            8,
+            8
+          ],
+          "basis": "gth-dzvp",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 16.511504699999932,
+      "solveSeconds": 16.490751599994837,
+      "aoSeconds": 12.889566899990314,
+      "checkSeconds": null,
+      "gridError": 2.531308496145357e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 19,
+        "smallestRelativeSingularValue": 0.0006556867082194565,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09999810591866637,
+      "dRmsA": 0.08268798840237791,
+      "energyHa": [
+        -7.973269153151092,
+        -7.936904608017094,
+        -7.947127848518166
+      ],
+      "cycles": [
+        10,
+        7,
+        8
+      ],
+      "raw": {
+        "vbmChangeMeV": -60.721128907742894,
+        "cbmChangeMeV": 10.871688033746718,
+        "HgapEV": 2.442390028249632,
+        "DgapEV": 2.5139828451911215,
+        "shiftMeV": 71.59281694148945,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            8,
+            8,
+            8
+          ],
+          "basis": "gth-tzvp",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 21.8637519999902,
+      "solveSeconds": 21.84130549999827,
+      "aoSeconds": 17.53788039999199,
+      "checkSeconds": null,
+      "gridError": 3.064215547965432e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 24,
+        "smallestRelativeSingularValue": 2.0105963809319127e-10,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.0999128422851298,
+      "dRmsA": 0.08246318186351909,
+      "energyHa": [
+        -7.974149513922958,
+        -7.937469274239352,
+        -7.9477291179303196
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -62.59194120599682,
+        "cbmChangeMeV": 10.869348194611383,
+        "HgapEV": 2.4693821593377407,
+        "DgapEV": 2.542843448738349,
+        "shiftMeV": 73.46128940060836,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            8,
+            8,
+            8
+          ],
+          "basis": "gth-tzv2p",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 39.919251400002395,
+      "solveSeconds": 39.8885406999907,
+      "aoSeconds": 29.278932499990333,
+      "checkSeconds": null,
+      "gridError": 3.064215547965432e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 32,
+        "smallestRelativeSingularValue": 3.9002110319802136e-11,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09996554111970195,
+      "dRmsA": 0.0824979668524535,
+      "energyHa": [
+        -7.974282042753831,
+        -7.937625795123826,
+        -7.947875852088248
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -62.84330725706444,
+        "cbmChangeMeV": 11.008975852760727,
+        "HgapEV": 2.4687990803001076,
+        "DgapEV": 2.5426513634099326,
+        "shiftMeV": 73.85228310982495,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            12,
+            12,
+            12
+          ],
+          "basis": "gth-szv",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 7.979480499998317,
+      "solveSeconds": 7.972804200006067,
+      "aoSeconds": 5.776002200000221,
+      "checkSeconds": null,
+      "gridError": 1.9095836023552692e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 3,
+        "smallestRelativeSingularValue": 0.11318066251326969,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09278923468914774,
+      "dRmsA": 0.07727773707238995,
+      "energyHa": [
+        -7.935320556545296,
+        -7.894049349487812,
+        -7.905838321094817
+      ],
+      "cycles": [
+        11,
+        7,
+        6
+      ],
+      "raw": {
+        "vbmChangeMeV": -96.54437302697683,
+        "cbmChangeMeV": 10.758798967049898,
+        "HgapEV": 3.4137020820529376,
+        "DgapEV": 3.521005254046964,
+        "shiftMeV": 107.3031719940265,
+        "vbmH": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmH": [
+          0.0,
+          0.0,
+          -0.5
+        ],
+        "vbmD": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmD": [
+          0.0,
+          0.0,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            12,
+            12,
+            12
+          ],
+          "basis": "gth-dzvp",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 36.91823389999627,
+      "solveSeconds": 36.88155079999706,
+      "aoSeconds": 30.759029199994984,
+      "checkSeconds": null,
+      "gridError": 2.531308496145357e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 19,
+        "smallestRelativeSingularValue": 0.0006556867082194565,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.1000026344683292,
+      "dRmsA": 0.08269120622958712,
+      "energyHa": [
+        -7.97327411813721,
+        -7.936912156749567,
+        -7.947134536589249
+      ],
+      "cycles": [
+        10,
+        7,
+        8
+      ],
+      "raw": {
+        "vbmChangeMeV": -60.67343886324078,
+        "cbmChangeMeV": 10.884743040789235,
+        "HgapEV": 2.4428459479693094,
+        "DgapEV": 2.5144041298733395,
+        "shiftMeV": 71.55818190403008,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            12,
+            12,
+            12
+          ],
+          "basis": "gth-tzvp",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 61.48315700000967,
+      "solveSeconds": 61.4236063999997,
+      "aoSeconds": 50.58381979999831,
+      "checkSeconds": null,
+      "gridError": 3.064215547965432e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 24,
+        "smallestRelativeSingularValue": 4.904275712374365e-10,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09991635124595967,
+      "dRmsA": 0.08246481581733245,
+      "energyHa": [
+        -7.974157175488708,
+        -7.937477553680814,
+        -7.947736833827092
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -62.55552797587205,
+        "cbmChangeMeV": 10.891303919286166,
+        "HgapEV": 2.469839227313698,
+        "DgapEV": 2.5432860592088566,
+        "shiftMeV": 73.44683189515865,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            12,
+            12,
+            12
+          ],
+          "basis": "gth-tzv2p",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 4096,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 117.20665490000101,
+      "solveSeconds": 116.26925719999417,
+      "aoSeconds": 75.1685373000073,
+      "checkSeconds": null,
+      "gridError": 3.064215547965432e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 32,
+        "smallestRelativeSingularValue": 2.881865816498758e-11,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09996758860872922,
+      "dRmsA": 0.08249906770161478,
+      "energyHa": [
+        -7.974284450521541,
+        -7.937628891054805,
+        -7.947878603665383
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -62.79227368025187,
+        "cbmChangeMeV": 11.0246664739857,
+        "HgapEV": 2.4692624155733647,
+        "DgapEV": 2.5430793557276026,
+        "shiftMeV": 73.8169401542379,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    }
+  ],
+  "six": [
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            6,
+            6,
+            6
+          ],
+          "basis": "gth-tzvp",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 15.036900000006426,
+      "solveSeconds": 14.359880600008182,
+      "aoSeconds": 10.802009000006365,
+      "checkSeconds": null,
+      "gridError": 3.064215547965432e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 24,
+        "smallestRelativeSingularValue": 2.9218633055192637e-09,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09988799885457818,
+      "dRmsA": 0.08244730619280129,
+      "energyHa": [
+        -7.974106759418634,
+        -7.937415537748105,
+        -7.947679920327605
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -62.67147773478027,
+        "cbmChangeMeV": 10.785456048489461,
+        "HgapEV": 2.4674230243794977,
+        "DgapEV": 2.5408799581627672,
+        "shiftMeV": 73.45693378326956,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            6,
+            6,
+            6
+          ],
+          "basis": "gth-tzv2p",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 22.151876699994318,
+      "solveSeconds": 22.123271000004024,
+      "aoSeconds": 17.211978300008923,
+      "checkSeconds": null,
+      "gridError": 3.064215547965432e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 32,
+        "smallestRelativeSingularValue": 5.505762031816912e-11,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09994884414696545,
+      "dRmsA": 0.08248586973580595,
+      "energyHa": [
+        -7.9742385242992295,
+        -7.937572261549804,
+        -7.947825533472027
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -62.97511773646502,
+        "cbmChangeMeV": 10.97408431990532,
+        "HgapEV": 2.4666757724805013,
+        "DgapEV": 2.540624974536872,
+        "shiftMeV": 73.94920205637057,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    }
+  ],
+  "accuracy": [
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            4,
+            4,
+            4
+          ],
+          "basis": "gth-tzvp",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          57,
+          57,
+          57
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 7.97972450000816,
+      "solveSeconds": 7.199793499996304,
+      "aoSeconds": 4.748977199997171,
+      "checkSeconds": null,
+      "gridError": 3.219646771412954e-14,
+      "reduction": {
+        "orbitCount": 4495,
+        "rankPerK": 24,
+        "smallestRelativeSingularValue": 2.350208843252844e-09,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09975681440091314,
+      "dRmsA": 0.08234947537552115,
+      "energyHa": [
+        -7.973593760764379,
+        -7.936820740474733,
+        -7.947110863703172
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -62.96091005325544,
+        "cbmChangeMeV": 10.59553137527569,
+        "HgapEV": 2.4531968588595108,
+        "DgapEV": 2.526753300288042,
+        "shiftMeV": 73.55644142853102,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            4,
+            4,
+            4
+          ],
+          "basis": "gth-tzvp",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          69,
+          69,
+          69
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 11.068262100001448,
+      "solveSeconds": 11.0469965999946,
+      "aoSeconds": 6.8114260000002105,
+      "checkSeconds": null,
+      "gridError": 3.26405569239796e-14,
+      "reduction": {
+        "orbitCount": 7770,
+        "rankPerK": 24,
+        "smallestRelativeSingularValue": 2.350208843252844e-09,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09975681440091315,
+      "dRmsA": 0.08234947537552119,
+      "energyHa": [
+        -7.973593760764377,
+        -7.9368207404747295,
+        -7.947110863703159
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -62.960910053240895,
+        "cbmChangeMeV": 10.595531375234835,
+        "HgapEV": 2.4531968588595037,
+        "DgapEV": 2.5267533002879796,
+        "shiftMeV": 73.55644142847595,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            4,
+            4,
+            4
+          ],
+          "basis": "gth-tzvp",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          1.5,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 8.60187159999623,
+      "solveSeconds": 8.581712700004573,
+      "aoSeconds": 5.210375100010424,
+      "checkSeconds": null,
+      "gridError": 3.064215547965432e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 24,
+        "smallestRelativeSingularValue": 2.350208843252844e-09,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09974764581563576,
+      "dRmsA": 0.082351559946008,
+      "energyHa": [
+        -7.973593760764368,
+        -7.936821765873879,
+        -7.947110881381082
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -62.92472067917232,
+        "cbmChangeMeV": 10.588874818225236,
+        "HgapEV": 2.453231292274847,
+        "DgapEV": 2.526744887772245,
+        "shiftMeV": 73.51359549739777,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            4,
+            4,
+            4
+          ],
+          "basis": "gth-tzvp",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          1.5,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256,
+          512
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 9.33905870000308,
+      "solveSeconds": 9.313028899996425,
+      "aoSeconds": 5.597889099997701,
+      "checkSeconds": null,
+      "gridError": 3.064215547965432e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 24,
+        "smallestRelativeSingularValue": 2.350208843252844e-09,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09974577331367261,
+      "dRmsA": 0.08235197885525097,
+      "energyHa": [
+        -7.973593760764368,
+        -7.936821955665914,
+        -7.94711088423764
+      ],
+      "cycles": [
+        10,
+        9,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -62.917325852010045,
+        "cbmChangeMeV": 10.587526793178093,
+        "HgapEV": 2.4532383222382124,
+        "DgapEV": 2.526743174883401,
+        "shiftMeV": 73.50485264518846,
+        "vbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmH": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "vbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmD": [
+          0.0,
+          -0.5,
+          -0.5
+        ]
+      },
+      "edge": null
+    }
+  ],
+  "edge": [
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            4,
+            4,
+            4
+          ],
+          "basis": "gth-szv",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ],
+        "edgeMesh": [
+          12,
+          12,
+          12
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 9.166546499996912,
+      "solveSeconds": 8.443054100003792,
+      "aoSeconds": 0.6649924999946961,
+      "checkSeconds": 5.648309399999562,
+      "gridError": 1.9095836023552692e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 3,
+        "smallestRelativeSingularValue": 0.11318066251326969,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.09316952764137396,
+      "dRmsA": 0.07757327612462359,
+      "energyHa": [
+        -7.93626684556933,
+        -7.895297646042816,
+        -7.906993939963168
+      ],
+      "cycles": [
+        11,
+        6,
+        7
+      ],
+      "raw": {
+        "vbmChangeMeV": -95.34057648157068,
+        "cbmChangeMeV": 11.058741748040113,
+        "HgapEV": 3.4570259182105754,
+        "DgapEV": 3.563425236440186,
+        "shiftMeV": 106.3993182296108,
+        "vbmH": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmH": [
+          0.0,
+          0.0,
+          -0.5
+        ],
+        "vbmD": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmD": [
+          0.0,
+          0.0,
+          -0.5
+        ]
+      },
+      "edge": {
+        "vbmChangeMeV": -95.3405936210423,
+        "cbmChangeMeV": 11.0587319545834,
+        "HgapEV": 3.457025921165755,
+        "DgapEV": 3.5634252467413807,
+        "shiftMeV": 106.39932557562571,
+        "vbmH": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmH": [
+          0.0,
+          0.0,
+          -0.5
+        ],
+        "vbmD": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmD": [
+          0.0,
+          0.0,
+          -0.5
+        ]
+      }
+    },
+    {
+      "job": {
+        "kind": "periodicNEO",
+        "bands": {
+          "atoms": [
+            {
+              "el": "Li",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 2.04,
+              "y": 0,
+              "z": 0
+            }
+          ],
+          "cell": [
+            [
+              0,
+              2.04,
+              2.04
+            ],
+            [
+              2.04,
+              0,
+              2.04
+            ],
+            [
+              2.04,
+              2.04,
+              0
+            ]
+          ],
+          "mesh": [
+            6,
+            6,
+            6
+          ],
+          "basis": "gth-szv",
+          "precision": 1e-05
+        },
+        "sites": [
+          2
+        ],
+        "exponents": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "toleranceHa": 1e-10,
+        "maxCycles": 80,
+        "cores": 1,
+        "memoryMB": 3072,
+        "maxSeconds": 500,
+        "symmetry": "rocksalt",
+        "aoMode": "auto",
+        "fftMesh": [
+          63,
+          63,
+          63
+        ],
+        "edgeMesh": [
+          12,
+          12,
+          12
+        ]
+      },
+      "engine": "Aether periodic NEO / PySCF 2.15.1",
+      "overallSeconds": 8.411848800009466,
+      "solveSeconds": 8.407795999999507,
+      "aoSeconds": 1.4483091000001878,
+      "checkSeconds": 4.762888199998997,
+      "gridError": 1.7541523789077473e-14,
+      "reduction": {
+        "orbitCount": 5984,
+        "rankPerK": 3,
+        "smallestRelativeSingularValue": 0.11318066251326969,
+        "orthogonalization": "reciprocal Householder QR"
+      },
+      "hRmsA": 0.0927514437326099,
+      "dRmsA": 0.07725039659367858,
+      "energyHa": [
+        -7.935277270094886,
+        -7.893979239796694,
+        -7.9057771590383314
+      ],
+      "cycles": [
+        11,
+        7,
+        9
+      ],
+      "raw": {
+        "vbmChangeMeV": -87.28700223881569,
+        "cbmChangeMeV": 10.68878955165431,
+        "HgapEV": 3.5315041692192297,
+        "DgapEV": 3.6294799610096997,
+        "shiftMeV": 97.97579179047,
+        "vbmH": [
+          0.16666666666666663,
+          -0.5,
+          -0.33333333333333337
+        ],
+        "cbmH": [
+          0.0,
+          0.0,
+          -0.5
+        ],
+        "vbmD": [
+          0.16666666666666663,
+          -0.5,
+          -0.33333333333333337
+        ],
+        "cbmD": [
+          0.0,
+          0.0,
+          -0.5
+        ]
+      },
+      "edge": {
+        "vbmChangeMeV": -96.9956817230655,
+        "cbmChangeMeV": 10.688791205864412,
+        "HgapEV": 3.409528395346414,
+        "DgapEV": 3.517212868275344,
+        "shiftMeV": 107.6844729289297,
+        "vbmH": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmH": [
+          0.0,
+          0.0,
+          -0.5
+        ],
+        "vbmD": [
+          0.24999999999999997,
+          -0.5,
+          -0.25000000000000006
+        ],
+        "cbmD": [
+          0.0,
+          0.0,
+          -0.5
+        ]
+      }
+    }
+  ],
+  "speed": {
+    "observed": [
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.04,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0,
+                2.04,
+                2.04
+              ],
+              [
+                2.04,
+                0,
+                2.04
+              ],
+              [
+                2.04,
+                2.04,
+                0
+              ]
+            ],
+            "mesh": [
+              4,
+              4,
+              4
+            ],
+            "basis": "gth-szv",
+            "precision": 1e-08
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "auto",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ],
+          "edgeMesh": [
+            12,
+            12,
+            12
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 9.451952699993853,
+        "solveSeconds": 8.724314599996433,
+        "aoSeconds": 0.7813880999892717,
+        "checkSeconds": 5.840001899996423,
+        "gridError": 1.9095836023552692e-14,
+        "reduction": {
+          "orbitCount": 5984,
+          "rankPerK": 3,
+          "smallestRelativeSingularValue": 0.11318066251326969,
+          "orthogonalization": "reciprocal Householder QR"
+        },
+        "hRmsA": 0.09316952764137396,
+        "dRmsA": 0.07757327612462359,
+        "energyHa": [
+          -7.93626684556933,
+          -7.895297646042816,
+          -7.906993939963168
+        ],
+        "cycles": [
+          11,
+          6,
+          7
+        ],
+        "raw": {
+          "vbmChangeMeV": -95.34057648157068,
+          "cbmChangeMeV": 11.058741748040113,
+          "HgapEV": 3.4570259182105754,
+          "DgapEV": 3.563425236440186,
+          "shiftMeV": 106.3993182296108,
+          "vbmH": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmH": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "vbmD": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmD": [
+            0.0,
+            0.0,
+            -0.5
+          ]
+        },
+        "edge": {
+          "vbmChangeMeV": -95.3405936210423,
+          "cbmChangeMeV": 11.0587319545834,
+          "HgapEV": 3.457025921165755,
+          "DgapEV": 3.5634252467413807,
+          "shiftMeV": 106.39932557562571,
+          "vbmH": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmH": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "vbmD": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmD": [
+            0.0,
+            0.0,
+            -0.5
+          ]
+        }
+      },
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.04,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0,
+                2.04,
+                2.04
+              ],
+              [
+                2.04,
+                0,
+                2.04
+              ],
+              [
+                2.04,
+                2.04,
+                0
+              ]
+            ],
+            "mesh": [
+              4,
+              4,
+              4
+            ],
+            "basis": "gth-szv",
+            "precision": 1e-08
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "reciprocal",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ],
+          "edgeMesh": [
+            12,
+            12,
+            12
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 18.28959770000074,
+        "solveSeconds": 18.27597839999362,
+        "aoSeconds": 0.7782683999976143,
+        "checkSeconds": 7.5373199000023305,
+        "gridError": 3.4638958368304884e-14,
+        "reduction": null,
+        "hRmsA": 0.09316952764221455,
+        "dRmsA": 0.07757327612527862,
+        "energyHa": [
+          -7.936266845570666,
+          -7.895297646044821,
+          -7.906993939964971
+        ],
+        "cycles": [
+          11,
+          6,
+          7
+        ],
+        "raw": {
+          "vbmChangeMeV": -95.34057647986383,
+          "cbmChangeMeV": 11.058741748546375,
+          "HgapEV": 3.4570259181633203,
+          "DgapEV": 3.5634252363917303,
+          "shiftMeV": 106.39931822840998,
+          "vbmH": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmH": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "vbmD": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmD": [
+            0.0,
+            0.0,
+            -0.5
+          ]
+        },
+        "edge": {
+          "vbmChangeMeV": -95.34059361932789,
+          "cbmChangeMeV": 11.0587319550568,
+          "HgapEV": 3.4570259211185106,
+          "DgapEV": 3.563425246692895,
+          "shiftMeV": 106.39932557438448,
+          "vbmH": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmH": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "vbmD": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmD": [
+            0.0,
+            0.0,
+            -0.5
+          ]
+        }
+      },
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.04,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0,
+                2.04,
+                2.04
+              ],
+              [
+                2.04,
+                0,
+                2.04
+              ],
+              [
+                2.04,
+                2.04,
+                0
+              ]
+            ],
+            "mesh": [
+              4,
+              4,
+              4
+            ],
+            "basis": "gth-szv",
+            "precision": 1e-08
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "reciprocal",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ],
+          "edgeMesh": [
+            12,
+            12,
+            12
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 16.635003799994593,
+        "solveSeconds": 16.629509099991992,
+        "aoSeconds": 0.6694894999964163,
+        "checkSeconds": 7.218110400004662,
+        "gridError": 3.4638958368304884e-14,
+        "reduction": null,
+        "hRmsA": 0.09316952764221455,
+        "dRmsA": 0.07757327612527862,
+        "energyHa": [
+          -7.936266845570666,
+          -7.895297646044821,
+          -7.906993939964971
+        ],
+        "cycles": [
+          11,
+          6,
+          7
+        ],
+        "raw": {
+          "vbmChangeMeV": -95.34057647986383,
+          "cbmChangeMeV": 11.058741748546375,
+          "HgapEV": 3.4570259181633203,
+          "DgapEV": 3.5634252363917303,
+          "shiftMeV": 106.39931822840998,
+          "vbmH": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmH": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "vbmD": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmD": [
+            0.0,
+            0.0,
+            -0.5
+          ]
+        },
+        "edge": {
+          "vbmChangeMeV": -95.34059361932789,
+          "cbmChangeMeV": 11.0587319550568,
+          "HgapEV": 3.4570259211185106,
+          "DgapEV": 3.563425246692895,
+          "shiftMeV": 106.39932557438448,
+          "vbmH": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmH": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "vbmD": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmD": [
+            0.0,
+            0.0,
+            -0.5
+          ]
+        }
+      },
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.04,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0,
+                2.04,
+                2.04
+              ],
+              [
+                2.04,
+                0,
+                2.04
+              ],
+              [
+                2.04,
+                2.04,
+                0
+              ]
+            ],
+            "mesh": [
+              4,
+              4,
+              4
+            ],
+            "basis": "gth-szv",
+            "precision": 1e-08
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "auto",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ],
+          "edgeMesh": [
+            12,
+            12,
+            12
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 8.076065200002631,
+        "solveSeconds": 8.073162900007446,
+        "aoSeconds": 0.6311495999980252,
+        "checkSeconds": 5.527776500006439,
+        "gridError": 1.9095836023552692e-14,
+        "reduction": {
+          "orbitCount": 5984,
+          "rankPerK": 3,
+          "smallestRelativeSingularValue": 0.11318066251326969,
+          "orthogonalization": "reciprocal Householder QR"
+        },
+        "hRmsA": 0.09316952764137396,
+        "dRmsA": 0.07757327612462359,
+        "energyHa": [
+          -7.93626684556933,
+          -7.895297646042816,
+          -7.906993939963168
+        ],
+        "cycles": [
+          11,
+          6,
+          7
+        ],
+        "raw": {
+          "vbmChangeMeV": -95.34057648157068,
+          "cbmChangeMeV": 11.058741748040113,
+          "HgapEV": 3.4570259182105754,
+          "DgapEV": 3.563425236440186,
+          "shiftMeV": 106.3993182296108,
+          "vbmH": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmH": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "vbmD": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmD": [
+            0.0,
+            0.0,
+            -0.5
+          ]
+        },
+        "edge": {
+          "vbmChangeMeV": -95.3405936210423,
+          "cbmChangeMeV": 11.0587319545834,
+          "HgapEV": 3.457025921165755,
+          "DgapEV": 3.5634252467413807,
+          "shiftMeV": 106.39932557562571,
+          "vbmH": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmH": [
+            0.0,
+            0.0,
+            -0.5
+          ],
+          "vbmD": [
+            0.24999999999999997,
+            -0.5,
+            -0.25000000000000006
+          ],
+          "cbmD": [
+            0.0,
+            0.0,
+            -0.5
+          ]
+        }
+      }
+    ],
+    "comparison": {
+      "solveSeconds": {
+        "auto": 8.39873875000194,
+        "reciprocal": 17.452743749992806,
+        "ratio": 2.0780196014537036
+      },
+      "overallSeconds": {
+        "auto": 8.764008949998242,
+        "reciprocal": 17.462300749997667,
+        "ratio": 1.9925014738832698
+      },
+      "rawDiff": {
+        "HgapEV": 4.725508873093531e-11,
+        "DgapEV": 4.845590595436988e-11,
+        "shiftMeV": 1.2008172234345693e-09
+      },
+      "edgeDiff": {
+        "HgapEV": 4.724443058989891e-11,
+        "DgapEV": 4.8485659931429836e-11,
+        "shiftMeV": 1.2412328942446038e-09
+      }
+    }
+  },
+  "reference": {
+    "reference": {
+      "mesh": 2,
+      "precision": 1e-08,
+      "elapsed": 277.9700756999955,
+      "pyscf": "2.15.1",
+      "clamped": {
+        "energyHa": -7.886821071334618,
+        "gapEV": 3.339990762511397,
+        "iterations": 1,
+        "lastDensityMatrixChange": 0.9871086055120752,
+        "levelsEV": [
+          [
+            -44.13819600445876,
+            -4.0635268189578735,
+            18.38676149092832
+          ],
+          [
+            -44.098880974460144,
+            0.6645785720181232,
+            5.404789042985615
+          ],
+          [
+            -44.09888097446014,
+            0.6645785720176021,
+            5.404789042984138
+          ],
+          [
+            -44.08669998954792,
+            2.064798280472741,
+            20.088926317565463
+          ],
+          [
+            -44.098880974460066,
+            0.6645785720176088,
+            5.404789042984211
+          ],
+          [
+            -44.0866999895481,
+            2.064798280472723,
+            20.08892631756549
+          ],
+          [
+            -44.086699989547945,
+            2.0647982804719316,
+            20.088926317565708
+          ],
+          [
+            -44.098880974460094,
+            0.664578572017917,
+            5.404789042985513
+          ]
+        ],
+        "rmsA": null
+      },
+      "H": {
+        "energyHa": -7.840527400464626,
+        "gapEV": 3.0826031407674526,
+        "iterations": 6,
+        "lastDensityMatrixChange": 7.921130418253597e-11,
+        "levelsEV": [
+          [
+            -44.10621795457678,
+            -4.008542404845256,
+            19.106176280076106
+          ],
+          [
+            -44.066709580156946,
+            0.963209221278463,
+            5.376948193805595
+          ],
+          [
+            -44.066709580157074,
+            0.9632092212779676,
+            5.3769481938040995
+          ],
+          [
+            -44.05446088156976,
+            2.294345053036647,
+            20.41915792000215
+          ],
+          [
+            -44.066709580156974,
+            0.9632092212779426,
+            5.37694819380418
+          ],
+          [
+            -44.05446088156999,
+            2.2943450530366287,
+            20.419157920001965
+          ],
+          [
+            -44.05446088156993,
+            2.2943450530358493,
+            20.419157920001986
+          ],
+          [
+            -44.06670958015705,
+            0.9632092212782576,
+            5.376948193805482
+          ]
+        ],
+        "rmsA": 0.0872959908207831
+      },
+      "D": {
+        "energyHa": -7.853810440109992,
+        "gapEV": 3.157199502848988,
+        "iterations": 5,
+        "lastDensityMatrixChange": 4.710809520247494e-10,
+        "levelsEV": [
+          [
+            -44.11539471291157,
+            -4.024277163558923,
+            18.896910216241977
+          ],
+          [
+            -44.07594260815661,
+            0.8756930905065519,
+            5.3851614086156765
+          ],
+          [
+            -44.0759426081567,
+            0.8756930905060565,
+            5.385161408614197
+          ],
+          [
+            -44.0637136357664,
+            2.2279619057652087,
+            20.322670424552523
+          ],
+          [
+            -44.07594260815665,
+            0.8756930905060565,
+            5.385161408614244
+          ],
+          [
+            -44.06371363576665,
+            2.2279619057652,
+            20.322670424552136
+          ],
+          [
+            -44.06371363576643,
+            2.227961905764405,
+            20.322670424552673
+          ],
+          [
+            -44.075942608156645,
+            0.8756930905063646,
+            5.385161408615563
+          ]
+        ],
+        "rmsA": 0.07287441292676607
+      }
+    },
+    "comparison": {
+      "clamped": {
+        "maxLevelEV": 7.683400937708029e-08,
+        "deltaHa": 6.331823954042193e-11,
+        "deltaGapEV": -2.6843496314654658e-09,
+        "deltaRmsA": null
+      },
+      "H": {
+        "maxLevelEV": 8.031695486465651e-08,
+        "deltaHa": 7.623057740602235e-11,
+        "deltaGapEV": -6.210955749708091e-09,
+        "deltaRmsA": -1.0866502142548029e-11
+      },
+      "D": {
+        "maxLevelEV": 7.86638167937781e-08,
+        "deltaHa": 7.23687776371662e-11,
+        "deltaGapEV": -4.875278403204675e-09,
+        "deltaRmsA": -9.647477261509607e-12
+      }
+    },
+    "shiftMeV": 74.59636341721287,
+    "referenceShiftMeV": 74.59636208153553
+  },
+  "looseDirectComparisonFailed": {
+    "clamped": {
+      "maxLevelEV": 6.66981131303146e-05,
+      "deltaHa": -5.682942472162722e-08,
+      "deltaGapEV": 1.9148708002347803e-05,
+      "deltaRmsA": null
+    },
+    "H": {
+      "maxLevelEV": 6.634881545863891e-05,
+      "deltaHa": -6.82042164967811e-08,
+      "deltaGapEV": 1.959449224120391e-05,
+      "deltaRmsA": 1.1449182227285526e-08
+    },
+    "D": {
+      "maxLevelEV": 6.645558858409117e-05,
+      "deltaHa": -6.479728309471966e-08,
+      "deltaGapEV": 1.9463409514752783e-05,
+      "deltaRmsA": 9.206238368864028e-09
+    }
+  },
+  "svdChecks": [
+    "gth-tzvp kinetic [0. 0. 0.] 4.707345624410664e-14",
+    "gth-tzvp local [0. 0. 0.] 6.039613253960852e-14",
+    "gth-tzvp kinetic [0.814931 0.       0.      ] 1.2168044349891716e-13",
+    "gth-tzvp local [0.814931 0.       0.      ] 1.1368683772161603e-13",
+    "gth-tzvp kinetic [0.        0.        0.4074655] 1.6427126325879726e-10",
+    "gth-tzvp local [0.        0.        0.4074655] 1.8817303271134733e-10",
+    "gth-tzv2p kinetic [0. 0. 0.] 7.194245199571014e-14",
+    "gth-tzv2p local [0. 0. 0.] 7.638334409421077e-14",
+    "gth-tzv2p kinetic [0.814931 0.       0.      ] 1.099564883588755e-12",
+    "gth-tzv2p local [0.814931 0.       0.      ] 1.3695711231775931e-12",
+    "gth-tzv2p kinetic [0.        0.        0.4074655] 4.32039293229991e-09",
+    "gth-tzv2p local [0.        0.        0.4074655] 1.111687764066005e-08"
+  ],
+  "speedDZVP": {
+    "observed": [
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.04,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0,
+                2.04,
+                2.04
+              ],
+              [
+                2.04,
+                0,
+                2.04
+              ],
+              [
+                2.04,
+                2.04,
+                0
+              ]
+            ],
+            "mesh": [
+              4,
+              4,
+              4
+            ],
+            "basis": "gth-dzvp",
+            "precision": 1e-08
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "auto",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 6.2716864999965765,
+        "solveSeconds": 5.66622539999662,
+        "aoSeconds": 3.240709200006677,
+        "checkSeconds": null,
+        "gridError": 2.531308496145357e-14,
+        "reduction": {
+          "orbitCount": 5984,
+          "rankPerK": 19,
+          "smallestRelativeSingularValue": 0.0006556867082194565,
+          "orthogonalization": "reciprocal Householder QR"
+        },
+        "hRmsA": 0.09983200569955361,
+        "dRmsA": 0.0825618662564341,
+        "energyHa": [
+          -7.972702688878218,
+          -7.936232405370884,
+          -7.946488345824079
+        ],
+        "cycles": [
+          10,
+          8,
+          8
+        ],
+        "raw": {
+          "vbmChangeMeV": -61.08742740084205,
+          "cbmChangeMeV": 10.691929727419947,
+          "HgapEV": 2.425784880224854,
+          "DgapEV": 2.497564237353116,
+          "shiftMeV": 71.77935712826189,
+          "vbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "vbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ]
+        },
+        "edge": null
+      },
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.04,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0,
+                2.04,
+                2.04
+              ],
+              [
+                2.04,
+                0,
+                2.04
+              ],
+              [
+                2.04,
+                2.04,
+                0
+              ]
+            ],
+            "mesh": [
+              4,
+              4,
+              4
+            ],
+            "basis": "gth-dzvp",
+            "precision": 1e-08
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "reciprocal",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 44.07479799998691,
+        "solveSeconds": 44.03904810000677,
+        "aoSeconds": 5.259805699999561,
+        "checkSeconds": null,
+        "gridError": 1.0674905404073343e-10,
+        "reduction": null,
+        "hRmsA": 0.0998320056248059,
+        "dRmsA": 0.08256186617936495,
+        "energyHa": [
+          -7.9727026889781065,
+          -7.936232405391568,
+          -7.946488345862058
+        ],
+        "cycles": [
+          10,
+          8,
+          8
+        ],
+        "raw": {
+          "vbmChangeMeV": -61.08743264086414,
+          "cbmChangeMeV": 10.691929556676527,
+          "HgapEV": 2.425784890170623,
+          "DgapEV": 2.497564252368164,
+          "shiftMeV": 71.77936219754066,
+          "vbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "vbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ]
+        },
+        "edge": null
+      },
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.04,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0,
+                2.04,
+                2.04
+              ],
+              [
+                2.04,
+                0,
+                2.04
+              ],
+              [
+                2.04,
+                2.04,
+                0
+              ]
+            ],
+            "mesh": [
+              4,
+              4,
+              4
+            ],
+            "basis": "gth-dzvp",
+            "precision": 1e-08
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "reciprocal",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 44.192652500001714,
+        "solveSeconds": 44.162613799999235,
+        "aoSeconds": 4.782437900008517,
+        "checkSeconds": null,
+        "gridError": 1.0674905404073343e-10,
+        "reduction": null,
+        "hRmsA": 0.0998320056248059,
+        "dRmsA": 0.08256186617936495,
+        "energyHa": [
+          -7.9727026889781065,
+          -7.936232405391568,
+          -7.946488345862058
+        ],
+        "cycles": [
+          10,
+          8,
+          8
+        ],
+        "raw": {
+          "vbmChangeMeV": -61.08743264086414,
+          "cbmChangeMeV": 10.691929556676527,
+          "HgapEV": 2.425784890170623,
+          "DgapEV": 2.497564252368164,
+          "shiftMeV": 71.77936219754066,
+          "vbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "vbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ]
+        },
+        "edge": null
+      },
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.04,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0,
+                2.04,
+                2.04
+              ],
+              [
+                2.04,
+                0,
+                2.04
+              ],
+              [
+                2.04,
+                2.04,
+                0
+              ]
+            ],
+            "mesh": [
+              4,
+              4,
+              4
+            ],
+            "basis": "gth-dzvp",
+            "precision": 1e-08
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "auto",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 5.419764199992642,
+        "solveSeconds": 5.406728200003272,
+        "aoSeconds": 3.008791000000201,
+        "checkSeconds": null,
+        "gridError": 2.531308496145357e-14,
+        "reduction": {
+          "orbitCount": 5984,
+          "rankPerK": 19,
+          "smallestRelativeSingularValue": 0.0006556867082194565,
+          "orthogonalization": "reciprocal Householder QR"
+        },
+        "hRmsA": 0.09983200569955361,
+        "dRmsA": 0.0825618662564341,
+        "energyHa": [
+          -7.972702688878218,
+          -7.936232405370884,
+          -7.946488345824079
+        ],
+        "cycles": [
+          10,
+          8,
+          8
+        ],
+        "raw": {
+          "vbmChangeMeV": -61.08742740084205,
+          "cbmChangeMeV": 10.691929727419947,
+          "HgapEV": 2.425784880224854,
+          "DgapEV": 2.497564237353116,
+          "shiftMeV": 71.77935712826189,
+          "vbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "vbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ]
+        },
+        "edge": null
+      }
+    ],
+    "comparison": {
+      "solveSeconds": {
+        "auto": 5.536476799999946,
+        "reciprocal": 44.100830950003,
+        "ratio": 7.965504515435418
+      },
+      "overallSeconds": {
+        "auto": 5.845725349994609,
+        "reciprocal": 44.13372524999431,
+        "ratio": 7.5497432068092305
+      },
+      "rawDiff": {
+        "HgapEV": -9.94576909718603e-09,
+        "DgapEV": -1.5015047871713705e-08,
+        "shiftMeV": -5.069278770974961e-06
+      }
+    }
+  },
+  "lattice": {
+    "observed": [
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.042,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0.0,
+                2.042,
+                2.042
+              ],
+              [
+                2.042,
+                0.0,
+                2.042
+              ],
+              [
+                2.042,
+                2.042,
+                0.0
+              ]
+            ],
+            "mesh": [
+              6,
+              6,
+              6
+            ],
+            "basis": "gth-tzv2p",
+            "precision": 1e-05
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "auto",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 20.40234520001104,
+        "solveSeconds": 19.778507299997727,
+        "aoSeconds": 15.276413400002639,
+        "checkSeconds": null,
+        "gridError": 3.3084646133829665e-14,
+        "reduction": {
+          "orbitCount": 5984,
+          "rankPerK": 32,
+          "smallestRelativeSingularValue": 5.761475892269096e-11,
+          "orthogonalization": "reciprocal Householder QR"
+        },
+        "hRmsA": 0.0999697234940613,
+        "dRmsA": 0.08250227250986769,
+        "energyHa": [
+          -7.97419567732447,
+          -7.937543620850706,
+          -7.947792705050778
+        ],
+        "cycles": [
+          10,
+          9,
+          9
+        ],
+        "raw": {
+          "vbmChangeMeV": -62.86535472601784,
+          "cbmChangeMeV": 10.965043636157024,
+          "HgapEV": 2.4693581166574834,
+          "DgapEV": 2.5431885150196583,
+          "shiftMeV": 73.83039836217486,
+          "vbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "vbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ]
+        },
+        "edge": null
+      },
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.035,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0.0,
+                2.035,
+                2.035
+              ],
+              [
+                2.035,
+                0.0,
+                2.035
+              ],
+              [
+                2.035,
+                2.035,
+                0.0
+              ]
+            ],
+            "mesh": [
+              6,
+              6,
+              6
+            ],
+            "basis": "gth-tzv2p",
+            "precision": 1e-05
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "auto",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 19.37745279999217,
+        "solveSeconds": 19.356337799996254,
+        "aoSeconds": 14.949119799988694,
+        "checkSeconds": null,
+        "gridError": 2.3314683517128287e-14,
+        "reduction": {
+          "orbitCount": 5984,
+          "rankPerK": 32,
+          "smallestRelativeSingularValue": 4.9118271129340666e-11,
+          "orthogonalization": "reciprocal Householder QR"
+        },
+        "hRmsA": 0.09989636733345897,
+        "dRmsA": 0.08244464252761444,
+        "energyHa": [
+          -7.974341326535636,
+          -7.937639317961124,
+          -7.947903126415175
+        ],
+        "cycles": [
+          10,
+          9,
+          9
+        ],
+        "raw": {
+          "vbmChangeMeV": -63.25046455894001,
+          "cbmChangeMeV": 10.996818297793531,
+          "HgapEV": 2.4598905915846494,
+          "DgapEV": 2.534137874441383,
+          "shiftMeV": 74.24728285673376,
+          "vbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmH": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "vbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ],
+          "cbmD": [
+            0.0,
+            -0.5,
+            -0.5
+          ]
+        },
+        "edge": null
+      }
+    ],
+    "difference": {
+      "mixedMeV": 64.77975778389977,
+      "fixedHMeV": 73.83039836217486,
+      "fixedDMeV": 74.24728285673376,
+      "DContractionMeV": -9.050640578275093,
+      "HContractionMeV": -9.467525072833993
+    }
+  },
+  "diffraction": {
+    "observed": [
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.0305,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0.0,
+                2.0305,
+                2.0305
+              ],
+              [
+                2.0305,
+                0.0,
+                2.0305
+              ],
+              [
+                2.0305,
+                2.0305,
+                0.0
+              ]
+            ],
+            "mesh": [
+              6,
+              6,
+              6
+            ],
+            "basis": "gth-tzv2p",
+            "precision": 1e-05
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "auto",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 20.263738399997237,
+        "solveSeconds": 19.58871119999094,
+        "aoSeconds": 14.91054759999679,
+        "checkSeconds": null,
+        "gridError": 2.5979218776228663e-14,
+        "reduction": {
+          "orbitCount": 5984,
+          "rankPerK": 32,
+          "smallestRelativeSingularValue": 4.42870766938457e-11,
+          "orthogonalization": "reciprocal Householder QR"
+        },
+        "hRmsA": 0.0998487963910181,
+        "dRmsA": 0.08240726761237094,
+        "energyHa": [
+          -7.974428504148402,
+          -7.937694041122412,
+          -7.947967415175214
+        ],
+        "cycles": [
+          10,
+          9,
+          9
+        ],
+        "raw": {
+          "vbmChangeMeV": -63.499430309802094,
+          "cbmChangeMeV": 11.017441923955928,
+          "HgapEV": 2.453686045920847,
+          "DgapEV": 2.528202918154605,
+          "shiftMeV": 74.51687223375814,
+          "vbmH": [
+            0.0,
+            -0.49999999999999994,
+            -0.49999999999999994
+          ],
+          "cbmH": [
+            0.0,
+            -0.49999999999999994,
+            -0.49999999999999994
+          ],
+          "vbmD": [
+            0.0,
+            -0.49999999999999994,
+            -0.49999999999999994
+          ],
+          "cbmD": [
+            0.0,
+            -0.49999999999999994,
+            -0.49999999999999994
+          ]
+        },
+        "edge": null
+      },
+      {
+        "job": {
+          "kind": "periodicNEO",
+          "bands": {
+            "atoms": [
+              {
+                "el": "Li",
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              {
+                "el": "H",
+                "x": 2.0225,
+                "y": 0,
+                "z": 0
+              }
+            ],
+            "cell": [
+              [
+                0.0,
+                2.0225,
+                2.0225
+              ],
+              [
+                2.0225,
+                0.0,
+                2.0225
+              ],
+              [
+                2.0225,
+                2.0225,
+                0.0
+              ]
+            ],
+            "mesh": [
+              6,
+              6,
+              6
+            ],
+            "basis": "gth-tzv2p",
+            "precision": 1e-05
+          },
+          "sites": [
+            2
+          ],
+          "exponents": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            128
+          ],
+          "toleranceHa": 1e-10,
+          "maxCycles": 80,
+          "cores": 1,
+          "memoryMB": 3072,
+          "maxSeconds": 500,
+          "symmetry": "rocksalt",
+          "aoMode": "auto",
+          "fftMesh": [
+            63,
+            63,
+            63
+          ]
+        },
+        "engine": "Aether periodic NEO / PySCF 2.15.1",
+        "overallSeconds": 19.140557899998385,
+        "solveSeconds": 19.120461200000136,
+        "aoSeconds": 14.486026099999435,
+        "checkSeconds": null,
+        "gridError": 1.887379141862766e-14,
+        "reduction": {
+          "orbitCount": 5984,
+          "rankPerK": 32,
+          "smallestRelativeSingularValue": 3.6771506821909833e-11,
+          "orthogonalization": "reciprocal Householder QR"
+        },
+        "hRmsA": 0.09976342016990875,
+        "dRmsA": 0.08234018580840667,
+        "energyHa": [
+          -7.974570718352759,
+          -7.937777888445034,
+          -7.94806846368899
+        ],
+        "cycles": [
+          10,
+          9,
+          9
+        ],
+        "raw": {
+          "vbmChangeMeV": -63.9447573225308,
+          "cbmChangeMeV": 11.054492909289504,
+          "HgapEV": 2.4424231690514606,
+          "DgapEV": 2.517422419283281,
+          "shiftMeV": 74.99925023182018,
+          "vbmH": [
+            0.0,
+            -0.49999999999999994,
+            -0.49999999999999994
+          ],
+          "cbmH": [
+            0.0,
+            -0.49999999999999994,
+            -0.49999999999999994
+          ],
+          "vbmD": [
+            0.0,
+            -0.49999999999999994,
+            -0.49999999999999994
+          ],
+          "cbmD": [
+            0.0,
+            -0.49999999999999994,
+            -0.49999999999999994
+          ]
+        },
+        "edge": null
+      }
+    ],
+    "difference": {
+      "mixedMeV": 63.73637336243387,
+      "fixedHMeV": 74.51687223375814,
+      "fixedDMeV": 74.99925023182018,
+      "DContractionMeV": -10.780498871324262,
+      "HContractionMeV": -11.26287686938631
+    }
+  }
+}

@@ -1,0 +1,1710 @@
+{
+  "format": "aether.periodic-speed.93",
+  "platform": "Windows x64, local CPU, shared load. No isolation or GPU.",
+  "versions": {
+    "python": "3.13.12",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "pyscf": "2.15.1"
+  },
+  "protocol": "One timed run per Python condition, one thread. Wall and CPU times in s. Browser samples in ms. No claims of general speedup.",
+  "inputs": {
+    "overlap-ci": {
+      "kind": "overlapCI",
+      "atoms": [
+        {
+          "el": "H",
+          "x": 0,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "el": "H",
+          "x": 0.74,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "el": "H",
+          "x": 2,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "el": "H",
+          "x": 2.74,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "el": "H",
+          "x": 4,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "el": "H",
+          "x": 4.74,
+          "y": 1,
+          "z": 1
+        }
+      ],
+      "verifyFull": true
+    },
+    "overlap-ci-gamma": {
+      "kind": "overlapCI",
+      "atoms": [
+        {
+          "el": "H",
+          "x": 0,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "el": "H",
+          "x": 0.74,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "el": "H",
+          "x": 2,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "el": "H",
+          "x": 2.74,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "el": "H",
+          "x": 4,
+          "y": 1,
+          "z": 1
+        },
+        {
+          "el": "H",
+          "x": 4.74,
+          "y": 1,
+          "z": 1
+        }
+      ],
+      "cell": [
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          6
+        ]
+      ],
+      "basis": "gth-szv",
+      "precision": 1e-06,
+      "neighborA": 1.45,
+      "verifyFull": true
+    },
+    "quantum-conformers": {
+      "kind": "quantumConformers",
+      "atoms": [
+        {
+          "el": "H",
+          "x": -1.45,
+          "y": 0.95,
+          "z": 0
+        },
+        {
+          "el": "O",
+          "x": -1.24,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "el": "O",
+          "x": 0.23,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": 0.44,
+          "y": -0.38,
+          "z": 0.87
+        }
+      ],
+      "sites": [
+        1,
+        4
+      ],
+      "samples": 24,
+      "seed": 104,
+      "refine": 2,
+      "images": 9,
+      "xc": "lda,vwn",
+      "basis": "6-31g",
+      "gridLevel": 2,
+      "maxSteps": 120,
+      "localBatches": true,
+      "maxSeconds": 300,
+      "memoryMB": 1024,
+      "cores": 1
+    }
+  },
+  "iceIc": {
+    "reference": "performance83/final.json settings",
+    "grid": [
+      247,
+      247,
+      247
+    ],
+    "atoms": 192,
+    "quantumHydrogens": 128,
+    "ao": 384,
+    "electrons": 512,
+    "firstOrbitalsSeconds": 147.959,
+    "scope": "four planes only, real occupied orbitals and static local potential, direct streaming baseline. No full SCF comparison.",
+    "streamSeconds": 11.132361999996647,
+    "batchSeconds": 9.802791800000705,
+    "speedup": 1.1356317901187951,
+    "planes": [
+      {
+        "plane": 0,
+        "full": {
+          "wall": 2.9188746999971045,
+          "cpu": 2.015625
+        },
+        "local": {
+          "wall": 2.459701399999176,
+          "cpu": 1.8125
+        },
+        "screening": {
+          "batches": 496,
+          "gridPoints": 61009,
+          "basis": 384,
+          "peakBasis": 257,
+          "cutoff": 1e-14,
+          "maxOmittedAO": 9.999784014330287e-15,
+          "retainedAO": 0.6245766078911854,
+          "retainedPairs": 0.3907318263353406
+        },
+        "inputs": [
+          "be7f99ca3b3fafde92f8edd6ee39994015d9cdb2ef1c2744b36298f771673b47",
+          "143c7c50cbbafff5335fc06da61f02c727b10ff29bfc1a4994ca25104810c4e9"
+        ],
+        "maxDensity": 1.5543122344752192e-15,
+        "maxIntegral": 6.562466253739663e-15,
+        "electrons": 0.0,
+        "maxOccupied": 5.388621623656441e-15,
+        "densityNorm": 59.84848810893732
+      },
+      {
+        "plane": 73,
+        "full": {
+          "wall": 2.4890691000000515,
+          "cpu": 2.0625
+        },
+        "local": {
+          "wall": 2.2378749000017706,
+          "cpu": 1.875
+        },
+        "screening": {
+          "batches": 496,
+          "gridPoints": 61009,
+          "basis": 384,
+          "peakBasis": 269,
+          "cutoff": 1e-14,
+          "maxOmittedAO": 9.995364175395941e-15,
+          "retainedAO": 0.6509556564741814,
+          "retainedPairs": 0.4243399960259236
+        },
+        "inputs": [
+          "be7f99ca3b3fafde92f8edd6ee39994015d9cdb2ef1c2744b36298f771673b47",
+          "0e6adc25e94532659efad52b5e2d7bb8faa095ba608bdf3a19cdcfcd5822d3c9"
+        ],
+        "maxDensity": 3.885780586188048e-16,
+        "maxIntegral": 2.7401301328091997e-16,
+        "electrons": 0.0,
+        "maxOccupied": 5.935115483596911e-17,
+        "densityNorm": 13.118538937607877
+      },
+      {
+        "plane": 153,
+        "full": {
+          "wall": 2.670253700001922,
+          "cpu": 2.171875
+        },
+        "local": {
+          "wall": 2.526320699998905,
+          "cpu": 2.109375
+        },
+        "screening": {
+          "batches": 496,
+          "gridPoints": 61009,
+          "basis": 384,
+          "peakBasis": 265,
+          "cutoff": 1e-14,
+          "maxOmittedAO": 9.999684999164994e-15,
+          "retainedAO": 0.6421161990444033,
+          "retainedPairs": 0.4128781303343749
+        },
+        "inputs": [
+          "be7f99ca3b3fafde92f8edd6ee39994015d9cdb2ef1c2744b36298f771673b47",
+          "a17c75362dc1787f52f62c2265a032afb6ada2b2b429371abe68730ec4268896"
+        ],
+        "maxDensity": 2.220446049250313e-15,
+        "maxIntegral": 8.14654480000927e-15,
+        "electrons": 0.0,
+        "maxOccupied": 4.753890469322623e-15,
+        "densityNorm": 60.004352744526294
+      },
+      {
+        "plane": 230,
+        "full": {
+          "wall": 3.054164499997569,
+          "cpu": 2.34375
+        },
+        "local": {
+          "wall": 2.578894800000853,
+          "cpu": 2.125
+        },
+        "screening": {
+          "batches": 496,
+          "gridPoints": 61009,
+          "basis": 384,
+          "peakBasis": 268,
+          "cutoff": 1e-14,
+          "maxOmittedAO": 9.995292756714245e-15,
+          "retainedAO": 0.6509024283302464,
+          "retainedPairs": 0.4242187350602643
+        },
+        "inputs": [
+          "be7f99ca3b3fafde92f8edd6ee39994015d9cdb2ef1c2744b36298f771673b47",
+          "e6ae1d3cb0a3cc862be10ce6372420064f9331d7de39d34404afa1514951a9ce"
+        ],
+        "maxDensity": 1.6653345369377348e-16,
+        "maxIntegral": 3.707135132771004e-16,
+        "electrons": 1.0428625949696588e-16,
+        "maxOccupied": 3.6945366739542664e-17,
+        "densityNorm": 7.34242097451368
+      }
+    ]
+  },
+  "LiH": {
+    "base": {
+      "wall": 26.575248299999657,
+      "cpu": 17.984375,
+      "projectorCount": 22,
+      "projectorHash": "2272e0f889df97bc4487093c0d5ad898536dbeb62cb860d8e1837fe9ec5d9181",
+      "converged": true,
+      "deltaGapMeV": 58.75402958699305,
+      "physicalConvergence": "unresolved",
+      "H": {
+        "energyHa": -31.424378040565202,
+        "gapEV": 1.8422605077623087,
+        "nuclearResidualHa": 7.49151535309508e-17
+      },
+      "D": {
+        "energyHa": -31.46993251096874,
+        "gapEV": 1.9010145373493017,
+        "nuclearResidualHa": 9.918310866304518e-17
+      }
+    },
+    "screen": {
+      "wall": 64.38855209999747,
+      "cpu": 37.828125,
+      "projectorCount": 25,
+      "projectorHash": "58ee4e869eee95ec41100250dc745dfb11c919d83e3b6d5b1d1147ca9d80c55c",
+      "converged": true,
+      "deltaGapMeV": 58.75429960789891,
+      "physicalConvergence": "unresolved",
+      "H": {
+        "energyHa": -31.424378040565216,
+        "gapEV": 1.8422605140963342,
+        "nuclearResidualHa": 7.806255641895632e-17
+      },
+      "D": {
+        "energyHa": -31.46993251096871,
+        "gapEV": 1.901014813704233,
+        "nuclearResidualHa": 4.7602278834033854e-17
+      }
+    },
+    "guarded": {
+      "wall": 29.059848499997315,
+      "cpu": 16.84375,
+      "projectorCount": 22,
+      "projectorHash": "2272e0f889df97bc4487093c0d5ad898536dbeb62cb860d8e1837fe9ec5d9181",
+      "converged": true,
+      "deltaGapMeV": 58.75402958699305,
+      "physicalConvergence": "unresolved",
+      "H": {
+        "energyHa": -31.424378040565202,
+        "gapEV": 1.8422605077623087,
+        "nuclearResidualHa": 7.49151535309508e-17
+      },
+      "D": {
+        "energyHa": -31.46993251096874,
+        "gapEV": 1.9010145373493017,
+        "nuclearResidualHa": 9.918310866304518e-17
+      }
+    },
+    "job": {
+      "kind": "periodicNEO",
+      "sites": [
+        2,
+        3,
+        5,
+        8
+      ],
+      "cores": 1,
+      "memoryMB": 2048,
+      "maxSeconds": 280,
+      "toleranceHa": 1e-08,
+      "bands": {
+        "cell": [
+          [
+            4.08,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            4.08,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            4.08
+          ]
+        ],
+        "atoms": [
+          {
+            "el": "Li",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 2.04
+          },
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": 2.04,
+            "z": 0.0
+          },
+          {
+            "el": "Li",
+            "x": 0.0,
+            "y": 2.04,
+            "z": 2.04
+          },
+          {
+            "el": "H",
+            "x": 2.04,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "Li",
+            "x": 2.04,
+            "y": 0.0,
+            "z": 2.04
+          },
+          {
+            "el": "Li",
+            "x": 2.04,
+            "y": 2.04,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": 2.04,
+            "y": 2.04,
+            "z": 2.04
+          }
+        ],
+        "basis": "gth-dzvp",
+        "mesh": [
+          1,
+          1,
+          1
+        ],
+        "precision": 0.0001
+      },
+      "gammaKernel": "stream",
+      "radialMode": "stream",
+      "electronicSolver": "full",
+      "fftMesh": [
+        81,
+        81,
+        81
+      ],
+      "localBatches": true
+    },
+    "retained": "guarded",
+    "guard": "dense fallback",
+    "pairFraction": 1.0,
+    "H_D_fieldsEqual": true,
+    "rejected": "screen was slower, required a different SCF trajectory, and retained all columns."
+  },
+  "overlapCI": {
+    "water-cached": {
+      "kind": "overlapCI",
+      "format": "aether.overlap-ci.v1",
+      "boundary": "molecule",
+      "groups": [
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "blockElectrons": [
+        8,
+        2
+      ],
+      "edges": [
+        [
+          1,
+          2
+        ]
+      ],
+      "terms": [
+        {
+          "blocks": [
+            1,
+            2
+          ],
+          "electrons": 10,
+          "orbitals": 7,
+          "determinants": 441,
+          "correlationHa": -0.049583989263680905,
+          "reused": false,
+          "integralSHA256": "663b4cccb6ab31784cdf6488404d4c47136ef58175656ea9518264611a658778",
+          "coefficient": 1
+        }
+      ],
+      "rhfHa": -74.96306312972914,
+      "correlationHa": -0.049583989263680905,
+      "energyHa": -75.01264711899282,
+      "basis": "sto-3g",
+      "reusedRHFIntegrals": true,
+      "converged": true,
+      "fullSpaceCovered": true,
+      "warnings": [
+        "Projected pair increments omit higher-body and unselected correlations. The sum is not variational. Solver convergence alone does not establish accuracy."
+      ],
+      "fullFCIHa": -75.0126471189928,
+      "errorHa": -1.4210854715202004e-14,
+      "seconds": 2.775431900001422
+    },
+    "overlap-ci4": {
+      "kind": "overlapCI",
+      "format": "aether.overlap-ci.v1",
+      "boundary": "molecule",
+      "groups": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "blockElectrons": [
+        2,
+        2
+      ],
+      "edges": [
+        [
+          1,
+          2
+        ]
+      ],
+      "terms": [
+        {
+          "blocks": [
+            1,
+            2
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.04052645469546423,
+          "reused": false,
+          "integralSHA256": "d5436866affff978d0533ac1ce7914ee78a19682b343dc841bee29174bd64d61",
+          "coefficient": 1
+        }
+      ],
+      "rhfHa": -2.2110758143128124,
+      "correlationHa": -0.04052645469546423,
+      "energyHa": -2.2516022690082766,
+      "basis": "sto-3g",
+      "converged": true,
+      "fullSpaceCovered": true,
+      "warnings": [
+        "Projected pair increments omit higher-body and unselected correlations. The sum is not variational. Solver convergence alone does not establish accuracy."
+      ],
+      "fullFCIHa": -2.2516022690082766,
+      "errorHa": 0.0,
+      "seconds": 1.9781825999998546
+    },
+    "overlap-ci6": {
+      "kind": "overlapCI",
+      "format": "aether.overlap-ci.v1",
+      "boundary": "molecule",
+      "groups": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "blockElectrons": [
+        2,
+        2,
+        2
+      ],
+      "edges": [
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "terms": [
+        {
+          "blocks": [
+            2,
+            3
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.037406289561297434,
+          "reused": false,
+          "integralSHA256": "8acbf99591906e4ba0dd64b8d05c867714addf1cdab1593a7755c7fd4ac4b142",
+          "coefficient": 1
+        },
+        {
+          "blocks": [
+            1,
+            2
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.03740628956129921,
+          "reused": false,
+          "integralSHA256": "aecb18f16deaf0d23cc8b07d51ccfe8cd321248276562a60dabb327ff41981b0",
+          "coefficient": 1
+        },
+        {
+          "blocks": [
+            2
+          ],
+          "electrons": 2,
+          "orbitals": 2,
+          "determinants": 4,
+          "correlationHa": -0.019105678652459268,
+          "reused": false,
+          "integralSHA256": "a9f8fb696d5644667ef3da6574031cd8ec2ceec114091f87883984882b15bdea",
+          "coefficient": -1
+        }
+      ],
+      "rhfHa": -3.3053640009871037,
+      "correlationHa": -0.05570690047013738,
+      "energyHa": -3.361070901457241,
+      "basis": "sto-3g",
+      "converged": true,
+      "fullSpaceCovered": false,
+      "warnings": [
+        "Projected pair increments omit higher-body and unselected correlations. The sum is not variational. Solver convergence alone does not establish accuracy."
+      ],
+      "fullFCIHa": -3.3660401195272067,
+      "errorHa": 0.004969218069965642,
+      "seconds": 1.3043471999990288
+    },
+    "overlap-ci6-cached": {
+      "kind": "overlapCI",
+      "format": "aether.overlap-ci.v1",
+      "boundary": "molecule",
+      "groups": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "blockElectrons": [
+        2,
+        2,
+        2
+      ],
+      "edges": [
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "terms": [
+        {
+          "blocks": [
+            2,
+            3
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.037406289561297434,
+          "reused": false,
+          "integralSHA256": "8acbf99591906e4ba0dd64b8d05c867714addf1cdab1593a7755c7fd4ac4b142",
+          "coefficient": 1
+        },
+        {
+          "blocks": [
+            1,
+            2
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.03740628956129921,
+          "reused": false,
+          "integralSHA256": "aecb18f16deaf0d23cc8b07d51ccfe8cd321248276562a60dabb327ff41981b0",
+          "coefficient": 1
+        },
+        {
+          "blocks": [
+            2
+          ],
+          "electrons": 2,
+          "orbitals": 2,
+          "determinants": 4,
+          "correlationHa": -0.019105678652459268,
+          "reused": false,
+          "integralSHA256": "a9f8fb696d5644667ef3da6574031cd8ec2ceec114091f87883984882b15bdea",
+          "coefficient": -1
+        }
+      ],
+      "rhfHa": -3.3053640009871037,
+      "correlationHa": -0.05570690047013738,
+      "energyHa": -3.361070901457241,
+      "basis": "sto-3g",
+      "reusedRHFIntegrals": true,
+      "converged": true,
+      "fullSpaceCovered": false,
+      "warnings": [
+        "Projected pair increments omit higher-body and unselected correlations. The sum is not variational. Solver convergence alone does not establish accuracy."
+      ],
+      "fullFCIHa": -3.3660401195272067,
+      "errorHa": 0.004969218069965642,
+      "seconds": 1.3197201000002678
+    },
+    "overlap-ci-gamma4": {
+      "kind": "overlapCI",
+      "format": "aether.overlap-ci.v1",
+      "boundary": "Gamma",
+      "groups": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "blockElectrons": [
+        2,
+        2
+      ],
+      "edges": [
+        [
+          1,
+          2
+        ]
+      ],
+      "terms": [
+        {
+          "blocks": [
+            1,
+            2
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.03176068547967592,
+          "reused": false,
+          "integralSHA256": "4db55bf892f6addda81e26c56c1296c2fd67b57634b0693f259b9abcfb7770e0",
+          "coefficient": 1
+        }
+      ],
+      "rhfHa": -1.6954968285102825,
+      "correlationHa": -0.03176068547967592,
+      "energyHa": -1.7272575139899584,
+      "basis": "gth-szv",
+      "converged": true,
+      "fullSpaceCovered": true,
+      "warnings": [
+        "Projected pair increments omit higher-body and unselected correlations. The sum is not variational. Solver convergence alone does not establish accuracy.",
+        "Finite Gamma cell with FFT density fitting. No k-mesh, finite-size or basis limit implied."
+      ],
+      "mesh": [
+        107,
+        107,
+        107
+      ],
+      "precision": 1e-06,
+      "pseudo": "gth-pade",
+      "exxdiv": null,
+      "fullFCIHa": -1.7272575139898962,
+      "errorHa": -6.217248937900877e-14,
+      "seconds": 189.35931100000016
+    },
+    "overlap-ci-gamma6": {
+      "kind": "overlapCI",
+      "format": "aether.overlap-ci.v1",
+      "boundary": "Gamma",
+      "groups": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "blockElectrons": [
+        2,
+        2,
+        2
+      ],
+      "edges": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "terms": [
+        {
+          "blocks": [
+            1,
+            3
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.02913141713231493,
+          "reused": false,
+          "integralSHA256": "934b0ec62a5757d1095830efef2af5fb9c8b2b93826658d546f19d5bde0a009a",
+          "coefficient": 1
+        },
+        {
+          "blocks": [
+            1,
+            2
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.029131417132076454,
+          "reused": false,
+          "integralSHA256": "5a1459f2a1338efdade81fd70979a5bbe46cfb4239be4faf5cbffad12b24df9e",
+          "coefficient": 1
+        },
+        {
+          "blocks": [
+            2,
+            3
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.02913141713139522,
+          "reused": false,
+          "integralSHA256": "9469621932b4b92969b884ee7c5260c3cddd68ebd5816cf23d92147de78b096c",
+          "coefficient": 1
+        },
+        {
+          "blocks": [
+            1
+          ],
+          "electrons": 2,
+          "orbitals": 2,
+          "determinants": 4,
+          "correlationHa": -0.013836203521117696,
+          "reused": false,
+          "integralSHA256": "6e00e3b92c70def11f9d919ea6d968552fe5ac55d6ac16855372c26865e90bf0",
+          "coefficient": -1
+        },
+        {
+          "blocks": [
+            2
+          ],
+          "electrons": 2,
+          "orbitals": 2,
+          "determinants": 4,
+          "correlationHa": -0.01383620352016024,
+          "reused": false,
+          "integralSHA256": "ec54290ad8163f1c1a1ea95395ceaf239296429d472ae394313ffcd3a350102c",
+          "coefficient": -1
+        },
+        {
+          "blocks": [
+            3
+          ],
+          "electrons": 2,
+          "orbitals": 2,
+          "determinants": 4,
+          "correlationHa": -0.013836203519972612,
+          "reused": false,
+          "integralSHA256": "999212d89f4c3f27d8a57b85cf3e25bb4b1217fd61f475756c2bb7740f7f25ed",
+          "coefficient": -1
+        }
+      ],
+      "rhfHa": -2.549350017293906,
+      "correlationHa": -0.04588564083453606,
+      "energyHa": -2.595235658128442,
+      "basis": "gth-szv",
+      "converged": true,
+      "fullSpaceCovered": false,
+      "warnings": [
+        "Projected pair increments omit higher-body and unselected correlations. The sum is not variational. Solver convergence alone does not establish accuracy.",
+        "Finite Gamma cell with FFT density fitting. No k-mesh, finite-size or basis limit implied."
+      ],
+      "mesh": [
+        107,
+        107,
+        107
+      ],
+      "precision": 1e-06,
+      "pseudo": "gth-pade",
+      "exxdiv": null,
+      "fullFCIHa": -2.596830853228649,
+      "errorHa": 0.00159519510020667,
+      "seconds": 249.9920886
+    },
+    "overlap-ci-gamma6-cached": {
+      "kind": "overlapCI",
+      "format": "aether.overlap-ci.v1",
+      "boundary": "Gamma",
+      "groups": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "blockElectrons": [
+        2,
+        2,
+        2
+      ],
+      "edges": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "terms": [
+        {
+          "blocks": [
+            1,
+            3
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.029131417132314485,
+          "reused": false,
+          "integralSHA256": "88f0b92c58b4f39e71bf91933fdf22dd01e4ded93fd883b10a8a3b4c2756d4ca",
+          "coefficient": 1
+        },
+        {
+          "blocks": [
+            1,
+            2
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.029131417132076454,
+          "reused": false,
+          "integralSHA256": "5a1459f2a1338efdade81fd70979a5bbe46cfb4239be4faf5cbffad12b24df9e",
+          "coefficient": 1
+        },
+        {
+          "blocks": [
+            2,
+            3
+          ],
+          "electrons": 4,
+          "orbitals": 4,
+          "determinants": 36,
+          "correlationHa": -0.029131417131396553,
+          "reused": false,
+          "integralSHA256": "162fb6219f965f87dc44af3dce7bba3f343bbdae9bd61479e512e7b2acb56f44",
+          "coefficient": 1
+        },
+        {
+          "blocks": [
+            1
+          ],
+          "electrons": 2,
+          "orbitals": 2,
+          "determinants": 4,
+          "correlationHa": -0.013836203521117696,
+          "reused": false,
+          "integralSHA256": "6e00e3b92c70def11f9d919ea6d968552fe5ac55d6ac16855372c26865e90bf0",
+          "coefficient": -1
+        },
+        {
+          "blocks": [
+            2
+          ],
+          "electrons": 2,
+          "orbitals": 2,
+          "determinants": 4,
+          "correlationHa": -0.01383620352016024,
+          "reused": false,
+          "integralSHA256": "e95f639833f73601c65312edda441f5c1fcf1951e3e08e2c2c5ad5795c9a2065",
+          "coefficient": -1
+        },
+        {
+          "blocks": [
+            3
+          ],
+          "electrons": 2,
+          "orbitals": 2,
+          "determinants": 4,
+          "correlationHa": -0.01383620351997239,
+          "reused": false,
+          "integralSHA256": "f7160c0df87b89271edd697d625ecc50de9805b587a60b0ac85f1556b65fd940",
+          "coefficient": -1
+        }
+      ],
+      "rhfHa": -2.549350017293906,
+      "correlationHa": -0.04588564083453717,
+      "energyHa": -2.595235658128443,
+      "basis": "gth-szv",
+      "reusedRHFIntegrals": true,
+      "converged": true,
+      "fullSpaceCovered": false,
+      "warnings": [
+        "Projected pair increments omit higher-body and unselected correlations. The sum is not variational. Solver convergence alone does not establish accuracy.",
+        "Finite Gamma cell with FFT density fitting. No k-mesh, finite-size or basis limit implied."
+      ],
+      "mesh": [
+        107,
+        107,
+        107
+      ],
+      "precision": 1e-06,
+      "pseudo": "gth-pade",
+      "exxdiv": null,
+      "fullFCIHa": -2.596830853228649,
+      "errorHa": 0.0015951951002057818,
+      "seconds": 151.40241210000022
+    },
+    "methane": {
+      "job": {
+        "kind": "overlapCI",
+        "atoms": [
+          {
+            "el": "C",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": -0.63,
+            "y": -0.63,
+            "z": 0.63
+          },
+          {
+            "el": "H",
+            "x": -0.63,
+            "y": 0.63,
+            "z": -0.63
+          },
+          {
+            "el": "H",
+            "x": 0.63,
+            "y": -0.63,
+            "z": -0.63
+          },
+          {
+            "el": "H",
+            "x": 0.63,
+            "y": 0.63,
+            "z": 0.63
+          }
+        ],
+        "verifyFull": true
+      },
+      "result": {
+        "kind": "overlapCI",
+        "format": "aether.overlap-ci.v1",
+        "boundary": "molecule",
+        "groups": [
+          [
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "blockElectrons": [
+          6,
+          2,
+          2
+        ],
+        "edges": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "terms": [
+          {
+            "blocks": [
+              1,
+              2
+            ],
+            "electrons": 8,
+            "orbitals": 7,
+            "determinants": 1225,
+            "correlationHa": -0.12542942928765655,
+            "reused": false,
+            "integralSHA256": "dfdf559ee6f85121cb8e8bbe89e26b8c107f4c988ac8022f13253d273027961b",
+            "coefficient": 1
+          },
+          {
+            "blocks": [
+              1,
+              3
+            ],
+            "electrons": 8,
+            "orbitals": 7,
+            "determinants": 1225,
+            "correlationHa": -0.1254294292876139,
+            "reused": false,
+            "integralSHA256": "5cf588b2e7273dfb8f7de601d332e9a52362010be47361b676d41505e7510699",
+            "coefficient": 1
+          },
+          {
+            "blocks": [
+              1
+            ],
+            "electrons": 6,
+            "orbitals": 5,
+            "determinants": 100,
+            "correlationHa": -0.1362370468587315,
+            "reused": false,
+            "integralSHA256": "9bd3f6fe2750b71577f65c0b3b357fa05bc0a061be770c0f03b27748eeb94382",
+            "coefficient": -1
+          }
+        ],
+        "rhfHa": -39.726639905332824,
+        "correlationHa": -0.11462181171653896,
+        "energyHa": -39.84126171704936,
+        "basis": "sto-3g",
+        "reusedRHFIntegrals": true,
+        "converged": true,
+        "fullSpaceCovered": false,
+        "warnings": [
+          "Projected pair increments omit higher-body and unselected correlations. The sum is not variational. Solver convergence alone does not establish accuracy."
+        ],
+        "fullFCIHa": -39.80616024597773,
+        "errorHa": -0.035101471071634194,
+        "seconds": 2.470613299999968
+      }
+    }
+  },
+  "gamma6Reuse": {
+    "deltaHa": -8.881784197001252e-16,
+    "speedup": 1.6511763923211606
+  },
+  "peroxide": {
+    "format": "aether.quantum-conformers.v1",
+    "kind": "quantumConformers",
+    "sampling": {
+      "samples": 24,
+      "merged": 14,
+      "excluded": 0,
+      "unique": 10,
+      "selected": 2,
+      "rotatableBridges": 1,
+      "symmetries": 2,
+      "model": "restrained distances and soft dispersion",
+      "validation": null
+    },
+    "seed": 104,
+    "sites": [
+      1,
+      4
+    ],
+    "basis": "6-31g",
+    "xc": "lda,vwn",
+    "gridLevel": 2,
+    "counts": {
+      "DFT": 29,
+      "analyticGradients": 22,
+      "NEO": 4
+    },
+    "screening": {
+      "batches": 128,
+      "gridPoints": 33160,
+      "basis": 22,
+      "peakBasis": 22,
+      "cutoff": 1e-14,
+      "maxOmittedAO": 9.104894153671797e-15,
+      "retainedAO": 0.9492131812698761,
+      "retainedPairs": 0.9050941341255521
+    },
+    "rankings": {
+      "dftHa": [
+        {
+          "id": 2,
+          "energyHa": -150.40124113529464,
+          "relativeHa": 0.0
+        },
+        {
+          "id": 1,
+          "energyHa": -150.3826446929302,
+          "relativeHa": 0.01859644236444069
+        }
+      ],
+      "rhfHa": [
+        {
+          "id": 2,
+          "energyHa": -150.7052614999339,
+          "relativeHa": 0.0
+        },
+        {
+          "id": 1,
+          "energyHa": -150.68687862413958,
+          "relativeHa": 0.018382875794316078
+        }
+      ],
+      "H": [
+        {
+          "id": 2,
+          "energyHa": -150.62804321616704,
+          "relativeHa": 0.0
+        },
+        {
+          "id": 1,
+          "energyHa": -150.60868245650974,
+          "relativeHa": 0.019360759657303106
+        }
+      ],
+      "D": [
+        {
+          "id": 2,
+          "energyHa": -150.65031496880547,
+          "relativeHa": 0.0
+        },
+        {
+          "id": 1,
+          "energyHa": -150.6312814634002,
+          "relativeHa": 0.019033505405275264
+        }
+      ]
+    },
+    "rankingStatus": "same leader",
+    "converged": true,
+    "candidates": [
+      {
+        "id": 1,
+        "scoreEV": -0.003128746027678491,
+        "spreadEV": 0.0,
+        "initial": [
+          {
+            "el": "H",
+            "x": -1.4027361886266607,
+            "y": 0.9394167482366136,
+            "z": 0.07257620301381472
+          },
+          {
+            "el": "O",
+            "x": -1.2389071565726935,
+            "y": -0.00980982620488729,
+            "z": -0.06501506301358258
+          },
+          {
+            "el": "O",
+            "x": 0.2274390435780954,
+            "y": -0.08882916317062385,
+            "z": 0.006150011282606274
+          },
+          {
+            "el": "H",
+            "x": 0.47804047687672424,
+            "y": 0.8375053494066236,
+            "z": 0.16333627920604887
+          }
+        ],
+        "dftHa": -150.3826446929302,
+        "maxGradientHaBohr": 1.393405036176354e-05,
+        "steps": 10,
+        "recheckDeltaHa": 7.389644451905042e-13,
+        "atoms": [
+          {
+            "el": "H",
+            "x": -1.4874172389087286,
+            "y": 0.9505159843588022,
+            "z": 0.06956163788326154
+          },
+          {
+            "el": "O",
+            "x": -1.2620067869489098,
+            "y": -0.015117231036079874,
+            "z": -0.06720308930885951
+          },
+          {
+            "el": "O",
+            "x": 0.24969361296419593,
+            "y": -0.09685147435927356,
+            "z": 0.006266031065682163
+          },
+          {
+            "el": "H",
+            "x": 0.563566588148915,
+            "y": 0.8397358293042854,
+            "z": 0.16842285084880168
+          }
+        ],
+        "status": "retained",
+        "rhfHa": -150.68687862413958,
+        "H": -150.60868245650974,
+        "D": -150.6312814634002,
+        "deltaHDHa": -0.02259900689045935
+      },
+      {
+        "id": 2,
+        "scoreEV": -0.0005477402171041421,
+        "spreadEV": 0.00039984215468614077,
+        "initial": [
+          {
+            "el": "H",
+            "x": -1.420468690878773,
+            "y": 0.944586952212373,
+            "z": 0.028604020871137115
+          },
+          {
+            "el": "O",
+            "x": -1.2400049761939806,
+            "y": -0.010029484196959294,
+            "z": -0.023532438011330745
+          },
+          {
+            "el": "O",
+            "x": 0.2291422494912246,
+            "y": -0.05642513545410895,
+            "z": -0.003409852427843684
+          },
+          {
+            "el": "H",
+            "x": 0.41113960833399343,
+            "y": -1.0010631971195827,
+            "z": -0.14452609416047427
+          }
+        ],
+        "dftHa": -150.40124113529464,
+        "maxGradientHaBohr": 1.368786907107733e-05,
+        "steps": 8,
+        "recheckDeltaHa": -4.234834705130197e-12,
+        "atoms": [
+          {
+            "el": "H",
+            "x": -1.4023794451806575,
+            "y": 0.9469545981271724,
+            "z": 0.028864399201917912
+          },
+          {
+            "el": "O",
+            "x": -1.2640669568474017,
+            "y": -0.036523320340010074,
+            "z": -0.026403700303882994
+          },
+          {
+            "el": "O",
+            "x": 0.25318231784346223,
+            "y": -0.02968593467566248,
+            "z": 0.00011949747173452096
+          },
+          {
+            "el": "H",
+            "x": 0.39307227493707325,
+            "y": -1.0036762076697416,
+            "z": -0.14544456009827963
+          }
+        ],
+        "status": "retained",
+        "rhfHa": -150.7052614999339,
+        "H": -150.62804321616704,
+        "D": -150.65031496880547,
+        "deltaHDHa": -0.022271752638431508
+      }
+    ],
+    "trialPath": {
+      "fromId": 1,
+      "toId": 2,
+      "method": "aligned Cartesian interpolation / WKB",
+      "positionsA": [
+        [
+          [
+            -1.3509420256431706,
+            0.5902238940827665,
+            -0.4695166922247882
+          ],
+          [
+            -1.1431070492326563,
+            0.3390393703126926,
+            0.4768832901977422
+          ],
+          [
+            0.11643065226841676,
+            -0.5014443138068988,
+            0.4100383015761593
+          ],
+          [
+            0.357426613359886,
+            -0.550749815146802,
+            -0.5602692632776234
+          ]
+        ],
+        [
+          [
+            -1.3573717030853565,
+            0.6348152320883172,
+            -0.40721905579644996
+          ],
+          [
+            -1.1582270376844994,
+            0.2920940339811048,
+            0.41397241638503907
+          ],
+          [
+            0.13352461046529746,
+            -0.4424745164154943,
+            0.3587984510631062
+          ],
+          [
+            0.36188232105703444,
+            -0.6073656142121695,
+            -0.5084161753802054
+          ]
+        ],
+        [
+          [
+            -1.3638013805275424,
+            0.6794065700938681,
+            -0.34492141936811166
+          ],
+          [
+            -1.1733470261363426,
+            0.24514869764951694,
+            0.3510615425723359
+          ],
+          [
+            0.15061856866217813,
+            -0.3835047190240897,
+            0.3075586005500531
+          ],
+          [
+            0.3663380287541828,
+            -0.6639814132775369,
+            -0.45656308748278746
+          ]
+        ],
+        [
+          [
+            -1.370231057969728,
+            0.7239979080994188,
+            -0.2826237829397734
+          ],
+          [
+            -1.1884670145881857,
+            0.1982033613179291,
+            0.2881506687596328
+          ],
+          [
+            0.1677125268590588,
+            -0.32453492163268516,
+            0.256318750037
+          ],
+          [
+            0.37079373645133124,
+            -0.7205972123429043,
+            -0.40470999958536946
+          ]
+        ],
+        [
+          [
+            -1.376660735411914,
+            0.7685892461049695,
+            -0.22032614651143514
+          ],
+          [
+            -1.2035870030400289,
+            0.15125802498634128,
+            0.22523979494692964
+          ],
+          [
+            0.1848064850559395,
+            -0.26556512424128065,
+            0.2050788995239469
+          ],
+          [
+            0.3752494441484796,
+            -0.7772130114082718,
+            -0.3528569116879515
+          ]
+        ],
+        [
+          [
+            -1.3830904128541,
+            0.8131805841105202,
+            -0.15802851008309687
+          ],
+          [
+            -1.2187069914918722,
+            0.10431268865475346,
+            0.16232892113422648
+          ],
+          [
+            0.2019004432528202,
+            -0.20659532684987614,
+            0.1538390490108938
+          ],
+          [
+            0.37970515184562803,
+            -0.8338288104736393,
+            -0.3010038237905336
+          ]
+        ],
+        [
+          [
+            -1.3895200902962856,
+            0.8577719221160709,
+            -0.09573087365475863
+          ],
+          [
+            -1.2338269799437154,
+            0.05736735232316559,
+            0.09941804732152337
+          ],
+          [
+            0.21899440144970087,
+            -0.14762552945847157,
+            0.10259919849784072
+          ],
+          [
+            0.38416085954277646,
+            -0.8904446095390067,
+            -0.2491507358931156
+          ]
+        ],
+        [
+          [
+            -1.3959497677384716,
+            0.9023632601216217,
+            -0.03343323722642033
+          ],
+          [
+            -1.2489469683955585,
+            0.010422015991577771,
+            0.03650717350882021
+          ],
+          [
+            0.23608835964658154,
+            -0.088655732067067,
+            0.051359347984787584
+          ],
+          [
+            0.3886165672399248,
+            -0.9470604086043741,
+            -0.1972976479956976
+          ]
+        ],
+        [
+          [
+            -1.4023794451806575,
+            0.9469545981271724,
+            0.028864399201917912
+          ],
+          [
+            -1.2640669568474017,
+            -0.036523320340010074,
+            -0.026403700303882994
+          ],
+          [
+            0.25318231784346223,
+            -0.02968593467566248,
+            0.00011949747173452096
+          ],
+          [
+            0.39307227493707325,
+            -1.0036762076697416,
+            -0.14544456009827963
+          ]
+        ]
+      ],
+      "energiesHa": [
+        -150.3826446929302,
+        -150.36754626400347,
+        -150.326157629669,
+        -150.27924713751733,
+        -150.2599754706362,
+        -150.28583975734182,
+        -150.33899062260076,
+        -150.38472693293656,
+        -150.40124113529464
+      ],
+      "barrierHa": 0.12266922229400734,
+      "attemptFrequencyHz": null,
+      "H": {
+        "actionOverHbar": 82.41402212277553,
+        "transmission": 2.606693213436937e-72,
+        "ratePerSecond": null,
+        "status": "screening"
+      },
+      "D": {
+        "actionOverHbar": 84.6487719915394,
+        "transmission": 2.985457192642481e-74,
+        "ratePerSecond": null,
+        "status": "screening"
+      }
+    },
+    "tieHa": 1e-06,
+    "seconds": 36.86895480000021,
+    "warnings": [
+      "Exploratory rankings within the retained structures at DFT stationary geometries. No Hessian, free energy or global-minimum proof.",
+      "Proposal score spread is sensitivity to repulsion distances, not a calibrated uncertainty.",
+      "Compare RHF and paired NEO-HF separately. NEO values include the kinetic energy of the selected nuclei.",
+      "Trial path on the BO-DFT surface only. Rates require a supplied attempt frequency. No saddle, minimum action or instanton prefactor is inferred."
+    ]
+  },
+  "browser": {
+    "chrome": "159.0.8154.59",
+    "system": "NH3 RHF/STO-3G optfreq",
+    "times": {
+      "old": [
+        522.3999999985099,
+        996.5999999977648,
+        789.0999999977648
+      ],
+      "new": [
+        509.5,
+        555.1999999992549,
+        465.80000000074506
+      ]
+    },
+    "speedup": 1.5487733071594991,
+    "converged": true,
+    "energy": -55.4554197788019,
+    "evaluations": 177,
+    "scfCycles": 1577,
+    "frequencies": [
+      1411.510907930323,
+      2076.063262700708,
+      2076.0761197728043,
+      3832.946496966755,
+      4107.879594167131,
+      4107.885517298618
+    ],
+    "identicalFullResult": true,
+    "mediansMs": {
+      "old": 789.0999999977648,
+      "new": 509.5
+    }
+  },
+  "sha256": {
+    "bridge/local_batches.py": "06a4f462d46b16409faa4fad6ad1951e43371932d577c30b8e7246a0fe9f93cc",
+    "bridge/periodic_neo.py": "723cece521ea5c827abcf70d2bc30a0239f5c42fda7f90060931c9c602e9c2ab",
+    "bridge/overlap_ci.py": "57da2bb39f5ec4fbdc362933751a645300afa856de509120d59fd654f5097d0d",
+    "bridge/quantum_conformers.py": "abe22b1d2b8435223839d2f3ff9f444b239b0f6fee67455d6aab5b1432507e5d",
+    "src/dynamics.js": "0734b5a23a24d7f1a74521decbfcb7a21bbef5b9265ed1c6671c63a0c4c405ce",
+    "src/worker.js": "d6023ecb1d6e6fd131250f40036b525e8a6f38a10c3b17a8fd68aff7d5f0b898",
+    "src/vibrations.js": "1d440a03898bdba119eac0585086a6521ee7f151bd09ed5fa6cd6f485d0bb678",
+    "tests/optfreq-performance.cjs": "e4b5df89a2a7f466a69351771adaf3d4aa2a5d3903f09a6c9e6569b026e7a594"
+  }
+}

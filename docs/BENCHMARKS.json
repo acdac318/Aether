@@ -1,0 +1,1348 @@
+{
+  "format": "aether.ai.evidence.v1",
+  "version": "0.5.1rc1",
+  "evidenceRoot": "https://github.com/acdac318/Aether/blob/main/",
+  "evidenceLayout": "Paths beginning with docs/ are relative to the repository root. Resolve paths beginning with bridge/, examples/ or tools/ under source/. Archived studies may use an earlier software version. Check each file digest.",
+  "reproduction": "https://github.com/acdac318/Aether/tree/main/source/paper",
+  "scope": "Archived local runs. Timings vary by machine. An inventory entry alone establishes no accuracy or convergence.",
+  "rotationStudy": {
+    "format": "aether.rotation.study.v1",
+    "source": "docs/rotation-study.md",
+    "solver": "BO radial nuclear motion, sixth-order FD and sine Galerkin",
+    "methodScope": "Retrospective comparison. Published electronic curve. No fitted shifts. The thresholds are specific to isotope differences.",
+    "provenance": {
+      "format": "aether.rotation.v1",
+      "python": "3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]",
+      "platform": "Windows-11-10.0.28000-SP0",
+      "solverSeconds": 0.5362196000005497,
+      "energySource": "https://doi.org/10.1063/1.2173250",
+      "comparisonSource": "https://doi.org/10.1016/j.jms.2014.03.011",
+      "trace": [
+        "examples/rotation-curve.csv",
+        "prediction.json",
+        "examples/rotation-reference.csv",
+        "comparison.json",
+        "spectra.csv",
+        "convergence.csv",
+        "figure.svg",
+        "manuscript.md"
+      ],
+      "files": {
+        "bridge/radial_levels.py": "374f4613a443923a2d4c12e1d6ba2aaa35da23b9d8a15c18a129fdde9afa610d",
+        "comparison.json": "f585ffbc9952084ac8e4434bf61f42586d1acb371db9136cfaecae65c223a1f6",
+        "convergence.csv": "e7a33b4b90b3c4614f5dde3f54600c8f6c653a87383f24587edc6033d6389121",
+        "examples/rotation-curve.csv": "560be4e9e21dd1dd2d530467e3920563dde782022b931c8d27ff0e3e9ff18367",
+        "examples/rotation-reference.csv": "b879917d248a104b540fbf18570bdc8dcbb902dd55f5fd5665e389a72c1fcbf7",
+        "examples/rotation-study.json": "21f0a26cb6e9b54455e8c6bde15548dfeac4a2f13fbf7b46dce640b854271d52",
+        "figure.svg": "2443b87e28057c7b29618c8866bbc024c07f3ba0bd605e0310de889b17a07544",
+        "manuscript.md": "0da5b003e2f83790a71bf59038a1336ca8c152ff289b00cb95fc48ae31e10719",
+        "plan.json": "c26f6b70469abe51650e26b5a7362e00b096268d6b5ea3399ff178cc0922fe8d",
+        "prediction.json": "d698ec9131be3b14c3bb4461b0eac952ea67267be65d594477202d19e30295be",
+        "references.bib": "0748e55e9be2a55af764ebccd990895788d3a502399ba9e67c6978d8e7132de2",
+        "reproduce.py": "5ffcd4845fcd92a2ec487ccd4a8a720f60f1de5d003f37facbb9eaf7f36ab650",
+        "requirements.txt": "6df17c107efc672228c9e9aab19fef2250c6d7a8224f7e60020779a274f99496",
+        "spectra.csv": "a98c90e175c4d7ce90b2d23d208340db1cfc07b609a02d92cde454119cc9226d",
+        "tools/rotation_study.py": "a31f1abf2fe79fe413daa1adc86093067f6ceefe4017524dd3bb287be3690e9f"
+      }
+    },
+    "checksCm1": {
+      "grid-720": {
+        "interval": 0.000002243722974526463,
+        "softening": 1.950866135302931e-10,
+        "curvature": 2.942215360235423e-10
+      },
+      "grid-1440": {
+        "interval": 3.5136508813593537e-8,
+        "softening": 3.901732270605862e-10,
+        "curvature": 1.3146745914127678e-9
+      },
+      "box": {
+        "interval": 0.000003209809619875159,
+        "softening": 3.1798435884411447e-7,
+        "curvature": 9.176574167213403e-8
+      },
+      "spline7": {
+        "interval": 6.72516762278974e-8,
+        "softening": 3.849891072604805e-9,
+        "curvature": 2.3392203729599714e-9
+      },
+      "spline11": {
+        "interval": 2.0175320969428867e-8,
+        "softening": 1.4133547665551305e-9,
+        "curvature": 3.558852768037468e-9
+      },
+      "sine64": {
+        "interval": 7.79891706770286e-10,
+        "softening": 4.87943907501176e-10,
+        "curvature": 1.7566890164744109e-9
+      },
+      "sine96": {
+        "interval": 9.74978320300579e-10,
+        "softening": 5.857145879417658e-10,
+        "curvature": 1.8535502022132277e-9
+      }
+    },
+    "HDcurvatureCm1": 0.017831804159868625,
+    "units": "cm^-1",
+    "lines": [
+      {
+        "species": "H2",
+        "J": 0,
+        "calculatedBO": 4163.403495657817,
+        "referenceBO": 4163.4035,
+        "diffBO": -0.000004342183274275158,
+        "experiment": 4161.16636,
+        "sigma": 0.00015,
+        "diffExperiment": 2.237135657816907
+      },
+      {
+        "species": "H2",
+        "J": 1,
+        "calculatedBO": 4157.4837489811725,
+        "referenceBO": 4157.4837,
+        "diffBO": 0.000048981172767526004,
+        "experiment": 4155.254,
+        "sigma": 0.00021,
+        "diffExperiment": 2.2297489811726336
+      },
+      {
+        "species": "H2",
+        "J": 2,
+        "calculatedBO": 4145.680547525225,
+        "referenceBO": 4145.6805,
+        "diffBO": 0.000047525224545097444,
+        "experiment": 4143.46553,
+        "sigma": 0.00015,
+        "diffExperiment": 2.215017525224539
+      },
+      {
+        "species": "HD",
+        "J": 0,
+        "calculatedBO": 3633.7195520022733,
+        "referenceBO": 3633.71956,
+        "diffBO": -0.00000799772669779486,
+        "experiment": 3632.16052,
+        "sigma": 0.00022,
+        "diffExperiment": 1.5590320022733977
+      },
+      {
+        "species": "HD",
+        "J": 1,
+        "calculatedBO": 3629.8596891799807,
+        "referenceBO": null,
+        "diffBO": null,
+        "experiment": 3628.3045,
+        "sigma": 0.00022,
+        "diffExperiment": 1.5551891799805162
+      },
+      {
+        "species": "HD",
+        "J": 2,
+        "calculatedBO": 3622.1577953395554,
+        "referenceBO": null,
+        "diffBO": null,
+        "experiment": null,
+        "sigma": null,
+        "diffExperiment": null
+      },
+      {
+        "species": "D2",
+        "J": 0,
+        "calculatedBO": 2994.4408368627846,
+        "referenceBO": 2994.44084,
+        "diffBO": -0.0000031372155717690475,
+        "experiment": 2993.61706,
+        "sigma": 0.00015,
+        "diffExperiment": 0.823776862784598
+      },
+      {
+        "species": "D2",
+        "J": 1,
+        "calculatedBO": 2992.3294997205285,
+        "referenceBO": 2992.3295,
+        "diffBO": -2.7947135095018893e-7,
+        "experiment": 2991.50706,
+        "sigma": 0.00015,
+        "diffExperiment": 0.8224397205285641
+      },
+      {
+        "species": "D2",
+        "J": 2,
+        "calculatedBO": 2988.1133622153025,
+        "referenceBO": 2988.1133,
+        "diffBO": 0.00006221530247785267,
+        "experiment": 2987.29352,
+        "sigma": 0.00015,
+        "diffExperiment": 0.8198422153022875
+      }
+    ],
+    "maxPublishedBODifference": 0.00006221530247785267,
+    "comparedBO": 7,
+    "comparedExperiment": 8,
+    "isotope": {
+      "softening": {
+        "value": 3.8084095343883746,
+        "referenceContributions": {
+          "BO": 3.8084600000001956,
+          "adiabatic": -0.00544,
+          "nonadiabatic": -0.0009199999999999209,
+          "relQED": 0.000059999999999999724,
+          "totalTheory": 3.8022399999995287,
+          "measured": 3.802360000000135
+        },
+        "experimentSigmaIndependent": 0.0003340658617698013,
+        "calculatedMinusMeasured": 0.006049534388239408,
+        "absoluteModelSteps": 0.0064199999999999206,
+        "changeToHigherTheory": 0.006169534388845932,
+        "numericalSensitivity": 3.1798435884411447e-7,
+        "target": 0.01,
+        "numerical": true,
+        "independentBO": true,
+        "modelSensitivityPass": true,
+        "experimentPass": true,
+        "status": "supported-at-target"
+      },
+      "curvature": {
+        "value": 0.02975511805516362,
+        "referenceContributions": {
+          "BO": 0.02992000000176631,
+          "adiabatic": -0.00017999999999984695,
+          "nonadiabatic": -0.00023999999999974042,
+          "relQED": -0.0002800000000000005,
+          "totalTheory": 0.02957999999898675,
+          "measured": 0.02979000000141241
+        },
+        "experimentSigmaIndependent": 0.0009079647570252934,
+        "calculatedMinusMeasured": -0.000034881946248788154,
+        "absoluteModelSteps": 0.0006999999999995879,
+        "changeToHigherTheory": 0.0001751180561768706,
+        "numericalSensitivity": 9.176574167213403e-8,
+        "target": 0.002,
+        "numerical": true,
+        "independentBO": true,
+        "modelSensitivityPass": true,
+        "experimentPass": true,
+        "status": "supported-at-target"
+      }
+    },
+    "interpretation": "Retrospective, target-specific check with unknown correlations of line errors and no rigorous uncertainty bound.",
+    "absoluteSpectrum": "unresolved",
+    "novelty": "not established"
+  },
+  "molecularNEO": {
+    "scope": "Molecular NEO smoke tests only. One cold Study.execute call per process including solver imports. Process peak includes interpreter and libraries. No physical accuracy claim.",
+    "platform": "win32",
+    "python": "3.13.12",
+    "cases": [
+      {
+        "kind": "NEO-HF",
+        "engine": "PySCF 2.15.1",
+        "energyHa": -1.0762393186675332,
+        "converged": true,
+        "warnings": [
+          "Finite fixed-center basis. The clamped-to-quantum energy change is not an isotope shift or a reaction energy.",
+          "Mean-field electron–nucleus coupling omits dynamical correlation."
+        ],
+        "seconds": 3.6461552000000665,
+        "cpuSeconds": 2.28125,
+        "peakProcessMiB": 130.02734375,
+        "template": {
+          "kind": "NEO-HF",
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "sto-3g",
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120,
+          "nuclei": [
+            {
+              "atom": 1,
+              "isotope": "H"
+            }
+          ]
+        },
+        "observedOutputs": [
+          "atoms",
+          "basis",
+          "charge",
+          "clampedEnergyHa",
+          "components",
+          "converged",
+          "energyHa",
+          "engine",
+          "format",
+          "kind",
+          "maxGradientHaBohr",
+          "method",
+          "modes",
+          "multiplicity",
+          "name",
+          "nuclearBasis",
+          "nuclei",
+          "optimized",
+          "referenceMethod",
+          "shieldings",
+          "trace",
+          "warnings"
+        ],
+        "sha256": "ef85b5b0aebecb42e4d793bf3870c8173c8a189bbfd47237ded049efe247ae20",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1"
+      },
+      {
+        "kind": "NEO-DFT",
+        "engine": "PySCF 2.15.1",
+        "energyHa": -1.1413857486601797,
+        "converged": true,
+        "warnings": [
+          "Finite fixed-center basis. The clamped-to-quantum energy change is not an isotope shift or a reaction energy.",
+          "Approximate epc17-2 correlation. Check functional and basis dependence."
+        ],
+        "seconds": 8.023977000000741,
+        "cpuSeconds": 4.203125,
+        "peakProcessMiB": 128.9140625,
+        "template": {
+          "kind": "NEO-DFT",
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "pbe0",
+          "basis": "sto-3g",
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120,
+          "nuclei": [
+            {
+              "atom": 1,
+              "isotope": "H"
+            }
+          ],
+          "epc": "epc17-2"
+        },
+        "observedOutputs": [
+          "atoms",
+          "basis",
+          "charge",
+          "clampedEnergyHa",
+          "components",
+          "converged",
+          "electronicXC",
+          "energyHa",
+          "engine",
+          "epFunctional",
+          "epGrid",
+          "format",
+          "kind",
+          "maxGradientHaBohr",
+          "method",
+          "modes",
+          "multiplicity",
+          "name",
+          "nuclearBasis",
+          "nuclei",
+          "optimized",
+          "referenceMethod",
+          "shieldings",
+          "trace",
+          "warnings"
+        ],
+        "sha256": "7e8821db44bc205a7d84df24a3e75a6e91d538867a5bdb8c0902a4d53a0b46dc",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1"
+      },
+      {
+        "kind": "NEO-TDDFT",
+        "engine": "PySCF 2.15.1",
+        "energyHa": -1.1413857486601797,
+        "converged": true,
+        "residualHa": 3.0527780749808936e-15,
+        "responseDimension": 23,
+        "warnings": [
+          "Finite fixed-center basis. The clamped-to-quantum energy change is not an isotope shift or a reaction energy.",
+          "Approximate epc17-2 correlation. Check functional and basis dependence.",
+          "Adiabatic singlet response. Low roots can be predominantly nuclear. The protonMetric field sums signed H/D response weights."
+        ],
+        "seconds": 6.206375800000387,
+        "cpuSeconds": 4,
+        "peakProcessMiB": 136.4296875,
+        "template": {
+          "kind": "NEO-TDDFT",
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "pbe0",
+          "basis": "sto-3g",
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120,
+          "nuclei": [
+            {
+              "atom": 1,
+              "isotope": "H"
+            }
+          ],
+          "epc": "epc17-2",
+          "roots": 3
+        },
+        "observedOutputs": [
+          "atoms",
+          "basis",
+          "charge",
+          "clampedEnergyHa",
+          "components",
+          "converged",
+          "electronicXC",
+          "energyHa",
+          "engine",
+          "epFunctional",
+          "epGrid",
+          "format",
+          "kind",
+          "maxGradientHaBohr",
+          "method",
+          "modes",
+          "multiplicity",
+          "name",
+          "nuclearBasis",
+          "nuclei",
+          "optimized",
+          "referenceMethod",
+          "residualHa",
+          "responseDimension",
+          "responseSolver",
+          "shieldings",
+          "states",
+          "trace",
+          "warnings"
+        ],
+        "sha256": "df9fbd20d08c38e5f159c278f6310353bde2f2b676a0bcb582f8838e2c101049",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1"
+      },
+      {
+        "kind": "NEO-FCI",
+        "engine": "PySCF 2.15.1",
+        "energyHa": -1.1118231920417778,
+        "converged": true,
+        "residualHa": 2.6931184081469245e-15,
+        "estimatedArrayMiB": 4,
+        "correlationHa": -0.02641383689160981,
+        "determinantProducts": 230,
+        "warnings": [
+          "Singlet CI within the selected finite bases. Low roots can be predominantly nuclear.",
+          "Intensities use the total charge dipole in the length gauge."
+        ],
+        "seconds": 2.9668740999986767,
+        "cpuSeconds": 2.15625,
+        "peakProcessMiB": 132.875,
+        "template": {
+          "kind": "NEO-FCI",
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "3-21g",
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120,
+          "nuclei": [
+            {
+              "atom": 1,
+              "isotope": "H"
+            }
+          ],
+          "roots": 3
+        },
+        "observedOutputs": [
+          "atoms",
+          "basis",
+          "charge",
+          "clampedEnergyHa",
+          "converged",
+          "correlationHa",
+          "determinantProducts",
+          "determinantsPerSpin",
+          "electronicSinglets",
+          "electrons",
+          "energyHa",
+          "engine",
+          "estimatedArrayMiB",
+          "format",
+          "groundResidualHa",
+          "iterations",
+          "kind",
+          "matvecs",
+          "maxGradientHaBohr",
+          "maxSubspace",
+          "method",
+          "modes",
+          "multiplicity",
+          "name",
+          "nuclearBasis",
+          "nuclei",
+          "optimized",
+          "reference",
+          "referenceMethod",
+          "residualHa",
+          "shieldings",
+          "solver",
+          "states",
+          "warnings"
+        ],
+        "sha256": "16b8081c1014c0e26a885d620470c3c33033aecba7e78a29a9d6662028ceb919",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1"
+      },
+      {
+        "kind": "NEO-CASCI",
+        "engine": "PySCF 2.15.1",
+        "energyHa": -1.0934353844743256,
+        "converged": true,
+        "residualHa": 8.620319702435517e-16,
+        "estimatedArrayMiB": 1,
+        "correlationHa": -0.008026029324157635,
+        "determinantProducts": 69,
+        "warnings": [
+          "Singlet CI within the selected finite bases. Low roots can be predominantly nuclear.",
+          "Intensities use the total charge dipole in the length gauge.",
+          "Fixed NEO-HF orbitals. Check sensitivity to the active space and the nuclear basis."
+        ],
+        "seconds": 4.977004100001068,
+        "cpuSeconds": 2.890625,
+        "peakProcessMiB": 131.21875,
+        "template": {
+          "kind": "NEO-CASCI",
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "3-21g",
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120,
+          "nuclei": [
+            {
+              "atom": 1,
+              "isotope": "H"
+            }
+          ],
+          "activeElectrons": 2,
+          "activeOrbitals": 2,
+          "roots": 3
+        },
+        "observedOutputs": [
+          "activeElectrons",
+          "activeIndices",
+          "activeNaturalOccupations",
+          "activeOrbitals",
+          "atoms",
+          "basis",
+          "charge",
+          "clampedEnergyHa",
+          "converged",
+          "correlationHa",
+          "determinantProducts",
+          "determinantsPerSpin",
+          "electronicSinglets",
+          "electrons",
+          "energyHa",
+          "engine",
+          "estimatedArrayMiB",
+          "format",
+          "groundResidualHa",
+          "inactiveOrbitals",
+          "iterations",
+          "kind",
+          "matvecs",
+          "maxGradientHaBohr",
+          "maxSubspace",
+          "method",
+          "modes",
+          "multiplicity",
+          "name",
+          "nuclearBasis",
+          "nuclei",
+          "optimized",
+          "reference",
+          "referenceMethod",
+          "residualHa",
+          "shieldings",
+          "solver",
+          "states",
+          "warnings"
+        ],
+        "sha256": "7b03398eadd8e8a7d6a3706bd5824b8c36f6835837376a6c71cf7cc02748310c",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1"
+      },
+      {
+        "kind": "NEO-CASSCF",
+        "engine": "PySCF 2.15.1",
+        "energyHa": -1.1049769587799279,
+        "converged": true,
+        "residualHa": 1.3076209550013056e-16,
+        "ciDimension": 69,
+        "correlationHa": -0.019567603629759844,
+        "orbitalRotations": 4,
+        "warnings": [
+          "Ground-state active-space solution with the full chosen nuclear basis. Check local stationarity and active-space dependence."
+        ],
+        "seconds": 3.3711565999983577,
+        "cpuSeconds": 2.5,
+        "peakProcessMiB": 130.734375,
+        "template": {
+          "kind": "NEO-CASSCF",
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "3-21g",
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120,
+          "nuclei": [
+            {
+              "atom": 1,
+              "isotope": "H"
+            }
+          ],
+          "activeElectrons": 2,
+          "activeOrbitals": 2
+        },
+        "observedOutputs": [
+          "activeElectrons",
+          "activeNaturalOccupations",
+          "activeOrbitals",
+          "atoms",
+          "basis",
+          "charge",
+          "ciDimension",
+          "ciSolver",
+          "clampedEnergyHa",
+          "converged",
+          "correlationHa",
+          "energyHa",
+          "engine",
+          "format",
+          "inactiveOrbitals",
+          "initialCIHa",
+          "iterations",
+          "kind",
+          "maxGradientHaBohr",
+          "method",
+          "modes",
+          "multiplicity",
+          "name",
+          "nuclearBasis",
+          "nuclei",
+          "optimized",
+          "orbitalGradientNorm",
+          "orbitalRotations",
+          "reference",
+          "referenceMethod",
+          "residualHa",
+          "shieldings",
+          "warnings"
+        ],
+        "sha256": "6fc46a1edc224520bb6483bae26285c89333aebe028da122654fe77f0b5e916d",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1"
+      },
+      {
+        "kind": "NEO-MP2",
+        "engine": "PySCF 2.15.1",
+        "energyHa": -1.090074661866468,
+        "converged": true,
+        "correlationHa": -0.013835343198934811,
+        "warnings": [
+          "Energies include multicomponent correlation. Nuclear densities and profiles are NEO-HF reference quantities.",
+          "Nuclei are distinguishable. Check the electronic and nuclear bases and the quality of the single reference."
+        ],
+        "seconds": 3.4945446999990963,
+        "cpuSeconds": 2.28125,
+        "peakProcessMiB": 131.4453125,
+        "template": {
+          "kind": "NEO-MP2",
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "sto-3g",
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120,
+          "nuclei": [
+            {
+              "atom": 1,
+              "isotope": "H"
+            }
+          ]
+        },
+        "observedOutputs": [
+          "atoms",
+          "basis",
+          "charge",
+          "clampedEnergyHa",
+          "converged",
+          "correlationHa",
+          "densityMethod",
+          "energyHa",
+          "engine",
+          "format",
+          "kind",
+          "maxGradientHaBohr",
+          "method",
+          "modes",
+          "mp2",
+          "multiplicity",
+          "name",
+          "nuclearBasis",
+          "nuclei",
+          "optimized",
+          "reference",
+          "referenceMethod",
+          "shieldings",
+          "warnings"
+        ],
+        "sha256": "ad3c129aa69bf07bb50c21c6d997fd054748110b6a940eec0a8b930f0bc3a761",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1"
+      },
+      {
+        "kind": "NEO-CCSD",
+        "engine": "PySCF 2.15.1",
+        "energyHa": -1.0974412686441124,
+        "converged": true,
+        "mixedSpinOrbitals": 27,
+        "triplesHa": 0,
+        "correlationHa": -0.02120194997657926,
+        "warnings": [
+          "Energies include multicomponent correlation. Nuclear densities and profiles are NEO-HF reference quantities.",
+          "Nuclei are distinguishable. Check the electronic and nuclear bases and the quality of the single reference."
+        ],
+        "seconds": 5.0625011999982235,
+        "cpuSeconds": 2.96875,
+        "peakProcessMiB": 141.97265625,
+        "template": {
+          "kind": "NEO-CCSD",
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "sto-3g",
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120,
+          "nuclei": [
+            {
+              "atom": 1,
+              "isotope": "H"
+            }
+          ]
+        },
+        "observedOutputs": [
+          "atoms",
+          "basis",
+          "ccsdCorrelationHa",
+          "charge",
+          "clampedEnergyHa",
+          "converged",
+          "correlationHa",
+          "densityMethod",
+          "discardedMP2Ha",
+          "doublesNorm",
+          "energyHa",
+          "engine",
+          "forbiddenAmplitudeNorm",
+          "format",
+          "fullSpaceMP2",
+          "kind",
+          "maxGradientHaBohr",
+          "method",
+          "mixedSpinOrbitals",
+          "modes",
+          "mp2",
+          "multiplicity",
+          "name",
+          "nuclearBasis",
+          "nuclei",
+          "optimized",
+          "reference",
+          "referenceMethod",
+          "retainedVirtuals",
+          "shieldings",
+          "singlesNorm",
+          "triplesHa",
+          "truncatedVirtuals",
+          "warnings"
+        ],
+        "sha256": "d65946ca3105263fb8877b1cf954f2440ae212edf24ce7556bd76f5bd0d962e5",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1"
+      },
+      {
+        "kind": "NEO-CCSD(T)",
+        "engine": "PySCF 2.15.1",
+        "energyHa": -1.0974515283888104,
+        "converged": true,
+        "mixedSpinOrbitals": 27,
+        "triplesHa": -0.000010259744697997261,
+        "correlationHa": -0.021212209721277256,
+        "warnings": [
+          "Energies include multicomponent correlation. Nuclear densities and profiles are NEO-HF reference quantities.",
+          "Nuclei are distinguishable. Check the electronic and nuclear bases and the quality of the single reference."
+        ],
+        "seconds": 4.331377200000134,
+        "cpuSeconds": 2.59375,
+        "peakProcessMiB": 141.6171875,
+        "template": {
+          "kind": "NEO-CCSD(T)",
+          "name": "H2",
+          "atoms": [
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            {
+              "el": "H",
+              "x": 0,
+              "y": 0,
+              "z": 0.74
+            }
+          ],
+          "charge": 0,
+          "multiplicity": 1,
+          "method": "rhf",
+          "basis": "sto-3g",
+          "cores": 1,
+          "memoryMB": 1024,
+          "maxSeconds": 120,
+          "nuclei": [
+            {
+              "atom": 1,
+              "isotope": "H"
+            }
+          ]
+        },
+        "observedOutputs": [
+          "atoms",
+          "basis",
+          "ccsdCorrelationHa",
+          "charge",
+          "clampedEnergyHa",
+          "converged",
+          "correlationHa",
+          "densityMethod",
+          "discardedMP2Ha",
+          "doublesNorm",
+          "energyHa",
+          "engine",
+          "forbiddenAmplitudeNorm",
+          "format",
+          "fullSpaceMP2",
+          "kind",
+          "maxGradientHaBohr",
+          "method",
+          "mixedSpinOrbitals",
+          "modes",
+          "mp2",
+          "multiplicity",
+          "name",
+          "nuclearBasis",
+          "nuclei",
+          "optimized",
+          "reference",
+          "referenceMethod",
+          "retainedVirtuals",
+          "shieldings",
+          "singlesNorm",
+          "triplesHa",
+          "truncatedVirtuals",
+          "warnings"
+        ],
+        "sha256": "e9cab7d54f63c2b68d6248040e5c40b4e212962e2997f82ac61770c54305e0c0",
+        "numpy": "2.4.4",
+        "scipy": "1.17.1"
+      }
+    ],
+    "sources": {
+      "bridge/theory.py": "be18046ce8aa51300589f4180e7d33217266e621c4ff44c70efe9a38ac20a4ee",
+      "bridge/multicomponent.py": "ed9d4df025439a5d5d7563195f3dec15dad55aea4c109ad63130d79ee162c85c",
+      "bridge/study_api.py": "6e8a89cc7190b55ad1c48c2bab97451a2afb63fb96c0e01b0a75d2c89d2850df",
+      "bridge/aether_scf.py": "41cf785434bde89ccbb54e1038d6b69579aebb2ba8355d03fa14accabfa46c03",
+      "tools/neo_guide_check.py": "3c62abd6e6f4c6aa8f13e933dbca2ec0aa97b67cfe0aeef433084adc0c1ccac4"
+    }
+  },
+  "radialSolver": {
+    "source": "docs/periodic-speed-87.json",
+    "scope": "Nine Dirichlet radial FD6 diagonalizations per pass, v=0,1. Excludes startup, curve evaluation, comparison and I/O.",
+    "threads": 1,
+    "matrixShape": [
+      9,
+      1439
+    ],
+    "medianSeconds": {
+      "band": 6.921262650000244,
+      "inverse": 0.03825884999969276
+    },
+    "speedup": 180.90618641323059,
+    "maxLevelDifferenceHa": 7.793765632868599e-14,
+    "maxIntervalDifferenceCm1": 1.505854576393745e-8
+  },
+  "iceIc": {
+    "source": "docs/periodic-speed-83.json",
+    "protocol": "docs/periodic-speed-83.md",
+    "date": "2026-12-17",
+    "structure": "Ideal Ice Ic, 2×2×2",
+    "atoms": 192,
+    "quantumNuclei": 128,
+    "valenceElectrons": 512,
+    "grid": [
+      247,
+      247,
+      247
+    ],
+    "aos": 384,
+    "basis": "GTH-SZV",
+    "model": "GTH-PADE · LDA/VWN · local quantum H/D (Hartree product)",
+    "epc": false,
+    "kmesh": [
+      1,
+      1,
+      1
+    ],
+    "toleranceHa": 1e-8,
+    "execution": "Ice Ic, 4 MPI ranks, single CPU thread per rank. One complete run per path.",
+    "solverSeconds": 147.78601195800002,
+    "includingImportsSeconds": 152.80065157800001,
+    "speedupOverFirst4": 8.517247223355104,
+    "physicalConvergence": "unresolved",
+    "states": {
+      "clamped": {
+        "energyHa": -1093.7002186430268,
+        "gapEV": 9.688786515270838,
+        "iterations": 12,
+        "electrons": 512.0000000000007,
+        "residualHa": 8.12040879538678e-8,
+        "lastEnergyChangeHa": 1.77351466845721e-11
+      },
+      "H": {
+        "energyHa": -1089.7504654547697,
+        "gapEV": 9.958403607199502,
+        "iterations": 8,
+        "electrons": 512.0000000000007,
+        "residualHa": 3.098088546815703e-8,
+        "lastEnergyChangeHa": 6.366462912410498e-12,
+        "nuclearResidualHa": 1.0956258591098089e-16,
+        "maxNormDefect": 1.887379141862766e-15
+      },
+      "D": {
+        "energyHa": -1090.8817299301877,
+        "gapEV": 9.881090397520623,
+        "iterations": 7,
+        "electrons": 512.0000000000006,
+        "residualHa": 9.217102353575868e-8,
+        "lastEnergyChangeHa": 3.228706191293895e-11,
+        "nuclearResidualHa": 1.0638537347217011e-16,
+        "maxNormDefect": 2.220446049250313e-15
+      }
+    },
+    "deltaGapMeV": -77.31320967887889,
+    "projectors": {
+      "sha256": "4a56b18662ee90db94d67a9958c8eb254e7247bfd5e349bb98c1e5d48d472973",
+      "shape": [
+        27,
+        384,
+        384
+      ],
+      "maxAbs": 0,
+      "bitwiseIdentical": true
+    },
+    "inputSHA256": "a8683f7907cc7282adcbb81036c296b65e07b03b575c3f916fceb7039ee49152",
+    "resultSHA256": "ae647d5bb61c6c4317b6b82fb2a7adc8a9179b52703c792d083e30189daec311"
+  },
+  "mp2Derivatives": {
+    "source": "docs/periodic-speed-86.json",
+    "model": "Idealized S4 water tetramer, all 24 H components, RHF-MP2/STO-3G",
+    "scope": "Local serial Idle priority on busy PC, 1 wall measurement per route. Same initial conditions. No Python startup. No speed extrapolation.",
+    "beforeSeconds": 525.8434915999987,
+    "afterSeconds": 89.4379542000006,
+    "speedup": 5.879422179359232,
+    "differences": {
+      "energyHa": 0,
+      "gapHa": 0,
+      "density": 0,
+      "gradientHaBohr": 1.234568003383174e-13,
+      "hessianHaBohr2": 1.3026690837136812e-11,
+      "energyDiagonalHaBohr2": 0
+    },
+    "physicalConvergence": "unresolved"
+  },
+  "independentImplementation": {
+    "source": "docs/reference-check.json",
+    "database": "docs/reference-db.json",
+    "databaseSHA256": "3e19915ab24c0126e9b8c767d5103a7da286eb95cb2fc1350ef55209bf106b02",
+    "driver": {
+      "engine": "Aether Chem",
+      "source": "4111bfd779ce5e5ec829e092e4bbb6059c8a25cad502fc59183f123bf0a16d95",
+      "task": "sp",
+      "positionUnit": "Å",
+      "energyUnit": "Ha"
+    },
+    "geometry": "atom 1 (el,0,0,0), atom 2 (H,x,0,0)",
+    "comparator": "PySCF 2.15.1",
+    "completed": 1098,
+    "failed": 0,
+    "maxAbsoluteHa": 5.765186106287956e-10,
+    "meanAbsoluteHa": 1.464733986802018e-10
+  },
+  "isotopeFundamentals": {
+    "source": "docs/isotope-benchmark.md",
+    "sha256": "e808a713ea9f2a28977840a1922dfe4fba0bd4bfb7b8de7e32c976ee1661ecea",
+    "reference": "10.1103/PhysRevLett.110.193601",
+    "model": "Born–Oppenheimer, J=0, v=0 to 1",
+    "unit": "cm^-1",
+    "physicalConvergence": "unresolved",
+    "results": [
+      {
+        "isotope": "H₂",
+        "measured": "4161.16632(18)",
+        "ccPVDZ": 4145.52735,
+        "ccPVDZError": -15.63897,
+        "ccPVTZ": 4166.77366,
+        "ccPVTZError": 5.60734
+      },
+      {
+        "isotope": "D₂",
+        "measured": "2993.61713(17)",
+        "ccPVDZ": 2981.41326,
+        "ccPVDZError": -12.20387,
+        "ccPVTZ": 2996.9797,
+        "ccPVTZError": 3.36257
+      }
+    ]
+  },
+  "records": [
+    {
+      "file": "docs/crystal-validation.json",
+      "sha256": "901f2620a5920bfafc920a5e0db38973014b1709ea392168f549d3c80e5de5ca",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/crystal-validation.json"
+    },
+    {
+      "file": "docs/gap-benchmark.json",
+      "sha256": "d7d7ab4726d7ef5b4dc2282c389da4c2b3db143671d9c534a41c4b28072dfca7",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/gap-benchmark.json"
+    },
+    {
+      "file": "docs/hubbard-ring-benchmark.json",
+      "sha256": "1d716df1a2dbeae7f70437537df578d6fbdf18ff95a1e961f644bd0df9add681",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/hubbard-ring-benchmark.json"
+    },
+    {
+      "file": "docs/ice-benchmark.json",
+      "sha256": "94616afc360da1583fdeddda0fc96d177cbded4883134d78c558a838d347e031",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/ice-benchmark.json"
+    },
+    {
+      "file": "docs/neo-guide-validation.json",
+      "sha256": "e3a47ad004e709fbd6a8ab3c3d8fffd0e9c4a61d0c38d94491feafcca4927d10",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/neo-guide-validation.json"
+    },
+    {
+      "file": "docs/periodic-gamma-validation.json",
+      "sha256": "450cdb497f835e93bb0713deb1c0e5c5930f23001628963913c00e922345fd1e",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-gamma-validation.json"
+    },
+    {
+      "file": "docs/periodic-lih-study.json",
+      "sha256": "4d456d38644398bd19659bc097ceeda116f2804477187c2a90121d75436594ff",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-lih-study.json"
+    },
+    {
+      "file": "docs/periodic-speed-66.json",
+      "sha256": "5d16c9bf16bb1cd2ee6aecafc3a23c81f0834c1505a7d79993debbc8f62660dc",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-66.json"
+    },
+    {
+      "file": "docs/periodic-speed-67.json",
+      "sha256": "62e0170c10b042c0cad63f26cfc4a83d130c6d73c7cfc496117fea50bb5433dd",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-67.json"
+    },
+    {
+      "file": "docs/periodic-speed-68.json",
+      "sha256": "b66363effb185588b5764b5bae2337b40c41fe3f91f09e592a73e7b82becd16f",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-68.json"
+    },
+    {
+      "file": "docs/periodic-speed-69.json",
+      "sha256": "7b7b8bc92172d5926b0f2d3a07c0413a71b9e52f5db588dfaef6005b3948f161",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-69.json"
+    },
+    {
+      "file": "docs/periodic-speed-70.json",
+      "sha256": "53d443a47c24bf64c435ef52490236049c6e10a891753362220c22c372f45f49",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-70.json"
+    },
+    {
+      "file": "docs/periodic-speed-71.json",
+      "sha256": "d5520fb66d4c4deffd9a804a5a94771e419f35d4d6cac9dfe72fbb472a72ad5d",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-71.json"
+    },
+    {
+      "file": "docs/periodic-speed-72.json",
+      "sha256": "22868078501aac770e4f6e951bcb94b59cfea23e78cea50c44e5c1cb9cc94997",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-72.json"
+    },
+    {
+      "file": "docs/periodic-speed-73.json",
+      "sha256": "01982c99039eba89a2cdec20a31b91bb262227f841b3fe7d1fd11247362b6fe1",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-73.json"
+    },
+    {
+      "file": "docs/periodic-speed-74.json",
+      "sha256": "6012dee0a49668fc04d705d3be34e1d813f2867706fa55934611f5a319f67ec6",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-74.json"
+    },
+    {
+      "file": "docs/periodic-speed-75.json",
+      "sha256": "4d05649c0c8a9a5e39aa56f34ebd52a04f32d4a8109c650de65111a5d1200a8e",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-75.json"
+    },
+    {
+      "file": "docs/periodic-speed-76.json",
+      "sha256": "be0ec987de6a6ac8c6472e82dd0bc8695063fd59f02b7580b67028e53c1e72a3",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-76.json"
+    },
+    {
+      "file": "docs/periodic-speed-77.json",
+      "sha256": "a0bf108179d2b431b0b52e3fddafe33109c4a1fedc341102d92abe319e1ca189",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-77.json"
+    },
+    {
+      "file": "docs/periodic-speed-78.json",
+      "sha256": "bbee3f8576ebf565a0b85d77e87948283c101c059fdd7a87f0e291bacfc2affa",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-78.json"
+    },
+    {
+      "file": "docs/periodic-speed-79.json",
+      "sha256": "4c2c9bd7e765f91248805cba0e1bf4768bef710fa784866d1c4fdb5e4a2b86f9",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-79.json"
+    },
+    {
+      "file": "docs/periodic-speed-80.json",
+      "sha256": "3896b5999e29d282b258b5662695bf08ab016beafdebcb2c9d1fffedee6a3312",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-80.json"
+    },
+    {
+      "file": "docs/periodic-speed-81.json",
+      "sha256": "13814c28160ec25cbaeaa86d66a535e8baae06d326914097aa99bb3b43e6fc87",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-81.json"
+    },
+    {
+      "file": "docs/periodic-speed-82.json",
+      "sha256": "2913160d3f00ed0e44f08c03a045f1ee233528cdb55636e42e8b8dfe2c9e059d",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-82.json"
+    },
+    {
+      "file": "docs/periodic-speed-83.json",
+      "sha256": "14a03440e581974f9fa003b7ee39f55dc2f298da02a498fd96d610cb2174c15e",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-83.json"
+    },
+    {
+      "file": "docs/periodic-speed-84.json",
+      "sha256": "705ee671fb30e09fc65b17cc4f66abacee712b58a3ca2c71a479a32853d90c8b",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-84.json"
+    },
+    {
+      "file": "docs/periodic-speed-85.json",
+      "sha256": "8419985c9ab0f76bd248cee662268e138e65f6a6ce073faad7fbaf3f2afa020f",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-85.json"
+    },
+    {
+      "file": "docs/periodic-speed-86.json",
+      "sha256": "3646c4670f4d1241a2da87a1c0738f0f42db6c8f5267fe5393c8801f4a33ba74",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-86.json"
+    },
+    {
+      "file": "docs/periodic-speed-87.json",
+      "sha256": "203a9abc92f094f02aaee1da94024fff51d26e369ab244ddfe3919747782c802",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-87.json"
+    },
+    {
+      "file": "docs/periodic-speed-88.json",
+      "sha256": "3712f89034b7bcf3ef5dcb550310183ef56a5cbd788e61d20308c9cbcf86b36b",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-88.json"
+    },
+    {
+      "file": "docs/periodic-speed-89.json",
+      "sha256": "a35152285615b70b8180d2f43a6416656930bed17952389d5eb84535cb1a3fa3",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-89.json"
+    },
+    {
+      "file": "docs/periodic-speed-90.json",
+      "sha256": "0701f06e8682c7a0d549c78914465353d79dae33513e2faf048d4a324b4eb185",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-90.json"
+    },
+    {
+      "file": "docs/periodic-speed-91.json",
+      "sha256": "99f6090e9198bd1498bcc62f73e21a3d46842292690d3d4aad5130ae3482f607",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-91.json"
+    },
+    {
+      "file": "docs/periodic-speed-92.json",
+      "sha256": "7d52bdd50506cc73759b2f7129a1441bc406c7125ef0330980c29986d716059e",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-92.json"
+    },
+    {
+      "file": "docs/periodic-speed-93.json",
+      "sha256": "3f9466ba2ac7ab6cf7088db4b9909f8279a28b721b6335aa619bcc7ac0f7545e",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-93.json"
+    },
+    {
+      "file": "docs/periodic-speed-94.json",
+      "sha256": "7ccb905eb8959ff954f75ccd8f6dd87306464c827a99670f0da37edfa9681a28",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-94.json"
+    },
+    {
+      "file": "docs/reference-check.json",
+      "sha256": "0361931d00432eded0a81e640be63a4654594f55a3d3746f194a7ed687c61585",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/reference-check.json"
+    },
+    {
+      "file": "docs/reference-scf-io-crosschecks.json",
+      "sha256": "69e3bc81627b2dfef214cfa3dde126ff7a87de30a516f569b288120aa57d73cb",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/reference-scf-io-crosschecks.json"
+    },
+    {
+      "file": "docs/rotation-validation.json",
+      "sha256": "dfe4329bc103699f64eb73b1b880d967118519dc0aecf96a051138117d2399b7",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/rotation-validation.json"
+    },
+    {
+      "file": "docs/rust-benchmark.json",
+      "sha256": "19e0db5dacd8d5e1d65b724f94cefb3418433d3b73c23e772302f84a3fafbf6c",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/rust-benchmark.json"
+    },
+    {
+      "file": "docs/study-grid-cache-crosschecks.json",
+      "sha256": "c88aa8599a34e4af0226c3587b89ad6a57aa52367b885482a28c0806d0142dce",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/study-grid-cache-crosschecks.json"
+    }
+  ]
+}

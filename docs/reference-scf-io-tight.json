@@ -1,0 +1,365 @@
+{
+  "input": {
+    "kind": "selectedCI",
+    "variant": "shci",
+    "atoms": [
+      {
+        "el": "N",
+        "x": 0,
+        "y": 0,
+        "z": -0.8
+      },
+      {
+        "el": "N",
+        "x": 0,
+        "y": 0,
+        "z": 0.8
+      }
+    ],
+    "basis": "cc-pvdz",
+    "charge": 0,
+    "multiplicity": 1,
+    "activeElectrons": 6,
+    "activeOrbitals": 6,
+    "selectionThresholdHa": 0.0005,
+    "maxIterations": 12,
+    "maxDeterminants": 5000,
+    "batchSize": 64,
+    "pt2ThresholdHa": 0.0,
+    "samples": 2000,
+    "replicas": 12,
+    "seed": 42,
+    "compareCASCI": true,
+    "cores": 1,
+    "memoryMB": 1024,
+    "maxSeconds": 120
+  },
+  "platform": "Windows",
+  "machine": "AMD64",
+  "pyscf": "2.15.1",
+  "numpy": "2.4.4",
+  "sourceSHA256": {
+    "old": "4e16cff31a532f9361609c0cb1ddcf7faaf8b1117762385fb3256b2192b2b161",
+    "new": "0f0081c18cf08680b5b0335c03963c09cf7c59f7aad07424bfffaaf296c83f9d"
+  },
+  "setup": {
+    "old": {
+      "scfCalls": 1,
+      "dumps": 9
+    },
+    "new": {
+      "scfCalls": 1,
+      "dumps": 0
+    }
+  },
+  "order": [
+    "old",
+    "new",
+    "new",
+    "old"
+  ],
+  "seconds": {
+    "old": [
+      0.4430219999921974,
+      0.47608279999985825
+    ],
+    "new": [
+      0.2678502000053413,
+      0.26822359999641776
+    ]
+  },
+  "result": {
+    "kind": "selectedCI",
+    "format": "aether.selected-ci.v1",
+    "variant": "shci",
+    "engine": "Aether selected CI / PySCF 2.15.1 integrals",
+    "reference": "RHF",
+    "referenceEnergyHa": -108.59637332776353,
+    "activeMOIndices": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "frozenOrbitals": 4,
+    "basis": "cc-pvdz",
+    "alphaElectrons": 3,
+    "betaElectrons": 3,
+    "activeElectrons": 6,
+    "activeOrbitals": 6,
+    "cores": 1,
+    "selectionThresholdHa": 0.0005,
+    "selectionConverged": true,
+    "termination": "selection threshold",
+    "iterations": 4,
+    "determinants": 104,
+    "spaceDimension": 400,
+    "sparseNonzeros": 3424,
+    "residualHa": 1.768688867346717e-13,
+    "variationalEnergyHa": -108.82823753789047,
+    "pt2Ha": -1.2225712490009853e-19,
+    "pt2StdErrHa": 0.0,
+    "correctedEnergyHa": -108.82823753789047,
+    "pt2": {
+      "deterministicPartHa": -1.2225712490009853e-19,
+      "deterministicTargets": 296,
+      "sampledTargets": 0,
+      "positiveDenominators": 0,
+      "nearestDenominatorHa": 0.30726084013221744,
+      "cutoffHa": 0.0,
+      "independentPairs": 0,
+      "samplesPerReplica": 0,
+      "seed": 42
+    },
+    "exactEnergyHa": -108.82823753789049,
+    "exactSpinSquared": 9.026540907991428e-28,
+    "variationalErrorHa": 1.4210854715202004e-14,
+    "correctedErrorHa": 1.4210854715202004e-14,
+    "spinSquared": 2.547151227761982e-25,
+    "leadingDeterminants": [
+      {
+        "alpha": [
+          1,
+          2,
+          3
+        ],
+        "beta": [
+          1,
+          2,
+          3
+        ],
+        "weight": 0.7477690259740071
+      },
+      {
+        "alpha": [
+          1,
+          3,
+          4
+        ],
+        "beta": [
+          1,
+          3,
+          4
+        ],
+        "weight": 0.028149839921044806
+      },
+      {
+        "alpha": [
+          1,
+          2,
+          5
+        ],
+        "beta": [
+          1,
+          2,
+          5
+        ],
+        "weight": 0.02814983992104405
+      },
+      {
+        "alpha": [
+          1,
+          4,
+          5
+        ],
+        "beta": [
+          1,
+          4,
+          5
+        ],
+        "weight": 0.01594671844020396
+      },
+      {
+        "alpha": [
+          1,
+          3,
+          5
+        ],
+        "beta": [
+          1,
+          3,
+          5
+        ],
+        "weight": 0.014233408784359847
+      },
+      {
+        "alpha": [
+          1,
+          2,
+          4
+        ],
+        "beta": [
+          1,
+          2,
+          4
+        ],
+        "weight": 0.014233408784357367
+      },
+      {
+        "alpha": [
+          1,
+          3,
+          5
+        ],
+        "beta": [
+          1,
+          3,
+          4
+        ],
+        "weight": 0.012200580692607007
+      },
+      {
+        "alpha": [
+          1,
+          2,
+          4
+        ],
+        "beta": [
+          1,
+          2,
+          5
+        ],
+        "weight": 0.01220058069259945
+      },
+      {
+        "alpha": [
+          1,
+          2,
+          5
+        ],
+        "beta": [
+          1,
+          3,
+          5
+        ],
+        "weight": 0.012200580692575841
+      },
+      {
+        "alpha": [
+          1,
+          3,
+          4
+        ],
+        "beta": [
+          1,
+          2,
+          4
+        ],
+        "weight": 0.012200580692570313
+      },
+      {
+        "alpha": [
+          1,
+          2,
+          5
+        ],
+        "beta": [
+          1,
+          2,
+          4
+        ],
+        "weight": 0.012200580692558808
+      },
+      {
+        "alpha": [
+          1,
+          3,
+          4
+        ],
+        "beta": [
+          1,
+          3,
+          5
+        ],
+        "weight": 0.012200580692549968
+      }
+    ],
+    "warnings": [
+      "Fixed spatial orbitals and fixed spin projection. The PT2-corrected energy is not a variational bound."
+    ],
+    "table": {
+      "columns": [
+        "Iteration",
+        "Determinants",
+        "E variational (Ha)",
+        "Energy drop (Ha)",
+        "Eligible",
+        "CI residual (Ha)"
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          -108.59637332776356,
+          null,
+          47,
+          0.0
+        ],
+        [
+          2,
+          48,
+          -108.78775671741171,
+          0.1913833896481556,
+          55,
+          9.858300272393525e-15
+        ],
+        [
+          3,
+          103,
+          -108.82534909765926,
+          0.037592380247543744,
+          1,
+          2.8868295788086254e-13
+        ],
+        [
+          4,
+          104,
+          -108.82823753789047,
+          0.0028884402312154833,
+          0,
+          1.768688867346717e-13
+        ]
+      ]
+    },
+    "plots": [
+      {
+        "title": "CI convergence",
+        "xLabel": "Determinants",
+        "yLabel": "Energy (Ha)",
+        "x": [
+          1,
+          48,
+          103,
+          104
+        ],
+        "series": [
+          {
+            "label": "Variational CI",
+            "values": [
+              -108.59637332776356,
+              -108.78775671741171,
+              -108.82534909765926,
+              -108.82823753789047
+            ]
+          },
+          {
+            "label": "CASCI",
+            "values": [
+              -108.82823753789049,
+              -108.82823753789049,
+              -108.82823753789049,
+              -108.82823753789049
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "medianSeconds": {
+    "old": 0.4595523999960278,
+    "new": 0.26803690000087954
+  },
+  "speedup": 1.714511695943804
+}

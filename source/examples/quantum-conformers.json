@@ -1,0 +1,44 @@
+{
+  "kind": "quantumConformers",
+  "atoms": [
+    {
+      "el": "H",
+      "x": -1.45,
+      "y": 0.95,
+      "z": 0
+    },
+    {
+      "el": "O",
+      "x": -1.24,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "el": "O",
+      "x": 0.23,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "el": "H",
+      "x": 0.44,
+      "y": -0.38,
+      "z": 0.87
+    }
+  ],
+  "sites": [
+    1,
+    4
+  ],
+  "samples": 24,
+  "seed": 104,
+  "refine": 2,
+  "images": 9,
+  "xc": "lda,vwn",
+  "basis": "6-31g",
+  "gridLevel": 2, "maxSteps": 120,
+  "localBatches": true,
+  "maxSeconds": 300,
+  "memoryMB": 1024,
+  "cores": 1
+}

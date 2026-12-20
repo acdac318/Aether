@@ -5,17 +5,23 @@
   </picture>
 </p>
 
-<p align="center"><strong><a href="https://acdac318.github.io/Aether/">Official website</a></strong> · <a href="privacy.md">Privacy &amp; cookies</a></p>
+<p align="center"><a href="https://acdac318.github.io/Aether/"><strong>Official website</strong></a> · <a href="validation.md">Validation data</a> · <a href="../source/paper/README.md">Reproduce the paper</a> · <a href="#cite-aether">Cite Aether</a></p>
 
-<p align="center"><strong>Fully open-source, general-purpose computational chemistry software</strong></p>
+# H/D isotope effects in solids on a CPU workstation
 
-Aether is a general-purpose computational chemistry platform with particular strengths in photochemistry, proton transfer and isotope effects. Explore how a molecule absorbs light, trace a proton through a hydrogen bond, or predict how replacing hydrogen with deuterium changes a spectrum. You can also optimize structures, study electronic states and compare material properties. Saved results let you revisit the evidence behind a prediction without repeating the electronic calculation.
+Replacing hydrogen with deuterium can change a crystal’s electronic band gap. How much of that change comes from the nuclear mass, and how much depends on the way you sampled the crystal?
 
-[Run your first calculation](#run-your-first-calculation) · [Explore methods](methods.md) · [Rust acceleration](rust-kernels.md) · [Connect an AI agent](#connect-an-ai-agent) · [Read the paper (PDF)](Aether-arXiv.pdf) · [Cite Aether](#cite-aether)
+Aether is fully open-source computational chemistry software for answering that question. Its **periodic nuclear–electronic orbital (NEO)** solver treats electrons and selected light nuclei quantum mechanically. One input gives you a fixed-nucleus reference and matched H and D calculations. You can inspect the band edges again from the saved spectra without repeating the electronic calculation.
+
+| What you can check | Evidence |
+| --- | --- |
+| Agreement with an independent implementation | For the matched cases in the manuscript, the largest difference from CP2K in the **H/D total-energy difference** was below 0.635 meV per quantum site. [Inspect the comparison](../source/paper/README.md). |
+| Workstation scale | The ice Ic calculation treated **128 quantum nuclei in 192 atoms**. [Inspect the input, timing and memory record](periodic-speed-83.json). |
+| When a converged calculation can mislead | In LiH, the computed gap shift changes sign as the sampling grid changes. [Inspect the mesh sequence](validation.md#why-the-sign-changes). |
 
 ## Run your first calculation
 
-Use Python 3.10 or later on a platform supported by PySCF. From the repository root, create a virtual environment and install Aether with its numerical dependencies.
+Use Python 3.10 or later with PySCF. On Linux or macOS, run these commands from the repository root. To work with just the code and avoid downloading earlier website releases, use `git clone --depth 1 --single-branch https://github.com/acdac318/Aether.git`.
 
 ~~~sh
 python -m venv .venv
@@ -23,48 +29,59 @@ python -m venv .venv
 python -m pip install .
 ~~~
 
-Run this example from the same directory. The [input](../source/examples/periodic-neo.json) describes a lithium hydride crystal. One calculation fixes the nuclei in place. The next two allow hydrogen (H) or deuterium (D) to spread around each selected site.
+The distribution is `aether-research`. Use the explicit Python name `aether_research`. Installing a package named `aether` from PyPI would fetch a different project.
 
 ~~~python
 import json
 from pathlib import Path
-import aether as ae
+import aether_research as ae
 
 job = json.loads(Path("source/examples/periodic-neo.json").read_text(encoding="utf-8"))
 result = ae.crystal_study(job)
-for isotope in ["clamped", "H", "D"]:
+for isotope in ("clamped", "H", "D"):
     print(isotope, result[isotope]["gapEV"], "eV")
-print("D minus H", result["deltaGapMeV"], "meV")
+print(f"D minus H = {result['deltaGapMeV']:+.1f} meV")
 print("SCF convergence", result["converged"])
 print("Physical convergence", result["physicalConvergence"])
 ~~~
 
-The last two lines answer different questions. Did the equations converge for this input? Would the predicted shift survive a change in basis, grid or sampling? The small example tests the installation. Use the [periodic NEO guide](periodic-neo.md) to plan the checks for a research calculation.
+Expect about **+74.6 meV**, `True` and `unresolved`. The self-consistent field (SCF) equations converged for this input. The gap shift still changes with sampling, basis and physical model. Use this example to test your installation. See the [periodic NEO guide](periodic-neo.md) before interpreting a material property.
 
-## What can I study?
+## Check the evidence in a few minutes
 
-Start with [water and heavy water](water-hd.md) to compute anharmonic spectra and compare two nuclear–electronic orbital solvers.
+Read the saved LiH results with the Python standard library. The [paper archive](../source/paper/README.md) explains the inputs and sign convention.
 
-- [Nuclear quantum effects](methods.md#nuclear-quantum-effects) — How does isotope substitution change a crystal?
-- [Molecular structure and spectra](methods.md#molecular-structure-and-spectra) — How do molecules move and interact with light?
-- [Quantum Observation](quantum-observation.md) — How does competition between reaction pathways change photoproduct yields and measured signals?
-- [Proton transfer and tunnelling](methods.md#proton-transfer-and-tunnelling) — Which path can a proton take?
-- [Automation and parallel runs](methods.md#automation-and-parallel-runs) — How do I repeat a study across many inputs?
+~~~sh
+(cd source/paper && python -I -B read_gap.py)
+python -I source/tests/check_readme_periodic.py
+~~~
+
+Browse the [manuscript with supporting information](Aether-manuscript.pdf), [benchmark index with checksums](BENCHMARKS.json), [source map](architecture.md) and [validation workflow](../.github/workflows/validate.yml). The [test instructions](validation.md#run-the-tests) separate optional Qiskit simulations from the numerical core.
+
+## Beyond crystals
+
+- [Molecular calculations](molecules.md) · Calculate energies and spectra, or compare the nuclear distributions in water and heavy water. PySCF provides the molecular electronic structure backend.
+- [Compare classical and quantum methods](method-comparison.md) · Compare a shared active-space Hamiltonian using CASCI, VQE and SQD.
+- [Photochemistry](photophysics.md) and [Quantum Observation](observation-coverage.md) · Follow an excitation through a reaction model to a simulated observable.
+- [Methods and dependencies](methods.md) · Choose a solver and check where external programs are required.
+- [Build the browser workspace](architecture.md#build-the-browser-workspace) · Inspect the [interface and calculation source](../source/src) and rebuild the offline application locally.
 
 ## Connect an AI agent
 
-Configure a local Model Context Protocol (MCP) client to launch the following command from the repository root. Choose a private study directory outside the checkout.
+The [AI guide](https://acdac318.github.io/Aether/for-ai.html) includes prompts for starting a study. Point a Model Context Protocol (MCP) client at the installed environment’s Python interpreter and start the server from the repository root. Use a private study directory outside the checkout.
 
 ~~~sh
 python -I -B source/bridge/study_mcp.py --root /path/to/private-studies
 ~~~
 
-Ask the client to list `aether_capabilities`. The [Study interface](../source/bridge/study_api.py) keeps inputs, results and decisions together so you can resume the work later.
+Ask the client to list `aether_capabilities`. The [Study API](../source/bridge/study_api.py) records inputs, outcomes and decisions for later review.
 
 ## Cite Aether
 
-[Aether: Paired periodic nuclear–electronic orbital calculations for isotope effects in solids](Aether-arXiv.pdf) · Preprint with supporting information
+This tree identifies the **0.5.1rc1 release candidate**. For a new calculation record the exact revision with `git rev-parse HEAD`. The manuscript reports results for the earlier **0.5.0** study. Its archived inputs and outputs are in [source/paper](../source/paper/README.md). Cite the relevant methods, data and external engines alongside the software.
 
-Version 0.5.0 · [Citation (CFF)](CITATION.cff) · [BibTeX](CITATION.bib) · [RIS](CITATION.ris)
+[Citation (CFF)](CITATION.cff) · [BibTeX](CITATION.bib) · [RIS](CITATION.ris) · [Change log](changes.md)
 
-The **Aether research engine is fully open source** under the [Apache License 2.0](../LICENSE). This repository includes the Python engine, local study server, MPI driver, molecular renderer and [tests](methods.md#run-the-tests). Desktop and Web applications are distributed separately. External libraries retain their own licenses. See the [copyright notice](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+Maintainer · [Rinka Miura](https://orcid.org/0009-0003-6502-2243) · [Questions and reproducible issues](https://github.com/acdac318/Aether/issues)
+
+[Apache License 2.0](../LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Privacy and cookies](privacy.md)

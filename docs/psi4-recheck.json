@@ -1,0 +1,3964 @@
+{
+  "platform": "aarch64",
+  "python": "3.12.15",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "pyscf": "2.15.1",
+  "threads": 1,
+  "openblasCore": "ARMV8",
+  "psi4": "archived (not rerun)",
+  "archiveSHA256": "16a816fad36d8611b11465a66a9922a581ed829f9f047fd698e1b0fdd380bf02",
+  "summary": {
+    "count": 17,
+    "agree": 16,
+    "incomparable": 1,
+    "failed": 0,
+    "review": [
+      "stretched-nitrogen-rhf",
+      "methyl-uhf",
+      "oxygen-uhf"
+    ],
+    "maximumAbsoluteDifferences": {
+      "energyHa": 6.070877134334296e-11,
+      "scfEnergyHa": 2.9558577807620168e-12,
+      "gradientHaBohr": 1.039119706079672e-09,
+      "translationHaBohr": 8.727185640822199e-13,
+      "torqueHa": 2.83668594598099e-09,
+      "spinSquared": 2.8885338565487473e-10,
+      "geometryBohr": 0.0,
+      "repulsionHa": 7.105427357601002e-15,
+      "responseResidual": 8.985640746986506e-14
+    }
+  },
+  "results": [
+    {
+      "id": "water-rhf",
+      "input": {
+        "method": "RHF",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "O",
+            0,
+            0,
+            0
+          ],
+          [
+            "H",
+            0,
+            1.4,
+            1.1
+          ],
+          [
+            "H",
+            0,
+            -1.4,
+            1.1
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 24,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "O",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.4,
+            1.1
+          ],
+          [
+            0.0,
+            -1.4,
+            1.1
+          ]
+        ],
+        "repulsionHa": 9.343638157970545,
+        "energyHa": -76.02698418725505,
+        "scfEnergyHa": -76.02698418725505,
+        "gradientHaBohr": [
+          [
+            -2.680330071129168e-17,
+            -4.415517066671262e-15,
+            0.003603676893733976
+          ],
+          [
+            -8.562873947769697e-16,
+            -0.0054213242047755905,
+            -0.0018018384468692084
+          ],
+          [
+            8.830906954882665e-16,
+            0.005421324204778699,
+            -0.0018018384468680981
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 13,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "nao": 24,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "O",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.4,
+            1.1
+          ],
+          [
+            0.0,
+            -1.4,
+            1.1
+          ]
+        ],
+        "repulsionHa": 9.343638157970545,
+        "energyHa": -76.0269841872551,
+        "scfEnergyHa": -76.0269841872551,
+        "spinSquared": -7.993605777301127e-15,
+        "gradientHaBohr": [
+          [
+            2.949175348976117e-16,
+            -2.0830496819091403e-15,
+            0.0036036772251953897
+          ],
+          [
+            9.467306166616787e-18,
+            -0.005421324394847105,
+            -0.0018018386125935315
+          ],
+          [
+            -3.043848410642431e-16,
+            0.0054213243948440515,
+            -0.001801838612585871
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 4.263256414560601e-14,
+          "scfEnergyHa": 4.263256414560601e-14,
+          "gradientHaBohr": 3.314614138716365e-10,
+          "translationHaBohr": 1.5987211554602254e-14,
+          "torqueHa": 7.366503240735511e-15,
+          "spinSquared": 7.993605777301127e-15,
+          "geometryBohr": 0.0,
+          "repulsionHa": 0.0
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 1,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 1.622911030082325e-10
+      }
+    },
+    {
+      "id": "water-mp2",
+      "input": {
+        "method": "MP2",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "O",
+            0,
+            0,
+            0
+          ],
+          [
+            "H",
+            0,
+            1.4,
+            1.1
+          ],
+          [
+            "H",
+            0,
+            -1.4,
+            1.1
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "MP2",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 24,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "O",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.4,
+            1.1
+          ],
+          [
+            0.0,
+            -1.4,
+            1.1
+          ]
+        ],
+        "repulsionHa": 9.343638157970545,
+        "energyHa": -76.22999689392934,
+        "scfEnergyHa": -76.02698418725505,
+        "gradientHaBohr": [
+          [
+            4.802587976418532e-16,
+            -4.867278849165964e-16,
+            0.031026803180551177
+          ],
+          [
+            -1.7572204926680243e-15,
+            -0.017650034652006763,
+            -0.015513401590278253
+          ],
+          [
+            1.2769616950261498e-15,
+            0.017650034652007207,
+            -0.015513401590278697
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 13,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": {
+          "componentIndex": 2,
+          "stepBohr": 0.0002,
+          "plusHa": -76.22999067813669,
+          "minusHa": -76.23000308880907
+        },
+        "response": {
+          "scipy": "1.18.1",
+          "solver": "GMRES",
+          "absoluteTolerance": 1e-13,
+          "stockResidual": 1.2075188952032307e-08,
+          "stockUnscaledResidual": 1.2056128144780308e-07,
+          "iterations": 7,
+          "residual": 8.985640746986506e-14,
+          "unscaledResidual": 4.646312904836304e-13,
+          "stockGradientHaBohr": [
+            [
+              4.802572099264807e-16,
+              -2.605679071910657e-16,
+              0.031026803617829835
+            ],
+            [
+              -1.7572168275918155e-15,
+              -0.017650035812519338,
+              -0.015513401808916694
+            ],
+            [
+              1.27695961766533e-15,
+              0.017650035812520226,
+              -0.015513401808915805
+            ]
+          ],
+          "changeHaBohr": 1.1605130190162072e-09
+        }
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "MP2",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "nao": 24,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "O",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.4,
+            1.1
+          ],
+          [
+            0.0,
+            -1.4,
+            1.1
+          ]
+        ],
+        "repulsionHa": 9.343638157970545,
+        "energyHa": -76.2299968939232,
+        "scfEnergyHa": -76.0269841872551,
+        "spinSquared": -7.993605777301127e-15,
+        "gradientHaBohr": [
+          [
+            -4.074180098155684e-15,
+            -1.8964864401116444e-15,
+            0.031026803499764277
+          ],
+          [
+            -9.745346394831538e-16,
+            -0.01765003483897054,
+            -0.015513401749882583
+          ],
+          [
+            5.048714737638808e-15,
+            0.01765003483895633,
+            -0.015513401749877698
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 6.139089236967266e-12,
+          "scfEnergyHa": 4.263256414560601e-14,
+          "gradientHaBohr": 3.192131003970644e-10,
+          "translationHaBohr": 1.6107341155313648e-14,
+          "torqueHa": 8.791578576250458e-15,
+          "spinSquared": 7.993605777301127e-15,
+          "geometryBohr": 0.0,
+          "repulsionHa": 0.0,
+          "responseResidual": 8.985640746986506e-14
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 1,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 1.5732055574445927e-10
+      }
+    },
+    {
+      "id": "ammonia-rhf",
+      "input": {
+        "method": "RHF",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "N",
+            0,
+            0,
+            0.2
+          ],
+          [
+            "H",
+            1.8,
+            0,
+            -0.5
+          ],
+          [
+            "H",
+            -0.9,
+            1.53,
+            -0.42
+          ],
+          [
+            "H",
+            -0.93,
+            -1.52,
+            -0.41
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 29,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "N",
+          "H",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.2
+          ],
+          [
+            1.8,
+            0.0,
+            -0.5
+          ],
+          [
+            -0.9,
+            1.53,
+            -0.42
+          ],
+          [
+            -0.93,
+            -1.52,
+            -0.41
+          ]
+        ],
+        "repulsionHa": 12.033848471768664,
+        "energyHa": -56.1946391714572,
+        "scfEnergyHa": -56.1946391714572,
+        "gradientHaBohr": [
+          [
+            -0.02094778973876371,
+            8.306969334501146e-06,
+            -0.010896467934451648
+          ],
+          [
+            0.01724119435588123,
+            0.0012693151700276198,
+            -0.001616117523208449
+          ],
+          [
+            0.0029093018399697357,
+            -0.007787008506915161,
+            0.006225517609408482
+          ],
+          [
+            0.0007972935429119143,
+            0.006509386367550274,
+            0.006287067848256389
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 13,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "nao": 29,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "N",
+          "H",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.2
+          ],
+          [
+            1.8,
+            0.0,
+            -0.5
+          ],
+          [
+            -0.9,
+            1.53,
+            -0.42
+          ],
+          [
+            -0.93,
+            -1.52,
+            -0.41
+          ]
+        ],
+        "repulsionHa": 12.033848471768664,
+        "energyHa": -56.194639171457474,
+        "scfEnergyHa": -56.194639171457474,
+        "spinSquared": -1.5987211554602254e-14,
+        "gradientHaBohr": [
+          [
+            -0.020947789780819702,
+            8.306927996020765e-06,
+            -0.010896468039879037
+          ],
+          [
+            0.01724119439322458,
+            0.0012693151673843983,
+            -0.00161611827245009
+          ],
+          [
+            0.0029093018271537374,
+            -0.007787008564307141,
+            0.006225518004210451
+          ],
+          [
+            0.000797293560435175,
+            0.006509386468922851,
+            0.006287068308086868
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 2.7711166694643907e-13,
+          "scfEnergyHa": 2.7711166694643907e-13,
+          "gradientHaBohr": 7.492416409515812e-10,
+          "translationHaBohr": 3.1807889655510735e-14,
+          "torqueHa": 1.7619532464985266e-09,
+          "spinSquared": 1.5987211554602254e-14,
+          "geometryBohr": 0.0,
+          "repulsionHa": 0.0
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 2,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 2.826528019154149e-10
+      }
+    },
+    {
+      "id": "ammonia-mp2",
+      "input": {
+        "method": "MP2",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "N",
+            0,
+            0,
+            0.2
+          ],
+          [
+            "H",
+            1.8,
+            0,
+            -0.5
+          ],
+          [
+            "H",
+            -0.9,
+            1.53,
+            -0.42
+          ],
+          [
+            "H",
+            -0.93,
+            -1.52,
+            -0.41
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "MP2",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 29,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "N",
+          "H",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.2
+          ],
+          [
+            1.8,
+            0.0,
+            -0.5
+          ],
+          [
+            -0.9,
+            1.53,
+            -0.42
+          ],
+          [
+            -0.93,
+            -1.52,
+            -0.41
+          ]
+        ],
+        "repulsionHa": 12.033848471768664,
+        "energyHa": -56.38284900636477,
+        "scfEnergyHa": -56.1946391714572,
+        "gradientHaBohr": [
+          [
+            -0.021892678682048583,
+            0.00025089137438882164,
+            -0.024468751315191106
+          ],
+          [
+            0.0075321910153876015,
+            0.0011529583058262384,
+            0.0030476592095988186
+          ],
+          [
+            0.008104125465301149,
+            -0.01637545758289205,
+            0.010745276039685003
+          ],
+          [
+            0.006256362201358945,
+            0.014971607902675155,
+            0.01067581606591006
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 13,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": {
+          "componentIndex": 2,
+          "stepBohr": 0.0002,
+          "plusHa": -56.3828538965826,
+          "minusHa": -56.382844109133586
+        },
+        "response": {
+          "scipy": "1.18.1",
+          "solver": "GMRES",
+          "absoluteTolerance": 1e-13,
+          "stockResidual": 1.6176343121396873e-08,
+          "stockUnscaledResidual": 4.651704916964536e-08,
+          "iterations": 8,
+          "residual": 4.6387920690777134e-14,
+          "unscaledResidual": 2.7960298442261746e-13,
+          "stockGradientHaBohr": [
+            [
+              -0.021892677166795105,
+              0.0002508912405439004,
+              -0.02446875220663891
+            ],
+            [
+              0.00753218992179705,
+              0.0011529583228057725,
+              0.0030476586457208743
+            ],
+            [
+              0.008104125241536586,
+              -0.016375457546684125,
+              0.010745276844441154
+            ],
+            [
+              0.006256362003462579,
+              0.01497160798333419,
+              0.010675816716477327
+            ]
+          ],
+          "changeHaBohr": 1.5152534782458815e-09
+        }
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "MP2",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "nao": 29,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "N",
+          "H",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.2
+          ],
+          [
+            1.8,
+            0.0,
+            -0.5
+          ],
+          [
+            -0.9,
+            1.53,
+            -0.42
+          ],
+          [
+            -0.93,
+            -1.52,
+            -0.41
+          ]
+        ],
+        "repulsionHa": 12.033848471768664,
+        "energyHa": -56.38284900635594,
+        "scfEnergyHa": -56.194639171457474,
+        "spinSquared": -1.5987211554602254e-14,
+        "gradientHaBohr": [
+          [
+            -0.02189267880548093,
+            0.000250891336102288,
+            -0.02446875131703541
+          ],
+          [
+            0.007532191142648026,
+            0.0011529583068889404,
+            0.003047658576459278
+          ],
+          [
+            0.008104125455751898,
+            -0.01637545760612502,
+            0.010745276398592463
+          ],
+          [
+            0.006256362207089916,
+            0.014971607963135902,
+            0.010675816341971012
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 8.832046205498045e-12,
+          "scfEnergyHa": 2.7711166694643907e-13,
+          "gradientHaBohr": 6.331395407954687e-10,
+          "translationHaBohr": 1.2656542480726785e-14,
+          "torqueHa": 1.642352182203155e-09,
+          "spinSquared": 1.5987211554602254e-14,
+          "geometryBohr": 0.0,
+          "repulsionHa": 0.0,
+          "responseResidual": 4.6387920690777134e-14
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 2,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 2.3150060228314522e-10
+      }
+    },
+    {
+      "id": "formaldehyde-rhf",
+      "input": {
+        "method": "RHF",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "O",
+            0.01,
+            0.07,
+            2.3
+          ],
+          [
+            "C",
+            0,
+            0,
+            0
+          ],
+          [
+            "H",
+            0,
+            1.76,
+            -1.12
+          ],
+          [
+            "H",
+            0,
+            -1.79,
+            -1.05
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "6b92fd5f30e6f75eb6e6ebe10c534fd91afb64436086659c21dacc93b9ca38a4",
+          "2:1": "98eb8b8da8add951f87bc66b09a773c4433c4776a4153002563d89606c4ce8a8",
+          "2:2": "dfa391d1d8b8cca6af1791532ef82a0d5fecb274ff3529411b8ff55e11001088",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 8,
+        "beta": 8,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 38,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "O",
+          "C",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.01,
+            0.07,
+            2.3
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.76,
+            -1.12
+          ],
+          [
+            0.0,
+            -1.79,
+            -1.05
+          ]
+        ],
+        "repulsionHa": 31.09363171245462,
+        "energyHa": -113.87495200727409,
+        "scfEnergyHa": -113.87495200727409,
+        "gradientHaBohr": [
+          [
+            0.0004823853819567389,
+            0.00406414604079397,
+            0.06327029136293305
+          ],
+          [
+            -0.0009215699078420625,
+            -0.008279693221301232,
+            -0.06202401710295913
+          ],
+          [
+            0.00022338394293728333,
+            0.0043870288342007235,
+            -0.0005762343616217969
+          ],
+          [
+            0.00021580058294806237,
+            -0.00017148165369795798,
+            -0.0006700398983461309
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 14,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "6b92fd5f30e6f75eb6e6ebe10c534fd91afb64436086659c21dacc93b9ca38a4",
+          "2:1": "98eb8b8da8add951f87bc66b09a773c4433c4776a4153002563d89606c4ce8a8",
+          "2:2": "dfa391d1d8b8cca6af1791532ef82a0d5fecb274ff3529411b8ff55e11001088",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 8,
+        "beta": 8,
+        "spherical": true,
+        "nao": 38,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "O",
+          "C",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.01,
+            0.07,
+            2.3
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.76,
+            -1.12
+          ],
+          [
+            0.0,
+            -1.79,
+            -1.05
+          ]
+        ],
+        "repulsionHa": 31.093631712454627,
+        "energyHa": -113.8749520072743,
+        "scfEnergyHa": -113.8749520072743,
+        "spinSquared": 8.881784197001252e-15,
+        "gradientHaBohr": [
+          [
+            0.00048238434283703283,
+            0.004064146025720708,
+            0.06327029116819027
+          ],
+          [
+            -0.000921569322069396,
+            -0.00827969317665301,
+            -0.06202401660082291
+          ],
+          [
+            0.00022338445159889204,
+            0.0043870289991524425,
+            -0.0005762345190265805
+          ],
+          [
+            0.00021580052763234725,
+            -0.00017148184824872237,
+            -0.0006700400483112268
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 2.1316282072803006e-13,
+          "scfEnergyHa": 2.1316282072803006e-13,
+          "gradientHaBohr": 1.039119706079672e-09,
+          "translationHaBohr": 2.955968803064479e-14,
+          "torqueHa": 2.83668594598099e-09,
+          "spinSquared": 8.881784197001252e-15,
+          "geometryBohr": 0.0,
+          "repulsionHa": 7.105427357601002e-15
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 1,
+          "axis": "x"
+        },
+        "rmsGradientDifferenceHaBohr": 4.1726359650396387e-10
+      }
+    },
+    {
+      "id": "formaldehyde-mp2",
+      "input": {
+        "method": "MP2",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "O",
+            0.01,
+            0.07,
+            2.3
+          ],
+          [
+            "C",
+            0,
+            0,
+            0
+          ],
+          [
+            "H",
+            0,
+            1.76,
+            -1.12
+          ],
+          [
+            "H",
+            0,
+            -1.79,
+            -1.05
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "6b92fd5f30e6f75eb6e6ebe10c534fd91afb64436086659c21dacc93b9ca38a4",
+          "2:1": "98eb8b8da8add951f87bc66b09a773c4433c4776a4153002563d89606c4ce8a8",
+          "2:2": "dfa391d1d8b8cca6af1791532ef82a0d5fecb274ff3529411b8ff55e11001088",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "MP2",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 8,
+        "beta": 8,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 38,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "O",
+          "C",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.01,
+            0.07,
+            2.3
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.76,
+            -1.12
+          ],
+          [
+            0.0,
+            -1.79,
+            -1.05
+          ]
+        ],
+        "repulsionHa": 31.09363171245462,
+        "energyHa": -114.19743369204468,
+        "scfEnergyHa": -113.87495200727409,
+        "gradientHaBohr": [
+          [
+            0.0001861612400995416,
+            0.0020604690923851643,
+            -0.0001643905991404182
+          ],
+          [
+            -0.0005820559185623075,
+            -0.006479615796557092,
+            -0.013527452467450019
+          ],
+          [
+            0.00020175303487887804,
+            -0.0036771609366437197,
+            0.007007403541025914
+          ],
+          [
+            0.0001941416435838018,
+            0.008096307640813372,
+            0.00668443952556852
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 14,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": {
+          "componentIndex": 5,
+          "stepBohr": 0.0002,
+          "plusHa": -114.19743637835656,
+          "minusHa": -114.19743096712544
+        },
+        "response": {
+          "scipy": "1.18.1",
+          "solver": "GMRES",
+          "absoluteTolerance": 1e-13,
+          "stockResidual": 7.247000922975379e-09,
+          "stockUnscaledResidual": 3.1533704949897e-08,
+          "iterations": 10,
+          "residual": 3.605857803889139e-14,
+          "unscaledResidual": 7.699351953830919e-14,
+          "stockGradientHaBohr": [
+            [
+              0.00018616160955156613,
+              0.002060469162802836,
+              -0.00016439044969907002
+            ],
+            [
+              -0.000582056156512141,
+              -0.006479615721845744,
+              -0.013527452603113943
+            ],
+            [
+              0.00020175203353539574,
+              -0.0036771608780115095,
+              0.007007403538633605
+            ],
+            [
+              0.00019414251342506333,
+              0.008096307437055916,
+              0.006684439514167639
+            ]
+          ],
+          "changeHaBohr": 1.001343482307307e-09
+        }
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "6b92fd5f30e6f75eb6e6ebe10c534fd91afb64436086659c21dacc93b9ca38a4",
+          "2:1": "98eb8b8da8add951f87bc66b09a773c4433c4776a4153002563d89606c4ce8a8",
+          "2:2": "dfa391d1d8b8cca6af1791532ef82a0d5fecb274ff3529411b8ff55e11001088",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "MP2",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 8,
+        "beta": 8,
+        "spherical": true,
+        "nao": 38,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "O",
+          "C",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.01,
+            0.07,
+            2.3
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.76,
+            -1.12
+          ],
+          [
+            0.0,
+            -1.79,
+            -1.05
+          ]
+        ],
+        "repulsionHa": 31.093631712454627,
+        "energyHa": -114.19743369198397,
+        "scfEnergyHa": -113.8749520072743,
+        "spinSquared": 8.881784197001252e-15,
+        "gradientHaBohr": [
+          [
+            0.00018616025660219554,
+            0.002060469065898629,
+            -0.00016439072736318394
+          ],
+          [
+            -0.0005820552467771523,
+            -0.00647961573867073,
+            -0.013527452013391894
+          ],
+          [
+            0.0002017536749489503,
+            -0.0036771607831949105,
+            0.007007403368281873
+          ],
+          [
+            0.00019414131522596458,
+            0.00809630745596146,
+            0.006684439372381279
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 6.070877134334296e-11,
+          "scfEnergyHa": 2.1316282072803006e-13,
+          "gradientHaBohr": 9.83497346063178e-10,
+          "translationHaBohr": 9.192646643896296e-14,
+          "torqueHa": 2.6333930145013007e-09,
+          "spinSquared": 8.881784197001252e-15,
+          "geometryBohr": 0.0,
+          "repulsionHa": 7.105427357601002e-15,
+          "responseResidual": 3.605857803889139e-14
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 1,
+          "axis": "x"
+        },
+        "rmsGradientDifferenceHaBohr": 4.3529269056409705e-10
+      }
+    },
+    {
+      "id": "carbon-dioxide-rhf",
+      "input": {
+        "method": "RHF",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "O",
+            0.02,
+            0,
+            2.18
+          ],
+          [
+            "C",
+            0,
+            -0.08,
+            0
+          ],
+          [
+            "O",
+            0,
+            0.01,
+            -2.32
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "6b92fd5f30e6f75eb6e6ebe10c534fd91afb64436086659c21dacc93b9ca38a4",
+          "2:1": "98eb8b8da8add951f87bc66b09a773c4433c4776a4153002563d89606c4ce8a8",
+          "2:2": "dfa391d1d8b8cca6af1791532ef82a0d5fecb274ff3529411b8ff55e11001088",
+          "3:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "3:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "3:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 11,
+        "beta": 11,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 42,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "O",
+          "C",
+          "O"
+        ],
+        "geometryBohr": [
+          [
+            0.02,
+            0.0,
+            2.18
+          ],
+          [
+            0.0,
+            -0.08,
+            0.0
+          ],
+          [
+            0.0,
+            0.01,
+            -2.32
+          ]
+        ],
+        "repulsionHa": 56.898764348115215,
+        "energyHa": -187.63740161764474,
+        "scfEnergyHa": -187.63740161764474,
+        "gradientHaBohr": [
+          [
+            0.0012937220784260406,
+            0.008606859318288862,
+            0.05254712065237399
+          ],
+          [
+            -0.0020563823147383697,
+            -0.02080165749477625,
+            0.10003896666141476
+          ],
+          [
+            0.0007626602363128409,
+            0.012194798176486998,
+            -0.15258608731381962
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 17,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "6b92fd5f30e6f75eb6e6ebe10c534fd91afb64436086659c21dacc93b9ca38a4",
+          "2:1": "98eb8b8da8add951f87bc66b09a773c4433c4776a4153002563d89606c4ce8a8",
+          "2:2": "dfa391d1d8b8cca6af1791532ef82a0d5fecb274ff3529411b8ff55e11001088",
+          "3:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "3:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "3:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 11,
+        "beta": 11,
+        "spherical": true,
+        "nao": 42,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "O",
+          "C",
+          "O"
+        ],
+        "geometryBohr": [
+          [
+            0.02,
+            0.0,
+            2.18
+          ],
+          [
+            0.0,
+            -0.08,
+            0.0
+          ],
+          [
+            0.0,
+            0.01,
+            -2.32
+          ]
+        ],
+        "repulsionHa": 56.898764348115215,
+        "energyHa": -187.63740161764474,
+        "scfEnergyHa": -187.63740161764474,
+        "spinSquared": -2.6645352591003757e-14,
+        "gradientHaBohr": [
+          [
+            0.0012937221286928608,
+            0.008606859720995653,
+            0.052547120934084646
+          ],
+          [
+            -0.00205638239912043,
+            -0.020801658156527264,
+            0.10003896582171726
+          ],
+          [
+            0.0007626602704232908,
+            0.012194798435531631,
+            -0.15258608675667462
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 0.0,
+          "scfEnergyHa": 0.0,
+          "gradientHaBohr": 8.396975059721257e-10,
+          "translationHaBohr": 8.727185640822199e-13,
+          "torqueHa": 2.4952873274586285e-10,
+          "spinSquared": 2.6645352591003757e-14,
+          "geometryBohr": 0.0,
+          "repulsionHa": 7.105427357601002e-15
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 2,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 4.438299521639515e-10
+      }
+    },
+    {
+      "id": "lithium-fluoride-rhf",
+      "input": {
+        "method": "RHF",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "Li",
+            0,
+            0,
+            0
+          ],
+          [
+            "F",
+            0.11,
+            0.12,
+            3.05
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12,
+        "lithiumD": 0.1144
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "033f6e141c94f585477266751c851d72893fec284202e99c7e2bb7a506dd6212",
+          "1:1": "e016dc65b82b810a93bb43144e95300bed2801d9760a6313db0605d3e33e3035",
+          "1:2": "d90b207c0c3b7b431ea7c8b6e0f3bdd3fd498860ef2624741cddbfe603280331",
+          "2:0": "18f8fb0eae2cb0fb312875a56ccc2413e2f90a4dfc600dedcc89e73bc74071b6",
+          "2:1": "e5003b5946f308389d86fea81d1f1cad9521c767bd1094c719715dee257672ba",
+          "2:2": "6797d4a6da8245c7c2bf0d5470e3f5442b7d99e33500b1a8be0254810be981b0"
+        },
+        "lithiumD": 0.1144,
+        "reference": "RHF",
+        "method": "RHF",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 6,
+        "beta": 6,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 28,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "Li",
+          "F"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.11,
+            0.12,
+            3.05
+          ]
+        ],
+        "repulsionHa": 8.83987690708684,
+        "energyHa": -106.9451568228736,
+        "scfEnergyHa": -106.9451568228736,
+        "gradientHaBohr": [
+          [
+            -0.0004462046281510784,
+            -0.0004867686852561559,
+            -0.012372037416918946
+          ],
+          [
+            0.0004462046281510784,
+            0.00048676868525607264,
+            0.01237203741692916
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 13,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "033f6e141c94f585477266751c851d72893fec284202e99c7e2bb7a506dd6212",
+          "1:1": "e016dc65b82b810a93bb43144e95300bed2801d9760a6313db0605d3e33e3035",
+          "1:2": "d90b207c0c3b7b431ea7c8b6e0f3bdd3fd498860ef2624741cddbfe603280331",
+          "2:0": "18f8fb0eae2cb0fb312875a56ccc2413e2f90a4dfc600dedcc89e73bc74071b6",
+          "2:1": "e5003b5946f308389d86fea81d1f1cad9521c767bd1094c719715dee257672ba",
+          "2:2": "6797d4a6da8245c7c2bf0d5470e3f5442b7d99e33500b1a8be0254810be981b0"
+        },
+        "lithiumD": 0.1144,
+        "reference": "RHF",
+        "method": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 6,
+        "beta": 6,
+        "spherical": true,
+        "nao": 28,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "Li",
+          "F"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.11,
+            0.12,
+            3.05
+          ]
+        ],
+        "repulsionHa": 8.839876907086841,
+        "energyHa": -106.9451568228736,
+        "scfEnergyHa": -106.9451568228736,
+        "spinSquared": -1.4210854715202004e-14,
+        "gradientHaBohr": [
+          [
+            -0.0004462046267784837,
+            -0.00048676868375892605,
+            -0.012372037378865691
+          ],
+          [
+            0.0004462046267928901,
+            0.00048676868376414063,
+            0.012372037379598105
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 0.0,
+          "scfEnergyHa": 0.0,
+          "gradientHaBohr": 3.8053254991510244e-11,
+          "translationHaBohr": 7.324141293452158e-13,
+          "torqueHa": 7.114382867545732e-14,
+          "spinSquared": 1.4210854715202004e-14,
+          "geometryBohr": 0.0,
+          "repulsionHa": 1.7763568394002505e-15
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 1,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 2.1793936949734788e-11
+      }
+    },
+    {
+      "id": "hydroxide-rhf",
+      "input": {
+        "method": "RHF",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": -1,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "O",
+            0.2,
+            -0.3,
+            1.0
+          ],
+          [
+            "H",
+            0.3,
+            0.3,
+            -0.74
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "charge": -1,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 19,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "O",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.2,
+            -0.3,
+            1.0
+          ],
+          [
+            0.3,
+            0.3,
+            -0.74
+          ]
+        ],
+        "repulsionHa": 4.340141241344557,
+        "energyHa": -75.33072983175904,
+        "scfEnergyHa": -75.33072983175904,
+        "gradientHaBohr": [
+          [
+            -0.0005857122241245405,
+            -0.0035142733447482977,
+            0.010191392699767654
+          ],
+          [
+            0.0005857122241246238,
+            0.0035142733447484087,
+            -0.010191392699766766
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 12,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "basis": "cc-pvdz",
+        "charge": -1,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "nao": 19,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "O",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.2,
+            -0.3,
+            1.0
+          ],
+          [
+            0.3,
+            0.3,
+            -0.74
+          ]
+        ],
+        "repulsionHa": 4.340141241344557,
+        "energyHa": -75.33072983175913,
+        "scfEnergyHa": -75.33072983175913,
+        "spinSquared": 3.552713678800501e-15,
+        "gradientHaBohr": [
+          [
+            -0.0005857122298177642,
+            -0.003514273378851601,
+            0.01019139279864234
+          ],
+          [
+            0.0005857122298105165,
+            0.0035142733788624536,
+            -0.010191392798693744
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 8.526512829121202e-14,
+          "scfEnergyHa": 8.526512829121202e-14,
+          "gradientHaBohr": 9.892697772073689e-11,
+          "translationHaBohr": 5.140332604014475e-14,
+          "torqueHa": 8.99193913772578e-15,
+          "spinSquared": 3.552713678800501e-15,
+          "geometryBohr": 0.0,
+          "repulsionHa": 0.0
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 2,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 6.049007637451862e-11
+      }
+    },
+    {
+      "id": "hydroxide-mp2",
+      "input": {
+        "method": "MP2",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": -1,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "O",
+            0.2,
+            -0.3,
+            1.0
+          ],
+          [
+            "H",
+            0.3,
+            0.3,
+            -0.74
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "MP2",
+        "charge": -1,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 19,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "O",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.2,
+            -0.3,
+            1.0
+          ],
+          [
+            0.3,
+            0.3,
+            -0.74
+          ]
+        ],
+        "repulsionHa": 4.340141241344557,
+        "energyHa": -75.5277854644997,
+        "scfEnergyHa": -75.33072983175904,
+        "gradientHaBohr": [
+          [
+            0.00022106275790309549,
+            0.0013263765474174072,
+            -0.003846491987514522
+          ],
+          [
+            -0.000221062757903151,
+            -0.001326376547416741,
+            0.0038464919875118575
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 12,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": {
+          "componentIndex": 2,
+          "stepBohr": 0.0002,
+          "plusHa": -75.52778622547046,
+          "minusHa": -75.52778468689111
+        },
+        "response": {
+          "scipy": "1.18.1",
+          "solver": "GMRES",
+          "absoluteTolerance": 1e-13,
+          "stockResidual": 5.121952149727703e-09,
+          "stockUnscaledResidual": 6.98118141781027e-08,
+          "iterations": 7,
+          "residual": 2.4915491727499676e-14,
+          "unscaledResidual": 1.8201386817205398e-13,
+          "stockGradientHaBohr": [
+            [
+              0.0002210627386501074,
+              0.0013263764318990345,
+              -0.0038464916525091652
+            ],
+            [
+              -0.00022106273865027393,
+              -0.0013263764318984794,
+              0.003846491652508721
+            ]
+          ],
+          "changeHaBohr": 3.350053567885425e-10
+        }
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "MP2",
+        "basis": "cc-pvdz",
+        "charge": -1,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "nao": 19,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "O",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.2,
+            -0.3,
+            1.0
+          ],
+          [
+            0.3,
+            0.3,
+            -0.74
+          ]
+        ],
+        "repulsionHa": 4.340141241344557,
+        "energyHa": -75.5277854645092,
+        "scfEnergyHa": -75.33072983175913,
+        "spinSquared": 3.552713678800501e-15,
+        "gradientHaBohr": [
+          [
+            0.0002210627548312749,
+            0.0013263765289601714,
+            -0.003846491933980456
+          ],
+          [
+            -0.0002210627548312194,
+            -0.001326376528958173,
+            0.003846491933974683
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 9.492850949754938e-12,
+          "scfEnergyHa": 8.526512829121202e-14,
+          "gradientHaBohr": 5.35371746934743e-11,
+          "translationHaBohr": 5.773159728050814e-15,
+          "torqueHa": 1.0063564565010452e-14,
+          "spinSquared": 3.552713678800501e-15,
+          "geometryBohr": 0.0,
+          "repulsionHa": 0.0,
+          "responseResidual": 2.4915491727499676e-14
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 2,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 3.274239462193398e-11
+      }
+    },
+    {
+      "id": "ammonium-rhf",
+      "input": {
+        "method": "RHF",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 1,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "N",
+            0.05,
+            0,
+            0
+          ],
+          [
+            "H",
+            1.15,
+            1.09,
+            1.11
+          ],
+          [
+            "H",
+            1.12,
+            -1.13,
+            -1.14
+          ],
+          [
+            "H",
+            -1.11,
+            1.13,
+            -1.15
+          ],
+          [
+            "H",
+            -1.12,
+            -1.11,
+            1.14
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "5:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "5:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "charge": 1,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 34,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "N",
+          "H",
+          "H",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.05,
+            0.0,
+            0.0
+          ],
+          [
+            1.15,
+            1.09,
+            1.11
+          ],
+          [
+            1.12,
+            -1.13,
+            -1.14
+          ],
+          [
+            -1.11,
+            1.13,
+            -1.15
+          ],
+          [
+            -1.12,
+            -1.11,
+            1.14
+          ]
+        ],
+        "repulsionHa": 16.256750410242713,
+        "energyHa": -56.54332200297981,
+        "scfEnergyHa": -56.54332200297981,
+        "gradientHaBohr": [
+          [
+            0.037524110156283486,
+            0.004855692963827701,
+            0.010379746029096297
+          ],
+          [
+            -0.004819893335595626,
+            -0.004292281370409601,
+            -0.0019855872498939497
+          ],
+          [
+            0.001049572902673379,
+            -0.002433467999893635,
+            -0.004993740175993633
+          ],
+          [
+            -0.018035427155514316,
+            0.014093490782678852,
+            -0.017582861303934383
+          ],
+          [
+            -0.01571836256784498,
+            -0.012223434376207543,
+            0.014182442700720443
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 12,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "5:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "5:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 1,
+        "multiplicity": 1,
+        "alpha": 5,
+        "beta": 5,
+        "spherical": true,
+        "nao": 34,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "N",
+          "H",
+          "H",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.05,
+            0.0,
+            0.0
+          ],
+          [
+            1.15,
+            1.09,
+            1.11
+          ],
+          [
+            1.12,
+            -1.13,
+            -1.14
+          ],
+          [
+            -1.11,
+            1.13,
+            -1.15
+          ],
+          [
+            -1.12,
+            -1.11,
+            1.14
+          ]
+        ],
+        "repulsionHa": 16.256750410242713,
+        "energyHa": -56.54332200297972,
+        "scfEnergyHa": -56.54332200297972,
+        "spinSquared": 1.3322676295501878e-14,
+        "gradientHaBohr": [
+          [
+            0.03752411015110301,
+            0.004855692955528425,
+            0.010379746028685837
+          ],
+          [
+            -0.004819893331643288,
+            -0.004292281372129947,
+            -0.001985587250072085
+          ],
+          [
+            0.001049572903299767,
+            -0.0024334679944591486,
+            -0.004993740170670724
+          ],
+          [
+            -0.018035427158356376,
+            0.014093490780466456,
+            -0.017582861306245035
+          ],
+          [
+            -0.01571836256441006,
+            -0.012223434369444397,
+            0.014182442698284281
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 8.526512829121202e-14,
+          "scfEnergyHa": 8.526512829121202e-14,
+          "gradientHaBohr": 8.299276196832572e-12,
+          "translationHaBohr": 3.861234249002976e-14,
+          "torqueHa": 1.5476047526830072e-11,
+          "spinSquared": 1.3322676295501878e-14,
+          "geometryBohr": 0.0,
+          "repulsionHa": 0.0
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 1,
+          "axis": "y"
+        },
+        "rmsGradientDifferenceHaBohr": 4.1193870633978995e-12
+      }
+    },
+    {
+      "id": "nitrogen-rhf",
+      "input": {
+        "method": "RHF",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "N",
+            0,
+            0,
+            -1.04
+          ],
+          [
+            "N",
+            0,
+            0,
+            1.04
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "2:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "2:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 7,
+        "beta": 7,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 28,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "N",
+          "N"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            -1.04
+          ],
+          [
+            0.0,
+            0.0,
+            1.04
+          ]
+        ],
+        "repulsionHa": 23.557692307692307,
+        "energyHa": -108.95369054771875,
+        "scfEnergyHa": -108.95369054771875,
+        "gradientHaBohr": [
+          [
+            -2.7690842404248722e-16,
+            9.493870012725762e-17,
+            -0.08234250007203059
+          ],
+          [
+            2.769084240424194e-16,
+            -9.493870012726314e-17,
+            0.08234250007203059
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 11,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "2:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "2:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 7,
+        "beta": 7,
+        "spherical": true,
+        "nao": 28,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "N",
+          "N"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            -1.04
+          ],
+          [
+            0.0,
+            0.0,
+            1.04
+          ]
+        ],
+        "repulsionHa": 23.557692307692307,
+        "energyHa": -108.9536905477217,
+        "scfEnergyHa": -108.9536905477217,
+        "spinSquared": -5.329070518200751e-15,
+        "gradientHaBohr": [
+          [
+            6.533694322730363e-16,
+            -7.102562033083246e-16,
+            -0.0823425001295115
+          ],
+          [
+            -6.5336943227382205e-16,
+            7.102562033082512e-16,
+            0.08234250012941557
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 2.9558577807620168e-12,
+          "scfEnergyHa": 2.9558577807620168e-12,
+          "gradientHaBohr": 5.748090892154778e-11,
+          "translationHaBohr": 9.592326932761353e-14,
+          "torqueHa": 1.4773329028812389e-15,
+          "spinSquared": 5.329070518200751e-15,
+          "geometryBohr": 0.0,
+          "repulsionHa": 0.0
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 1,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 3.3158939146129455e-11
+      }
+    },
+    {
+      "id": "nitrogen-mp2",
+      "input": {
+        "method": "MP2",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "N",
+            0,
+            0,
+            -1.04
+          ],
+          [
+            "N",
+            0,
+            0,
+            1.04
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "2:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "2:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "MP2",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 7,
+        "beta": 7,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 28,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "N",
+          "N"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            -1.04
+          ],
+          [
+            0.0,
+            0.0,
+            1.04
+          ]
+        ],
+        "repulsionHa": 23.557692307692307,
+        "energyHa": -109.26518168714169,
+        "scfEnergyHa": -108.95369054771875,
+        "gradientHaBohr": [
+          [
+            2.3236920056729206e-15,
+            2.403101031269769e-16,
+            0.07634985795026594
+          ],
+          [
+            -2.3236920056728827e-15,
+            -2.4031010312696903e-16,
+            -0.07634985795025884
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 11,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": {
+          "componentIndex": 2,
+          "stepBohr": 0.0002,
+          "plusHa": -109.26516638561571,
+          "minusHa": -109.26519692556671
+        },
+        "response": {
+          "scipy": "1.18.1",
+          "solver": "GMRES",
+          "absoluteTolerance": 1e-13,
+          "stockResidual": 7.854670605604176e-09,
+          "stockUnscaledResidual": 6.443227682535774e-08,
+          "iterations": 7,
+          "residual": 9.046717161520587e-15,
+          "unscaledResidual": 6.331163314386759e-14,
+          "stockGradientHaBohr": [
+            [
+              2.3239497371301953e-15,
+              2.405369517911027e-16,
+              0.07634986209863115
+            ],
+            [
+              -2.323949737130208e-15,
+              -2.4053695179111058e-16,
+              -0.0763498620986276
+            ]
+          ],
+          "changeHaBohr": 4.1483687596155505e-09
+        }
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "2:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "2:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "MP2",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 7,
+        "beta": 7,
+        "spherical": true,
+        "nao": 28,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "N",
+          "N"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            -1.04
+          ],
+          [
+            0.0,
+            0.0,
+            1.04
+          ]
+        ],
+        "repulsionHa": 23.557692307692307,
+        "energyHa": -109.26518168715258,
+        "scfEnergyHa": -108.9536905477217,
+        "spinSquared": -5.329070518200751e-15,
+        "gradientHaBohr": [
+          [
+            6.768931960279019e-15,
+            -4.6396597158234195e-15,
+            0.07634985789973747
+          ],
+          [
+            -6.768931960279019e-15,
+            4.639659715823423e-15,
+            -0.07634985789976234
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [],
+        "errors": {
+          "energyHa": 1.0885514711844735e-11,
+          "scfEnergyHa": 2.9558577807620168e-12,
+          "gradientHaBohr": 5.0528470296740124e-11,
+          "translationHaBohr": 2.4868995751603507e-14,
+          "torqueHa": 1.407937847738036e-14,
+          "spinSquared": 5.329070518200751e-15,
+          "geometryBohr": 0.0,
+          "repulsionHa": 0.0,
+          "responseResidual": 9.046717161520587e-15
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 1,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 2.916339741637538e-11
+      }
+    },
+    {
+      "id": "stretched-nitrogen-rhf",
+      "input": {
+        "method": "RHF",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "N",
+            0,
+            0,
+            -1.55
+          ],
+          [
+            "N",
+            0,
+            0,
+            1.55
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "2:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "2:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 7,
+        "beta": 7,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 28,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "N",
+          "N"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            -1.55
+          ],
+          [
+            0.0,
+            0.0,
+            1.55
+          ]
+        ],
+        "repulsionHa": 15.806451612903224,
+        "energyHa": -108.56500989379037,
+        "scfEnergyHa": -108.56500989379037,
+        "gradientHaBohr": [
+          [
+            -1.4618840461933727e-16,
+            3.8860292766452415e-17,
+            -0.4041079687666045
+          ],
+          [
+            1.461884046193044e-16,
+            -3.886029276644502e-17,
+            0.4041079687666027
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 15,
+          "internalStable": false,
+          "externalStable": false,
+          "warnings": [
+            "unstable"
+          ],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "review"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "1:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "1:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3",
+          "2:0": "da48607c4ddec674b5dda692fdd3e7e0084af0fc4f4fe89deb37b1351d2df462",
+          "2:1": "df4cb643207e8696ad2afacc066cae18b94d5ea34c646249236db7c8fcf36bc3",
+          "2:2": "8da189474d552012a0c0c797053372ba82677cd75c5b557f80faafbb29ba2fc3"
+        },
+        "lithiumD": null,
+        "reference": "RHF",
+        "method": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 7,
+        "beta": 7,
+        "spherical": true,
+        "nao": 28,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "N",
+          "N"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            -1.55
+          ],
+          [
+            0.0,
+            0.0,
+            1.55
+          ]
+        ],
+        "repulsionHa": 15.806451612903226,
+        "energyHa": -108.56500989379026,
+        "scfEnergyHa": -108.56500989379026,
+        "spinSquared": -1.9539925233402755e-14,
+        "gradientHaBohr": [
+          [
+            3.164107963358389e-16,
+            8.870000691567223e-19,
+            -0.40410796878107036
+          ],
+          [
+            -3.1641079633585686e-16,
+            -8.870000691435582e-19,
+            0.40410796878105015
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [
+          "unstable",
+          "stability"
+        ],
+        "errors": {
+          "energyHa": 1.1368683772161603e-13,
+          "scfEnergyHa": 1.1368683772161603e-13,
+          "gradientHaBohr": 1.4465872943958402e-11,
+          "translationHaBohr": 2.020605904817785e-14,
+          "torqueHa": 9.808734686411286e-16,
+          "spinSquared": 1.9539925233402755e-14,
+          "geometryBohr": 0.0,
+          "repulsionHa": 1.7763568394002505e-15
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 1,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 8.346557141372768e-12
+      }
+    },
+    {
+      "id": "methyl-uhf",
+      "input": {
+        "method": "UHF",
+        "reference": "UHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 2,
+        "atomsBohr": [
+          [
+            "C",
+            0,
+            0,
+            0
+          ],
+          [
+            "H",
+            2.03,
+            0,
+            0
+          ],
+          [
+            "H",
+            -1.03,
+            1.76,
+            0.04
+          ],
+          [
+            "H",
+            -1.01,
+            -1.74,
+            0.01
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "6b92fd5f30e6f75eb6e6ebe10c534fd91afb64436086659c21dacc93b9ca38a4",
+          "1:1": "98eb8b8da8add951f87bc66b09a773c4433c4776a4153002563d89606c4ce8a8",
+          "1:2": "dfa391d1d8b8cca6af1791532ef82a0d5fecb274ff3529411b8ff55e11001088",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "UHF",
+        "method": "UHF",
+        "charge": 0,
+        "multiplicity": 2,
+        "alpha": 5,
+        "beta": 4,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 29,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "C",
+          "H",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            2.03,
+            0.0,
+            0.0
+          ],
+          [
+            -1.03,
+            1.76,
+            0.04
+          ],
+          [
+            -1.01,
+            -1.74,
+            0.01
+          ]
+        ],
+        "repulsionHa": 9.734058893545004,
+        "energyHa": -39.563568248953615,
+        "scfEnergyHa": -39.563568248953615,
+        "gradientHaBohr": [
+          [
+            -0.0009469825139397023,
+            -0.009571389390410912,
+            -0.00011025208258491626
+          ],
+          [
+            -0.005246511767119655,
+            -0.0004131076165307192,
+            5.6952721301305664e-05
+          ],
+          [
+            -3.196335054334032e-05,
+            -0.0017199331138639806,
+            4.028225931371893e-05
+          ],
+          [
+            0.0062254576316005394,
+            0.011704430120808462,
+            1.3017101969968643e-05
+          ]
+        ],
+        "spinSquared": 0.7609295098729909,
+        "scf": {
+          "cycles": 15,
+          "internalStable": true,
+          "externalStable": null,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "6b92fd5f30e6f75eb6e6ebe10c534fd91afb64436086659c21dacc93b9ca38a4",
+          "1:1": "98eb8b8da8add951f87bc66b09a773c4433c4776a4153002563d89606c4ce8a8",
+          "1:2": "dfa391d1d8b8cca6af1791532ef82a0d5fecb274ff3529411b8ff55e11001088",
+          "2:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "2:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "3:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "3:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015",
+          "4:0": "5b8ff520470b4052c95e1d4103bf9582d8e1c2dfc2bdcb34af6f5c7c1070c713",
+          "4:1": "274b11bf21e648dd0611a9730307edadffefc528271e058c9591751b22b36015"
+        },
+        "lithiumD": null,
+        "reference": "UHF",
+        "method": "UHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 2,
+        "alpha": 5,
+        "beta": 4,
+        "spherical": true,
+        "nao": 29,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "C",
+          "H",
+          "H",
+          "H"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            2.03,
+            0.0,
+            0.0
+          ],
+          [
+            -1.03,
+            1.76,
+            0.04
+          ],
+          [
+            -1.01,
+            -1.74,
+            0.01
+          ]
+        ],
+        "repulsionHa": 9.734058893545004,
+        "energyHa": -39.563568248953594,
+        "scfEnergyHa": -39.563568248953594,
+        "spinSquared": 0.760929510047506,
+        "gradientHaBohr": [
+          [
+            -0.0009469825291166956,
+            -0.009571389411210086,
+            -0.00011025137625689414
+          ],
+          [
+            -0.005246511838626622,
+            -0.00041310760836335835,
+            5.69524902791965e-05
+          ],
+          [
+            -3.1963305717808144e-05,
+            -0.001719933187687761,
+            4.0282013604134304e-05
+          ],
+          [
+            0.006225457673443596,
+            0.011704430207275907,
+            1.3016872373977553e-05
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [
+          "spin admixture > 0.01"
+        ],
+        "errors": {
+          "energyHa": 2.1316282072803006e-14,
+          "scfEnergyHa": 2.1316282072803006e-14,
+          "gradientHaBohr": 7.063280221125678e-10,
+          "translationHaBohr": 1.7529380724745636e-14,
+          "torqueHa": 4.2310874476345767e-11,
+          "spinSquared": 1.7451506906240866e-10,
+          "geometryBohr": 0.0,
+          "repulsionHa": 0.0
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 1,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 2.394242481073549e-10
+      }
+    },
+    {
+      "id": "oxygen-uhf",
+      "input": {
+        "method": "UHF",
+        "reference": "UHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 3,
+        "atomsBohr": [
+          [
+            "O",
+            0,
+            0,
+            -1.155
+          ],
+          [
+            "O",
+            0,
+            0,
+            1.155
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "2:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "2:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86"
+        },
+        "lithiumD": null,
+        "reference": "UHF",
+        "method": "UHF",
+        "charge": 0,
+        "multiplicity": 3,
+        "alpha": 9,
+        "beta": 7,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 28,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "O",
+          "O"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            -1.155
+          ],
+          [
+            0.0,
+            0.0,
+            1.155
+          ]
+        ],
+        "repulsionHa": 27.705627705627705,
+        "energyHa": -149.62480562104224,
+        "scfEnergyHa": -149.62480562104224,
+        "gradientHaBohr": [
+          [
+            -5.405873204088452e-16,
+            9.198735392234562e-17,
+            -0.11598590115009344
+          ],
+          [
+            5.40587320408855e-16,
+            -9.198735392233458e-17,
+            0.11598590115009166
+          ]
+        ],
+        "spinSquared": 2.0338415181639204,
+        "scf": {
+          "cycles": 13,
+          "internalStable": true,
+          "externalStable": null,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "1:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "1:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86",
+          "2:0": "876dc958de7e804e70a5dbc319dbddec9461c2d7d78ec4ca937522b35cce02a8",
+          "2:1": "645feaf06ada1aa940a44c0447386c66d64e3d26461ad1deee0f9b9e1e1e8b8e",
+          "2:2": "1db1308c2b650287f367d184a980246b605216df3d9d27376cc38f0059517c86"
+        },
+        "lithiumD": null,
+        "reference": "UHF",
+        "method": "UHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 3,
+        "alpha": 9,
+        "beta": 7,
+        "spherical": true,
+        "nao": 28,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "O",
+          "O"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            -1.155
+          ],
+          [
+            0.0,
+            0.0,
+            1.155
+          ]
+        ],
+        "repulsionHa": 27.705627705627705,
+        "energyHa": -149.624805621043,
+        "scfEnergyHa": -149.624805621043,
+        "spinSquared": 2.033841517875067,
+        "gradientHaBohr": [
+          [
+            3.4649182455707926e-16,
+            9.311311911014137e-16,
+            -0.11598590110629825
+          ],
+          [
+            -3.4649182455703917e-16,
+            -9.311311911014648e-16,
+            0.11598590110625784
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "agree",
+        "flags": [],
+        "review": [
+          "spin admixture > 0.01"
+        ],
+        "errors": {
+          "energyHa": 7.673861546209082e-13,
+          "scfEnergyHa": 7.673861546209082e-13,
+          "gradientHaBohr": 4.383382545825043e-11,
+          "translationHaBohr": 4.04121180963557e-14,
+          "torqueHa": 2.150913051444325e-15,
+          "spinSquared": 2.8885338565487473e-10,
+          "geometryBohr": 0.0,
+          "repulsionHa": 0.0
+        },
+        "radialDifferences": [],
+        "maxGradientComponent": {
+          "atom": 2,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 2.5296320212902345e-11
+      }
+    },
+    {
+      "id": "lithium-fluoride-default-rhf",
+      "input": {
+        "method": "RHF",
+        "reference": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "atomsBohr": [
+          [
+            "Li",
+            0,
+            0,
+            0
+          ],
+          [
+            "F",
+            0.11,
+            0.12,
+            3.05
+          ]
+        ],
+        "pointGroup": "C1",
+        "spherical": true,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "derivative": "analytic",
+        "threads": 1,
+        "scfToleranceHa": 1e-12,
+        "control": true
+      },
+      "aether": {
+        "version": "2.15.1",
+        "threads": 1,
+        "basis": "cc-pvdz",
+        "radial": {
+          "1:0": "033f6e141c94f585477266751c851d72893fec284202e99c7e2bb7a506dd6212",
+          "1:1": "e016dc65b82b810a93bb43144e95300bed2801d9760a6313db0605d3e33e3035",
+          "1:2": "0ef9a725cba3f3067bfa2f19aedc42b16f54bb7fd171ebd3a2ca07cd6c58fd42",
+          "2:0": "18f8fb0eae2cb0fb312875a56ccc2413e2f90a4dfc600dedcc89e73bc74071b6",
+          "2:1": "e5003b5946f308389d86fea81d1f1cad9521c767bd1094c719715dee257672ba",
+          "2:2": "6797d4a6da8245c7c2bf0d5470e3f5442b7d99e33500b1a8be0254810be981b0"
+        },
+        "lithiumD": 0.1239,
+        "reference": "RHF",
+        "method": "RHF",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 6,
+        "beta": 6,
+        "spherical": true,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "nao": 28,
+        "frozenCore": 0,
+        "densityFitting": false,
+        "elements": [
+          "Li",
+          "F"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.11,
+            0.12,
+            3.05
+          ]
+        ],
+        "repulsionHa": 8.83987690708684,
+        "energyHa": -106.94470447545757,
+        "scfEnergyHa": -106.94470447545757,
+        "gradientHaBohr": [
+          [
+            -0.0004627553695888825,
+            -0.0005048240395518488,
+            -0.012830944338612316
+          ],
+          [
+            0.0004627553695890074,
+            0.0005048240395520986,
+            0.012830944338612316
+          ]
+        ],
+        "spinSquared": 0.0,
+        "scf": {
+          "cycles": 13,
+          "internalStable": true,
+          "externalStable": true,
+          "warnings": [],
+          "packedPairs": true,
+          "energyToleranceHa": 1e-12,
+          "gradientTolerance": 1e-08,
+          "state": "tested"
+        },
+        "scfToleranceHa": 1e-12,
+        "finiteDifference": null,
+        "response": null
+      },
+      "psi4": {
+        "version": "1.11",
+        "threads": 1,
+        "radial": {
+          "1:0": "033f6e141c94f585477266751c851d72893fec284202e99c7e2bb7a506dd6212",
+          "1:1": "e016dc65b82b810a93bb43144e95300bed2801d9760a6313db0605d3e33e3035",
+          "1:2": "d90b207c0c3b7b431ea7c8b6e0f3bdd3fd498860ef2624741cddbfe603280331",
+          "2:0": "18f8fb0eae2cb0fb312875a56ccc2413e2f90a4dfc600dedcc89e73bc74071b6",
+          "2:1": "e5003b5946f308389d86fea81d1f1cad9521c767bd1094c719715dee257672ba",
+          "2:2": "6797d4a6da8245c7c2bf0d5470e3f5442b7d99e33500b1a8be0254810be981b0"
+        },
+        "lithiumD": 0.1144,
+        "reference": "RHF",
+        "method": "RHF",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 1,
+        "alpha": 6,
+        "beta": 6,
+        "spherical": true,
+        "nao": 28,
+        "pointGroup": "C1",
+        "derivative": "analytic",
+        "frozenCore": 0,
+        "densityFitting": false,
+        "scfType": "PK",
+        "mp2Type": "CONV",
+        "elements": [
+          "Li",
+          "F"
+        ],
+        "geometryBohr": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.11,
+            0.12,
+            3.05
+          ]
+        ],
+        "repulsionHa": 8.839876907086841,
+        "energyHa": -106.9451568228736,
+        "scfEnergyHa": -106.9451568228736,
+        "spinSquared": -1.4210854715202004e-14,
+        "gradientHaBohr": [
+          [
+            -0.0004462046267784837,
+            -0.00048676868375892605,
+            -0.012372037378865691
+          ],
+          [
+            0.0004462046267928901,
+            0.00048676868376414063,
+            0.012372037379598105
+          ]
+        ],
+        "scfToleranceHa": 1e-12,
+        "densityTolerance": 1e-10,
+        "diagnostics": []
+      },
+      "comparison": {
+        "status": "incomparable",
+        "flags": [
+          "radial basis",
+          "energyHa",
+          "scfEnergyHa",
+          "gradientHaBohr"
+        ],
+        "review": [],
+        "errors": {
+          "energyHa": 0.0004523474160293972,
+          "scfEnergyHa": 0.0004523474160293972,
+          "gradientHaBohr": 0.00045890695974662443,
+          "translationHaBohr": 7.324141293452158e-13,
+          "torqueHa": 7.114382867545732e-14,
+          "spinSquared": 1.4210854715202004e-14,
+          "geometryBohr": 0.0,
+          "repulsionHa": 1.7763568394002505e-15
+        },
+        "radialDifferences": [
+          "1:2"
+        ],
+        "maxGradientComponent": {
+          "atom": 1,
+          "axis": "z"
+        },
+        "rmsGradientDifferenceHaBohr": 0.00026532716931355964
+      }
+    }
+  ],
+  "stretchedNitrogen": [
+    {
+      "cycles": 12,
+      "energyHa": -108.56500989379023,
+      "energyToleranceHa": 1e-12,
+      "gradientTolerance": 1e-08,
+      "converged": false,
+      "warnings": [
+        "unconverged"
+      ],
+      "state": "review",
+      "internalStable": null,
+      "externalStable": null,
+      "label": "before",
+      "sha256": "1d954f41bbca25a42caa9323d22e8c991b3a55285c7b2bd7adabe2655c6e3106",
+      "overlap": null,
+      "checks": [
+        {
+          "phase": "unshifted",
+          "estimatedCycles": 1,
+          "risk": 0.033507651198072544,
+          "history": 0,
+          "shiftHa": 0.0,
+          "inputResidual": 2.3033121941097667e-08,
+          "errorCosine": -0.21132240881006278,
+          "iteration": 12,
+          "energyHa": -108.56500989379023,
+          "gradient": 1.3864449204431716e-08,
+          "changeHa": -5.684341886080802e-14,
+          "overlap": 0.9999999999999875,
+          "gapHa": 0.43166561820783983,
+          "verification": true
+        }
+      ]
+    },
+    {
+      "cycles": 15,
+      "energyHa": -108.56500989379037,
+      "energyToleranceHa": 1e-12,
+      "gradientTolerance": 1e-08,
+      "converged": true,
+      "warnings": [
+        "unstable"
+      ],
+      "state": "review",
+      "internalStable": false,
+      "externalStable": false,
+      "label": "after",
+      "sha256": "ee1afb1ddb29d6e16e043e4f367058bbfb3aa05388041d8f14a18265d08176a5",
+      "overlap": 0.9999999999999873,
+      "checks": [
+        {
+          "phase": "unshifted",
+          "estimatedCycles": 1,
+          "risk": 0.033507651198072544,
+          "history": 0,
+          "shiftHa": 0.0,
+          "inputResidual": 2.3033121941097667e-08,
+          "errorCosine": -0.21132240881006278,
+          "iteration": 12,
+          "energyHa": -108.56500989379023,
+          "gradient": 1.3864449204431716e-08,
+          "changeHa": -5.684341886080802e-14,
+          "overlap": 0.9999999999999875,
+          "gapHa": 0.43166561820783983,
+          "verification": true
+        },
+        {
+          "phase": "unshifted",
+          "estimatedCycles": 1,
+          "risk": 0.17566689091797053,
+          "history": 0,
+          "shiftHa": 0.0,
+          "inputResidual": 1.0603384122936538e-08,
+          "errorCosine": -0.9734100383521518,
+          "iteration": 15,
+          "energyHa": -108.56500989379037,
+          "gradient": 1.4937302451365463e-11,
+          "changeHa": -1.4210854715202004e-13,
+          "overlap": 0.999999999999987,
+          "gapHa": 0.4316656182154092,
+          "verification": true
+        }
+      ]
+    }
+  ]
+}

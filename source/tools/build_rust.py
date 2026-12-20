@@ -10,17 +10,20 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'rust/lib.rs'
-ABI = ('aether_rust_density_v1', 'aether_rust_axial_v1', 'aether_fock_v1')
+ABI = ('aether_rust_density_v1', 'aether_rust_axial_v1', 'aether_fock_v1', 'aether_exchange_s8_v1',
+           'aether_vwn_args_v1', 'aether_vwn_sum_v1')
 
 
 def build(directory, target, wasm):
     directory.mkdir(parents=True, exist_ok=True)
-    command = ['rustc', '--edition', '2021', str(SRC), '-C', 'opt-level=3',
+    command = ['rustc', '--edition', '2021', SRC.relative_to(ROOT).as_posix(), '-C', 'opt-level=3',
                '-C', 'panic=abort', '--crate-type', 'cdylib', '--target', target]
     if wasm:
         path = directory/'aether.wasm'
         subprocess.run(command + ['-C', 'link-arg=--export=__heap_base', '-C',
-                                   'strip=symbols', '-o', str(path)], check=True)
+                                   'strip=symbols', '-o', str(path)], cwd=ROOT, check=True)
+        if str(ROOT).encode() in path.read_bytes() or ROOT.as_posix().encode() in path.read_bytes():
+            raise ValueError('Local source path in Wasm')
         # Inline the payload for workers launched from a file URL, also offline.
         binding = ROOT/'src/rust-kernels.js'
         text = binding.read_text(encoding='utf8')
@@ -36,13 +39,13 @@ def build(directory, target, wasm):
         machine = {'x86_64':'x64','aarch64':'arm64'}[target.split('-')[0]]
         with tempfile.TemporaryDirectory(dir=directory) as d:
             obj = Path(d)/'kernels.obj'
-            subprocess.run(command + ['--emit=obj', '-o', str(obj)], check=True)
+            subprocess.run(command + ['--emit=obj', '-o', str(obj)], cwd=ROOT, check=True)
             subprocess.run([str(linker), '-flavor','link','/dll','/noentry','/nodefaultlib',
                             '/machine:'+machine,'/noimplib','/out:'+str(path),
                             *('/export:'+name for name in ABI),str(obj)], check=True)
     else:
         path = directory/('libaether.dylib' if 'apple' in target else 'libaether.so')
-        subprocess.run(command + ['-o',str(path)], check=True)
+        subprocess.run(command + ['-o',str(path)], cwd=ROOT, check=True)
     print(json.dumps(dict(target=target,path=str(path),
                           sha256=hashlib.sha256(path.read_bytes()).hexdigest())))
 

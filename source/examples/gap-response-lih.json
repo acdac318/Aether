@@ -1,0 +1,172 @@
+{
+  "request": {
+    "kind": "gapResponse",
+    "crystal": "LiH",
+    "lattice": 4.08,
+    "method": "GLLB-SC",
+    "basis": "gth-dzvp",
+    "pseudo": "gth-pbe",
+    "mesh": 4,
+    "fft": 52,
+    "isotopes": true,
+    "edgeSteps": 0,
+    "toleranceHa": 1e-08,
+    "maxCycles": 80,
+    "cores": 1,
+    "memoryMB": 2048,
+    "maxSeconds": 600
+  },
+  "result": {
+    "mode": "compressed",
+    "kind": "gapResponse",
+    "format": "aether.gap-response.v1",
+    "settings": {
+      "kind": "gapResponse",
+      "crystal": "LiH",
+      "lattice": 4.08,
+      "method": "GLLB-SC",
+      "basis": "gth-dzvp",
+      "pseudo": "gth-pbe",
+      "mesh": 4,
+      "fft": 52,
+      "isotopes": true,
+      "edgeSteps": 0,
+      "toleranceHa": 1e-08,
+      "maxCycles": 80,
+      "cores": 1,
+      "memoryMB": 2048,
+      "maxSeconds": 600
+    },
+    "engine": "Aether / PySCF GTH / Libxc",
+    "converged": true,
+    "physicalConvergence": "unresolved",
+    "elapsedSeconds": 5.481448799997452,
+    "setupSeconds": 3.5081509000010556,
+    "scfSeconds": 0.6792243999952916,
+    "symmetryK": 8,
+    "fullK": 64,
+    "gridOrbits": 3472,
+    "nb": 19,
+    "minRankRatio": 0.0006556867082194565,
+    "quadratureError": 2.353672812205332e-14,
+    "estMemoryMB": 435.6582374572754,
+    "states": {
+      "clamped": {
+        "ksEV": 4.424106361997155,
+        "discontinuityEV": 2.1741218338859354,
+        "gapEV": 6.598228195883091,
+        "vbmK": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmK": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "rmsAxisAngstrom": null,
+        "iterations": 16,
+        "residualHa": 6.60276522346237e-09
+      },
+      "H": {
+        "ksEV": 4.1049873578585,
+        "discontinuityEV": 2.0344824692595394,
+        "gapEV": 6.139469827118039,
+        "vbmK": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmK": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "rmsAxisAngstrom": 0.054689353796127355,
+        "iterations": 15,
+        "residualHa": 4.533619701874159e-09
+      },
+      "D": {
+        "ksEV": 4.198978605391836,
+        "discontinuityEV": 2.075672937433362,
+        "gapEV": 6.274651542825198,
+        "vbmK": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "cbmK": [
+          0.0,
+          -0.5,
+          -0.5
+        ],
+        "rmsAxisAngstrom": 0.04528313528372281,
+        "iterations": 15,
+        "residualHa": 3.156360950384851e-09
+      }
+    },
+    "path": [],
+    "deltaGapMeV": 135.18171570715865,
+    "summary": "D − H  +135.1817 meV",
+    "table": {
+      "columns": [
+        "State",
+        "KS (eV)",
+        "Δx (eV)",
+        "Gap (eV)"
+      ],
+      "rows": [
+        [
+          "clamped",
+          4.424106361997155,
+          2.1741218338859354,
+          6.598228195883091
+        ],
+        [
+          "H",
+          4.1049873578585,
+          2.0344824692595394,
+          6.139469827118039
+        ],
+        [
+          "D",
+          4.198978605391836,
+          2.075672937433362,
+          6.274651542825198
+        ]
+      ]
+    },
+    "chart": {
+      "x": [
+        0,
+        1,
+        2
+      ],
+      "xLabel": "0 fixed · 1 H · 2 D",
+      "yLabel": "Gap (eV)",
+      "series": [
+        {
+          "label": "KS",
+          "values": [
+            4.424106361997155,
+            4.1049873578585,
+            4.198978605391836
+          ]
+        },
+        {
+          "label": "Gap",
+          "values": [
+            6.598228195883091,
+            6.139469827118039,
+            6.274651542825198
+          ]
+        }
+      ]
+    },
+    "warnings": [
+      "Sampled electronic gap. No finite-temperature, exciton or full electron–phonon corrections.",
+      "H/D uses a localized, mean-field nuclear orbital. Li remains fixed."
+    ]
+  }
+}

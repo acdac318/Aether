@@ -21,3 +21,6 @@ private/
 *.zip
 .vscode/
 .DS_Store
+
+!source/docs/aether-package-starter.zip
+!source/paper/results/

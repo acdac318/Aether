@@ -12,6 +12,8 @@ ROUTES={'crystalSymmetry':'crystal_symmetry.py','materialResponse':'material_res
         'instantonSampling':'instanton_sampling.py','instanton':'instanton.py','isotopeSweep':'isotope_sweep.py','transferRoutes':'transfer_routes.py',
         'overlapCI':'overlap_ci.py','quantumConformers':'quantum_conformers.py',
         'gfn2Xtb':'gfn2_xtb.py',
+        'methodComparison':'method_comparison.py',
+        'comparisonBenchmark':'comparison_benchmark.py',
         'quantumObservation':'quantum_observation.py',
         'mp2Derivatives':'mp2_derivatives.py','tunnelDynamics':'tunnel_dynamics.py'}
 
@@ -45,7 +47,7 @@ def desktop(spec):
         if job.get('engine')=='pes':bound(job['request'],['memoryMB'])
     if job['kind']=='mp2Derivatives' and job.get('threads',1)>limits['cores']:
         raise ValueError('MP2 threads exceed desktop CPU budget')
-    if job['kind']=='gfn2Xtb':
+    if job['kind'] in ('gfn2Xtb','methodComparison'):
         bound(job,limits)
     if job['kind'] in ('instanton','isotopeSweep','transferRoutes','instantonSampling','quantumConformers','overlapCI'):
         bound(job,limits)

@@ -1,0 +1,1562 @@
+{
+  "sourceSHA256": [
+    "b6184bd0a69e6bc65edf7bb0985966f0b4d10dfab726c9787ea8e4d8c65f3b90",
+    "af0f57c0f368bc03655f98e8fb35b588e09c2538e9386d796b8e686aa7e6aa06"
+  ],
+  "frames": [
+    [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.19
+      ],
+      [
+        0.0,
+        0.94,
+        -0.58
+      ],
+      [
+        0.0,
+        -0.94,
+        -0.58
+      ]
+    ],
+    [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.2
+      ],
+      [
+        0.0,
+        0.94,
+        -0.58
+      ],
+      [
+        0.0,
+        -0.94,
+        -0.58
+      ]
+    ],
+    [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.21
+      ],
+      [
+        0.0,
+        0.94,
+        -0.58
+      ],
+      [
+        0.0,
+        -0.94,
+        -0.58
+      ]
+    ],
+    [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.22
+      ],
+      [
+        0.0,
+        0.94,
+        -0.58
+      ],
+      [
+        0.0,
+        -0.94,
+        -0.58
+      ]
+    ]
+  ],
+  "molecule": {
+    "atoms": [
+      {
+        "el": "C",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "el": "O",
+        "x": 0,
+        "y": 0,
+        "z": 1.21
+      },
+      {
+        "el": "H",
+        "x": 0,
+        "y": 0.94,
+        "z": -0.58
+      },
+      {
+        "el": "H",
+        "x": 0,
+        "y": -0.94,
+        "z": -0.58
+      }
+    ],
+    "charge": 0,
+    "basis": "6-31g*",
+    "elementBasis": {},
+    "atomBasis": {}
+  },
+  "results": [
+    {
+      "method": "RHF",
+      "grid": 0,
+      "medianSeconds": [
+        1.7904780999961076,
+        1.4033215999952517
+      ],
+      "speedup": 1.2758857983816154,
+      "maxDeltaHa": 0.0,
+      "runs": [
+        [
+          {
+            "seconds": 1.8108388999971794,
+            "rows": [
+              {
+                "index": 0,
+                "runs": {
+                  "ridge": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 0.0017312999989371747,
+                    "seconds": 0.2411483999894699,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 0.0007880000048317015,
+                    "seconds": 0.1489919000014197,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 0.001389600001857616,
+                    "seconds": 0.12962310000148136,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 1,
+                "runs": {
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86494026622773,
+                    "gapHa": 0.5774969208088936,
+                    "cycles": 11,
+                    "orthogonalityError": 1.527909316244648e-14,
+                    "guessSeconds": 0.00064080000447575,
+                    "seconds": 0.17485429999942426,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.999999999999994,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.8649402662279,
+                    "gapHa": 0.5774969490377391,
+                    "cycles": 9,
+                    "orthogonalityError": 1.19475549496527e-14,
+                    "guessSeconds": 0.0013045999949099496,
+                    "seconds": 0.11181370000122115,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999921,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -113.8649402662279,
+                    "gapHa": 0.5774969490377391,
+                    "cycles": 9,
+                    "orthogonalityError": 1.19475549496527e-14,
+                    "guessSeconds": 0.0014967000024626032,
+                    "seconds": 0.10506590000295546,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999921,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 2,
+                "runs": {
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.8641708996463,
+                    "gapHa": 0.5756867737183331,
+                    "cycles": 9,
+                    "orthogonalityError": 2.5281586356062545e-14,
+                    "guessSeconds": 0.0021203999931458384,
+                    "seconds": 0.10082110000075772,
+                    "deltaHa": -5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999929,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -113.8641708996463,
+                    "gapHa": 0.5756867737183331,
+                    "cycles": 9,
+                    "orthogonalityError": 2.5281586356062545e-14,
+                    "guessSeconds": 0.0011686000070767477,
+                    "seconds": 0.13215010000567418,
+                    "deltaHa": -5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999929,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86417089964624,
+                    "gapHa": 0.5756867471597364,
+                    "cycles": 11,
+                    "orthogonalityError": 1.214532224201823e-14,
+                    "guessSeconds": 0.0009794999932637438,
+                    "seconds": 0.252203299998655,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.999999999999994,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 3,
+                "runs": {
+                  "ridge": {
+                    "seed": "ridge",
+                    "energyHa": -113.86307138440827,
+                    "gapHa": 0.573853160691256,
+                    "cycles": 3,
+                    "orthogonalityError": 7.020036115842706e-15,
+                    "guessSeconds": 0.007745399998384528,
+                    "seconds": 0.10061470000073314,
+                    "deltaHa": 5.968558980384842e-13,
+                    "minOccupiedCosine": 0.9999999999999237,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86307138440887,
+                    "gapHa": 0.5738529998676727,
+                    "cycles": 11,
+                    "orthogonalityError": 8.187038953703177e-15,
+                    "guessSeconds": 0.001233900009538047,
+                    "seconds": 0.19640739999886137,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999987,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.86307138440858,
+                    "gapHa": 0.5738530254587761,
+                    "cycles": 9,
+                    "orthogonalityError": 7.381146573062132e-15,
+                    "guessSeconds": 0.0013851999974576756,
+                    "seconds": 0.10724029999983031,
+                    "deltaHa": 2.8421709430404007e-13,
+                    "minOccupiedCosine": 0.9999999999999973,
+                    "matchesFresh": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "seconds": 1.7701172999950359,
+            "rows": [
+              {
+                "index": 0,
+                "runs": {
+                  "ridge": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 0.0010908000112976879,
+                    "seconds": 0.2048815000016475,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 0.0006830000056652352,
+                    "seconds": 0.14799520000815392,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 0.0006530000100610778,
+                    "seconds": 0.16978490000474267,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 1,
+                "runs": {
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86494026622773,
+                    "gapHa": 0.5774969208088936,
+                    "cycles": 11,
+                    "orthogonalityError": 1.527909316244648e-14,
+                    "guessSeconds": 0.000683599995682016,
+                    "seconds": 0.1746790999895893,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.999999999999994,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.8649402662279,
+                    "gapHa": 0.5774969490377391,
+                    "cycles": 9,
+                    "orthogonalityError": 1.19475549496527e-14,
+                    "guessSeconds": 0.002174099994590506,
+                    "seconds": 0.08992579999903683,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999921,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -113.8649402662279,
+                    "gapHa": 0.5774969490377391,
+                    "cycles": 9,
+                    "orthogonalityError": 1.19475549496527e-14,
+                    "guessSeconds": 0.0007552000024588779,
+                    "seconds": 0.11523609999858309,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999921,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 2,
+                "runs": {
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.8641708996463,
+                    "gapHa": 0.5756867737183331,
+                    "cycles": 9,
+                    "orthogonalityError": 2.5281586356062545e-14,
+                    "guessSeconds": 0.001517299999250099,
+                    "seconds": 0.12206629999855068,
+                    "deltaHa": -5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999929,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -113.8641708996463,
+                    "gapHa": 0.5756867737183331,
+                    "cycles": 9,
+                    "orthogonalityError": 2.5281586356062545e-14,
+                    "guessSeconds": 0.000970900000538677,
+                    "seconds": 0.11956029999419115,
+                    "deltaHa": -5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999929,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86417089964624,
+                    "gapHa": 0.5756867471597364,
+                    "cycles": 11,
+                    "orthogonalityError": 1.214532224201823e-14,
+                    "guessSeconds": 0.0013827999937348068,
+                    "seconds": 0.18889130000025034,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.999999999999994,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 3,
+                "runs": {
+                  "ridge": {
+                    "seed": "ridge",
+                    "energyHa": -113.86307138440827,
+                    "gapHa": 0.573853160691256,
+                    "cycles": 3,
+                    "orthogonalityError": 7.020036115842706e-15,
+                    "guessSeconds": 0.001131800003349781,
+                    "seconds": 0.09154730000591371,
+                    "deltaHa": 5.968558980384842e-13,
+                    "minOccupiedCosine": 0.9999999999999237,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86307138440887,
+                    "gapHa": 0.5738529998676727,
+                    "cycles": 11,
+                    "orthogonalityError": 8.187038953703177e-15,
+                    "guessSeconds": 0.0007508999988203868,
+                    "seconds": 0.2453386999986833,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999987,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.86307138440858,
+                    "gapHa": 0.5738530254587761,
+                    "cycles": 9,
+                    "orthogonalityError": 7.381146573062132e-15,
+                    "guessSeconds": 0.0020332999993115664,
+                    "seconds": 0.08978619999834336,
+                    "deltaHa": 2.8421709430404007e-13,
+                    "minOccupiedCosine": 0.9999999999999973,
+                    "matchesFresh": true
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "seconds": 1.3695539999898756,
+            "rows": [
+              {
+                "index": 0,
+                "runs": {
+                  "ridge": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 0.0012321999965934083,
+                    "seconds": 0.19743709999602288,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 2.800006768666208e-06,
+                    "seconds": 0.11994520000007469,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 2.900007530115545e-06,
+                    "seconds": 0.16031099999963772,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 1,
+                "runs": {
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86494026622773,
+                    "gapHa": 0.5774969208088936,
+                    "cycles": 11,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 1.527909316244648e-14,
+                    "guessSeconds": 0.0006530999962706119,
+                    "seconds": 0.2333152999926824,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.999999999999994,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.8649402662279,
+                    "gapHa": 0.5774969490377391,
+                    "cycles": 9,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 1.19475549496527e-14,
+                    "guessSeconds": 9.40000027185306e-05,
+                    "seconds": 0.05096910000429489,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999921,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -113.8649402662279,
+                    "gapHa": 0.5774969490377391,
+                    "cycles": 9,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 1.19475549496527e-14,
+                    "guessSeconds": 0.00023160000273492187,
+                    "seconds": 0.049450699996668845,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999921,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 2,
+                "runs": {
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.8641708996463,
+                    "gapHa": 0.5756867737183331,
+                    "cycles": 9,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 2.5281586356062545e-14,
+                    "guessSeconds": 0.0013951000000815839,
+                    "seconds": 0.10818070000095759,
+                    "deltaHa": -5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999929,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -113.8641708996463,
+                    "gapHa": 0.5756867737183331,
+                    "cycles": 9,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 2.5281586356062545e-14,
+                    "guessSeconds": 9.689999569673091e-05,
+                    "seconds": 0.04058660000737291,
+                    "deltaHa": -5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999929,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86417089964624,
+                    "gapHa": 0.5756867471597364,
+                    "cycles": 11,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 1.214532224201823e-14,
+                    "guessSeconds": 2.5999906938523054e-06,
+                    "seconds": 0.15130659998976626,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.999999999999994,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 3,
+                "runs": {
+                  "ridge": {
+                    "seed": "ridge",
+                    "energyHa": -113.86307138440827,
+                    "gapHa": 0.573853160691256,
+                    "cycles": 3,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 7.020036115842706e-15,
+                    "guessSeconds": 0.0018417999963276088,
+                    "seconds": 0.0734056000073906,
+                    "deltaHa": 5.968558980384842e-13,
+                    "minOccupiedCosine": 0.9999999999999237,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86307138440887,
+                    "gapHa": 0.5738529998676727,
+                    "cycles": 11,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 8.187038953703177e-15,
+                    "guessSeconds": 2.6000052457675338e-06,
+                    "seconds": 0.13413920000311919,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999987,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.86307138440858,
+                    "gapHa": 0.5738530254587761,
+                    "cycles": 9,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 7.381146573062132e-15,
+                    "guessSeconds": 0.00018000000272877514,
+                    "seconds": 0.0429537000018172,
+                    "deltaHa": 2.8421709430404007e-13,
+                    "minOccupiedCosine": 0.9999999999999973,
+                    "matchesFresh": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "seconds": 1.437089200000628,
+            "rows": [
+              {
+                "index": 0,
+                "runs": {
+                  "ridge": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 0.0014572000072803348,
+                    "seconds": 0.2252065000066068,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 4.4000043999403715e-06,
+                    "seconds": 0.18401850000373088,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "fresh",
+                    "energyHa": -113.86535735985461,
+                    "gapHa": 0.5792832106296282,
+                    "cycles": 10,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 9.541627500703967e-15,
+                    "guessSeconds": 5.299996701069176e-06,
+                    "seconds": 0.18531899999652524,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999982,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 1,
+                "runs": {
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86494026622773,
+                    "gapHa": 0.5774969208088936,
+                    "cycles": 11,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 1.527909316244648e-14,
+                    "guessSeconds": 0.000738000002456829,
+                    "seconds": 0.2255656000052113,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.999999999999994,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.8649402662279,
+                    "gapHa": 0.5774969490377391,
+                    "cycles": 9,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 1.19475549496527e-14,
+                    "guessSeconds": 0.00018420000560581684,
+                    "seconds": 0.0477485000010347,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999921,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -113.8649402662279,
+                    "gapHa": 0.5774969490377391,
+                    "cycles": 9,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 1.19475549496527e-14,
+                    "guessSeconds": 0.00013040000339969993,
+                    "seconds": 0.056372699997154996,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999921,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 2,
+                "runs": {
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.8641708996463,
+                    "gapHa": 0.5756867737183331,
+                    "cycles": 9,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 2.5281586356062545e-14,
+                    "guessSeconds": 0.0014123999862931669,
+                    "seconds": 0.08744359998672735,
+                    "deltaHa": -5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999929,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -113.8641708996463,
+                    "gapHa": 0.5756867737183331,
+                    "cycles": 9,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 2.5281586356062545e-14,
+                    "guessSeconds": 0.0001562000106787309,
+                    "seconds": 0.045821000006981194,
+                    "deltaHa": -5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999929,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86417089964624,
+                    "gapHa": 0.5756867471597364,
+                    "cycles": 11,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 1.214532224201823e-14,
+                    "guessSeconds": 2.6000052457675338e-06,
+                    "seconds": 0.13504350000584964,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.999999999999994,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 3,
+                "runs": {
+                  "ridge": {
+                    "seed": "ridge",
+                    "energyHa": -113.86307138440827,
+                    "gapHa": 0.573853160691256,
+                    "cycles": 3,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 7.020036115842706e-15,
+                    "guessSeconds": 0.0011775999882956967,
+                    "seconds": 0.05643929999496322,
+                    "deltaHa": 5.968558980384842e-13,
+                    "minOccupiedCosine": 0.9999999999999237,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -113.86307138440887,
+                    "gapHa": 0.5738529998676727,
+                    "cycles": 11,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 8.187038953703177e-15,
+                    "guessSeconds": 3.6999990697950125e-06,
+                    "seconds": 0.11912829999346286,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999987,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -113.86307138440858,
+                    "gapHa": 0.5738530254587761,
+                    "cycles": 9,
+                    "reusedGridPasses": 0,
+                    "orthogonalityError": 7.381146573062132e-15,
+                    "guessSeconds": 8.039998647291213e-05,
+                    "seconds": 0.06156749998626765,
+                    "deltaHa": 2.8421709430404007e-13,
+                    "minOccupiedCosine": 0.9999999999999973,
+                    "matchesFresh": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "method": "PBE",
+      "grid": 0,
+      "medianSeconds": [
+        4.770135400001891,
+        3.4925259000010556
+      ],
+      "speedup": 1.3658124625505137,
+      "maxDeltaHa": 0.0,
+      "runs": [
+        [
+          {
+            "seconds": 4.8783206999942195,
+            "rows": [
+              {
+                "index": 0,
+                "runs": {
+                  "ridge": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 0.001644000003580004,
+                    "seconds": 0.5120064999937313,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 0.0008231999963754788,
+                    "seconds": 0.5358699999924283,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 0.0007986999989952892,
+                    "seconds": 0.5149504000000888,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 1,
+                "runs": {
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38771055194081,
+                    "gapHa": 0.1373550462429094,
+                    "cycles": 10,
+                    "orthogonalityError": 1.1925526967967697e-14,
+                    "guessSeconds": 0.0012547999940579757,
+                    "seconds": 0.5240480000065872,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999983,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38771055194076,
+                    "gapHa": 0.13735506340189918,
+                    "cycles": 7,
+                    "orthogonalityError": 1.062360321483532e-14,
+                    "guessSeconds": 0.0008957999962149188,
+                    "seconds": 0.3042210999992676,
+                    "deltaHa": 5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999959,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -114.38771055194076,
+                    "gapHa": 0.13735506340189918,
+                    "cycles": 7,
+                    "orthogonalityError": 1.062360321483532e-14,
+                    "guessSeconds": 0.0018074999970849603,
+                    "seconds": 0.27360919999773614,
+                    "deltaHa": 5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999959,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 2,
+                "runs": {
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38819673353964,
+                    "gapHa": 0.1348814145646191,
+                    "cycles": 7,
+                    "orthogonalityError": 8.586212453803747e-15,
+                    "guessSeconds": 0.001222899998538196,
+                    "seconds": 0.3193459000030998,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999953,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -114.38819673353964,
+                    "gapHa": 0.1348814145646191,
+                    "cycles": 7,
+                    "orthogonalityError": 8.586212453803747e-15,
+                    "guessSeconds": 0.0016564999968977645,
+                    "seconds": 0.33242920000338927,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999953,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38819673353947,
+                    "gapHa": 0.1348813953264778,
+                    "cycles": 10,
+                    "orthogonalityError": 9.541043061868265e-15,
+                    "guessSeconds": 0.0011834000033559278,
+                    "seconds": 0.5101155000011204,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999986,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 3,
+                "runs": {
+                  "ridge": {
+                    "seed": "ridge",
+                    "energyHa": -114.38835117508029,
+                    "gapHa": 0.13242334622973306,
+                    "cycles": 4,
+                    "orthogonalityError": 1.2841842350716333e-14,
+                    "guessSeconds": 0.0028252000047359616,
+                    "seconds": 0.22033490000467282,
+                    "deltaHa": 5.400124791776761e-13,
+                    "minOccupiedCosine": 0.9999999999999221,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38835117508083,
+                    "gapHa": 0.13242325235970132,
+                    "cycles": 10,
+                    "orthogonalityError": 1.0861741157344373e-14,
+                    "guessSeconds": 0.0010806999925989658,
+                    "seconds": 0.5316701999981888,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999983,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38835117508117,
+                    "gapHa": 0.1324232737816149,
+                    "cycles": 7,
+                    "orthogonalityError": 8.328343645673667e-15,
+                    "guessSeconds": 0.0010307000047760084,
+                    "seconds": 0.2866669000068214,
+                    "deltaHa": -3.410605131648481e-13,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "seconds": 4.6619501000095624,
+            "rows": [
+              {
+                "index": 0,
+                "runs": {
+                  "ridge": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 0.001458200000342913,
+                    "seconds": 0.518373100014287,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 0.0014499999961117283,
+                    "seconds": 0.521382499995525,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 0.0012021000002278015,
+                    "seconds": 0.47851010000158567,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 1,
+                "runs": {
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38771055194081,
+                    "gapHa": 0.1373550462429094,
+                    "cycles": 10,
+                    "orthogonalityError": 1.1925526967967697e-14,
+                    "guessSeconds": 0.0012941000022692606,
+                    "seconds": 0.4380932999920333,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999983,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38771055194076,
+                    "gapHa": 0.13735506340189918,
+                    "cycles": 7,
+                    "orthogonalityError": 1.062360321483532e-14,
+                    "guessSeconds": 0.0009843000007094815,
+                    "seconds": 0.3035519999975804,
+                    "deltaHa": 5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999959,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -114.38771055194076,
+                    "gapHa": 0.13735506340189918,
+                    "cycles": 7,
+                    "orthogonalityError": 1.062360321483532e-14,
+                    "guessSeconds": 0.0012338000087765977,
+                    "seconds": 0.2782947000087006,
+                    "deltaHa": 5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999959,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 2,
+                "runs": {
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38819673353964,
+                    "gapHa": 0.1348814145646191,
+                    "cycles": 7,
+                    "orthogonalityError": 8.586212453803747e-15,
+                    "guessSeconds": 0.0009869999921647832,
+                    "seconds": 0.256548199991812,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999953,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -114.38819673353964,
+                    "gapHa": 0.1348814145646191,
+                    "cycles": 7,
+                    "orthogonalityError": 8.586212453803747e-15,
+                    "guessSeconds": 0.0010612999903969467,
+                    "seconds": 0.29489549998834264,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999953,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38819673353947,
+                    "gapHa": 0.1348813953264778,
+                    "cycles": 10,
+                    "orthogonalityError": 9.541043061868265e-15,
+                    "guessSeconds": 0.0014587000041501597,
+                    "seconds": 0.5371841000014683,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999986,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 3,
+                "runs": {
+                  "ridge": {
+                    "seed": "ridge",
+                    "energyHa": -114.38835117508029,
+                    "gapHa": 0.13242334622973306,
+                    "cycles": 4,
+                    "orthogonalityError": 1.2841842350716333e-14,
+                    "guessSeconds": 0.0017252999969059601,
+                    "seconds": 0.22554050000326242,
+                    "deltaHa": 5.400124791776761e-13,
+                    "minOccupiedCosine": 0.9999999999999221,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38835117508083,
+                    "gapHa": 0.13242325235970132,
+                    "cycles": 10,
+                    "orthogonalityError": 1.0861741157344373e-14,
+                    "guessSeconds": 0.0013491999998223037,
+                    "seconds": 0.49300649999349844,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999983,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38835117508117,
+                    "gapHa": 0.1324232737816149,
+                    "cycles": 7,
+                    "orthogonalityError": 8.328343645673667e-15,
+                    "guessSeconds": 0.0008515999943483621,
+                    "seconds": 0.30581599999277387,
+                    "deltaHa": -3.410605131648481e-13,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "seconds": 3.3127748999977484,
+            "rows": [
+              {
+                "index": 0,
+                "runs": {
+                  "ridge": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 0.001618499998585321,
+                    "seconds": 0.44777199999953154,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 5.299996701069176e-06,
+                    "seconds": 0.37336559999675956,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 5.299996701069176e-06,
+                    "seconds": 0.3568551999924239,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 1,
+                "runs": {
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38771055194081,
+                    "gapHa": 0.1373550462429094,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 1.1925526967967697e-14,
+                    "guessSeconds": 0.0015072999958647415,
+                    "seconds": 0.47279480000725016,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999983,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38771055194076,
+                    "gapHa": 0.13735506340189918,
+                    "cycles": 7,
+                    "reusedGridPasses": 8,
+                    "orthogonalityError": 1.062360321483532e-14,
+                    "guessSeconds": 8.47000046633184e-05,
+                    "seconds": 0.14699470000050496,
+                    "deltaHa": 5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999959,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -114.38771055194076,
+                    "gapHa": 0.13735506340189918,
+                    "cycles": 7,
+                    "reusedGridPasses": 8,
+                    "orthogonalityError": 1.062360321483532e-14,
+                    "guessSeconds": 9.469999349676073e-05,
+                    "seconds": 0.15460739999252837,
+                    "deltaHa": 5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999959,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 2,
+                "runs": {
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38819673353964,
+                    "gapHa": 0.1348814145646191,
+                    "cycles": 7,
+                    "reusedGridPasses": 8,
+                    "orthogonalityError": 8.586212453803747e-15,
+                    "guessSeconds": 0.0017230000084964558,
+                    "seconds": 0.18632500000239816,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999953,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -114.38819673353964,
+                    "gapHa": 0.1348814145646191,
+                    "cycles": 7,
+                    "reusedGridPasses": 8,
+                    "orthogonalityError": 8.586212453803747e-15,
+                    "guessSeconds": 0.00020339999173302203,
+                    "seconds": 0.19276249999529682,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999953,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38819673353947,
+                    "gapHa": 0.1348813953264778,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 9.541043061868265e-15,
+                    "guessSeconds": 3.600012860260904e-06,
+                    "seconds": 0.2563640000007581,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999986,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 3,
+                "runs": {
+                  "ridge": {
+                    "seed": "ridge",
+                    "energyHa": -114.38835117508029,
+                    "gapHa": 0.13242334622973306,
+                    "cycles": 4,
+                    "reusedGridPasses": 5,
+                    "orthogonalityError": 1.2841842350716333e-14,
+                    "guessSeconds": 0.002360500002396293,
+                    "seconds": 0.1403862000006484,
+                    "deltaHa": 5.400124791776761e-13,
+                    "minOccupiedCosine": 0.9999999999999221,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38835117508083,
+                    "gapHa": 0.13242325235970132,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 1.0861741157344373e-14,
+                    "guessSeconds": 4.4000043999403715e-06,
+                    "seconds": 0.3568024999985937,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999983,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38835117508117,
+                    "gapHa": 0.1324232737816149,
+                    "cycles": 7,
+                    "reusedGridPasses": 8,
+                    "orthogonalityError": 8.328343645673667e-15,
+                    "guessSeconds": 0.0001790999958757311,
+                    "seconds": 0.19529030000558123,
+                    "deltaHa": -3.410605131648481e-13,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "seconds": 3.6722769000043627,
+            "rows": [
+              {
+                "index": 0,
+                "runs": {
+                  "ridge": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 0.0016383000038331375,
+                    "seconds": 0.4205665999907069,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 6.100002792663872e-06,
+                    "seconds": 0.37934129999484867,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "fresh",
+                    "energyHa": -114.38687396480583,
+                    "gapHa": 0.13984287143169016,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 1.3204221028197805e-14,
+                    "guessSeconds": 4.2000028770416975e-06,
+                    "seconds": 0.3560040000011213,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 1,
+                "runs": {
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38771055194081,
+                    "gapHa": 0.1373550462429094,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 1.1925526967967697e-14,
+                    "guessSeconds": 0.0007422999915434048,
+                    "seconds": 0.3610995999915758,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999983,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38771055194076,
+                    "gapHa": 0.13735506340189918,
+                    "cycles": 7,
+                    "reusedGridPasses": 8,
+                    "orthogonalityError": 1.062360321483532e-14,
+                    "guessSeconds": 0.00019299999985378236,
+                    "seconds": 0.1955104999942705,
+                    "deltaHa": 5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999959,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -114.38771055194076,
+                    "gapHa": 0.13735506340189918,
+                    "cycles": 7,
+                    "reusedGridPasses": 8,
+                    "orthogonalityError": 1.062360321483532e-14,
+                    "guessSeconds": 0.00010740000288933516,
+                    "seconds": 0.200238100005663,
+                    "deltaHa": 5.684341886080802e-14,
+                    "minOccupiedCosine": 0.9999999999999959,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 2,
+                "runs": {
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38819673353964,
+                    "gapHa": 0.1348814145646191,
+                    "cycles": 7,
+                    "reusedGridPasses": 8,
+                    "orthogonalityError": 8.586212453803747e-15,
+                    "guessSeconds": 0.0017807999975048006,
+                    "seconds": 0.29519770000479184,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999953,
+                    "matchesFresh": true
+                  },
+                  "ridge": {
+                    "seed": "previous",
+                    "energyHa": -114.38819673353964,
+                    "gapHa": 0.1348814145646191,
+                    "cycles": 7,
+                    "reusedGridPasses": 8,
+                    "orthogonalityError": 8.586212453803747e-15,
+                    "guessSeconds": 0.0001714000100037083,
+                    "seconds": 0.19674520000990015,
+                    "deltaHa": -1.7053025658242404e-13,
+                    "minOccupiedCosine": 0.9999999999999953,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38819673353947,
+                    "gapHa": 0.1348813953264778,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 9.541043061868265e-15,
+                    "guessSeconds": 4.5000051613897085e-06,
+                    "seconds": 0.42487010000331793,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999986,
+                    "matchesFresh": true
+                  }
+                }
+              },
+              {
+                "index": 3,
+                "runs": {
+                  "ridge": {
+                    "seed": "ridge",
+                    "energyHa": -114.38835117508029,
+                    "gapHa": 0.13242334622973306,
+                    "cycles": 4,
+                    "reusedGridPasses": 5,
+                    "orthogonalityError": 1.2841842350716333e-14,
+                    "guessSeconds": 0.0015114999987417832,
+                    "seconds": 0.21621040000172798,
+                    "deltaHa": 5.400124791776761e-13,
+                    "minOccupiedCosine": 0.9999999999999221,
+                    "matchesFresh": true
+                  },
+                  "fresh": {
+                    "seed": "fresh",
+                    "energyHa": -114.38835117508083,
+                    "gapHa": 0.13242325235970132,
+                    "cycles": 10,
+                    "reusedGridPasses": 11,
+                    "orthogonalityError": 1.0861741157344373e-14,
+                    "guessSeconds": 5.0000089686363935e-06,
+                    "seconds": 0.4053591999982018,
+                    "deltaHa": 0.0,
+                    "minOccupiedCosine": 0.9999999999999983,
+                    "matchesFresh": true
+                  },
+                  "previous": {
+                    "seed": "previous",
+                    "energyHa": -114.38835117508117,
+                    "gapHa": 0.1324232737816149,
+                    "cycles": 7,
+                    "reusedGridPasses": 8,
+                    "orthogonalityError": 8.328343645673667e-15,
+                    "guessSeconds": 0.0001767999929143116,
+                    "seconds": 0.1924379999982193,
+                    "deltaHa": -3.410605131648481e-13,
+                    "minOccupiedCosine": 0.9999999999999976,
+                    "matchesFresh": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

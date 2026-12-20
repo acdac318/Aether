@@ -1,0 +1,20 @@
+{
+  "format": "aether.package.v1",
+  "id": "lj-ase-demo",
+  "name": "Lennard-Jones with ASE",
+  "version": "1.0.0",
+  "authors": ["Aether example contributors"],
+  "packagers": ["Aether example contributors"],
+  "license": "CC-BY-4.0",
+  "kind": "ase",
+  "category": "molecular-mechanics",
+  "tags": ["ase", "lennard-jones", "forces"],
+  "description": "A teaching potential for testing forces and fixed-cell optimization. Uses the same pair parameters for every element. Use CPU, zero charge and multiplicity one.",
+  "parameters": {
+    "epsilon": {"type": "number", "label": "Well depth (eV)", "default": 0.01, "min": 0.000001, "max": 10},
+    "sigma": {"type": "number", "label": "Sigma (Å)", "default": 1, "min": 0.1, "max": 5},
+    "cutoff": {"type": "number", "label": "Cutoff (Å)", "default": 3, "min": 0.5, "max": 20}
+  },
+  "requirements": ["ase==3.26.0"],
+  "adapter": {"file": "adapter.py", "sha256": "2719f627eac60ace89bca210bfbe17b3a0cc04eda08bfe4c15ee83f41a5bc7e3"}
+}

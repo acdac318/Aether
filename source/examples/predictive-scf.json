@@ -1,0 +1,21 @@
+{
+  "kind": "predictiveSCF",
+  "molecule": {
+    "basis": "6-31g*",
+    "atoms": [
+      {"el": "C", "x": 0, "y": 0, "z": 0},
+      {"el": "O", "x": 0, "y": 0, "z": 1.21},
+      {"el": "H", "x": 0, "y": 0.94, "z": -0.58},
+      {"el": "H", "x": 0, "y": -0.94, "z": -0.58}
+    ]
+  },
+  "method": "PBE",
+  "grid": 1,
+  "scan": {
+    "atom": 2,
+    "axis": "z",
+    "offsetsAngstrom": [-0.04,-0.03,-0.02,-0.01,0,0.01,0.02,0.03,0.04]
+  },
+  "mode": "ridge",
+  "audit": true
+}

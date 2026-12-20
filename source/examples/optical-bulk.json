@@ -1,0 +1,22 @@
+{
+  "kind": "opticalBulk",
+  "bands": {
+    "kind": "bands",
+    "atoms": [{"el":"H","x":0,"y":0,"z":0},{"el":"H","x":0,"y":0,"z":0.76}],
+    "cell": [[4,0,0],[0,4,0],[0,0,4]],
+    "basis": "gth-szv",
+    "pseudo": "gth-pade",
+    "xc": "lda,vwn",
+    "precision": 0.00001,
+    "mesh": [2,1,1],
+    "pdos": false,
+    "cores": 1
+  },
+  "quasiparticles": "gw",
+  "nw": 24,
+  "polarization": [0,0,1],
+  "widthEV": 0.15,
+  "energyRangeEV": [0,35],
+  "samples": 351,
+  "includeKernel": true
+}

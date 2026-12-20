@@ -1,0 +1,206 @@
+{
+  "pyscf": "2.15.1",
+  "numpy": "2.4.4",
+  "threads": 1,
+  "os": "Windows",
+  "machine": "AMD64",
+  "sourceSHA256": {
+    "old": "e7575d2a006fce915bcbf65b1ea3e1a131adc7fdf06dba61f51360559de68af5",
+    "new": "6a6edc7fb3e8e5e645d112b1232bd467c7559537171eabd8b3fe23e1d1ce5d93"
+  },
+  "cases": {
+    "N2 stretched": {
+      "input": {
+        "molecule": {
+          "atoms": [
+            {
+              "el": "N",
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            {
+              "el": "N",
+              "x": 0.0,
+              "y": 0.0,
+              "z": 1.65
+            }
+          ],
+          "basis": "cc-pvtz"
+        },
+        "search": {
+          "multiplicities": [
+            1,
+            3
+          ],
+          "initial_guesses": [
+            "minao",
+            "atom"
+          ],
+          "stability": false
+        }
+      },
+      "seconds": {
+        "old": [
+          2.5098837000259664,
+          2.4435002999962308,
+          2.441352800000459,
+          2.3914394000021275
+        ],
+        "new": [
+          2.3297971000138205,
+          2.1798466999898665,
+          1.9786225999996532,
+          1.9922215999977197
+        ]
+      },
+      "setup": {
+        "old": {
+          "fullERIBuilds": 4,
+          "retainedERIBytes": 53611680
+        },
+        "new": {
+          "fullERIBuilds": 1,
+          "retainedERIBytes": 13402920
+        }
+      },
+      "order": [
+        "old",
+        "new",
+        "new",
+        "old",
+        "old",
+        "new",
+        "new",
+        "old"
+      ],
+      "states": [
+        {
+          "multiplicity": 1,
+          "initialGuess": "minao",
+          "energyHa": -108.5837289112433,
+          "cycles": 7,
+          "spinSquare": 0.0
+        },
+        {
+          "multiplicity": 1,
+          "initialGuess": "atom",
+          "energyHa": -108.58372891124407,
+          "cycles": 7,
+          "spinSquare": 0.0
+        },
+        {
+          "multiplicity": 3,
+          "initialGuess": "minao",
+          "energyHa": -108.65424588957724,
+          "cycles": 12,
+          "spinSquare": 2.0156442155861933
+        },
+        {
+          "multiplicity": 3,
+          "initialGuess": "atom",
+          "energyHa": -108.65424588957835,
+          "cycles": 12,
+          "spinSquare": 2.015644137578118
+        }
+      ],
+      "identicalDiagnosticsAndDensities": true,
+      "medianSeconds": {
+        "old": 2.442426549998345,
+        "new": 2.086034149993793
+      },
+      "speedup": 1.1708468674904542
+    },
+    "O2 triplet": {
+      "input": {
+        "molecule": {
+          "atoms": [
+            {
+              "el": "O",
+              "x": 0.0,
+              "y": 0.0,
+              "z": 0.0
+            },
+            {
+              "el": "O",
+              "x": 0.0,
+              "y": 0.0,
+              "z": 1.21
+            }
+          ],
+          "basis": "cc-pvdz"
+        },
+        "search": {
+          "multiplicities": [
+            3
+          ],
+          "initial_guesses": [
+            "minao",
+            "atom"
+          ],
+          "stability": true
+        }
+      },
+      "seconds": {
+        "old": [
+          0.8244128999940585,
+          0.8189998000161722,
+          0.8037913999869488,
+          0.8035763000079896
+        ],
+        "new": [
+          0.7850988999998663,
+          0.7865533000149298,
+          0.7901013000227977,
+          0.7557590999931563
+        ]
+      },
+      "setup": {
+        "old": {
+          "fullERIBuilds": 2,
+          "retainedERIBytes": 1321936
+        },
+        "new": {
+          "fullERIBuilds": 1,
+          "retainedERIBytes": 660968
+        }
+      },
+      "order": [
+        "old",
+        "new",
+        "new",
+        "old",
+        "old",
+        "new",
+        "new",
+        "old"
+      ],
+      "states": [
+        {
+          "multiplicity": 3,
+          "initialGuess": "minao",
+          "energyHa": -149.62730738725614,
+          "cycles": 8,
+          "spinSquare": 2.0331855879326843,
+          "internallyStable": true,
+          "externallyStable": true
+        },
+        {
+          "multiplicity": 3,
+          "initialGuess": "atom",
+          "energyHa": -149.62730738725628,
+          "cycles": 8,
+          "spinSquare": 2.033185585904433,
+          "internallyStable": true,
+          "externallyStable": true
+        }
+      ],
+      "identicalDiagnosticsAndDensities": true,
+      "medianSeconds": {
+        "old": 0.8113956000015605,
+        "new": 0.785826100007398
+      },
+      "speedup": 1.0325383694864827
+    }
+  }
+}

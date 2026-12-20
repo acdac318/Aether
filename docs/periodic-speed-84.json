@@ -1,0 +1,537 @@
+{
+  "scope": "Ice Ic 192 atoms, 128 H/D sites, 384 AO, 512 electrons, Gamma 247^3, FP64, 4 ranks",
+  "runsPerVariant": 1,
+  "reference": {
+    "sourceSHA256": "6fab536a318a94ddd6f7acec3c82001d3c5c27e1ef5716771119c769481f714a",
+    "aoSHA256": "a67efc6317a287ea817eb869ae94a9d540bde14ee4c7cedce5f0773c8e437c6f",
+    "inputSHA256": "a8683f7907cc7282adcbb81036c296b65e07b03b575c3f916fceb7039ee49152",
+    "resultSHA256": "ae647d5bb61c6c4317b6b82fb2a7adc8a9179b52703c792d083e30189daec311",
+    "statesSHA256": "e311d98b9a92ce64b06470fd94e7ed141540f5ebf3064be4d29ccd26d624a4c7",
+    "axial": {
+      "distinctZFactors": 156,
+      "trialZFactors": 128,
+      "axialPanelFraction": 0.27817461340760036,
+      "axialPanelRelativeBound": 4.323118186251799e-19,
+      "trialScreenAllowance": 1.734723475976807e-18,
+      "trialZMaxRelativeDifference": 6.792063295354629e-15,
+      "trialPrimitiveRanges": true
+    },
+    "seconds": {
+      "solver": 147.78601195800002,
+      "withImports": 152.80065157800001,
+      "launchRounded": 156.0,
+      "setup": 6.494,
+      "clamped": 51.761,
+      "H": 51.550999999999995,
+      "D": 37.965999999999994
+    },
+    "physicalConvergence": "unresolved",
+    "toleranceHa": 1e-08,
+    "estimatedPeakMiB": 3891,
+    "states": {
+      "clamped": {
+        "energyHa": -1093.7002186430268,
+        "gapEV": 9.688786515270838,
+        "iterations": 12,
+        "electrons": 512.0000000000007,
+        "residualHa": 8.12040879538678e-08,
+        "lastEnergyChangeHa": 1.77351466845721e-11,
+        "screened": 11,
+        "replay": false,
+        "proposal": {}
+      },
+      "H": {
+        "energyHa": -1089.7504654547697,
+        "gapEV": 9.958403607199502,
+        "iterations": 8,
+        "electrons": 512.0000000000007,
+        "residualHa": 3.098088546815703e-08,
+        "lastEnergyChangeHa": 6.366462912410498e-12,
+        "nuclearResidualHa": 1.0956258591098089e-16,
+        "maxNormDefect": 1.887379141862766e-15,
+        "screened": 6,
+        "replay": false,
+        "proposal": {}
+      },
+      "D": {
+        "energyHa": -1090.8817299301877,
+        "gapEV": 9.881090397520623,
+        "iterations": 7,
+        "electrons": 512.0000000000006,
+        "residualHa": 9.217102353575868e-08,
+        "lastEnergyChangeHa": 3.228706191293895e-11,
+        "nuclearResidualHa": 1.0638537347217011e-16,
+        "maxNormDefect": 2.220446049250313e-15,
+        "screened": 6,
+        "replay": false,
+        "proposal": {}
+      }
+    },
+    "deltaGapMeV": -77.31320967887889,
+    "ranks": {
+      "integrate": {
+        "calls": 28,
+        "inclusiveSecondsByRank": [
+          56.041152111,
+          57.229789539,
+          55.904483056000004,
+          56.212000454000005
+        ]
+      },
+      "occupied_density": {
+        "calls": 26,
+        "inclusiveSecondsByRank": [
+          52.653685675000006,
+          53.238766204,
+          52.855254208000005,
+          52.613742977
+        ]
+      },
+      "project": {
+        "calls": 14,
+        "inclusiveSecondsByRank": [
+          7.673468827000001,
+          7.664341626000001,
+          7.673598727000001,
+          7.6640344250000005
+        ]
+      },
+      "potential": {
+        "calls": 15,
+        "inclusiveSecondsByRank": [
+          9.051828965,
+          9.064657068,
+          9.079623468000001,
+          9.069761865
+        ]
+      }
+    },
+    "actualEvaluations": 27
+  },
+  "adoptedResponse": false,
+  "rejected": [
+    {
+      "new": "response",
+      "after": {
+        "sourceSHA256": "008ccac2c42c0060d78d64c4d0feaf3e4103c67f8941c90f3abdb8ae700e2428",
+        "aoSHA256": "a67efc6317a287ea817eb869ae94a9d540bde14ee4c7cedce5f0773c8e437c6f",
+        "inputSHA256": "fb92a54ab43402822d50ed7bc1c16c6d3f42c0150601cf1ad40ec2d5d261586f",
+        "resultSHA256": "c3d52544bf2a459d3d4d8a449e15854ffbb584a77f31be71fc5954d904c97a78",
+        "statesSHA256": "de7059605298ed5ff3fc1276a92f26496cc834c630a6952ff0f3fe30e625c2dd",
+        "axial": {
+          "distinctZFactors": 156,
+          "trialZFactors": 128,
+          "axialPanelFraction": 0.27817461340760036,
+          "axialPanelRelativeBound": 4.323118186251799e-19,
+          "trialScreenAllowance": 1.734723475976807e-18,
+          "trialZMaxRelativeDifference": 6.792063295354629e-15,
+          "trialPrimitiveRanges": true
+        },
+        "seconds": {
+          "solver": 185.50156608,
+          "withImports": 190.58912742,
+          "launchRounded": 194.0,
+          "setup": 6.703,
+          "clamped": 57.491,
+          "H": 62.325,
+          "D": 58.96199999999999
+        },
+        "physicalConvergence": "unresolved",
+        "toleranceHa": 1e-08,
+        "estimatedPeakMiB": 3961,
+        "states": {
+          "clamped": {
+            "energyHa": -1093.7002186430288,
+            "gapEV": 9.688787055585271,
+            "iterations": 12,
+            "electrons": 512.0000000000008,
+            "residualHa": 3.4528369247111e-08,
+            "lastEnergyChangeHa": 1.6143530956469476e-11,
+            "screened": 10,
+            "replay": false,
+            "proposal": {
+              "transferred": 0,
+              "updates": 9,
+              "rejected": 1,
+              "resets": 0
+            }
+          },
+          "H": {
+            "energyHa": -1089.7504654547788,
+            "gapEV": 9.958403567960724,
+            "iterations": 10,
+            "electrons": 512.0000000000007,
+            "residualHa": 1.0542466830076869e-08,
+            "lastEnergyChangeHa": 1.2732925824820995e-11,
+            "nuclearResidualHa": 1.114146325429625e-16,
+            "maxNormDefect": 2.1094237467877974e-15,
+            "screened": 8,
+            "replay": false,
+            "proposal": {
+              "transferred": 7,
+              "updates": 9,
+              "rejected": 0,
+              "resets": 0
+            }
+          },
+          "D": {
+            "energyHa": -1090.88172993019,
+            "gapEV": 9.8810906865321,
+            "iterations": 10,
+            "electrons": 512.0000000000007,
+            "residualHa": 2.2442731839600327e-08,
+            "lastEnergyChangeHa": 1.864464138634503e-11,
+            "nuclearResidualHa": 1.3363001797169453e-16,
+            "maxNormDefect": 2.1094237467877974e-15,
+            "screened": 8,
+            "replay": false,
+            "proposal": {
+              "transferred": 7,
+              "updates": 8,
+              "rejected": 1,
+              "resets": 0
+            }
+          }
+        },
+        "deltaGapMeV": -77.31288142862347,
+        "ranks": {
+          "integrate": {
+            "calls": 33,
+            "inclusiveSecondsByRank": [
+              69.716443009,
+              69.828722724,
+              69.35337353700001,
+              69.70758329600001
+            ]
+          },
+          "occupied_density": {
+            "calls": 31,
+            "inclusiveSecondsByRank": [
+              66.245207834,
+              67.358218668,
+              67.855505189,
+              67.354287849
+            ]
+          },
+          "project": {
+            "calls": 19,
+            "inclusiveSecondsByRank": [
+              10.308898706,
+              10.308911906,
+              10.309095606000001,
+              10.308706506
+            ]
+          },
+          "potential": {
+            "calls": 20,
+            "inclusiveSecondsByRank": [
+              12.142568659,
+              12.075244041000001,
+              12.031942484,
+              12.142430145
+            ]
+          }
+        },
+        "actualEvaluations": 32
+      },
+      "states": {
+        "clamped": {
+          "differences": {
+            "occupied": 1.8496578504945127e-08,
+            "energyHa": 2.0463630789890885e-12,
+            "gapEV": 5.403144331950216e-07,
+            "electronCount": 1.1368683772161603e-13,
+            "bandsEV": 1.1222513136566192e-06
+          },
+          "sameTrace": false,
+          "sameProjectors": false
+        },
+        "H": {
+          "differences": {
+            "occupied": 4.6407630524894494e-09,
+            "energyHa": 9.094947017729282e-12,
+            "gapEV": 3.923877756051297e-08,
+            "electronCount": 0.0,
+            "bandsEV": 4.893506044822971e-07,
+            "l1Change": 9.03976362298664e-06,
+            "rmsA": 2.968879100895272e-09,
+            "coeff": 8.588107544560408e-08
+          },
+          "sameTrace": false,
+          "sameProjectors": false
+        },
+        "D": {
+          "differences": {
+            "occupied": 2.3777801741453608e-08,
+            "energyHa": 2.2737367544323206e-12,
+            "gapEV": 2.8901147786086767e-07,
+            "electronCount": 1.1368683772161603e-13,
+            "bandsEV": 1.7040522770628286e-06,
+            "l1Change": 1.6005963221488173e-06,
+            "rmsA": 5.77185615968645e-09,
+            "coeff": 2.4014368282809784e-07
+          },
+          "sameTrace": false,
+          "sameProjectors": false
+        }
+      },
+      "maximumAbsoluteDifferences": {
+        "energyHa": 9.094947017729282e-12,
+        "gapEV": 5.403144331950216e-07,
+        "bandsEV": 1.7040522770628286e-06,
+        "electronCount": 1.1368683772161603e-13,
+        "rmsA": 5.77185615968645e-09,
+        "l1Change": 9.03976362298664e-06,
+        "deltaGapMeV": 0.00032825025542138064,
+        "coeff": 2.4014368282809784e-07,
+        "occupied": 2.3777801741453608e-08
+      },
+      "failedMetrics": [
+        "gapEV",
+        "bandsEV",
+        "l1Change",
+        "deltaGapMeV",
+        "coeff",
+        "occupied"
+      ],
+      "speedup": 0.7966833654345826
+    },
+    {
+      "new": "alternative",
+      "after": {
+        "sourceSHA256": "ee3c7ba374526a78021846e3e5d8bc5f1cda01c57ac8c56bd7a1ade843153be5",
+        "aoSHA256": "a67efc6317a287ea817eb869ae94a9d540bde14ee4c7cedce5f0773c8e437c6f",
+        "inputSHA256": "fb92a54ab43402822d50ed7bc1c16c6d3f42c0150601cf1ad40ec2d5d261586f",
+        "resultSHA256": "0718c2c3116f7f763df77b6800d7a838c03796c7ab237bf85f9997661b95ca13",
+        "statesSHA256": "f24e61a5a7ecee9b1d4dfbddaf484457ec3529438378a5c5cc70508ea23876a9",
+        "axial": {
+          "distinctZFactors": 156,
+          "trialZFactors": 128,
+          "axialPanelFraction": 0.27817461340760036,
+          "axialPanelRelativeBound": 4.323118186251799e-19,
+          "trialScreenAllowance": 1.734723475976807e-18,
+          "trialZMaxRelativeDifference": 6.792063295354629e-15,
+          "trialPrimitiveRanges": true
+        },
+        "seconds": {
+          "solver": 142.54760828800005,
+          "withImports": 148.08287455799996,
+          "launchRounded": 151.0,
+          "setup": 6.639,
+          "clamped": 51.0,
+          "H": 51.62,
+          "D": 33.27300000000001
+        },
+        "physicalConvergence": "unresolved",
+        "toleranceHa": 1e-08,
+        "estimatedPeakMiB": 3961,
+        "states": {
+          "clamped": {
+            "energyHa": -1093.7002186430268,
+            "gapEV": 9.688786515270838,
+            "iterations": 12,
+            "electrons": 512.0000000000007,
+            "residualHa": 8.12040879538678e-08,
+            "lastEnergyChangeHa": 1.77351466845721e-11,
+            "screened": 11,
+            "replay": false,
+            "proposal": {}
+          },
+          "H": {
+            "energyHa": -1089.7504654547697,
+            "gapEV": 9.958403607199502,
+            "iterations": 8,
+            "electrons": 512.0000000000007,
+            "residualHa": 3.098088546815703e-08,
+            "lastEnergyChangeHa": 6.366462912410498e-12,
+            "nuclearResidualHa": 1.0956258591098089e-16,
+            "maxNormDefect": 1.887379141862766e-15,
+            "screened": 6,
+            "replay": false,
+            "proposal": {
+              "transferred": 0,
+              "updates": 0,
+              "rejected": 0,
+              "resets": 0
+            }
+          },
+          "D": {
+            "energyHa": -1090.881729930179,
+            "gapEV": 9.88109083444601,
+            "iterations": 6,
+            "electrons": 512.0000000000007,
+            "residualHa": 3.1257999411060666e-08,
+            "lastEnergyChangeHa": 6.139089236967266e-12,
+            "nuclearResidualHa": 1.0560463097903111e-16,
+            "maxNormDefect": 2.220446049250313e-15,
+            "screened": 5,
+            "replay": false,
+            "proposal": {
+              "transferred": 7,
+              "updates": 2,
+              "rejected": 1,
+              "resets": 0
+            }
+          }
+        },
+        "deltaGapMeV": -77.31277275349235,
+        "ranks": {
+          "integrate": {
+            "calls": 27,
+            "inclusiveSecondsByRank": [
+              54.560589993,
+              54.862351803,
+              55.164454183000004,
+              54.68514685900001
+            ]
+          },
+          "occupied_density": {
+            "calls": 25,
+            "inclusiveSecondsByRank": [
+              51.012878855000004,
+              51.659172340000005,
+              51.900225447000004,
+              52.167355325
+            ]
+          },
+          "project": {
+            "calls": 13,
+            "inclusiveSecondsByRank": [
+              7.023928315,
+              7.024256415000001,
+              7.024327115,
+              7.023970515
+            ]
+          },
+          "potential": {
+            "calls": 14,
+            "inclusiveSecondsByRank": [
+              8.636589153000001,
+              8.656894054,
+              8.676376555000001,
+              8.620846355000001
+            ]
+          }
+        },
+        "actualEvaluations": 26
+      },
+      "states": {
+        "clamped": {
+          "differences": {
+            "occupied": 0.0,
+            "energyHa": 0.0,
+            "gapEV": 0.0,
+            "electronCount": 0.0,
+            "bandsEV": 0.0
+          },
+          "sameTrace": true,
+          "sameProjectors": true
+        },
+        "H": {
+          "differences": {
+            "occupied": 0.0,
+            "energyHa": 0.0,
+            "gapEV": 0.0,
+            "electronCount": 0.0,
+            "bandsEV": 0.0,
+            "l1Change": 0.0,
+            "rmsA": 0.0,
+            "coeff": 0.0
+          },
+          "sameTrace": true,
+          "sameProjectors": true
+        },
+        "D": {
+          "differences": {
+            "occupied": 2.6769109845448114e-08,
+            "energyHa": 8.640199666842818e-12,
+            "gapEV": 4.3692538653772317e-07,
+            "electronCount": 1.1368683772161603e-13,
+            "bandsEV": 1.7710882289634355e-06,
+            "l1Change": 1.0128903153550084e-05,
+            "rmsA": 6.346389691547216e-09,
+            "coeff": 2.6407280456774984e-07
+          },
+          "sameTrace": false,
+          "sameProjectors": false
+        }
+      },
+      "maximumAbsoluteDifferences": {
+        "energyHa": 8.640199666842818e-12,
+        "gapEV": 4.3692538653772317e-07,
+        "bandsEV": 1.7710882289634355e-06,
+        "electronCount": 1.1368683772161603e-13,
+        "rmsA": 6.346389691547216e-09,
+        "l1Change": 1.0128903153550084e-05,
+        "deltaGapMeV": 0.00043692538653772317,
+        "coeff": 2.6407280456774984e-07,
+        "occupied": 2.6769109845448114e-08
+      },
+      "failedMetrics": [
+        "gapEV",
+        "bandsEV",
+        "l1Change",
+        "deltaGapMeV",
+        "coeff",
+        "occupied"
+      ],
+      "speedup": 1.0367484500996778
+    }
+  ],
+  "cpuTrial": {
+    "inputSHA256": "32e88609b27925e17da153394cd16d5ba876605b939e9fcc13c87f4fb4aaa311",
+    "scope": "Ice Ic AO contractions, seeded occupied trial and signed weights.",
+    "planes": [
+      [
+        0,
+        12
+      ],
+      [
+        61,
+        73
+      ],
+      [
+        123,
+        135
+      ],
+      [
+        185,
+        197
+      ]
+    ],
+    "mpiRanks": 4,
+    "grid": [
+      247,
+      247,
+      247
+    ],
+    "aos": 384,
+    "width": 256,
+    "uniqueZ": 156,
+    "setupSeconds": 0.07044072399999379,
+    "seconds": {
+      "release": 1.6620943799999992,
+      "both": 1.6545111315000014
+    },
+    "maxAbs": 0,
+    "adopted": false,
+    "sequence": "ABBA x 3"
+  },
+  "strictPanels": {
+    "default": false,
+    "source": {
+      "periodic_neo.py": "daaa1da283bbb0139031b2d48b2fe0252f47b00f8fda765a4301f94f7bc8f50a",
+      "separable_ao.py": "0085ae908545a81414765c48c71d34949e92d29f397e5e5244b0c23b1e634e83"
+    },
+    "unitTestsPassed": 17,
+    "skippedNative": 6,
+    "fullComparison": "pending",
+    "interruptedControl": {
+      "acceptedTiming": false,
+      "reason": "other local compute started",
+      "traceSHA256": "faeaa2df8672195689714b0b2f240b36ee39cbdcb9c29d35ea1245867562ea10",
+      "lastClampedStep": 18,
+      "clampedResidualHa": 4.25e-11
+    }
+  }
+}

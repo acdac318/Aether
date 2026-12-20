@@ -1,0 +1,52 @@
+/* Keep the task tab usable at the dock's minimum width. */
+#dock nav{container-type:inline-size}
+.reopen{width:min(380px,calc(100% - 28px))}
+#dock nav button:not(:last-child),.reopen button{min-width:0;white-space:nowrap;padding-inline:5px;overflow:hidden;text-overflow:ellipsis}
+#dock nav [data-action=taskPanel],.reopen [data-action=taskPanel]{position:relative}
+[data-action=taskPanel][data-count]:not([data-count=""])::after{content:"";position:absolute;top:2px;inset-inline-end:1px;background:#1264d2;border-radius:50%;width:6px;height:6px}
+@container (max-width:340px){
+  #dock nav button:not(:last-child),.reopen button{font-size:11.5px;padding-inline:3px}
+}
+#toolBody.tasks{display:block;flex:1;overflow:auto;overscroll-behavior:contain;padding:0;scrollbar-width:thin}
+#taskDesk{--ink:#202932;--muted:#536277;--border:#d9dfe6;--paper:#fff;--accent:#185fc8;--faint:#eef4ff;padding:12px;color:var(--ink);font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+[data-theme=dark] #taskDesk{--ink:#f1f5f9;--muted:#b3c3d5;--border:#455161;--paper:#1a242e;--accent:#80b7ff;--faint:#283b53}
+#taskDesk .tdHeading{display:flex;align-items:center;justify-content:space-between;margin:2px 1px 12px;gap:5px}
+.tdHeading strong{font-size:15px;font-weight:600}
+#tdCount{color:var(--accent);font-size:11px;background:var(--faint);padding:3px 8px;border-radius:12px}
+#taskDesk p{margin:14px 0;color:var(--muted);font-size:12px}
+#taskDesk #tdIdle{padding:20px 0;text-align:center}
+#taskDesk .tdCard{margin:0 0 9px;padding:0;border:1px solid var(--border);background:var(--paper);border-radius:9px;overflow:hidden}
+#taskDesk summary{cursor:pointer;list-style:none;user-select:none;color:inherit}
+#taskDesk summary::-webkit-details-marker{display:none}
+#taskDesk summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#taskDesk summary::before{content:'';display:inline-block;width:6px;height:6px;border-inline-end:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin-inline-start:1px;opacity:.75}
+#taskDesk details[open]>summary::before{transform:rotate(45deg)}
+#taskDesk .tdCard>summary{padding:12px 10px;display:grid;grid-template-columns:9px minmax(0,1fr) auto;gap:4px 7px;align-items:center}
+#taskDesk .tdCard>summary:hover{background:var(--faint)}
+.tdTitle{font-size:13px;font-weight:600;line-height:1.4}
+.tdLine{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-bottom:9px}
+#taskDesk .tdCard:is([data-status=running],[data-status=queued],[data-status=stopping],[data-status=failed],[data-status=warning])>summary::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.tdName{grid-column:2;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdStatus{color:var(--accent);text-align:end;font-size:11px}
+.tdTrack{display:flex;align-items:center;justify-content:space-between;position:relative;justify-self:end;width:64px;height:16px}
+.tdTrack::before{content:'';position:absolute;inset-inline:3px;height:1.5px;background:var(--border)}
+.tdTrack i{position:relative;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--muted);background:var(--paper)}
+.tdTrack i.passed,.tdTrack i.current{border-color:var(--accent);background:var(--accent)}
+.tdTrack i.current{box-shadow:0 0 0 3px var(--faint)}
+#taskDesk :is([data-status=failed],[data-status=warning]){--accent:#b55318}
+#taskDesk [data-status=stopped]{--accent:var(--muted)}
+.tdContent{padding:10px;border-top:1px solid var(--border)}
+.tdStages{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;gap:5px}
+.tdStages .current,.tdStages .passed{color:var(--accent);font-weight:600}
+.tdStages .current{text-decoration:underline;text-underline-offset:3px}
+.tdMeta{color:var(--muted);margin:8px 0}
+.tdStep{font-size:11.5px;margin:5px 0;white-space:pre-line}
+.tdContent progress{width:100%;height:6px;accent-color:var(--accent)}
+.tdTime{color:var(--muted);font-size:11px}
+.tdContent .riLive{background:transparent;color:inherit;padding:0}
+.tdContent .riElapsed{font-size:11px;color:var(--muted);font-weight:400}
+.tdContent .riTrace{margin:9px 0 0}
+.tdButtons{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#taskDesk .tdButtons button{height:auto;padding:5px 9px;font-size:12px;min-height:30px}
+#taskDesk .tdStop{color:#ba3030}
+#stage #riFloating{width:auto;max-width:50%;bottom:10px;inset-inline-end:10px;padding:4px 9px;background:#f0f5ff;color:#194d90;border-radius:6px;font:500 11px/1.5 system-ui;box-shadow:none}

@@ -1,0 +1,52 @@
+/* The isotope tools live inside the existing calculation dialog only. */
+#panel:has(#isoMode) {width:min(1110px,96vw)}
+.qSpec:has(#isoMode) {grid-template-columns:minmax(255px,.76fr) minmax(0,1.34fr)}
+#isoControls {min-width:0}
+#isoLabControls,#isoAtlasOptions,#isoRouteOptions {display:grid;gap:12px;min-width:0}
+#isoLabControls :is(input,select,textarea),#isoMode {min-width:0;max-width:100%}
+#isoLabControls input[type=file] {width:100%;height:auto;padding:6px;font-size:12px}
+#isoLabControls textarea {width:100%;min-height:92px;padding:8px;white-space:pre;overflow:auto;resize:vertical;font:12px/1.55 monospace}
+#isoLabControls :is(code,p),#isoResult :is(p,small,h3),#isoAtlasInfo {overflow-wrap:anywhere}
+.isoOutput {min-width:0}
+#isoPreview {margin:0 0 14px}
+#isoPicker {display:block;width:100%;height:clamp(270px,42vh,420px);margin:8px 0;background:#f4f7fb;border-radius:12px;touch-action:none;cursor:grab}
+#isoPicker:active {cursor:grabbing}
+#isoHD .qsBar {margin-top:8px}
+#isoHD .qsAtoms {margin:6px 0 12px}
+#isoResult svg {width:100%;height:auto;display:block}
+#isoResult .qsBar {gap:8px;margin-bottom:8px;min-width:0}
+#isoResult .qsBar label {flex:1;min-width:92px}
+#isoResult .qsBar select {max-width:100%;width:100%}
+#isoResult button,#isoLabControls button {min-height:32px}
+#isoResult .isoHeat {display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#isoResult .isoHeat>div {min-width:125px;flex:1}
+#isoResult #isoMap {width:min(100%,190px);cursor:crosshair;image-rendering:pixelated;margin:0}
+#isoFocus {font-variant-numeric:tabular-nums;font-weight:600;overflow-wrap:anywhere}
+#isoTiles {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:7px;max-height:385px;padding:3px;overflow:auto}
+#isoTiles button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;padding:6px 4px 8px;background:#fff;color:#20334d;border:1px solid #dde3ed;border-top:4px solid var(--group);border-radius:9px;cursor:pointer}
+#isoTiles button:hover,#isoTiles button[aria-pressed=true] {outline:2px solid var(--group)}
+#isoTiles button small {font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+#isoTiles svg {max-height:68px}
+.isoStrip {display:flex;justify-content:center;gap:1px;flex-wrap:wrap;line-height:1.4}
+.isoStrip i {display:block;padding-inline:2px;border-radius:3px;font:600 11px/1.4 monospace}
+.isoLetterH {background:#e9eef6;color:#20334d}
+.isoLetterD {background:#087e95;color:white}
+.isoPair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.isoPair figure {margin:0;min-width:0}
+.isoPair figcaption {font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.isoTrace {padding:10px;background:#fff;color:#1c3453;border-radius:8px}
+.isoTrace>div {display:grid;grid-template-columns:minmax(2.3em,auto) minmax(30px,1fr) 5em;align-items:center;gap:7px;padding-block:5px;font:12px/1.3 monospace}
+.isoTrace strong {max-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.isoTrace output {text-align:end;font-variant-numeric:tabular-nums}
+.isoTrace span {height:3px;border-radius:3px;background:#d5deeb;position:relative}
+.isoTrace span::before,.isoTrace span::after {content:'';display:block;position:absolute;inset-inline-start:10%;top:-2px;width:1px;height:7px;background:#536687}
+.isoTrace span::after {inset-inline-start:90%}
+.isoTrace i {position:absolute;display:block;width:12px;height:12px;border:1px solid #fff;box-shadow:0 0 0 1px #456b91;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#143f80}
+.isoTrace + .isoTrace i {background:#b63443;box-shadow:0 0 0 1px #b63443}
+#isoScrub {flex:1;min-width:80px;accent-color:var(--blue)}
+#isoResult .isoNote {font-size:12px;line-height:1.55;margin:7px 0 12px}
+#isoResult .isoIssues {white-space:normal;min-width:150px;text-align:start}
+#isoResult .qsScroll th {position:sticky;top:0;background:#e6ebf4;color:#233650}
+@media(max-width:790px){.qSpec:has(#isoMode){grid-template-columns:minmax(0,1fr)}#isoResult{padding:12px}}
+@media(max-width:490px){#isoResult .isoTraces{grid-template-columns:minmax(0,1fr)}#isoPicker{height:245px}}
+

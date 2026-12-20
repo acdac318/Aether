@@ -1,0 +1,34 @@
+#panel:has(#pkgBody){width:min(720px,calc(100vw - 24px))}
+#pkgBody{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;overflow-wrap:anywhere}
+#pkgBody .btn,#pkgBody input,#pkgBody select,#pkgBody .pill{border-radius:6px}
+#pkgBody .btn{font-size:13px;min-height:38px;padding:9px 15px}
+#pkgBody .link{font-size:13px;line-height:1.5;text-align:left}
+.pkRow,.pkLoad,.pkEntry{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.pkRow{flex-wrap:wrap}
+.pkLoad{align-items:end}
+.pkLoad label{flex:1;min-width:0}
+.pkLoad input{height:38px}
+.pkList{display:grid;gap:3px;margin-top:10px}
+.pkEntry{background:var(--field,#f3f4f6);width:100%;padding:13px 16px;text-align:left;border-radius:4px}
+.pkEntry:hover{background:#e8e9ec}
+.pkEntry b{font-size:14px;font-weight:590}
+.pkEntry span:last-child{color:#777;font-size:20px}
+.pkEntry small,#pkgBody small{display:block;color:#60646c;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.6}
+.pkTitle small{letter-spacing:.05em}
+#pkgBody .pkTitle h3{font-size:23px;letter-spacing:-.02em;font-weight:600;margin:3px 0}
+#pkgBody .pkTitle p,#pkgBody .pkHint,#pkgBody .pkCode p{font-size:13px;line-height:1.55;color:#494e57}
+#pkgBody dl{margin:0;display:grid;grid-template-columns:minmax(95px,27%) minmax(0,1fr);gap:7px;font-size:13px;line-height:1.5}
+#pkgBody dd{margin:0;font-variant-numeric:tabular-nums}
+#pkgBody dt{color:#64666a}
+#pkgBody dl:empty,#pkgInfo:empty{display:none}
+.pkCode{background:#f4f5f7;padding:11px 14px;border-radius:6px}
+.pkCode summary{font-size:13px;font-weight:580;cursor:pointer}
+.pkCode[open] summary{margin-bottom:12px}
+.pkCode pre{font:12px/1.5 Consolas,monospace;white-space:pre-wrap;max-height:30vh;overflow:auto;user-select:text;margin:8px 0}
+.pkSettings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#pkgBody label.pkCheck{display:flex;flex-direction:row;align-items:center;gap:10px;align-self:center;padding-top:15px}
+#pkgBody .pkCheck input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+#pkgInfo{font-size:13px;color:#3d5068;user-select:text}
+#pkgInfo.pkError{color:#ad2519}
+.pkGrid{overflow:auto;max-height:40vh}
+@media(max-width:560px){.pkSettings{grid-template-columns:repeat(2,minmax(0,1fr))}.pkRow{gap:8px}.pkLoad{flex-wrap:wrap}.pkLoad label{min-width:155px}}

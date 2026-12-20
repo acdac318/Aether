@@ -198,6 +198,55 @@ def _observe(rho, instrument):
     return state, record
 
 
+def _doublet_steps(h, angle):
+    """Analytic exp(-i angle H) for a block of Hermitian 2x2 matrices."""
+    # Subtract half the trace. The remaining matrix squares to |d|^2 I.
+    # Evaluate sin(x)/x continuously at a crossing.
+    center = .5*(h[:, 0, 0].real + h[:, 1, 1].real)
+    diagonal = .5*(h[:, 0, 0].real - h[:, 1, 1].real)
+    phase = angle*np.hypot(diagonal, np.abs(h[:, 0, 1]))
+    scalar = np.exp(-1j*angle*center)
+    cosine = scalar*np.cos(phase)
+    sine = np.divide(np.sin(phase),phase,out=np.ones_like(phase),where=phase!=0)
+    factor = -1j*scalar*angle*sine
+    out = np.empty_like(h)
+    out[:, 0, 0] = cosine + factor*diagonal
+    out[:, 1, 1] = cosine - factor*diagonal
+    out[:, 0, 1] = factor*h[:, 0, 1]
+    out[:, 1, 0] = factor*h[:, 1, 0]
+    return out
+
+
+def _rotations(times, dt, tol, field, pulses, base, mu, half, static):
+    """Prepare independent midpoint propagators, preserving all event splits."""
+    doublet = (pulses and len(base) == 2 and np.array_equal(base, base.conj().T)
+               and np.array_equal(mu, mu.conj().swapaxes(-1,-2)))
+    divisor = (2 if half else 1)*HBAR
+    for offset in range(0, len(times)-1, 256):
+        end = min(offset+256, len(times)-1)
+        t = np.asarray(times[offset:end+1])
+        h = np.diff(t)
+        regular = np.abs(h-dt) < tol
+        h[regular] = dt
+        rotations = [static]*len(h)
+        if pulses:
+            electric = np.array([field((a+b)/2) for a,b in zip(times[offset:end],times[offset+1:end+1])])
+            active = np.flatnonzero(~regular | electric.any(axis=1))
+        else:
+            active = np.flatnonzero(~regular)
+        if len(active):
+            if doublet:
+                ham = base - DEBYE*np.einsum("bi,ijk->bjk",electric[active],mu)
+                matrices = _doublet_steps(ham,h[active]/divisor)
+                for j,u in zip(active,matrices):
+                    rotations[j] = u
+            else:
+                for j in active:
+                    ham = base - DEBYE*np.einsum("i,ijk->jk",electric[j],mu) if pulses else base
+                    rotations[j] = expm((-1j*(h[j]/divisor))*ham)
+        yield from zip(rotations,h,regular)
+
+
 def evolve(model, light=None, sample=None):
     """Evolve a driven density matrix with optional exact-time observations.
 
@@ -240,13 +289,24 @@ def evolve(model, light=None, sample=None):
     dissipative = expm(dt*generator)[:, :n*n] if generator is not None else None
     scale = dt/(2*HBAR) if dissipative is not None else dt/HBAR
     static = expm(-1j*scale*base)
+    rotations = _rotations(timeline, dt, 16*np.finfo(float).eps*duration, field, pulses, base, mu,
+                           dissipative is not None, static)
     diagnostics = dict(maxTraceError=0., maxHermiticityError=0., minEigenvalue=1.)
     trace, measurements, log_prob = [], [], 0.
 
-    def inspect():
-        tr = float(abs(np.trace(rho)-1))
-        asymmetry = float(np.max(abs(rho-rho.conj().T)))
-        least = float(np.linalg.eigvalsh(rho)[0])
+    # Preserve the check at every step. Keep at most 1 MiB of small states,
+    # flushing before and after each observation to validate conditioning.
+    pending = []
+    capacity = max(1,min(256,(1 << 20)//rho.nbytes))
+    def inspect(flush):
+        pending.append(rho)
+        if len(pending)<capacity and not flush:
+            return
+        block = np.asarray(pending)
+        pending.clear()
+        tr = float(np.max(abs(np.trace(block,axis1=-2,axis2=-1)-1)))
+        asymmetry = float(np.max(abs(block-block.conj().swapaxes(-1,-2))))
+        least = float(np.min(np.linalg.eigvalsh(block)[:,0]))
         _check(tr < 1e-8 and asymmetry < 1e-8 and least > -1e-8, "Density matrix lost normalization or positivity")
         diagnostics["maxTraceError"] = max(diagnostics["maxTraceError"], tr)
         diagnostics["maxHermiticityError"] = max(diagnostics["maxHermiticityError"], asymmetry)
@@ -254,17 +314,7 @@ def evolve(model, light=None, sample=None):
 
     for i, t in enumerate(timeline):
         if i:
-            a = timeline[i-1]
-            span = t-a
-            regular = abs(span-dt) < 16*np.finfo(float).eps*duration
-            h = dt if regular else span
-            electric = field((a+t)/2)
-            if regular and not electric.any():
-                u = static
-            else:
-                hamiltonian = base - DEBYE * np.einsum("i,ijk->jk", electric, mu)
-                angle = h/(2*HBAR) if dissipative is not None else h/HBAR
-                u = expm(-1j*angle*hamiltonian)
+            u,h,regular = next(rotations)
             rho = u @ rho @ u.conj().T
             if dissipative is not None:
                 decay = dissipative if regular else expm(h*generator)[:, :n*n]
@@ -272,10 +322,10 @@ def evolve(model, light=None, sample=None):
                 counts += result[n*n:].real
                 rho = result[:n*n].reshape((n, n), order="F")
                 rho = u @ rho @ u.conj().T
-        inspect()
+        inspect(t in scheduled or i==len(timeline)-1)
         for name, instrument in scheduled.get(t, ()):
             rho, record = _observe(rho, instrument)
-            inspect()
+            inspect(True)
             selected = record["outcome"]
             if selected is not None:
                 log_prob += math.log(record["probabilities"][selected])

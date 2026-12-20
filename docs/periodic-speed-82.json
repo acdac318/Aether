@@ -1,0 +1,75 @@
+{
+  "scope": "Ice Ic archived occupied projectors, no new SCF or MPI wall timings",
+  "sources": {
+    "bridge/periodic_neo.py": "3d4891fead698d30c49edae97b1255ee585e51a36fb3fdcb275e443eb0dab67a",
+    "tests/ice_ic_solver_profile.py": "8de7e042b50532675da30a439156c71f24ed9a162f4e85b6cdf1008f402422d9",
+    "tests/periodic_grid_reductions_test.py": "4943c0ddc69082a2810905fc4202ed0295ad1d1e2be1663d3daa5aa60c797710",
+    "tests/ice_ic_grid_replay.py": "4ac9cd6a9f51976b5615de6d3dc840631f0fe3f5d95d0aefa08dc942a426bd7b"
+  },
+  "runs": [
+    {
+      "inputSHA256": "32e88609b27925e17da153394cd16d5ba876605b939e9fcc13c87f4fb4aaa311",
+      "resultSHA256": "5f09fcb9efda8fa339e868a79ebab676616aa6df32099cf543b5acf794a7fbe4",
+      "statesSHA256": "0ac12b3f72142f9953e75215913ba6b5a7e4569dd5b36dd2b9d5d823d722eb17",
+      "profileSHA256": "8f4ab4c7d9b8fea57b6bbe53346afec40fdeb34091ceca9911b172c91cbaf686",
+      "ranks": 4,
+      "steps": 27,
+      "records": [
+        {
+          "order": "linear",
+          "maxAbsCountError": 2.2737367544323206e-13,
+          "maxContractionDeltaHa": 0.0,
+          "pairedTrialSteps": 22,
+          "predictedCountAndEnergyCalls": 34
+        },
+        {
+          "order": "binary",
+          "maxAbsCountError": 2.2737367544323206e-13,
+          "maxContractionDeltaHa": 0.0,
+          "pairedTrialSteps": 22,
+          "predictedCountAndEnergyCalls": 34
+        }
+      ],
+      "observedBaselineSolverSeconds": 151.999257489,
+      "rankZeroIntegralSeconds": 1.5400754600000002,
+      "rankZeroSumGridSeconds": 2.165180496,
+      "baselineCountAndEnergyCalls": 57,
+      "predictedStandardCountAndEnergyCalls": 54,
+      "avoidedFinalGridReadsBytes": 361661352,
+      "physicalConvergence": "unresolved",
+      "replaySeconds": 0.3817658999998912
+    },
+    {
+      "inputSHA256": "32e88609b27925e17da153394cd16d5ba876605b939e9fcc13c87f4fb4aaa311",
+      "resultSHA256": "8cc7a580ad575696b9e250a9fba30f17265489a36cbe0d203a28f47a687fb316",
+      "statesSHA256": "d4f05d434f37d699a783c856c4d3ba78101b254ecb8da59911f5b0689cd2289a",
+      "profileSHA256": "d85ba83fa3308301b17f737c65089ae8133bc8b5802426cdae09d1d0b32b8cb0",
+      "ranks": 8,
+      "steps": 27,
+      "records": [
+        {
+          "order": "linear",
+          "maxAbsCountError": 2.2737367544323206e-13,
+          "maxContractionDeltaHa": 0.0,
+          "pairedTrialSteps": 22,
+          "predictedCountAndEnergyCalls": 34
+        },
+        {
+          "order": "binary",
+          "maxAbsCountError": 2.2737367544323206e-13,
+          "maxContractionDeltaHa": 0.0,
+          "pairedTrialSteps": 22,
+          "predictedCountAndEnergyCalls": 34
+        }
+      ],
+      "observedBaselineSolverSeconds": 182.45782277500007,
+      "rankZeroIntegralSeconds": 24.086347984000003,
+      "rankZeroSumGridSeconds": 25.085077565000002,
+      "baselineCountAndEnergyCalls": 57,
+      "predictedStandardCountAndEnergyCalls": 54,
+      "avoidedFinalGridReadsBytes": 361661352,
+      "physicalConvergence": "unresolved",
+      "replaySeconds": 0.3590228999998999
+    }
+  ]
+}

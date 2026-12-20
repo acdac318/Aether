@@ -1,0 +1,39 @@
+#ringTool {display:grid;gap:12px;grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
+#ringTool p {font-size:13px;line-height:1.6;margin:3px 0}
+#ringTool details {font-size:13px}
+#ringTool summary {cursor:pointer;font-weight:600;padding:6px 0}
+#ringTool small {font-size:12px}
+.ringTop {display:grid;grid-template-columns:34% auto;align-items:center;gap:14px}
+.ringTop small,#ringTool summary,#ringTool p {color:#50515b}
+#ringTool svg {width:100%;display:block}
+.ringInput,.ringStats {display:grid;gap:10px;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+.ringInput input {min-width:0;width:100%}
+.ringInput label {font-size:13px}
+#ringTool .btn {font-size:14px;min-height:40px;justify-content:center}
+#ringResult,#ringProgress {display:grid;gap:7px}
+#ringResult:empty,#ringProgress:empty {display:none}
+.ringStats {grid-template-columns:1fr 1fr}
+.ringStats>div {display:grid;padding:10px 14px;border-radius:12px;gap:3px;background:#f7f7f9}
+.ringStats strong {font-size:26px;line-height:1.15}
+#ringPaired {color:#a33b26}
+#ringPromoted {color:#364e91}
+#ringTool #ringPlot {background:white;border-radius:6px}
+#ringMO {display:grid;gap:8px;grid-template-columns:minmax(0,1fr);margin-bottom:14px}
+.ringMOHead {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ringMOHead select {min-width:0;flex:1 1 198px;min-height:40px;font-variant-numeric:tabular-nums}
+#ringTool #ringMO [aria-pressed=true] {background:#21232b;color:#fff}
+#ringSurface {position:relative;overflow:hidden;background:#f7f8fb;border-radius:14px;color:#252733}
+#ringOrbit {display:block;width:100%;height:clamp(240px,40dvh,440px);touch-action:none;cursor:grab}
+#ringOrbit:active {cursor:grabbing}
+#ringField {position:absolute;top:12px;left:14px;pointer-events:none;font-size:13px}
+#ringSurface #ringSpin {position:absolute;bottom:10px;right:10px}
+@media(max-width:550px){
+  .ringTop {grid-template-columns:1fr;gap:1px}
+  #ringMolecule {max-width:150px;justify-self:center}
+  .ringInput {grid-template-columns:1fr 1fr}
+  #ringRun {grid-column:span 2}
+  #ringTool .btn {padding:6px 12px}
+  .ringStats>div {padding:10px 7px}
+  .ringStats small {font-size:11px}
+  #ringTool svg#ringPlot {font-size:18px}
+}

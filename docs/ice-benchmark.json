@@ -1,0 +1,303 @@
+{
+  "format": "aether.water-controls.v1",
+  "pyscf": "2.15.1",
+  "threads": 1,
+  "isolated": "RHF/STO-3G and rigid point charges, unrelaxed open chains.",
+  "periodic": "Fixed-volume rigid water. Tin-foil Ewald. No LJ tail. Seed 0 only for non-cubic stackings.",
+  "limits": "Numerical controls only. Neither free energies nor NEO, isotope effects or phase predictions.",
+  "ewald": [
+    {
+      "alpha": 0.35,
+      "real_cut": 16.0,
+      "g_cut": 4.3,
+      "lj_cut": 12.0
+    },
+    {
+      "alpha": 0.43,
+      "real_cut": 18.0,
+      "g_cut": 5.6,
+      "lj_cut": 12.0
+    }
+  ],
+  "clusters": [
+    {
+      "waters": 1,
+      "geometryA": [
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.9571999963134954,
+            -8.40085967492854e-05,
+            0.0
+          ],
+          [
+            -0.2399058821072786,
+            0.9266482653792261,
+            0.0
+          ]
+        ]
+      ],
+      "aetherHa": -74.96292824643287,
+      "pyscfHa": -74.96292824643288,
+      "rigidTotalKJmol": {
+        "TIP4P/Ice": 0.0,
+        "TIP4P/2005": 0.0
+      }
+    },
+    {
+      "waters": 2,
+      "geometryA": [
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.9571999963134954,
+            -8.40085967492854e-05,
+            0.0
+          ],
+          [
+            -0.2399058821072786,
+            0.9266482653792261,
+            0.0
+          ]
+        ],
+        [
+          [
+            2.8,
+            0.0,
+            0.0
+          ],
+          [
+            3.757199996313495,
+            -8.400859674922989e-05,
+            0.0
+          ],
+          [
+            2.5600941178927212,
+            0.9266482653792261,
+            0.0
+          ]
+        ]
+      ],
+      "aetherHa": -149.92533512664295,
+      "pyscfHa": -149.92533512664292,
+      "rigidTotalKJmol": {
+        "TIP4P/Ice": -10.414736124448442,
+        "TIP4P/2005": -9.795946517045358
+      }
+    },
+    {
+      "waters": 3,
+      "geometryA": [
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.9571999963134954,
+            -8.40085967492854e-05,
+            0.0
+          ],
+          [
+            -0.2399058821072786,
+            0.9266482653792261,
+            0.0
+          ]
+        ],
+        [
+          [
+            2.8,
+            0.0,
+            0.0
+          ],
+          [
+            3.757199996313495,
+            -8.400859674922989e-05,
+            0.0
+          ],
+          [
+            2.5600941178927212,
+            0.9266482653792261,
+            0.0
+          ]
+        ],
+        [
+          [
+            5.6,
+            0.0,
+            0.0
+          ],
+          [
+            6.5571999963134955,
+            -8.400859674922989e-05,
+            0.0
+          ],
+          [
+            5.360094117892721,
+            0.9266482653792261,
+            0.0
+          ]
+        ]
+      ],
+      "aetherHa": -224.88910393338517,
+      "pyscfHa": -224.88910393338494,
+      "rigidTotalKJmol": {
+        "TIP4P/Ice": -21.623693237068967,
+        "TIP4P/2005": -20.30227410387851
+      }
+    }
+  ],
+  "periodicCells": [
+    {
+      "input": {
+        "kind": "iceRules",
+        "phase": "Ic",
+        "index": 0,
+        "a": 6.35,
+        "oh": 0.98,
+        "seed": 0
+      },
+      "waters": 8,
+      "volumeA3perWater": 32.00598437499999,
+      "energyKJmolPerWater": {
+        "TIP4P/Ice": -68.49961993113861,
+        "TIP4P/2005": -62.61969372683964
+      },
+      "ewaldCheckKJmolPerWater": {
+        "TIP4P/Ice": 3.652189661806915e-12,
+        "TIP4P/2005": 3.282707439211663e-12
+      }
+    },
+    {
+      "input": {
+        "kind": "iceRules",
+        "phase": "Ic",
+        "index": 1,
+        "a": 6.35,
+        "oh": 0.98,
+        "seed": 0
+      },
+      "waters": 8,
+      "volumeA3perWater": 32.00598437499999,
+      "energyKJmolPerWater": {
+        "TIP4P/Ice": -68.50989952323147,
+        "TIP4P/2005": -62.623737610817
+      },
+      "ewaldCheckKJmolPerWater": {
+        "TIP4P/Ice": 4.021671884402167e-12,
+        "TIP4P/2005": 3.964828465541359e-12
+      }
+    },
+    {
+      "input": {
+        "kind": "iceRules",
+        "phase": "Ic",
+        "index": 2,
+        "a": 6.35,
+        "oh": 0.98,
+        "seed": 0
+      },
+      "waters": 8,
+      "volumeA3perWater": 32.00598437499999,
+      "energyKJmolPerWater": {
+        "TIP4P/Ice": -68.54506986674168,
+        "TIP4P/2005": -62.6513126642228
+      },
+      "ewaldCheckKJmolPerWater": {
+        "TIP4P/Ice": 4.888534022029489e-12,
+        "TIP4P/2005": 4.561684363579843e-12
+      }
+    },
+    {
+      "input": {
+        "kind": "iceRules",
+        "phase": "Ic",
+        "index": 3,
+        "a": 6.35,
+        "oh": 0.98,
+        "seed": 0
+      },
+      "waters": 8,
+      "volumeA3perWater": 32.00598437499999,
+      "energyKJmolPerWater": {
+        "TIP4P/Ice": -68.57287695224372,
+        "TIP4P/2005": -62.66660014752358
+      },
+      "ewaldCheckKJmolPerWater": {
+        "TIP4P/Ice": 4.945377440890297e-12,
+        "TIP4P/2005": 4.831690603168681e-12
+      }
+    },
+    {
+      "input": {
+        "kind": "iceRules",
+        "phase": "Ih",
+        "index": 0,
+        "a": 6.35,
+        "oh": 0.98,
+        "seed": 0
+      },
+      "waters": 4,
+      "volumeA3perWater": 32.00598437499999,
+      "energyKJmolPerWater": {
+        "TIP4P/Ice": -68.5672464751773,
+        "TIP4P/2005": -62.66319146081943
+      },
+      "ewaldCheckKJmolPerWater": {
+        "TIP4P/Ice": 1.1510792319313623e-12,
+        "TIP4P/2005": 1.0089706847793423e-12
+      }
+    },
+    {
+      "input": {
+        "kind": "iceRules",
+        "phase": "Isd",
+        "index": 0,
+        "a": 6.35,
+        "oh": 0.98,
+        "seed": 0,
+        "stack": "ABCB"
+      },
+      "waters": 8,
+      "volumeA3perWater": 32.00598437499999,
+      "energyKJmolPerWater": {
+        "TIP4P/Ice": -68.56670307040658,
+        "TIP4P/2005": -62.66440719321494
+      },
+      "ewaldCheckKJmolPerWater": {
+        "TIP4P/Ice": 4.263256414560601e-14,
+        "TIP4P/2005": 1.2789769243681803e-13
+      }
+    },
+    {
+      "input": {
+        "kind": "iceRules",
+        "phase": "XI",
+        "index": 0,
+        "a": 6.35,
+        "oh": 0.98,
+        "seed": 0
+      },
+      "waters": 8,
+      "volumeA3perWater": 32.00598437499999,
+      "energyKJmolPerWater": {
+        "TIP4P/Ice": -68.57231142704332,
+        "TIP4P/2005": -62.672520230148606
+      },
+      "ewaldCheckKJmolPerWater": {
+        "TIP4P/Ice": 4.405364961712621e-13,
+        "TIP4P/2005": 6.821210263296962e-13
+      }
+    }
+  ],
+  "seconds": 9.96243329999561
+}

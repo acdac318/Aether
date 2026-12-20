@@ -1,0 +1,21 @@
+{
+  "kind": "mp2Derivatives",
+  "molecule": {
+    "atoms": [
+      {"el":"F","x":0,"y":0,"z":-1.14},
+      {"el":"H","x":0,"y":0,"z":0},
+      {"el":"F","x":0,"y":0,"z":1.14}
+    ],
+    "charge": -1,
+    "basis": "sto-3g"
+  },
+  "coordinates": [
+    {"atom":0,"axis":"z"},
+    {"atom":1,"axis":"z"},
+    {"atom":2,"axis":"z"}
+  ],
+  "stepBohr": 0.01,
+  "toleranceHaBohr2": 0.0001,
+  "reuseDensity": true,
+  "threads": 1
+}

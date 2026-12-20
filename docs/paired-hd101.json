@@ -1,0 +1,161 @@
+[
+  {
+    "case": "water",
+    "basis": "6-31g",
+    "isotope": "HD",
+    "wallMs": [
+      [
+        828.6560000051395,
+        960.75369999744,
+        1043.0932000017492,
+        1305.1200000045355,
+        1159.8656000060146
+      ],
+      [
+        310.57809999765595,
+        365.67120000108844,
+        407.53370000311406,
+        426.0530000028666,
+        462.2157000048901
+      ]
+    ],
+    "medianMs": [
+      1043.0932000017492,
+      407.53370000311406
+    ],
+    "ratio": 2.5595262428451404,
+    "deltas": [
+      5.684341886080802e-14,
+      1.6717330075799453e-08,
+      9.965664404809615e-11,
+      6.661338147750939e-16
+    ],
+    "stopped": false,
+    "trace": [
+      {
+        "iteration": 1,
+        "energyHa": -75.90791748791146,
+        "nuclearResidual": 1.8605522746527976e-10,
+        "nuclearUpdate": "projected-diis",
+        "stage": "joint-predictor",
+        "jointSteps": 15,
+        "jointCommutator": 6.909676366202163e-11
+      },
+      {
+        "iteration": 1,
+        "energyHa": -75.93080449769673,
+        "nuclearResidual": 1.020810164805713e-09,
+        "nuclearUpdate": "projected-diis",
+        "stage": "joint-predictor",
+        "jointSteps": 14,
+        "jointCommutator": 1.310097183316459e-10
+      }
+    ]
+  },
+  {
+    "case": "ammonia",
+    "basis": "sto-3g",
+    "isotope": "HD",
+    "wallMs": [
+      [
+        1996.607100001711,
+        1330.3254999991623,
+        1361.0428999963915,
+        575.1033999986248,
+        900.6795000022976
+      ],
+      [
+        947.671599999012,
+        550.8293000020785,
+        488.79690000467235,
+        282.5153000012506,
+        583.0249999999069
+      ]
+    ],
+    "medianMs": [
+      1330.3254999991623,
+      550.8293000020785
+    ],
+    "ratio": 2.4151320563269643,
+    "deltas": [
+      2.842170943040401e-14,
+      8.644263360668702e-10,
+      1.9281479191057826e-11,
+      8.881784197001252e-16
+    ],
+    "stopped": false,
+    "trace": [
+      {
+        "iteration": 1,
+        "energyHa": -55.333483986303584,
+        "nuclearResidual": 2.394958500424422e-10,
+        "nuclearUpdate": "projected-diis",
+        "stage": "joint-predictor",
+        "jointSteps": 9,
+        "jointCommutator": 8.891864131650821e-11
+      },
+      {
+        "iteration": 1,
+        "energyHa": -55.36921892752828,
+        "nuclearResidual": 2.3662314394519604e-10,
+        "nuclearUpdate": "projected-diis",
+        "stage": "joint-predictor",
+        "jointSteps": 9,
+        "jointCommutator": 5.873870765109383e-11
+      }
+    ]
+  },
+  {
+    "case": "ammonia",
+    "basis": "6-31g",
+    "isotope": "HD",
+    "wallMs": [
+      [
+        1486.5279000005103,
+        1187.0770000023185,
+        1214.9831999995513,
+        1114.3814000024577,
+        1042.2041000056197
+      ],
+      [
+        634.5958000019891,
+        657.4620999963372,
+        604.4132999959402,
+        532.755599997472,
+        391.175500000827
+      ]
+    ],
+    "medianMs": [
+      1187.0770000023185,
+      604.4132999959402
+    ],
+    "ratio": 1.9640153517639205,
+    "deltas": [
+      2.1316282072803006e-14,
+      1.7297181131858963e-08,
+      1.0860559673808723e-10,
+      6.661338147750939e-16
+    ],
+    "stopped": false,
+    "trace": [
+      {
+        "iteration": 1,
+        "energyHa": -56.04005283060672,
+        "nuclearResidual": 4.557699591747196e-10,
+        "nuclearUpdate": "projected-diis",
+        "stage": "joint-predictor",
+        "jointSteps": 14,
+        "jointCommutator": 1.1481531707590138e-10
+      },
+      {
+        "iteration": 1,
+        "energyHa": -56.07534359245461,
+        "nuclearResidual": 2.7110926939797734e-10,
+        "nuclearUpdate": "projected-diis",
+        "stage": "joint-predictor",
+        "jointSteps": 14,
+        "jointCommutator": 6.599247828476002e-11
+      }
+    ]
+  }
+]

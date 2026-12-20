@@ -1,0 +1,2701 @@
+{
+ "order": "BCACABABC",
+ "sources": {
+  "A": "f202c55a76e8de8565831727ccd08583be1de3ed90e40c11587cbb28954d9673",
+  "B": "aab468d41e44c182e72b59a244ff5a56897bfe9d00f0fe30dc251311d7339218"
+ },
+ "input": {
+  "bands": {
+   "atoms": [
+    {
+     "el": "O",
+     "x": 2.3,
+     "y": 2.3,
+     "z": 2.3
+    },
+    {
+     "el": "H",
+     "x": 1.5429999999999997,
+     "y": 2.3,
+     "z": 2.8859999999999997
+    },
+    {
+     "el": "H",
+     "x": 3.057,
+     "y": 2.3,
+     "z": 2.8859999999999997
+    }
+   ],
+   "basis": "gth-szv",
+   "cell": [
+    [
+     4.6,
+     0,
+     0
+    ],
+    [
+     0,
+     4.6,
+     0
+    ],
+    [
+     0,
+     0,
+     4.6
+    ]
+   ],
+   "mesh": [
+    1,
+    1,
+    1
+   ],
+   "precision": 1e-05
+  },
+  "cores": 1,
+  "exponents": [
+   2,
+   4,
+   8,
+   16,
+   32,
+   64,
+   128
+  ],
+  "kind": "periodicNEO",
+  "maxCycles": 80,
+  "maxSeconds": 720,
+  "memoryMB": 3200,
+  "sites": [
+   2,
+   3
+  ],
+  "toleranceHa": 1e-09,
+  "bareHydrogen": true
+ },
+ "machine": "aarch64",
+ "timing": "direct",
+ "trials": [
+  {
+   "method": "B",
+   "peakKiB": 544828,
+   "seconds": 16.171941298000093,
+   "engine": "Aether periodic NEO / PySCF 2.15.1",
+   "mesh": [
+    97,
+    97,
+    97
+   ],
+   "aoSeconds": 0.35887067499970726,
+   "kernel": "projected-pairs",
+   "seedHits": 1,
+   "states": {
+    "clamped": {
+     "energyHa": -17.018012772918652,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -15.724852943257673,
+       "residualHa": 2.9640048214818875
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.83680922342043,
+       "residualHa": 0.7173365619246788
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.950481229797568,
+       "residualHa": 0.2704070587468982
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.945743069280493,
+       "residualHa": 0.27982818972750817
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -17.01798702989631,
+       "residualHa": 0.006494704412924865
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -17.01800181411588,
+       "residualHa": 0.0036981133659097776
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -17.018010993377644,
+       "residualHa": 0.0014589230324908442
+      },
+      {
+       "cycle": 8,
+       "density": "CPU FP64",
+       "energyHa": -17.01801276875629,
+       "residualHa": 6.86019879292954e-05
+      },
+      {
+       "cycle": 9,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772917878,
+       "residualHa": 1.1320365897737883e-06
+      },
+      {
+       "cycle": 10,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918656,
+       "residualHa": 2.977625104538806e-07
+      },
+      {
+       "cycle": 11,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918713,
+       "residualHa": 1.2009142669189288e-07
+      },
+      {
+       "cycle": 12,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918652,
+       "residualHa": 7.636165311186716e-10
+      }
+     ],
+     "sites": [],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.4043095413639,
+        -12.187492314488612,
+        -6.7403637111037575,
+        -5.390414528506237,
+        4.884147914163594,
+        8.220414841088363
+       ]
+      }
+     ],
+     "electrons": 8.000000000000007,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 0.0,
+     "vbmEV": -5.390414528506237,
+     "cbmEV": 4.884147914163594,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.274562442669831,
+     "gapEV": 10.274562442669831,
+     "directGapEV": 10.274562442669831,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false
+    },
+    "H": {
+     "energyHa": -16.953117571685794,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.952671240455736,
+       "residualHa": 0.02162150521213868
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.953081639110533,
+       "residualHa": 0.015439374322450794
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.953095992178007,
+       "residualHa": 0.005484420026201031
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.953117561687186,
+       "residualHa": 0.00010743742856100802
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571671942,
+       "residualHa": 4.237671769186102e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571685908,
+       "residualHa": 1.3302629089939622e-07
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571685794,
+       "residualHa": 6.097078508737752e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.007505301574627663,
+        0.03746525097135095,
+        -0.12065289665601084,
+        0.8544753022607876,
+        0.28722327070010256,
+        -0.058030763929106964,
+        0.010398646005082465
+       ],
+       "rmsA": 0.10447715658049038,
+       "normalization": 0.9999999999999997,
+       "radialFourthMomentA4": 0.00020063295612233404,
+       "nonGaussianParameter": 0.010341389562193326
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.007505301574485685,
+        0.0374652509706541,
+        -0.12065289665380055,
+        0.8544753022653279,
+        0.28722327069280934,
+        -0.05803076392775513,
+        0.010398646004840814
+       ],
+       "rmsA": 0.10447715658072569,
+       "normalization": 1.0000000000000004,
+       "radialFourthMomentA4": 0.00020063295612413604,
+       "nonGaussianParameter": 0.010341389562165126
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.0706070989286,
+        -11.737191641671245,
+        -6.393019572571051,
+        -5.1036698276615295,
+        5.426397292710541,
+        8.96266154588555
+       ]
+      }
+     ],
+     "electrons": 8.000000000000005,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 8.434396085126873e-17,
+     "vbmEV": -5.1036698276615295,
+     "cbmEV": 5.426397292710541,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.53006712037207,
+     "gapEV": 10.53006712037207,
+     "directGapEV": 10.53006712037207,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.05870389619715477,
+     "gapChangeMeV": 255.5046777022394
+    },
+    "D": {
+     "energyHa": -16.97169634187299,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.971469055177423,
+       "residualHa": 0.015538075258926254
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.971677329049758,
+       "residualHa": 0.011006158580642744
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.971685461885304,
+       "residualHa": 0.003871541137163398
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.971696337555823,
+       "residualHa": 7.083251903877708e-05
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.971696341869325,
+       "residualHa": 2.1605400510882333e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.971696341873166,
+       "residualHa": 4.2749917467110876e-08
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.97169634187299,
+       "residualHa": 1.941839772312548e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.005055899434244179,
+        0.02511760547481623,
+        -0.07778723294892517,
+        0.2598177429162327,
+        0.8604158114788285,
+        -0.07264804464515517,
+        0.012810661573855067
+       ],
+       "rmsA": 0.08706030175891884,
+       "normalization": 0.9999999999999997,
+       "radialFourthMomentA4": 9.656206919649428e-05,
+       "nonGaussianParameter": 0.008502876839649343
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.005055899434383143,
+        0.025117605475511295,
+        -0.07778723295108482,
+        0.2598177429240995,
+        0.8604158114738959,
+        -0.07264804464672621,
+        0.01281066157411574
+       ],
+       "rmsA": 0.08706030175910465,
+       "normalization": 1.0,
+       "radialFourthMomentA4": 9.656206919732989e-05,
+       "nonGaussianParameter": 0.00850287683976636
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.16774524910619,
+        -11.867817233062034,
+        -6.492896956645106,
+        -5.18596965794741,
+        5.2715697471078675,
+        8.750981838969217
+       ]
+      }
+     ],
+     "electrons": 8.000000000000007,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 7.634754316485563e-17,
+     "vbmEV": -5.18596965794741,
+     "cbmEV": 5.2715697471078675,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.457539405055279,
+     "gapEV": 10.457539405055279,
+     "directGapEV": 10.457539405055279,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.04186584853556566,
+     "gapChangeMeV": 182.9769623854478
+    }
+   },
+   "shiftMeV": -72.52771531679159,
+   "wall": 19.39437468899996,
+   "userCPU": 16.981922,
+   "systemCPU": 1.2846,
+   "cpu": 18.266522000000002,
+   "load": [
+    12.7353515625,
+    9.6484375,
+    12.921875
+   ]
+  },
+  {
+   "method": "C",
+   "seconds": 20.491584384000816,
+   "solverCPU": 20.46534,
+   "task": {
+    "case": "water",
+    "code": "C",
+    "workers": 1,
+    "load": [
+     13.798828125,
+     10.0927734375,
+     12.9990234375
+    ],
+    "sites": 2,
+    "energy": [
+     -17.01733281621915,
+     -16.951750035104965,
+     -16.970289112657372
+    ],
+    "steps": [
+     16,
+     10,
+     10
+    ],
+    "info": [
+     [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    1",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in    16 steps ***",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -17.017332816219149",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 0"
+     ],
+     [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    1",
+      "SCF PARAMETERS         Density guess:                                   RESTART",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in    10 steps ***",
+      "Total CNEO nuc. char. den. (Lebedev):         2.0000000000",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -16.951750035104965",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 0"
+     ],
+     [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    1",
+      "SCF PARAMETERS         Density guess:                                   RESTART",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in    10 steps ***",
+      "Total CNEO nuc. char. den. (Lebedev):         2.0000000000",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -16.970289112657372",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 0"
+     ]
+    ],
+    "seconds": [
+     7.818487311000354,
+     5.553616596000211,
+     7.119480477000252
+    ],
+    "cpu": [
+     7.816108999999999,
+     5.551000999999999,
+     7.098230000000003
+    ],
+    "shiftMeV": -252.23699996144575
+   },
+   "wall": 21.114689302000443,
+   "userCPU": 17.825908000000002,
+   "systemCPU": 2.9410299999999996,
+   "cpu": 20.766938000000003,
+   "load": [
+    13.798828125,
+    10.0927734375,
+    12.9990234375
+   ]
+  },
+  {
+   "method": "A",
+   "peakKiB": 1120712,
+   "seconds": 74.57412812300026,
+   "engine": "Aether periodic NEO / PySCF 2.15.1",
+   "mesh": [
+    97,
+    97,
+    97
+   ],
+   "aoSeconds": 4.2931706429999394,
+   "kernel": "reference",
+   "seedHits": 0,
+   "states": {
+    "clamped": {
+     "energyHa": -17.018012772919104,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -15.724852943257396,
+       "residualHa": 2.9640048214818915
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.83680922342077,
+       "residualHa": 0.7173365619246965
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.950481229797866,
+       "residualHa": 0.2704070587468995
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.945743069280244,
+       "residualHa": 0.2798281897275254
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -17.017987029896183,
+       "residualHa": 0.006494704418104069
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -17.018001814116165,
+       "residualHa": 0.0036981133582066616
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -17.01801099337755,
+       "residualHa": 0.0014589231022277271
+      },
+      {
+       "cycle": 8,
+       "density": "CPU FP64",
+       "energyHa": -17.018012768756023,
+       "residualHa": 6.860199021013758e-05
+      },
+      {
+       "cycle": 9,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772917817,
+       "residualHa": 1.132036589468477e-06
+      },
+      {
+       "cycle": 10,
+       "density": "CPU FP64",
+       "energyHa": -17.01801277291892,
+       "residualHa": 2.977625090383462e-07
+      },
+      {
+       "cycle": 11,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918873,
+       "residualHa": 1.2009140748503455e-07
+      },
+      {
+       "cycle": 12,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772919104,
+       "residualHa": 7.636198062765942e-10
+      }
+     ],
+     "sites": [],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.404309541363983,
+        -12.187492314488521,
+        -6.740363711103902,
+        -5.390414528506153,
+        4.884147914163783,
+        8.220414841088376
+       ]
+      }
+     ],
+     "electrons": 8.000000000000004,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 0.0,
+     "vbmEV": -5.390414528506153,
+     "cbmEV": 4.884147914163783,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.274562442669936,
+     "gapEV": 10.274562442669936,
+     "directGapEV": 10.274562442669936,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false
+    },
+    "H": {
+     "energyHa": -16.95311757168585,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.95267124045598,
+       "residualHa": 0.021621505212139347
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.953081639110437,
+       "residualHa": 0.015439374322445909
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.953095992177687,
+       "residualHa": 0.005484420026204528
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.953117561687225,
+       "residualHa": 0.00010743742856156313
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571671726,
+       "residualHa": 4.237671740958682e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571685663,
+       "residualHa": 1.330262533461024e-07
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.95311757168585,
+       "residualHa": 6.097054694453874e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.007505301574713266,
+        0.0374652509716685,
+        -0.12065289665658928,
+        0.8544753022614329,
+        0.28722327069962006,
+        -0.05803076392886931,
+        0.010398646005023587
+       ],
+       "rmsA": 0.10447715658049002,
+       "normalization": 0.9999999999999997,
+       "radialFourthMomentA4": 0.00020063295612233038,
+       "nonGaussianParameter": 0.010341389562188663
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.007505301574454097,
+        0.037465250970542874,
+        -0.12065289665361703,
+        0.8544753022651438,
+        0.2872232706929172,
+        -0.058030763927786715,
+        0.010398646004846275
+       ],
+       "rmsA": 0.10447715658072541,
+       "normalization": 0.9999999999999988,
+       "radialFourthMomentA4": 0.00020063295612413488,
+       "nonGaussianParameter": 0.010341389562170678
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.07060709892848,
+        -11.737191641671176,
+        -6.393019572570939,
+        -5.103669827661378,
+        5.426397292710225,
+        8.962661545885313
+       ]
+      }
+     ],
+     "electrons": 7.999999999999997,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 5.2186064346577006e-17,
+     "vbmEV": -5.103669827661378,
+     "cbmEV": 5.426397292710225,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.530067120371601,
+     "gapEV": 10.530067120371601,
+     "directGapEV": 10.530067120371601,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.058703896197071975,
+     "gapChangeMeV": 255.50467770166563
+    },
+    "D": {
+     "energyHa": -16.971696341873116,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.97146905517767,
+       "residualHa": 0.015538075258917372
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.971677329049893,
+       "residualHa": 0.011006158580642744
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.97168546188537,
+       "residualHa": 0.0038715411371932906
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.971696337555745,
+       "residualHa": 7.083251903017285e-05
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.97169634186924,
+       "residualHa": 2.1605400478130754e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.97169634187312,
+       "residualHa": 4.274991530217598e-08
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.971696341873116,
+       "residualHa": 1.9418247843017156e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.00505589943427323,
+        0.025117605474956343,
+        -0.07778723294926727,
+        0.2598177429167433,
+        0.8604158114783733,
+        -0.07264804464492239,
+        0.01281066157379696
+       ],
+       "rmsA": 0.08706030175891975,
+       "normalization": 1.0000000000000007,
+       "radialFourthMomentA4": 9.656206919649966e-05,
+       "nonGaussianParameter": 0.008502876839663331
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.005055899434354687,
+        0.025117605475371157,
+        -0.07778723295073921,
+        0.2598177429235609,
+        0.8604158114744164,
+        -0.07264804464701982,
+        0.012810661574193444
+       ],
+       "rmsA": 0.08706030175910398,
+       "normalization": 1.0000000000000004,
+       "radialFourthMomentA4": 9.656206919732468e-05,
+       "nonGaussianParameter": 0.00850287683974349
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.167745249106083,
+        -11.867817233062102,
+        -6.492896956644979,
+        -5.1859696579472505,
+        5.2715697471082725,
+        8.750981838969095
+       ]
+      }
+     ],
+     "electrons": 8.000000000000002,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 2.4099548727191465e-17,
+     "vbmEV": -5.1859696579472505,
+     "cbmEV": 5.2715697471082725,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.457539405055524,
+     "gapEV": 10.457539405055524,
+     "directGapEV": 10.457539405055524,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.04186584853552089,
+     "gapChangeMeV": 182.97696238558814
+    }
+   },
+   "shiftMeV": -72.52771531607749,
+   "wall": 77.11783292100063,
+   "userCPU": 69.984816,
+   "systemCPU": 5.985018000000001,
+   "cpu": 75.96983399999999,
+   "load": [
+    14.39013671875,
+    10.53466796875,
+    13.0693359375
+   ]
+  },
+  {
+   "method": "C",
+   "seconds": 22.057580377000704,
+   "solverCPU": 22.048297,
+   "task": {
+    "case": "water",
+    "code": "C",
+    "workers": 1,
+    "load": [
+     12.97509765625,
+     10.88037109375,
+     12.98828125
+    ],
+    "sites": 2,
+    "energy": [
+     -17.01733281621915,
+     -16.951750035104965,
+     -16.970289112657372
+    ],
+    "steps": [
+     16,
+     10,
+     10
+    ],
+    "info": [
+     [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    1",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in    16 steps ***",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -17.017332816219149",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 0"
+     ],
+     [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    1",
+      "SCF PARAMETERS         Density guess:                                   RESTART",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in    10 steps ***",
+      "Total CNEO nuc. char. den. (Lebedev):         2.0000000000",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -16.951750035104965",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 0"
+     ],
+     [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    1",
+      "SCF PARAMETERS         Density guess:                                   RESTART",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in    10 steps ***",
+      "Total CNEO nuc. char. den. (Lebedev):         2.0000000000",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -16.970289112657372",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 0"
+     ]
+    ],
+    "seconds": [
+     11.381669078999948,
+     6.940975835000245,
+     3.734935463000511
+    ],
+    "cpu": [
+     11.37919,
+     6.9401150000000005,
+     3.7289920000000016
+    ],
+    "shiftMeV": -252.23699996144575
+   },
+   "wall": 23.7232179599996,
+   "userCPU": 20.106743999999992,
+   "systemCPU": 2.089015,
+   "cpu": 22.195758999999992,
+   "load": [
+    12.97509765625,
+    10.88037109375,
+    12.98828125
+   ]
+  },
+  {
+   "method": "A",
+   "peakKiB": 1120816,
+   "seconds": 80.08016557199971,
+   "engine": "Aether periodic NEO / PySCF 2.15.1",
+   "mesh": [
+    97,
+    97,
+    97
+   ],
+   "aoSeconds": 5.34503041500011,
+   "kernel": "reference",
+   "seedHits": 0,
+   "states": {
+    "clamped": {
+     "energyHa": -17.018012772919104,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -15.724852943257396,
+       "residualHa": 2.9640048214818915
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.83680922342077,
+       "residualHa": 0.7173365619246965
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.950481229797866,
+       "residualHa": 0.2704070587468995
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.945743069280244,
+       "residualHa": 0.2798281897275254
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -17.017987029896183,
+       "residualHa": 0.006494704418104069
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -17.018001814116165,
+       "residualHa": 0.0036981133582066616
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -17.01801099337755,
+       "residualHa": 0.0014589231022277271
+      },
+      {
+       "cycle": 8,
+       "density": "CPU FP64",
+       "energyHa": -17.018012768756023,
+       "residualHa": 6.860199021013758e-05
+      },
+      {
+       "cycle": 9,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772917817,
+       "residualHa": 1.132036589468477e-06
+      },
+      {
+       "cycle": 10,
+       "density": "CPU FP64",
+       "energyHa": -17.01801277291892,
+       "residualHa": 2.977625090383462e-07
+      },
+      {
+       "cycle": 11,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918873,
+       "residualHa": 1.2009140748503455e-07
+      },
+      {
+       "cycle": 12,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772919104,
+       "residualHa": 7.636198062765942e-10
+      }
+     ],
+     "sites": [],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.404309541363983,
+        -12.187492314488521,
+        -6.740363711103902,
+        -5.390414528506153,
+        4.884147914163783,
+        8.220414841088376
+       ]
+      }
+     ],
+     "electrons": 8.000000000000004,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 0.0,
+     "vbmEV": -5.390414528506153,
+     "cbmEV": 4.884147914163783,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.274562442669936,
+     "gapEV": 10.274562442669936,
+     "directGapEV": 10.274562442669936,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false
+    },
+    "H": {
+     "energyHa": -16.95311757168585,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.95267124045598,
+       "residualHa": 0.021621505212139347
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.953081639110437,
+       "residualHa": 0.015439374322445909
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.953095992177687,
+       "residualHa": 0.005484420026204528
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.953117561687225,
+       "residualHa": 0.00010743742856156313
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571671726,
+       "residualHa": 4.237671740958682e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571685663,
+       "residualHa": 1.330262533461024e-07
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.95311757168585,
+       "residualHa": 6.097054694453874e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.007505301574713266,
+        0.0374652509716685,
+        -0.12065289665658928,
+        0.8544753022614329,
+        0.28722327069962006,
+        -0.05803076392886931,
+        0.010398646005023587
+       ],
+       "rmsA": 0.10447715658049002,
+       "normalization": 0.9999999999999997,
+       "radialFourthMomentA4": 0.00020063295612233038,
+       "nonGaussianParameter": 0.010341389562188663
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.007505301574454097,
+        0.037465250970542874,
+        -0.12065289665361703,
+        0.8544753022651438,
+        0.2872232706929172,
+        -0.058030763927786715,
+        0.010398646004846275
+       ],
+       "rmsA": 0.10447715658072541,
+       "normalization": 0.9999999999999988,
+       "radialFourthMomentA4": 0.00020063295612413488,
+       "nonGaussianParameter": 0.010341389562170678
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.07060709892848,
+        -11.737191641671176,
+        -6.393019572570939,
+        -5.103669827661378,
+        5.426397292710225,
+        8.962661545885313
+       ]
+      }
+     ],
+     "electrons": 7.999999999999997,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 5.2186064346577006e-17,
+     "vbmEV": -5.103669827661378,
+     "cbmEV": 5.426397292710225,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.530067120371601,
+     "gapEV": 10.530067120371601,
+     "directGapEV": 10.530067120371601,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.058703896197071975,
+     "gapChangeMeV": 255.50467770166563
+    },
+    "D": {
+     "energyHa": -16.971696341873116,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.97146905517767,
+       "residualHa": 0.015538075258917372
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.971677329049893,
+       "residualHa": 0.011006158580642744
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.97168546188537,
+       "residualHa": 0.0038715411371932906
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.971696337555745,
+       "residualHa": 7.083251903017285e-05
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.97169634186924,
+       "residualHa": 2.1605400478130754e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.97169634187312,
+       "residualHa": 4.274991530217598e-08
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.971696341873116,
+       "residualHa": 1.9418247843017156e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.00505589943427323,
+        0.025117605474956343,
+        -0.07778723294926727,
+        0.2598177429167433,
+        0.8604158114783733,
+        -0.07264804464492239,
+        0.01281066157379696
+       ],
+       "rmsA": 0.08706030175891975,
+       "normalization": 1.0000000000000007,
+       "radialFourthMomentA4": 9.656206919649966e-05,
+       "nonGaussianParameter": 0.008502876839663331
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.005055899434354687,
+        0.025117605475371157,
+        -0.07778723295073921,
+        0.2598177429235609,
+        0.8604158114744164,
+        -0.07264804464701982,
+        0.012810661574193444
+       ],
+       "rmsA": 0.08706030175910398,
+       "normalization": 1.0000000000000004,
+       "radialFourthMomentA4": 9.656206919732468e-05,
+       "nonGaussianParameter": 0.00850287683974349
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.167745249106083,
+        -11.867817233062102,
+        -6.492896956644979,
+        -5.1859696579472505,
+        5.2715697471082725,
+        8.750981838969095
+       ]
+      }
+     ],
+     "electrons": 8.000000000000002,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 2.4099548727191465e-17,
+     "vbmEV": -5.1859696579472505,
+     "cbmEV": 5.2715697471082725,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.457539405055524,
+     "gapEV": 10.457539405055524,
+     "directGapEV": 10.457539405055524,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.04186584853552089,
+     "gapChangeMeV": 182.97696238558814
+    }
+   },
+   "shiftMeV": -72.52771531607749,
+   "wall": 85.16722215499976,
+   "userCPU": 73.947537,
+   "systemCPU": 7.909089,
+   "cpu": 81.85662599999999,
+   "load": [
+    13.18701171875,
+    11.099609375,
+    13.0048828125
+   ]
+  },
+  {
+   "method": "B",
+   "peakKiB": 544772,
+   "seconds": 12.71378191400072,
+   "engine": "Aether periodic NEO / PySCF 2.15.1",
+   "mesh": [
+    97,
+    97,
+    97
+   ],
+   "aoSeconds": 0.7425050169995302,
+   "kernel": "projected-pairs",
+   "seedHits": 1,
+   "states": {
+    "clamped": {
+     "energyHa": -17.018012772918652,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -15.724852943257673,
+       "residualHa": 2.9640048214818875
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.83680922342043,
+       "residualHa": 0.7173365619246788
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.950481229797568,
+       "residualHa": 0.2704070587468982
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.945743069280493,
+       "residualHa": 0.27982818972750817
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -17.01798702989631,
+       "residualHa": 0.006494704412924865
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -17.01800181411588,
+       "residualHa": 0.0036981133659097776
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -17.018010993377644,
+       "residualHa": 0.0014589230324908442
+      },
+      {
+       "cycle": 8,
+       "density": "CPU FP64",
+       "energyHa": -17.01801276875629,
+       "residualHa": 6.86019879292954e-05
+      },
+      {
+       "cycle": 9,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772917878,
+       "residualHa": 1.1320365897737883e-06
+      },
+      {
+       "cycle": 10,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918656,
+       "residualHa": 2.977625104538806e-07
+      },
+      {
+       "cycle": 11,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918713,
+       "residualHa": 1.2009142669189288e-07
+      },
+      {
+       "cycle": 12,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918652,
+       "residualHa": 7.636165311186716e-10
+      }
+     ],
+     "sites": [],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.4043095413639,
+        -12.187492314488612,
+        -6.7403637111037575,
+        -5.390414528506237,
+        4.884147914163594,
+        8.220414841088363
+       ]
+      }
+     ],
+     "electrons": 8.000000000000007,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 0.0,
+     "vbmEV": -5.390414528506237,
+     "cbmEV": 4.884147914163594,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.274562442669831,
+     "gapEV": 10.274562442669831,
+     "directGapEV": 10.274562442669831,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false
+    },
+    "H": {
+     "energyHa": -16.953117571685794,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.952671240455736,
+       "residualHa": 0.02162150521213868
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.953081639110533,
+       "residualHa": 0.015439374322450794
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.953095992178007,
+       "residualHa": 0.005484420026201031
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.953117561687186,
+       "residualHa": 0.00010743742856100802
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571671942,
+       "residualHa": 4.237671769186102e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571685908,
+       "residualHa": 1.3302629089939622e-07
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571685794,
+       "residualHa": 6.097078508737752e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.007505301574627663,
+        0.03746525097135095,
+        -0.12065289665601084,
+        0.8544753022607876,
+        0.28722327070010256,
+        -0.058030763929106964,
+        0.010398646005082465
+       ],
+       "rmsA": 0.10447715658049038,
+       "normalization": 0.9999999999999997,
+       "radialFourthMomentA4": 0.00020063295612233404,
+       "nonGaussianParameter": 0.010341389562193326
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.007505301574485685,
+        0.0374652509706541,
+        -0.12065289665380055,
+        0.8544753022653279,
+        0.28722327069280934,
+        -0.05803076392775513,
+        0.010398646004840814
+       ],
+       "rmsA": 0.10447715658072569,
+       "normalization": 1.0000000000000004,
+       "radialFourthMomentA4": 0.00020063295612413604,
+       "nonGaussianParameter": 0.010341389562165126
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.0706070989286,
+        -11.737191641671245,
+        -6.393019572571051,
+        -5.1036698276615295,
+        5.426397292710541,
+        8.96266154588555
+       ]
+      }
+     ],
+     "electrons": 8.000000000000005,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 8.434396085126873e-17,
+     "vbmEV": -5.1036698276615295,
+     "cbmEV": 5.426397292710541,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.53006712037207,
+     "gapEV": 10.53006712037207,
+     "directGapEV": 10.53006712037207,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.05870389619715477,
+     "gapChangeMeV": 255.5046777022394
+    },
+    "D": {
+     "energyHa": -16.97169634187299,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.971469055177423,
+       "residualHa": 0.015538075258926254
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.971677329049758,
+       "residualHa": 0.011006158580642744
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.971685461885304,
+       "residualHa": 0.003871541137163398
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.971696337555823,
+       "residualHa": 7.083251903877708e-05
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.971696341869325,
+       "residualHa": 2.1605400510882333e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.971696341873166,
+       "residualHa": 4.2749917467110876e-08
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.97169634187299,
+       "residualHa": 1.941839772312548e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.005055899434244179,
+        0.02511760547481623,
+        -0.07778723294892517,
+        0.2598177429162327,
+        0.8604158114788285,
+        -0.07264804464515517,
+        0.012810661573855067
+       ],
+       "rmsA": 0.08706030175891884,
+       "normalization": 0.9999999999999997,
+       "radialFourthMomentA4": 9.656206919649428e-05,
+       "nonGaussianParameter": 0.008502876839649343
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.005055899434383143,
+        0.025117605475511295,
+        -0.07778723295108482,
+        0.2598177429240995,
+        0.8604158114738959,
+        -0.07264804464672621,
+        0.01281066157411574
+       ],
+       "rmsA": 0.08706030175910465,
+       "normalization": 1.0,
+       "radialFourthMomentA4": 9.656206919732989e-05,
+       "nonGaussianParameter": 0.00850287683976636
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.16774524910619,
+        -11.867817233062034,
+        -6.492896956645106,
+        -5.18596965794741,
+        5.2715697471078675,
+        8.750981838969217
+       ]
+      }
+     ],
+     "electrons": 8.000000000000007,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 7.634754316485563e-17,
+     "vbmEV": -5.18596965794741,
+     "cbmEV": 5.2715697471078675,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.457539405055279,
+     "gapEV": 10.457539405055279,
+     "directGapEV": 10.457539405055279,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.04186584853556566,
+     "gapChangeMeV": 182.9769623854478
+    }
+   },
+   "shiftMeV": -72.52771531679159,
+   "wall": 18.288964483999735,
+   "userCPU": 11.82206500000001,
+   "systemCPU": 1.0096099999999986,
+   "cpu": 12.831675000000008,
+   "load": [
+    13.666015625,
+    11.80078125,
+    13.08642578125
+   ]
+  },
+  {
+   "method": "A",
+   "peakKiB": 1120684,
+   "seconds": 101.55315260299994,
+   "engine": "Aether periodic NEO / PySCF 2.15.1",
+   "mesh": [
+    97,
+    97,
+    97
+   ],
+   "aoSeconds": 6.631273663999309,
+   "kernel": "reference",
+   "seedHits": 0,
+   "states": {
+    "clamped": {
+     "energyHa": -17.018012772919104,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -15.724852943257396,
+       "residualHa": 2.9640048214818915
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.83680922342077,
+       "residualHa": 0.7173365619246965
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.950481229797866,
+       "residualHa": 0.2704070587468995
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.945743069280244,
+       "residualHa": 0.2798281897275254
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -17.017987029896183,
+       "residualHa": 0.006494704418104069
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -17.018001814116165,
+       "residualHa": 0.0036981133582066616
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -17.01801099337755,
+       "residualHa": 0.0014589231022277271
+      },
+      {
+       "cycle": 8,
+       "density": "CPU FP64",
+       "energyHa": -17.018012768756023,
+       "residualHa": 6.860199021013758e-05
+      },
+      {
+       "cycle": 9,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772917817,
+       "residualHa": 1.132036589468477e-06
+      },
+      {
+       "cycle": 10,
+       "density": "CPU FP64",
+       "energyHa": -17.01801277291892,
+       "residualHa": 2.977625090383462e-07
+      },
+      {
+       "cycle": 11,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918873,
+       "residualHa": 1.2009140748503455e-07
+      },
+      {
+       "cycle": 12,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772919104,
+       "residualHa": 7.636198062765942e-10
+      }
+     ],
+     "sites": [],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.404309541363983,
+        -12.187492314488521,
+        -6.740363711103902,
+        -5.390414528506153,
+        4.884147914163783,
+        8.220414841088376
+       ]
+      }
+     ],
+     "electrons": 8.000000000000004,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 0.0,
+     "vbmEV": -5.390414528506153,
+     "cbmEV": 4.884147914163783,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.274562442669936,
+     "gapEV": 10.274562442669936,
+     "directGapEV": 10.274562442669936,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false
+    },
+    "H": {
+     "energyHa": -16.95311757168585,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.95267124045598,
+       "residualHa": 0.021621505212139347
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.953081639110437,
+       "residualHa": 0.015439374322445909
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.953095992177687,
+       "residualHa": 0.005484420026204528
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.953117561687225,
+       "residualHa": 0.00010743742856156313
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571671726,
+       "residualHa": 4.237671740958682e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571685663,
+       "residualHa": 1.330262533461024e-07
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.95311757168585,
+       "residualHa": 6.097054694453874e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.007505301574713266,
+        0.0374652509716685,
+        -0.12065289665658928,
+        0.8544753022614329,
+        0.28722327069962006,
+        -0.05803076392886931,
+        0.010398646005023587
+       ],
+       "rmsA": 0.10447715658049002,
+       "normalization": 0.9999999999999997,
+       "radialFourthMomentA4": 0.00020063295612233038,
+       "nonGaussianParameter": 0.010341389562188663
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.007505301574454097,
+        0.037465250970542874,
+        -0.12065289665361703,
+        0.8544753022651438,
+        0.2872232706929172,
+        -0.058030763927786715,
+        0.010398646004846275
+       ],
+       "rmsA": 0.10447715658072541,
+       "normalization": 0.9999999999999988,
+       "radialFourthMomentA4": 0.00020063295612413488,
+       "nonGaussianParameter": 0.010341389562170678
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.07060709892848,
+        -11.737191641671176,
+        -6.393019572570939,
+        -5.103669827661378,
+        5.426397292710225,
+        8.962661545885313
+       ]
+      }
+     ],
+     "electrons": 7.999999999999997,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 5.2186064346577006e-17,
+     "vbmEV": -5.103669827661378,
+     "cbmEV": 5.426397292710225,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.530067120371601,
+     "gapEV": 10.530067120371601,
+     "directGapEV": 10.530067120371601,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.058703896197071975,
+     "gapChangeMeV": 255.50467770166563
+    },
+    "D": {
+     "energyHa": -16.971696341873116,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.97146905517767,
+       "residualHa": 0.015538075258917372
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.971677329049893,
+       "residualHa": 0.011006158580642744
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.97168546188537,
+       "residualHa": 0.0038715411371932906
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.971696337555745,
+       "residualHa": 7.083251903017285e-05
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.97169634186924,
+       "residualHa": 2.1605400478130754e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.97169634187312,
+       "residualHa": 4.274991530217598e-08
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.971696341873116,
+       "residualHa": 1.9418247843017156e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.00505589943427323,
+        0.025117605474956343,
+        -0.07778723294926727,
+        0.2598177429167433,
+        0.8604158114783733,
+        -0.07264804464492239,
+        0.01281066157379696
+       ],
+       "rmsA": 0.08706030175891975,
+       "normalization": 1.0000000000000007,
+       "radialFourthMomentA4": 9.656206919649966e-05,
+       "nonGaussianParameter": 0.008502876839663331
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.005055899434354687,
+        0.025117605475371157,
+        -0.07778723295073921,
+        0.2598177429235609,
+        0.8604158114744164,
+        -0.07264804464701982,
+        0.012810661574193444
+       ],
+       "rmsA": 0.08706030175910398,
+       "normalization": 1.0000000000000004,
+       "radialFourthMomentA4": 9.656206919732468e-05,
+       "nonGaussianParameter": 0.00850287683974349
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.167745249106083,
+        -11.867817233062102,
+        -6.492896956644979,
+        -5.1859696579472505,
+        5.2715697471082725,
+        8.750981838969095
+       ]
+      }
+     ],
+     "electrons": 8.000000000000002,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 2.4099548727191465e-17,
+     "vbmEV": -5.1859696579472505,
+     "cbmEV": 5.2715697471082725,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.457539405055524,
+     "gapEV": 10.457539405055524,
+     "directGapEV": 10.457539405055524,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.04186584853552089,
+     "gapChangeMeV": 182.97696238558814
+    }
+   },
+   "shiftMeV": -72.52771531607749,
+   "wall": 116.76334306300032,
+   "userCPU": 97.00181900000001,
+   "systemCPU": 12.532781,
+   "cpu": 109.53460000000001,
+   "load": [
+    13.7841796875,
+    11.9453125,
+    13.1064453125
+   ]
+  },
+  {
+   "method": "B",
+   "peakKiB": 544852,
+   "seconds": 12.533817118000115,
+   "engine": "Aether periodic NEO / PySCF 2.15.1",
+   "mesh": [
+    97,
+    97,
+    97
+   ],
+   "aoSeconds": 0.233920995000517,
+   "kernel": "projected-pairs",
+   "seedHits": 1,
+   "states": {
+    "clamped": {
+     "energyHa": -17.018012772918652,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -15.724852943257673,
+       "residualHa": 2.9640048214818875
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.83680922342043,
+       "residualHa": 0.7173365619246788
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.950481229797568,
+       "residualHa": 0.2704070587468982
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.945743069280493,
+       "residualHa": 0.27982818972750817
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -17.01798702989631,
+       "residualHa": 0.006494704412924865
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -17.01800181411588,
+       "residualHa": 0.0036981133659097776
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -17.018010993377644,
+       "residualHa": 0.0014589230324908442
+      },
+      {
+       "cycle": 8,
+       "density": "CPU FP64",
+       "energyHa": -17.01801276875629,
+       "residualHa": 6.86019879292954e-05
+      },
+      {
+       "cycle": 9,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772917878,
+       "residualHa": 1.1320365897737883e-06
+      },
+      {
+       "cycle": 10,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918656,
+       "residualHa": 2.977625104538806e-07
+      },
+      {
+       "cycle": 11,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918713,
+       "residualHa": 1.2009142669189288e-07
+      },
+      {
+       "cycle": 12,
+       "density": "CPU FP64",
+       "energyHa": -17.018012772918652,
+       "residualHa": 7.636165311186716e-10
+      }
+     ],
+     "sites": [],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.4043095413639,
+        -12.187492314488612,
+        -6.7403637111037575,
+        -5.390414528506237,
+        4.884147914163594,
+        8.220414841088363
+       ]
+      }
+     ],
+     "electrons": 8.000000000000007,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 0.0,
+     "vbmEV": -5.390414528506237,
+     "cbmEV": 4.884147914163594,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.274562442669831,
+     "gapEV": 10.274562442669831,
+     "directGapEV": 10.274562442669831,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false
+    },
+    "H": {
+     "energyHa": -16.953117571685794,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.952671240455736,
+       "residualHa": 0.02162150521213868
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.953081639110533,
+       "residualHa": 0.015439374322450794
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.953095992178007,
+       "residualHa": 0.005484420026201031
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.953117561687186,
+       "residualHa": 0.00010743742856100802
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571671942,
+       "residualHa": 4.237671769186102e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571685908,
+       "residualHa": 1.3302629089939622e-07
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.953117571685794,
+       "residualHa": 6.097078508737752e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.007505301574627663,
+        0.03746525097135095,
+        -0.12065289665601084,
+        0.8544753022607876,
+        0.28722327070010256,
+        -0.058030763929106964,
+        0.010398646005082465
+       ],
+       "rmsA": 0.10447715658049038,
+       "normalization": 0.9999999999999997,
+       "radialFourthMomentA4": 0.00020063295612233404,
+       "nonGaussianParameter": 0.010341389562193326
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.007505301574485685,
+        0.0374652509706541,
+        -0.12065289665380055,
+        0.8544753022653279,
+        0.28722327069280934,
+        -0.05803076392775513,
+        0.010398646004840814
+       ],
+       "rmsA": 0.10447715658072569,
+       "normalization": 1.0000000000000004,
+       "radialFourthMomentA4": 0.00020063295612413604,
+       "nonGaussianParameter": 0.010341389562165126
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.0706070989286,
+        -11.737191641671245,
+        -6.393019572571051,
+        -5.1036698276615295,
+        5.426397292710541,
+        8.96266154588555
+       ]
+      }
+     ],
+     "electrons": 8.000000000000005,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 8.434396085126873e-17,
+     "vbmEV": -5.1036698276615295,
+     "cbmEV": 5.426397292710541,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.53006712037207,
+     "gapEV": 10.53006712037207,
+     "directGapEV": 10.53006712037207,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.05870389619715477,
+     "gapChangeMeV": 255.5046777022394
+    },
+    "D": {
+     "energyHa": -16.97169634187299,
+     "trace": [
+      {
+       "cycle": 1,
+       "density": "CPU FP64",
+       "energyHa": -16.971469055177423,
+       "residualHa": 0.015538075258926254
+      },
+      {
+       "cycle": 2,
+       "density": "CPU FP64",
+       "energyHa": -16.971677329049758,
+       "residualHa": 0.011006158580642744
+      },
+      {
+       "cycle": 3,
+       "density": "CPU FP64",
+       "energyHa": -16.971685461885304,
+       "residualHa": 0.003871541137163398
+      },
+      {
+       "cycle": 4,
+       "density": "CPU FP64",
+       "energyHa": -16.971696337555823,
+       "residualHa": 7.083251903877708e-05
+      },
+      {
+       "cycle": 5,
+       "density": "CPU FP64",
+       "energyHa": -16.971696341869325,
+       "residualHa": 2.1605400510882333e-06
+      },
+      {
+       "cycle": 6,
+       "density": "CPU FP64",
+       "energyHa": -16.971696341873166,
+       "residualHa": 4.2749917467110876e-08
+      },
+      {
+       "cycle": 7,
+       "density": "CPU FP64",
+       "energyHa": -16.97169634187299,
+       "residualHa": 1.941839772312548e-09
+      }
+     ],
+     "sites": [
+      {
+       "atom": 2,
+       "coefficients": [
+        -0.005055899434244179,
+        0.02511760547481623,
+        -0.07778723294892517,
+        0.2598177429162327,
+        0.8604158114788285,
+        -0.07264804464515517,
+        0.012810661573855067
+       ],
+       "rmsA": 0.08706030175891884,
+       "normalization": 0.9999999999999997,
+       "radialFourthMomentA4": 9.656206919649428e-05,
+       "nonGaussianParameter": 0.008502876839649343
+      },
+      {
+       "atom": 3,
+       "coefficients": [
+        -0.005055899434383143,
+        0.025117605475511295,
+        -0.07778723295108482,
+        0.2598177429240995,
+        0.8604158114738959,
+        -0.07264804464672621,
+        0.01281066157411574
+       ],
+       "rmsA": 0.08706030175910465,
+       "normalization": 1.0,
+       "radialFourthMomentA4": 9.656206919732989e-05,
+       "nonGaussianParameter": 0.00850287683976636
+      }
+     ],
+     "points": [
+      {
+       "k": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "energiesEV": [
+        -24.16774524910619,
+        -11.867817233062034,
+        -6.492896956645106,
+        -5.18596965794741,
+        5.2715697471078675,
+        8.750981838969217
+       ]
+      }
+     ],
+     "electrons": 8.000000000000007,
+     "epcEnergyHa": 0.0,
+     "nuclearResidualHa": 7.634754316485563e-17,
+     "vbmEV": -5.18596965794741,
+     "cbmEV": 5.2715697471078675,
+     "vbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "cbmK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "signedGapEV": 10.457539405055279,
+     "gapEV": 10.457539405055279,
+     "directGapEV": 10.457539405055279,
+     "directK": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "metallic": false,
+     "indirect": false,
+     "densityChangeL1": 0.04186584853556566,
+     "gapChangeMeV": 182.9769623854478
+    }
+   },
+   "shiftMeV": -72.52771531679159,
+   "wall": 15.235499409000113,
+   "userCPU": 13.29989999999998,
+   "systemCPU": 1.0461919999999978,
+   "cpu": 14.346091999999977,
+   "load": [
+    16.78955078125,
+    13.49853515625,
+    13.52734375
+   ]
+  },
+  {
+   "method": "C",
+   "seconds": 12.238681236999582,
+   "solverCPU": 12.234792,
+   "task": {
+    "case": "water",
+    "code": "C",
+    "workers": 1,
+    "load": [
+     15.931640625,
+     13.4736328125,
+     13.51904296875
+    ],
+    "sites": 2,
+    "energy": [
+     -17.01733281621915,
+     -16.951750035104965,
+     -16.970289112657372
+    ],
+    "steps": [
+     16,
+     10,
+     10
+    ],
+    "info": [
+     [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    1",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in    16 steps ***",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -17.017332816219149",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 0"
+     ],
+     [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    1",
+      "SCF PARAMETERS         Density guess:                                   RESTART",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in    10 steps ***",
+      "Total CNEO nuc. char. den. (Lebedev):         2.0000000000",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -16.951750035104965",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 0"
+     ],
+     [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    1",
+      "SCF PARAMETERS         Density guess:                                   RESTART",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in    10 steps ***",
+      "Total CNEO nuc. char. den. (Lebedev):         2.0000000000",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -16.970289112657372",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 0"
+     ]
+    ],
+    "seconds": [
+     3.8773692770000707,
+     4.422400084999936,
+     3.938911874999576
+    ],
+    "cpu": [
+     3.887487,
+     4.415576,
+     3.9317290000000007
+    ],
+    "shiftMeV": -252.23699996144575
+   },
+   "wall": 12.57283641200047,
+   "userCPU": 10.74303500000002,
+   "systemCPU": 1.689302000000005,
+   "cpu": 12.432337000000025,
+   "load": [
+    15.931640625,
+    13.4736328125,
+    13.51904296875
+   ]
+  }
+ ]
+}

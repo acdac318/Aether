@@ -1,0 +1,22 @@
+{
+  "format": "aether.package.v1",
+  "id": "three-atom-angle",
+  "name": "Three-atom angle",
+  "version": "1.0.0",
+  "authors": ["Aether example contributors"],
+  "packagers": ["Aether example contributors"],
+  "license": "CC-BY-4.0",
+  "kind": "python",
+  "category": "structure",
+  "tags": ["geometry", "bond-angle"],
+  "description": "Measure a Cartesian angle at the central atom of an isolated molecule. For water in O, H, H order use 2, 1, 3. Atom numbers start at one.",
+  "parameters": {
+    "i": {"type": "integer", "label": "First atom", "default": 2, "min": 1},
+    "center": {"type": "integer", "label": "Central atom", "default": 1, "min": 1},
+    "k": {"type": "integer", "label": "Last atom", "default": 3, "min": 1},
+    "unit": {"type": "choice", "label": "Angle unit", "default": "deg", "options": ["deg", "rad"]},
+    "distances": {"type": "boolean", "label": "Show distances", "default": true}
+  },
+  "requirements": [],
+  "adapter": {"file": "adapter.py", "sha256": "13dc31c3bf371c3f170603e08936620945ece3cf55e7dc428c6a19a073c7b130"}
+}

@@ -1,0 +1,144 @@
+{
+  "kind": "isotopeSweep",
+  "surface": {
+    "kind": "instanton",
+    "durationFs": 45,
+    "beadCounts": [
+      33,
+      65,
+      129
+    ],
+    "coordinates": [
+      {
+        "label": "T1",
+        "startA": -0.32,
+        "endA": 0.32,
+        "massU": 1.007825,
+        "deuterate": true,
+        "barrierEV": 0.075
+      },
+      {
+        "label": "S1",
+        "startA": 0,
+        "endA": 0,
+        "massU": 1.007825,
+        "deuterate": true,
+        "forceEVPerA2": 5,
+        "shiftsA": {
+          "T1": 0.09
+        }
+      },
+      {
+        "label": "T2",
+        "startA": -0.32,
+        "endA": 0.32,
+        "massU": 1.007825,
+        "deuterate": true,
+        "barrierEV": 0.075
+      },
+      {
+        "label": "S2",
+        "startA": 0,
+        "endA": 0,
+        "massU": 1.007825,
+        "deuterate": true,
+        "forceEVPerA2": 5,
+        "shiftsA": {
+          "T2": 0.09
+        }
+      },
+      {
+        "label": "T3",
+        "startA": -0.32,
+        "endA": 0.32,
+        "massU": 1.007825,
+        "deuterate": true,
+        "barrierEV": 0.075
+      },
+      {
+        "label": "S3",
+        "startA": 0,
+        "endA": 0,
+        "massU": 1.007825,
+        "deuterate": true,
+        "forceEVPerA2": 5,
+        "shiftsA": {
+          "T3": 0.09
+        }
+      },
+      {
+        "label": "T4",
+        "startA": -0.32,
+        "endA": 0.32,
+        "massU": 1.007825,
+        "deuterate": true,
+        "barrierEV": 0.075
+      },
+      {
+        "label": "S4",
+        "startA": 0,
+        "endA": 0,
+        "massU": 1.007825,
+        "deuterate": true,
+        "forceEVPerA2": 5,
+        "shiftsA": {
+          "T4": 0.09
+        }
+      }
+    ],
+    "couplings": [
+      {
+        "a": "T1",
+        "b": "T2",
+        "strengthEV": 0.035
+      },
+      {
+        "a": "T2",
+        "b": "T3",
+        "strengthEV": 0.035
+      },
+      {
+        "a": "T3",
+        "b": "T4",
+        "strengthEV": 0.035
+      },
+      {
+        "a": "T4",
+        "b": "T1",
+        "strengthEV": 0.035
+      }
+    ]
+  },
+  "waterPairs": [
+    [
+      "T1",
+      "S1"
+    ],
+    [
+      "T2",
+      "S2"
+    ],
+    [
+      "T3",
+      "S3"
+    ],
+    [
+      "T4",
+      "S4"
+    ]
+  ],
+  "permutations": [
+    [
+      "T2",
+      "S2",
+      "T3",
+      "S3",
+      "T4",
+      "S4",
+      "T1",
+      "S1"
+    ]
+  ],
+  "maxSeconds": 300,
+  "memoryMB": 1024
+}

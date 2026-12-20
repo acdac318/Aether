@@ -11,7 +11,7 @@ from .study_api import Study, crystal, studies
 from .qcschema import from_atomic_input, to_atomic_result, run_atomic_input
 from .project import Project, ProjectError, Workflow, Job, Molecule, Results, resources, methods
 
-__version__ = "0.5.0"
+__version__ = "0.5.1rc1"
 def gfn2_xtb(atoms, **options):
     """Isolated-molecule native xTB gradients, displacements or a partial Cartesian Hessian."""
     return crystal_study(dict(kind="gfn2Xtb", atoms=atoms, **options))
@@ -61,6 +61,18 @@ def band_gap(spec):
     return calculate(deepcopy(dict(spec)))
 
 
+def neo_energy(atoms, sites, **options):
+    """A fixed-geometry NEO-HF energy and verification diagnostics for H or D."""
+    from .isotope_pcet import neo_energy as solve
+    return solve(atoms, sites, **options)
+
+
+def neo_scan(geometries, sites, **options):
+    """Run ordered fixed-geometry H/D NEO-HF pairs with per-worker memory limits."""
+    from .isotope_pcet import neo_scan as scan
+    return scan(geometries, sites, **options)
+
+
 def isotope_study(spec):
     """Calculate a paired H/D study or a parameterized nonadiabatic PCET model."""
     from .isotope_pcet import calculate
@@ -85,8 +97,8 @@ def spectrum(spec):
     return calculate(deepcopy(dict(spec)))
 
 
-__all__ = ["gfn2_xtb", "Study", "crystal", "studies", "dmrg", "hubbard_study", "target_grid", "crystal_study", "band_gap", "isotope_study", "isotope_density", "quantum_study", "spectrum", "from_atomic_input", "to_atomic_result", "run_atomic_input", "basis", "compute", "compute_psi4", "__version__", "Project", "ProjectError", "Workflow",
-           "Job", "Molecule", "Results", "resources", "methods"]
+__all__ = ["gfn2_xtb", "Study", "crystal", "studies", "dmrg", "hubbard_study", "target_grid", "crystal_study", "band_gap", "neo_scan", "isotope_study", "isotope_density", "quantum_study", "spectrum", "from_atomic_input", "to_atomic_result", "run_atomic_input", "basis", "compute", "compute_psi4", "__version__", "Project", "ProjectError", "Workflow",
+           "Job", "Molecule", "Results", "resources", "methods", "neo_energy"]
 
 
 def _request(spec, kwargs, engine, defaults):

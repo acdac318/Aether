@@ -1,0 +1,9 @@
+{
+  "kind": "solidProperties",
+  "task": "topology",
+  "model": "qwz",
+  "massEV": -1,
+  "hoppingEV": 1,
+  "grid": 32,
+  "planeKz": 0
+}

@@ -1,5 +1,6 @@
 """Offline checks. Neither IBM credentials nor a service connection are used."""
 import json
+from importlib.util import find_spec
 import math
 from pathlib import Path
 import runpy
@@ -13,9 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULE = runpy.run_path(str(ROOT / 'bridge' / 'observation_quantum.py'))
 run = MODULE['run']
 HBAR = MODULE['HBAR_EV_FS']
+QISKIT = find_spec("qiskit") is not None
+AER = QISKIT and find_spec("qiskit_aer") is not None
 
 
 class QuantumObservation(unittest.TestCase):
+    @unittest.skipUnless(AER, "Install the quantum extra to run Qiskit Aer")
     def test_complex_dynamics_vs_rabi(self):
         # sigma_y rotates |0> into +|1> at pi/2. Measuring sigma_x also checks phase.
         q = dict(hamiltonianEV=[[0, [0, -1]], [[0, 1], 0]], timesFs=[0, math.pi*HBAR/4, math.pi*HBAR/2],
@@ -32,6 +36,7 @@ class QuantumObservation(unittest.TestCase):
         self.assertEqual(x['rows'][1]['standardError'], 0.)
         json.dumps(x, allow_nan=False)
 
+    @unittest.skipUnless(QISKIT, "Install the quantum extra for circuit export")
     def test_three_state_and_export(self):
         import numpy as np
         from qiskit import qpy
@@ -53,11 +58,8 @@ class QuantumObservation(unittest.TestCase):
                 self.assertTrue(qasm.startswith('OPENQASM 3.0;'))
                 self.assertIn('measure', qasm)
                 checks = [circuit]
-                try:
+                if find_spec("qiskit_qasm3_import") is not None:
                     import qiskit_qasm3_import
-                except ImportError:
-                    pass
-                else:
                     checks.append(qiskit_qasm3_import.parse(qasm))
                 for check in checks:
                     probabilities = Statevector.from_instruction(check.remove_final_measurements(inplace=False)).probabilities()
@@ -65,6 +67,7 @@ class QuantumObservation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run(q, output_dir=folder)
 
+    @unittest.skipUnless(AER, "Install the quantum extra to run Qiskit Aer")
     def test_dark_bright_and_encoding(self):
         dark = run(dict(experiment='interference', amplitudes=[[0, 2], [0, -2]]))
         bright = run(dict(experiment='interference', amplitudes=[[0, 2], [0, 2]]))
@@ -87,6 +90,7 @@ class QuantumObservation(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'disabled'):
                     run(dict(model, mode=mode, backend='ibm_offline'))
 
+    @unittest.skipUnless(AER, "Install the quantum extra to run Qiskit Aer")
     def test_product_counts_and_multiplicity(self):
         channels = [dict(name='pair', products=['OH', dict(formula='OH')]),
                     dict(name='other', products=['H', 'HO2'])]
@@ -120,6 +124,7 @@ class QuantumObservation(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE['measure_products'](job, result)
 
+    @unittest.skipUnless(QISKIT, "Install the quantum extra for the local backend fixture")
     def test_offline_provider(self):
         # All service operations are local fakes, including a simulated disconnect.
         from qiskit.providers.fake_provider import GenericBackendV2

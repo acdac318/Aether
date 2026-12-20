@@ -1,0 +1,8 @@
+/* The view pill and its legend have different damping, as in the reference. */
+#stage .tabs{--view-position:340 36;--view-caption:300 26;isolation:isolate;overflow:clip}
+#stage .tabs .viewSelection{position:absolute;pointer-events:none;inset:3px auto 3px 0;background:#fff;border-radius:3px;transform-origin:center;box-shadow:0 1px 4px #0a1f4010}
+:root[data-theme=dark] #stage .viewSelection{background:#353e4e}
+#stage .tabs button{position:relative;z-index:1;transition:color .25s}
+#stage .tabs button.active,:root[data-theme=dark] #stage .tabs button.active{animation:none;background:transparent}
+#stage .tabs button:focus-visible{outline:2px solid var(--linkcolor);outline-offset:0}
+@media(prefers-reduced-motion:reduce){#stage .tabs button{transition:none}}

@@ -1,0 +1,5 @@
+{
+  "kind": "hubbardRing",
+  "sites": 14,
+  "uOverT": [2, 4, 6, 8, 10, 12, 16, 24]
+}

@@ -1,0 +1,11 @@
+Aether
+Copyright 2026 Rinka Miura
+
+Original Aether software is licensed under the Apache License, Version 2.0.
+See LICENSE. This notice does not impose additional licence conditions.
+
+Third-party components retain their own copyright and licence notices.
+The web interface includes Google Sans Latin under the SIL Open Font License
+1.1. The full font notice is embedded in the HTML and supplied with the web
+distribution. The world outline is derived from public-domain Natural Earth
+data. See THIRD_PARTY_NOTICES.md for distribution-specific information.

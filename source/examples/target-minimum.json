@@ -1,0 +1,35 @@
+{
+  "kind": "targetGrid",
+  "task": "minimum",
+  "method": "RHF",
+  "basis": "sto-3g",
+  "atoms": [
+    {
+      "el": "H",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "el": "H",
+      "x": 0,
+      "y": 0,
+      "z": 0.74
+    }
+  ],
+  "bond": [
+    1,
+    2
+  ],
+  "charge": 0,
+  "startA": 0.57,
+  "endA": 1.55,
+  "count": 65,
+  "curvatureEVPerA2": 175,
+  "toleranceEV": 0.001,
+  "maxPoints": 40,
+  "audit": false,
+  "cores": 1,
+  "memoryMB": 1024,
+  "maxSeconds": 120
+}

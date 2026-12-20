@@ -1,0 +1,46 @@
+.intro figure{position:relative}
+.intro #shareOpen{position:absolute;inset-inline-end:0;bottom:-12px;background:var(--bg);border:1px solid var(--muted);gap:8px;font-size:15px;line-height:1.2;padding:11px 16px;border-radius:30px;transition:background .22s}
+.intro #shareOpen:hover{background:var(--surface)}
+.intro #shareOpen svg{width:18px;height:18px}
+#sharePanel{color:var(--ink);background:var(--bg);border:0;border-radius:24px;width:min(760px,94vw);max-width:94vw;max-height:92dvh;padding:24px;margin:auto;box-shadow:0 20px 96px #0003;overscroll-behavior:contain}
+#sharePanel::backdrop{background:#12132270;backdrop-filter:blur(8px)}
+body:has(#sharePanel[open]){overflow:hidden}
+#sharePanel header{display:flex;align-items:center;justify-content:space-between;margin-block-end:16px}
+#shareTitle{font-size:25px}
+#shareClose{font-size:25px;line-height:1;width:36px;height:36px;border-radius:50%;padding:0}
+.shareBody{display:grid;grid-template-columns:1fr 1.12fr;gap:22px;align-items:start}
+.shareMethods,.shareMedia{display:grid;gap:10px;min-width:0}
+#shareVideo{display:block;width:100%;aspect-ratio:1;border-radius:15px;background:white;box-shadow:0 0 0 1px var(--muted)}
+#shareCaption{font-size:16px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;min-width:0;margin-block:0 4px;user-select:all}
+.shareDestinations,.sharePair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.sharePair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sharePanel .shareBody :is(.btn,button){padding:11px 6px;text-align:center;line-height:1.24;min-height:45px;border-radius:12px;font-size:15px}
+#sharePanel :is(#shareSave,#shareNative){background:var(--ink);color:var(--bg)}
+#sharePanel :is(#shareSave,#shareNative):hover{opacity:.83}
+#shareGuide,#shareMessage{font-size:14px;line-height:1.45;color:var(--sub)}
+#shareMessage{font-weight:550;color:var(--ink)}
+#shareManual{background:var(--surface);color:var(--ink);font:inherit;font-size:14px;border:0;border-radius:10px;min-height:90px;padding:8px;max-width:100%}
+@media(max-width:780px){.intro #shareOpen{bottom:-3px;font-size:14px;padding:9px 13px}}
+@media(max-width:650px){
+ #sharePanel{padding:16px}
+ .shareBody{grid-template-columns:100%;gap:16px}
+ .shareMedia{justify-items:center}
+ #shareVideo{width:min(100%,32dvh)}
+ #shareSave{width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ #sharePanel[open]{animation:showShares .21s ease-out}
+ .intro #shareOpen:hover svg{transform:translateY(-2px);transition:transform .23s}
+ @keyframes showShares{from{opacity:0;transform:scale(.97) translateY(10px)}}
+}
+
+#sharePanel.shareLinkOnly{width:min(410px,94vw)}
+.shareLinkOnly .shareBody{grid-template-columns:100%}
+#shareMedia[hidden],#shareNative[hidden],#shareManual[hidden],#filmStudio #shareOpen[hidden]{display:none!important}
+#filmStudio #shareOpen{width:100%;justify-content:center}
+#sharePanel .shareBody :is(.btn,button){display:flex;align-items:center;justify-content:center;color:var(--ink);background:var(--surface);text-decoration:none;font-weight:550;cursor:pointer}
+#sharePanel .shareBody :is(.btn,button):hover,#sharePanel #shareClose:hover{background:var(--muted)}
+#sharePanel #shareClose{background:var(--surface);color:var(--ink)}
+#sharePanel header{position:static;height:auto;padding:0;background:transparent;border:0}
+#sharePanel #shareTitle{line-height:1.25;color:var(--ink);font-weight:600;letter-spacing:-.02em}
+#sharePanel .shareBody :is(#shareSave,#shareNative){background:var(--ink);color:var(--bg)}

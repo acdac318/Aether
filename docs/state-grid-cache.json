@@ -1,0 +1,130 @@
+{
+  "pyscf": "2.15.1",
+  "numpy": "2.4.4",
+  "threads": 1,
+  "os": "Windows",
+  "machine": "AMD64",
+  "sourceSHA256": {
+    "old": {
+      "aether_scf.py": "a332c3bf89a4f9fc4939662a67b8f7bd0ca6fbe3dc993885e7280707591e2741",
+      "electronic.py": "6a6edc7fb3e8e5e645d112b1232bd467c7559537171eabd8b3fe23e1d1ce5d93"
+    },
+    "new": {
+      "aether_scf.py": "9dfc0d4c664aa21dd84b20a7dee6796f584b7ad922408528978d140bf9260a5a",
+      "electronic.py": "7a1d81cecd2f82bd622dc24a379293dce407585992f0506dbb7d5a70ce2237d2"
+    }
+  },
+  "molecule": {
+    "atoms": [
+      {
+        "el": "N",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      {
+        "el": "N",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.4
+      }
+    ],
+    "basis": "cc-pvdz"
+  },
+  "search": {
+    "multiplicities": [
+      1
+    ],
+    "initial_guesses": [
+      "minao",
+      "atom",
+      "1e"
+    ],
+    "stability": false,
+    "xc": "PBE0"
+  },
+  "seconds": {
+    "old": [
+      4.088556300004711,
+      3.9931800000194926,
+      4.06479729997227,
+      4.179657400003634
+    ],
+    "new": [
+      2.384107899997616,
+      2.4266771000111476,
+      2.3648808999860194,
+      2.385887399985222
+    ]
+  },
+  "setup": {
+    "old": {
+      "aoCalls": 26,
+      "gridBuilds": 3,
+      "aoSeconds": 1.4739165000501089,
+      "buildSeconds": 0.26861009997082874
+    },
+    "new": {
+      "aoCalls": 1,
+      "gridBuilds": 3,
+      "aoSeconds": 0.04799529997399077,
+      "buildSeconds": 0.28096350000123493
+    }
+  },
+  "order": [
+    "old",
+    "new",
+    "new",
+    "old",
+    "old",
+    "new",
+    "new",
+    "old"
+  ],
+  "states": [
+    {
+      "initialGuess": "minao",
+      "energyHa": -109.27315039196124,
+      "cycles": 6,
+      "spinSquare": 0.0,
+      "densityShape": [
+        28,
+        28
+      ],
+      "densitySHA256": "55b604fce6a51353f1cdfe252270cd4df7794b868c35766494355704303f2e93"
+    },
+    {
+      "initialGuess": "atom",
+      "energyHa": -109.27315039196127,
+      "cycles": 6,
+      "spinSquare": 0.0,
+      "densityShape": [
+        28,
+        28
+      ],
+      "densitySHA256": "e692dc87b2a3881d373a723710b0e0452d346f9522e37ebf2b56c12e030cb87d"
+    },
+    {
+      "initialGuess": "1e",
+      "energyHa": -109.27315039196142,
+      "cycles": 8,
+      "spinSquare": 0.0,
+      "densityShape": [
+        28,
+        28
+      ],
+      "densitySHA256": "4cdc8b559e0311cbbd577b3399cc25cb0055618d98abcdb8916acab69c0ffa02"
+    }
+  ],
+  "identicalDiagnosticsAndDensities": true,
+  "maxAbsDifference": {
+    "energyHa": 0.0,
+    "spinSquare": 0.0,
+    "density": 0.0
+  },
+  "medianSeconds": {
+    "old": 4.0766767999884905,
+    "new": 2.384997649991419
+  },
+  "speedup": 1.7093001328547044
+}

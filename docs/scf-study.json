@@ -1,0 +1,581 @@
+{
+  "method": "ABBA including molecule build, unshifted final check, no stability analysis",
+  "solverHash": "1a16f3a388d6d1a420bf995aaf8e7260d1f9234d3973777c9e8ea06055c3eb3a",
+  "threads": 1,
+  "pyscf": "2.15.1",
+  "numpy": "2.4.4",
+  "rows": [
+    {
+      "system": [
+        "water",
+        "RHF",
+        "O 0 0 0; H 0 .756 .586; H 0 -.756 .586",
+        0,
+        "sto3g"
+      ],
+      "agreement": true,
+      "seconds": {
+        "backend": 0.033749050002370495,
+        "auto": 0.03541314999165479
+      },
+      "speedRatio": 0.9530089814185847,
+      "runs": [
+        {
+          "mode": "backend",
+          "energyHa": -74.9628535436301,
+          "seconds": 0.03361090000544209,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999998
+        },
+        {
+          "mode": "auto",
+          "energyHa": -74.96285354363009,
+          "seconds": 0.03575669998826925,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 1.4210854715202004e-14,
+          "overlap": 0.9999999999999993
+        },
+        {
+          "mode": "auto",
+          "energyHa": -74.96285354363009,
+          "seconds": 0.035069599995040335,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 1.4210854715202004e-14,
+          "overlap": 0.9999999999999993
+        },
+        {
+          "mode": "backend",
+          "energyHa": -74.9628535436301,
+          "seconds": 0.0338871999992989,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999998
+        }
+      ]
+    },
+    {
+      "system": [
+        "HF",
+        "RHF",
+        "F 0 0 0; H 0 0 .98",
+        0,
+        "6-31g"
+      ],
+      "agreement": true,
+      "seconds": {
+        "backend": 0.0369697999994969,
+        "auto": 0.037763649997941684
+      },
+      "speedRatio": 0.978978462132552,
+      "runs": [
+        {
+          "mode": "backend",
+          "energyHa": -99.98004731339722,
+          "seconds": 0.03673469999921508,
+          "cycles": 8,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999994
+        },
+        {
+          "mode": "auto",
+          "energyHa": -99.98004731339724,
+          "seconds": 0.03591160000360105,
+          "cycles": 8,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": -1.4210854715202004e-14,
+          "overlap": 0.9999999999999998
+        },
+        {
+          "mode": "auto",
+          "energyHa": -99.98004731339724,
+          "seconds": 0.039615699992282316,
+          "cycles": 8,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": -1.4210854715202004e-14,
+          "overlap": 0.9999999999999998
+        },
+        {
+          "mode": "backend",
+          "energyHa": -99.98004731339722,
+          "seconds": 0.03720489999977872,
+          "cycles": 8,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999994
+        }
+      ]
+    },
+    {
+      "system": [
+        "water",
+        "PBE",
+        "O 0 0 0; H 0 .756 .586; H 0 -.756 .586",
+        0,
+        "6-31g"
+      ],
+      "agreement": true,
+      "seconds": {
+        "backend": 0.25762530000065453,
+        "auto": 0.20569309999700636
+      },
+      "speedRatio": 1.2524741958014343,
+      "runs": [
+        {
+          "mode": "backend",
+          "energyHa": -76.2979358172192,
+          "seconds": 0.2507167000003392,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999989
+        },
+        {
+          "mode": "auto",
+          "energyHa": -76.29793581721911,
+          "seconds": 0.2095149999950081,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 8.526512829121202e-14,
+          "overlap": 0.9999999999999967
+        },
+        {
+          "mode": "auto",
+          "energyHa": -76.29793581721911,
+          "seconds": 0.2018711999990046,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 8.526512829121202e-14,
+          "overlap": 0.9999999999999967
+        },
+        {
+          "mode": "backend",
+          "energyHa": -76.2979358172192,
+          "seconds": 0.2645339000009699,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999989
+        }
+      ]
+    },
+    {
+      "system": [
+        "water",
+        "RHF",
+        "O 0 0 0; H 0 .756 .586; H 0 -.756 .586",
+        0,
+        "cc-pvdz"
+      ],
+      "agreement": true,
+      "seconds": {
+        "backend": 0.05428599999868311,
+        "auto": 0.05790754999179626
+      },
+      "speedRatio": 0.9374597959398003,
+      "runs": [
+        {
+          "mode": "backend",
+          "energyHa": -76.02683020102126,
+          "seconds": 0.05280259999562986,
+          "cycles": 9,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 1.0
+        },
+        {
+          "mode": "auto",
+          "energyHa": -76.02683020102113,
+          "seconds": 0.05763779999688268,
+          "cycles": 9,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 1.2789769243681803e-13,
+          "overlap": 0.9999999999999998
+        },
+        {
+          "mode": "auto",
+          "energyHa": -76.02683020102113,
+          "seconds": 0.05817729998670984,
+          "cycles": 9,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 1.2789769243681803e-13,
+          "overlap": 0.9999999999999998
+        },
+        {
+          "mode": "backend",
+          "energyHa": -76.02683020102126,
+          "seconds": 0.05576940000173636,
+          "cycles": 9,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 1.0
+        }
+      ]
+    },
+    {
+      "system": [
+        "CH4",
+        "RHF",
+        "C 0 0 0; H .63 .63 .63; H .63 -.63 -.63; H -.63 .63 -.63; H -.63 -.63 .63",
+        0,
+        "6-31g"
+      ],
+      "agreement": true,
+      "seconds": {
+        "backend": 0.048947699993732385,
+        "auto": 0.05042490000050748
+      },
+      "speedRatio": 0.9707049492064391,
+      "runs": [
+        {
+          "mode": "backend",
+          "energyHa": -40.180330203883386,
+          "seconds": 0.05374679999658838,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 1.0
+        },
+        {
+          "mode": "auto",
+          "energyHa": -40.18033020388339,
+          "seconds": 0.05315100000007078,
+          "cycles": 6,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": -7.105427357601002e-15,
+          "overlap": 0.9999999999999976
+        },
+        {
+          "mode": "auto",
+          "energyHa": -40.18033020388339,
+          "seconds": 0.047698800000944175,
+          "cycles": 6,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": -7.105427357601002e-15,
+          "overlap": 0.9999999999999976
+        },
+        {
+          "mode": "backend",
+          "energyHa": -40.180330203883386,
+          "seconds": 0.04414859999087639,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 1.0
+        }
+      ]
+    },
+    {
+      "system": [
+        "N2",
+        "RHF",
+        "N 0 0 0; N 0 0 1.1",
+        0,
+        "cc-pvdz"
+      ],
+      "agreement": true,
+      "seconds": {
+        "backend": 0.048113550001289696,
+        "auto": 0.051454000000376254
+      },
+      "speedRatio": 0.9350789054483202,
+      "runs": [
+        {
+          "mode": "backend",
+          "energyHa": -108.95379624089004,
+          "seconds": 0.04791990001103841,
+          "cycles": 8,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999759
+        },
+        {
+          "mode": "auto",
+          "energyHa": -108.9537962408903,
+          "seconds": 0.05214400000113528,
+          "cycles": 8,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": -2.5579538487363607e-13,
+          "overlap": 0.9999999999999761
+        },
+        {
+          "mode": "auto",
+          "energyHa": -108.9537962408903,
+          "seconds": 0.050763999999617226,
+          "cycles": 8,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": -2.5579538487363607e-13,
+          "overlap": 0.9999999999999761
+        },
+        {
+          "mode": "backend",
+          "energyHa": -108.95379624089004,
+          "seconds": 0.04830719999154098,
+          "cycles": 8,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999759
+        }
+      ]
+    },
+    {
+      "system": [
+        "LiH",
+        "PBE0",
+        "Li 0 0 0; H 0 0 1.61",
+        0,
+        "6-31g"
+      ],
+      "agreement": true,
+      "seconds": {
+        "backend": 0.18918350000603823,
+        "auto": 0.14640594999946188
+      },
+      "speedRatio": 1.2921845048424165,
+      "runs": [
+        {
+          "mode": "backend",
+          "energyHa": -8.04494149276193,
+          "seconds": 0.18609470000956208,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 1.0
+        },
+        {
+          "mode": "auto",
+          "energyHa": -8.044941492761927,
+          "seconds": 0.1478960999957053,
+          "cycles": 6,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 3.552713678800501e-15,
+          "overlap": 0.9999999999999998
+        },
+        {
+          "mode": "auto",
+          "energyHa": -8.044941492761927,
+          "seconds": 0.14491580000321846,
+          "cycles": 6,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 3.552713678800501e-15,
+          "overlap": 0.9999999999999998
+        },
+        {
+          "mode": "backend",
+          "energyHa": -8.04494149276193,
+          "seconds": 0.19227230000251438,
+          "cycles": 7,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 1.0
+        }
+      ]
+    },
+    {
+      "system": [
+        "O2",
+        "UHF",
+        "O 0 0 0; O 0 0 1.21",
+        2,
+        "6-31g"
+      ],
+      "agreement": true,
+      "seconds": {
+        "backend": 0.04452445000060834,
+        "auto": 0.05529765000392217
+      },
+      "speedRatio": 0.8051779776798886,
+      "runs": [
+        {
+          "mode": "backend",
+          "energyHa": -149.5454625660733,
+          "seconds": 0.04476420000719372,
+          "cycles": 9,
+          "converged": true,
+          "spinSquare": 2.033565757896781,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999988
+        },
+        {
+          "mode": "auto",
+          "energyHa": -149.54546256607327,
+          "seconds": 0.04613600000448059,
+          "cycles": 9,
+          "converged": true,
+          "spinSquare": 2.0335657368706297,
+          "deltaHa": 2.842170943040401e-14,
+          "overlap": 0.9999999999999984
+        },
+        {
+          "mode": "auto",
+          "energyHa": -149.54546256607327,
+          "seconds": 0.06445930000336375,
+          "cycles": 9,
+          "converged": true,
+          "spinSquare": 2.0335657368706297,
+          "deltaHa": 2.842170943040401e-14,
+          "overlap": 0.9999999999999984
+        },
+        {
+          "mode": "backend",
+          "energyHa": -149.5454625660733,
+          "seconds": 0.04428469999402296,
+          "cycles": 9,
+          "converged": true,
+          "spinSquare": 2.033565757896781,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999988
+        }
+      ]
+    },
+    {
+      "system": [
+        "NO",
+        "UHF",
+        "N 0 0 0; O 0 0 1.18",
+        1,
+        "sto3g"
+      ],
+      "agreement": true,
+      "seconds": {
+        "backend": 0.05170189999626018,
+        "auto": 0.06360434999805875
+      },
+      "speedRatio": 0.8128673588809281,
+      "runs": [
+        {
+          "mode": "backend",
+          "energyHa": -127.52903580777173,
+          "seconds": 0.05432539999310393,
+          "cycles": 14,
+          "converged": true,
+          "spinSquare": 0.7931817996245432,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999974
+        },
+        {
+          "mode": "auto",
+          "energyHa": -127.52903580775664,
+          "seconds": 0.06474339999840595,
+          "cycles": 17,
+          "converged": true,
+          "spinSquare": 0.7931628813845109,
+          "deltaHa": 1.5091927707544528e-11,
+          "overlap": 0.999999999681235
+        },
+        {
+          "mode": "auto",
+          "energyHa": -127.52903580775664,
+          "seconds": 0.062465299997711554,
+          "cycles": 17,
+          "converged": true,
+          "spinSquare": 0.7931628813845109,
+          "deltaHa": 1.5091927707544528e-11,
+          "overlap": 0.999999999681235
+        },
+        {
+          "mode": "backend",
+          "energyHa": -127.52903580777173,
+          "seconds": 0.04907839999941643,
+          "cycles": 14,
+          "converged": true,
+          "spinSquare": 0.7931817996245432,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999974
+        }
+      ]
+    },
+    {
+      "system": [
+        "H2-stretched",
+        "RHF",
+        "H 0 0 0; H 0 0 2",
+        0,
+        "sto3g"
+      ],
+      "agreement": true,
+      "seconds": {
+        "backend": 0.01641050000762334,
+        "auto": 0.01603149999573361
+      },
+      "speedRatio": 1.0236409576141092,
+      "runs": [
+        {
+          "mode": "backend",
+          "energyHa": -0.7837926542773528,
+          "seconds": 0.01624450000235811,
+          "cycles": 2,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999999
+        },
+        {
+          "mode": "auto",
+          "energyHa": -0.7837926542773528,
+          "seconds": 0.01609219999227207,
+          "cycles": 2,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999999
+        },
+        {
+          "mode": "auto",
+          "energyHa": -0.7837926542773528,
+          "seconds": 0.01597079999919515,
+          "cycles": 2,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999999
+        },
+        {
+          "mode": "backend",
+          "energyHa": -0.7837926542773528,
+          "seconds": 0.016576500012888573,
+          "cycles": 2,
+          "converged": true,
+          "spinSquare": 0.0,
+          "deltaHa": 0.0,
+          "overlap": 0.9999999999999999
+        }
+      ]
+    }
+  ],
+  "matched": 10,
+  "overallSpeedRatio": 1.0854393178853394
+}

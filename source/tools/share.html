@@ -1,0 +1,28 @@
+<dialog id="sharePanel" aria-labelledby="shareTitle">
+  <header><h2 id="shareTitle" dir="auto">Share Aether</h2><button id="shareClose" type="button" aria-label="Close">×</button></header>
+  <div class="shareBody">
+    <div class="shareMedia" id="shareMedia" hidden>
+      <video id="shareVideo" muted loop playsinline controls preload="auto" aria-label="Aether"></video>
+      <a class="btn" id="shareSave" download>MP4</a>
+    </div>
+    <div class="shareMethods">
+      <p dir="auto" id="shareCaption"></p>
+      <div class="shareDestinations" dir="ltr">
+        <a class="btn" id="shareX" target="_blank" rel="noopener noreferrer">X</a>
+        <a class="btn" id="shareReddit" target="_blank" rel="noopener noreferrer">Reddit</a>
+        <a class="btn" id="shareGmail" target="_blank" rel="noopener noreferrer">Gmail</a>
+      </div>
+      <div class="sharePair">
+        <button id="sharePost"></button><button id="shareURL"></button>
+      </div>
+      <div class="sharePair" dir="ltr">
+        <a class="btn" id="shareGPT" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+        <a class="btn" id="shareGemini" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
+      </div>
+      <p class="shareHint" id="shareGuide"></p>
+      <button id="shareNative" hidden></button>
+      <output role="status" id="shareMessage"></output>
+      <textarea id="shareManual" readonly hidden dir="auto"></textarea>
+    </div>
+  </div>
+</dialog>

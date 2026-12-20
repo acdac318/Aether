@@ -1,0 +1,720 @@
+{
+  "dmrg": {
+    "input": {
+      "kind": "dmrg",
+      "model": "molecule",
+      "atoms": [
+        {
+          "el": "Li",
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": 0,
+          "y": 0,
+          "z": 1.6
+        }
+      ],
+      "basis": "6-31g",
+      "activeOrbitals": 2,
+      "activeElectrons": 2,
+      "orbitalMethod": "DMRG-SCF+NEVPT2",
+      "sweeps": 3,
+      "bondDimensions": [
+        16
+      ]
+    },
+    "sourceSHA256": {
+      "old": "e0df33f13f8d3784fb16a7a083aef86780797d239c8d73ed434149d0413abc1a",
+      "new": "28d9ce86aaefee8da3cea1603212f8f0ac160876d66277790d39218c758a9651"
+    },
+    "dumps": {
+      "old": 9,
+      "new": 0
+    },
+    "result": {
+      "kind": "dmrg",
+      "format": "aether.dmrg.v1",
+      "settings": {
+        "cores": 1,
+        "memoryMB": 1024,
+        "maxSeconds": 180,
+        "sweeps": 3,
+        "bondDimensions": [
+          16
+        ],
+        "toleranceHa": 1e-08,
+        "localTolerance": 1e-11,
+        "discardedTolerance": 1e-09,
+        "exactCheck": true,
+        "kind": "dmrg",
+        "model": "molecule",
+        "atoms": [
+          {
+            "el": "Li",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 1.6
+          }
+        ],
+        "basis": "6-31g",
+        "activeOrbitals": 2,
+        "activeElectrons": 2,
+        "orbitalMethod": "DMRG-SCF+NEVPT2"
+      },
+      "summary": "Two-site DMRG \u00b7 -7.9959166654 Ha",
+      "engine": "Aether \u00b7 two-site finite DMRG",
+      "converged": true,
+      "energyHa": -7.995916665437376,
+      "exactEnergyHa": -7.9959166654373774,
+      "errorHa": 1.7763568394002505e-15,
+      "sweeps": [
+        {
+          "sweep": 1,
+          "bondLimit": 16,
+          "bondUsed": 4,
+          "energyHa": -7.995916665437376,
+          "changeHa": null,
+          "maxDiscardedWeight": 0.0,
+          "maxLocalResidualHa": 3.587481965580831e-16,
+          "peakEntropyNats": 0.11442154766596256,
+          "centerNorm": 0.9999999999999999
+        },
+        {
+          "sweep": 2,
+          "bondLimit": 16,
+          "bondUsed": 4,
+          "energyHa": -7.995916665437376,
+          "changeHa": 0.0,
+          "maxDiscardedWeight": 0.0,
+          "maxLocalResidualHa": 3.587481965580831e-16,
+          "peakEntropyNats": 0.11442154766596256,
+          "centerNorm": 0.9999999999999999
+        },
+        {
+          "sweep": 3,
+          "bondLimit": 16,
+          "bondUsed": 4,
+          "energyHa": -7.995916665437376,
+          "changeHa": 0.0,
+          "maxDiscardedWeight": 0.0,
+          "maxLocalResidualHa": 3.587481965580831e-16,
+          "peakEntropyNats": 0.11442154766596256,
+          "centerNorm": 0.9999999999999999
+        }
+      ],
+      "bondDimensions": [
+        16
+      ],
+      "details": {
+        "rhfEnergyHa": -7.979321565020231,
+        "frozenOrbitals": 1,
+        "activeMOIndices": [
+          2,
+          3
+        ],
+        "basis": "6-31g",
+        "dmrgScfEnergyHa": -7.9959166654373774,
+        "solverCalls": [
+          {
+            "energyHa": -7.9794647602617035,
+            "residualHa": 6.701838727223307e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0754635429214223,
+            "residualHa": 2.023718325251756e-15,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0761461135333539,
+            "residualHa": 7.020381113806045e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0774700370144434,
+            "residualHa": 6.255500407745403e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -7.983673733402323,
+            "residualHa": 2.785298288735846e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0823831841377374,
+            "residualHa": 7.299043573415075e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0853919698423546,
+            "residualHa": 8.948348721989428e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.087956812165618,
+            "residualHa": 1.1324011238168353e-15,
+            "steps": 3
+          },
+          {
+            "energyHa": -7.994015227171761,
+            "residualHa": 1.12519786449038e-15,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0909868983300266,
+            "residualHa": 6.930909582289949e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0915740678692263,
+            "residualHa": 5.296903639965173e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0916338013738391,
+            "residualHa": 9.838191742775245e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -7.9959079850023045,
+            "residualHa": 4.603787466638912e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0916361121488847,
+            "residualHa": 3.0860530739108948e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0916375503174576,
+            "residualHa": 1.5580405162107568e-15,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.091637950439433,
+            "residualHa": 7.504599016519386e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -7.995916624438333,
+            "residualHa": 9.290088031491036e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0916321458005391,
+            "residualHa": 3.4120736383936444e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0916321540376814,
+            "residualHa": 1.8745418991804697e-15,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.091632156332144,
+            "residualHa": 6.571832240926709e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -7.99591666518868,
+            "residualHa": 7.248404575000198e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.09163155248311,
+            "residualHa": 1.035849274878705e-15,
+            "steps": 3
+          },
+          {
+            "energyHa": -7.99591666536814,
+            "residualHa": 2.84832931570969e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.09163153742504,
+            "residualHa": 1.4270017093364794e-15,
+            "steps": 3
+          },
+          {
+            "energyHa": -7.995916665418314,
+            "residualHa": 1.1261121488918302e-15,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0916315276416504,
+            "residualHa": 4.783309287441108e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -7.995916665432354,
+            "residualHa": 1.1134276380627811e-15,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0916315225633662,
+            "residualHa": 5.403879419618045e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -7.995916665436279,
+            "residualHa": 6.730727086790012e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -1.0916315197104263,
+            "residualHa": 4.2059085272027446e-16,
+            "steps": 3
+          },
+          {
+            "energyHa": -7.9959166654373774,
+            "residualHa": 2.833924464077117e-16,
+            "steps": 3
+          }
+        ],
+        "orbitalMethod": "DMRG-SCF+NEVPT2",
+        "nevpt2CorrectionHa": -0.0015021758632212153,
+        "nevpt2EnergyHa": -7.997418841300599,
+        "nAlpha": 1,
+        "nBeta": 1,
+        "coreEnergyHa": -6.904285147236226,
+        "sites": 2,
+        "sectorDimension": 4,
+        "maxOperatorBond": 16,
+        "localDimension": 4,
+        "referenceMethod": "PySCF direct_spin1 FCI"
+      },
+      "warnings": [
+        "Finite two-site DMRG. Convergence applies to this Hamiltonian and spin projection only. Confirm orbital order, bond schedule and sector.",
+        "Small-CAS DMRG-SCF. MPS expanded for PySCF density matrices. Sweeps and FCI checks use the final active orbitals. Total with strongly contracted NEVPT2 is separate."
+      ],
+      "chart": {
+        "xLabel": "Full sweep",
+        "yLabel": "Energy (Ha)",
+        "x": [
+          1,
+          2,
+          3
+        ],
+        "series": [
+          {
+            "label": "DMRG",
+            "values": [
+              -7.995916665437376,
+              -7.995916665437376,
+              -7.995916665437376
+            ]
+          }
+        ]
+      },
+      "table": {
+        "columns": [
+          "Sweep",
+          "Limit",
+          "Used",
+          "E (Ha)",
+          "Discarded",
+          "Residual (Ha)"
+        ],
+        "rows": [
+          [
+            1,
+            16,
+            4,
+            -7.995916665437376,
+            0.0,
+            3.587481965580831e-16
+          ],
+          [
+            2,
+            16,
+            4,
+            -7.995916665437376,
+            0.0,
+            3.587481965580831e-16
+          ],
+          [
+            3,
+            16,
+            4,
+            -7.995916665437376,
+            0.0,
+            3.587481965580831e-16
+          ]
+        ]
+      }
+    }
+  },
+  "campaign": {
+    "input": {
+      "kind": "ddCOSMO",
+      "method": "rhf",
+      "atoms": [
+        {
+          "el": "O",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        {
+          "el": "H",
+          "x": 0.0,
+          "y": 0.757,
+          "z": 0.586
+        },
+        {
+          "el": "H",
+          "x": 0.0,
+          "y": -0.757,
+          "z": 0.586
+        }
+      ],
+      "basis": "sto-3g",
+      "memoryMB": 1024,
+      "charge": 0,
+      "epsilon": 78.4,
+      "roots": 1
+    },
+    "sourceSHA256": {
+      "old": "8ae4f04668d6d516435114ca2c30154910219088f4e2bf7c4d7e9be0bdd56b07",
+      "new": "d1e117886e347125b7b9c04cd03b7dd981469124a1c7985487ddfe4b4bd5fbfa"
+    },
+    "dumps": {
+      "old": 8,
+      "new": 0
+    },
+    "result": {
+      "energyHa": -74.96738184886487,
+      "epsilonStatic": 78.4,
+      "epsilonResponse": 1.78,
+      "states": [
+        {
+          "root": 1,
+          "excitationEV": 13.454592303161265,
+          "oscillatorStrength": 0.0037224830087954222
+        }
+      ],
+      "warnings": [
+        "ddCOSMO vertical response only. Root order can change across solvents."
+      ]
+    }
+  },
+  "relax": {
+    "input": {
+      "method": "HF",
+      "atoms": [
+        [
+          "O",
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          "H",
+          0.0,
+          0.757,
+          0.586
+        ],
+        [
+          "H",
+          0.0,
+          -0.757,
+          0.586
+        ]
+      ],
+      "multiplicity": 1,
+      "charge": 0,
+      "workerMiB": 1024,
+      "basis": "sto-3g",
+      "charges": [
+        [
+          0.1,
+          0.0,
+          0.0,
+          4.0
+        ]
+      ]
+    },
+    "sourceSHA256": {
+      "old": "8bd2fbd43cb0b39e54eeb8a1180b85904adee78854680b0b35c90d14df2f5e13",
+      "new": "71fb707eb943b56e5e5877400dd329bfc451d3cdf6332fc4a4f05efe237e18d8"
+    },
+    "dumps": {
+      "old": 15,
+      "new": 0
+    },
+    "result": {
+      "energy": -74.9622878549607,
+      "gradient": [
+        [
+          4.4251675514643663e-16,
+          -0.014245481683140365,
+          0.10594072292304951
+        ],
+        [
+          -1.7911777932134668e-16,
+          -0.03445836259727629,
+          -0.047392954221951604
+        ],
+        [
+          -2.6364792457478793e-16,
+          0.048704093418047045,
+          -0.05796413782316187
+        ]
+      ],
+      "overlap": 0.9999712967887158,
+      "initialEnergy": -74.9617580811444,
+      "state": {
+        "dm": "206090b8d27293d9da18b17ac7d55f6cf63f4a2f77642185b501d03a3b8f0db9",
+        "alpha": "82fc025106a0526ac44529d4e92139459c5fa32d3c9fdaa7c4281ee2bd5d3156",
+        "beta": "82fc025106a0526ac44529d4e92139459c5fa32d3c9fdaa7c4281ee2bd5d3156"
+      }
+    }
+  },
+  "selected_ci": {
+    "input": {
+      "kind": "selectedCI",
+      "variant": "cipsi",
+      "atoms": [
+        {
+          "el": "H",
+          "x": -1.1,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": 0.0,
+          "y": 0,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": 0.8,
+          "y": 0,
+          "z": 0
+        }
+      ],
+      "activeElectrons": 3,
+      "activeOrbitals": 3,
+      "multiplicity": 2,
+      "selectionThresholdHa": 0.0,
+      "compareCASCI": true,
+      "cores": 1
+    },
+    "sourceSHA256": {
+      "old": "4e16cff31a532f9361609c0cb1ddcf7faaf8b1117762385fb3256b2192b2b161",
+      "new": "0f0081c18cf08680b5b0335c03963c09cf7c59f7aad07424bfffaaf296c83f9d"
+    },
+    "dumps": {
+      "old": 13,
+      "new": 0
+    },
+    "result": {
+      "kind": "selectedCI",
+      "format": "aether.selected-ci.v1",
+      "variant": "cipsi",
+      "engine": "Aether selected CI / PySCF 2.15.1 integrals",
+      "reference": "ROHF",
+      "referenceEnergyHa": -1.549187130895458,
+      "activeMOIndices": [
+        1,
+        2,
+        3
+      ],
+      "frozenOrbitals": 0,
+      "basis": "sto-3g",
+      "alphaElectrons": 2,
+      "betaElectrons": 1,
+      "activeElectrons": 3,
+      "activeOrbitals": 3,
+      "cores": 1,
+      "selectionThresholdHa": 0.0,
+      "selectionConverged": true,
+      "termination": "selection threshold",
+      "iterations": 2,
+      "determinants": 9,
+      "spaceDimension": 9,
+      "sparseNonzeros": 81,
+      "residualHa": 4.745412086926462e-16,
+      "variationalEnergyHa": -1.5769389684185997,
+      "pt2Ha": 0.0,
+      "pt2StdErrHa": 0.0,
+      "correctedEnergyHa": -1.5769389684185997,
+      "pt2": {
+        "deterministicPartHa": 0.0,
+        "deterministicTargets": 0,
+        "sampledTargets": 0,
+        "positiveDenominators": 0,
+        "nearestDenominatorHa": null,
+        "cutoffHa": 0.0,
+        "independentPairs": 0,
+        "samplesPerReplica": 0,
+        "seed": 42
+      },
+      "exactEnergyHa": -1.5769389684186015,
+      "exactSpinSquared": 0.75,
+      "variationalErrorHa": 1.7763568394002505e-15,
+      "correctedErrorHa": 1.7763568394002505e-15,
+      "spinSquared": 0.75,
+      "leadingDeterminants": [
+        {
+          "alpha": [
+            1,
+            2
+          ],
+          "beta": [
+            1
+          ],
+          "weight": 0.9752220145314192
+        },
+        {
+          "alpha": [
+            1,
+            3
+          ],
+          "beta": [
+            2
+          ],
+          "weight": 0.008801270283577294
+        },
+        {
+          "alpha": [
+            2,
+            3
+          ],
+          "beta": [
+            3
+          ],
+          "weight": 0.007827615067900428
+        },
+        {
+          "alpha": [
+            1,
+            2
+          ],
+          "beta": [
+            3
+          ],
+          "weight": 0.002295344430913996
+        },
+        {
+          "alpha": [
+            2,
+            3
+          ],
+          "beta": [
+            1
+          ],
+          "weight": 0.002107299561404711
+        },
+        {
+          "alpha": [
+            1,
+            2
+          ],
+          "beta": [
+            2
+          ],
+          "weight": 0.0015913292203906548
+        },
+        {
+          "alpha": [
+            2,
+            3
+          ],
+          "beta": [
+            2
+          ],
+          "weight": 0.0012143114779740603
+        },
+        {
+          "alpha": [
+            1,
+            3
+          ],
+          "beta": [
+            3
+          ],
+          "weight": 0.0005233116325351303
+        },
+        {
+          "alpha": [
+            1,
+            3
+          ],
+          "beta": [
+            1
+          ],
+          "weight": 0.0004175037938839389
+        }
+      ],
+      "warnings": [
+        "Fixed spatial orbitals and fixed spin projection. The PT2-corrected energy is not a variational bound."
+      ],
+      "table": {
+        "columns": [
+          "Iteration",
+          "Determinants",
+          "E variational (Ha)",
+          "Energy drop (Ha)",
+          "Eligible",
+          "CI residual (Ha)"
+        ],
+        "rows": [
+          [
+            1,
+            1,
+            -1.5491871308954588,
+            null,
+            8,
+            0.0
+          ],
+          [
+            2,
+            9,
+            -1.5769389684185997,
+            0.02775183752314092,
+            0,
+            4.745412086926462e-16
+          ]
+        ]
+      },
+      "plots": [
+        {
+          "title": "CI convergence",
+          "xLabel": "Determinants",
+          "yLabel": "Energy (Ha)",
+          "x": [
+            1,
+            9
+          ],
+          "series": [
+            {
+              "label": "Variational CI",
+              "values": [
+                -1.5491871308954588,
+                -1.5769389684185997
+              ]
+            },
+            {
+              "label": "CASCI",
+              "values": [
+                -1.5769389684186015,
+                -1.5769389684186015
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

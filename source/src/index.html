@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="googlebot" content="notranslate">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'unsafe-inline'; worker-src blob:; media-src blob:; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'self' http://127.0.0.1:* http://localhost:* https://www.basissetexchange.org https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+  <title>Aether — Quantum chemistry workspace</title>
+  <link rel="icon" href="data:image/svg+xml;base64,%%FAVICON%%">
+  <script>
+  if(location.protocol==='https:'){
+    for(const [rel,href] of [['manifest','./site.webmanifest'],['apple-touch-icon','./aether-180.png']]){
+      const icon=document.createElement('link');
+      icon.rel=rel;icon.href=href;document.head.append(icon);
+    }
+  }
+  %%APPEARANCE%%
+  </script>
+  <script>
+  // Identify just this launch before parsing the embedded workspace or starting
+  // the renderer. Never expose a private job key in the window caption.
+  (function(){
+    const launch=/^#(desktop|jobs=[0-9a-f]{64})&window=([0-9a-f]{32})$/.exec(location.hash);
+    if(!launch||(launch[1]==='desktop'?location.protocol!=='file:':location.origin!=='http://127.0.0.1:4317'))return;
+    const fragment='#'+launch[1],title='Aether [win-'+launch[2]+']',initial=document.title;
+    try{history.replaceState(history.state,'',fragment)}catch{location.replace(fragment)}
+    document.title=title;
+    const root=document.documentElement;root.dataset.desktopLaunch="true";
+    if(outerWidth<screen.availWidth-8||outerHeight<screen.availHeight-8)root.style.opacity='0';
+    let revealed=false;
+    function reveal(){
+      if(revealed)return;
+      revealed=true;
+      window.removeEventListener('resize',check);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>root.style.removeProperty('opacity')));
+    }
+    function check(){
+      if(outerWidth>=screen.availWidth-8&&outerHeight>=screen.availHeight-8)reveal();
+    }
+    window.addEventListener('resize',check);
+    check();
+    setTimeout(reveal,1600);
+    document.addEventListener('DOMContentLoaded',()=>{
+      const original=document.title===title?initial:document.title;
+      document.title=title;
+      const clear=()=>{if(document.title===title)document.title=original};
+      setTimeout(clear,1000);
+      window.addEventListener('pagehide',clear,{once:true});
+    },{once:true});
+  })();
+  </script>
+  <style>%%STYLE%%
+</style>
+</head>
+<body>
+  <div id="brandLaunch" aria-hidden="true"><img src="data:image/svg+xml;base64,%%FAVICON%%" alt=""></div>
+  <script>
+  (function(){
+    const mark=document.getElementById('brandLaunch');
+    // The lesson has its own title screen. Hold a blank canvas until it mounts.
+    if(location.hash.startsWith('#tutorial=')){
+      mark.classList.add('lessonCover');mark.style.animation='none';mark.firstElementChild.hidden=true;
+      setTimeout(()=>mark.remove(),10000);return
+    }
+    if(document.documentElement.hasAttribute('data-aether-native')||/^#(?:desktop$|jobs=)/.test(location.hash)){mark.remove();return}
+    const skip=()=>{mark.remove();for(const e of ['pointerdown','keydown','wheel'])document.removeEventListener(e,skip,true)};
+    for(const e of ['pointerdown','keydown','wheel'])document.addEventListener(e,skip,true);
+    setTimeout(skip,matchMedia('(prefers-reduced-motion: reduce)').matches?275:1230);
+  })();
+  </script>
+  <header>
+    <div class="windowLead">
+      <a class="brand" id="aetherHome" href="./home.html" rel="noopener" aria-label="Aether Home">%%LOGO%%Aether</a>
+      <button data-action="menu" data-id="file">ファイル</button>
+      <button data-action="menu" data-id="view">表示</button>
+      <button data-action="settings" id="openPreferences">Setting</button>
+    </div>
+    <nav class="menustrip" aria-label="Workspace">
+      <button data-action="menu" data-id="edit" data-screen="structure">Structure</button>
+      <button data-action="menu" data-id="calc" data-screen="calculate">Calculate</button>
+      <button data-action="menu" data-id="analysis" data-screen="results">Results</button>
+      <button data-action="menu" data-id="research" data-screen="workflows">Workflows</button>
+      <button data-action="menu" data-id="tools" data-screen="extensions">Extensions</button>
+    </nav>
+    <div class="windowTools">
+    <button data-action="menu" data-id="help">ヘルプ</button>
+    <button id="themeToggle" type="button" class="aetherTheme" translate="no"></button>
+    <button id="langShortcut" data-action="languages" title="Language" translate="no">EN</button>
+    <button data-action="project" class="project"><span id="projectName">マイプロジェクト</span><span id="saved"></span></button>
+    <button class="narrow" data-action="menu" data-id="all">メニュー ▾</button>
+    </div>
+    <div id="menu" hidden></div>
+  </header>
+  <div id="workbar" role="toolbar" aria-label="Workspace">
+    <div><button data-action="import">Open</button><button data-action="bundle">Save</button></div>
+    <div><button data-action="wbMeasure">Measure</button><button data-action="ir" title="FT-IR">IR</button></div>
+    <div><button data-action="wbSurface" data-id="density"><i class="fieldDot"></i>Density</button><button data-action="wbSurface" data-id="esp"><i class="fieldDot map"></i>ESP</button><button data-action="pes">PES</button></div>
+    <div class="grow"></div>
+    <div><button data-action="jobs">Jobs</button><button data-action="motion" class="movieTool">Movie</button><button data-action="media">Export…</button></div>
+  </div>
+  <main>
+    <section id="stage" aria-label="分子ビューア">
+      <canvas id="scene" aria-label="3D分子。ドラッグで回転、スクロールで拡大・縮小、原子をクリックで選択"></canvas>
+      <div class="identity">
+        <button class="molTitle" data-action="library" title="ほかの分子を開く"><span id="name"></span><span class="arrow"></span></button>
+        <div class="summary" id="formula"></div>
+        <div id="sourceBar" hidden></div>
+      </div>
+      <div class="tabs" role="group" aria-label="表示切替">
+        <button data-action="mode" data-key="structure" class="active">構造</button>
+        <button data-action="mode" data-key="orbital">分子軌道</button>
+        <button data-action="mode" data-key="charge">電荷</button>
+      </div>
+      <div id="overlay"></div>
+      <div id="colorScale" hidden></div>
+      <div id="selection"></div>
+      <div class="playbar">
+        <button data-action="spin" id="spin" title="自動回転 (Space)"><span class="playmark"></span>自動回転</button>
+        <button data-action="reset" title="視点を戻す (R)" id="percent">100%</button>
+      </div>
+      <button data-action="focus" id="undoFocus">標準表示に戻す</button>
+      <button data-action="restoreDock" id="dockRestore" aria-controls="dock" aria-label="Show tools" title="Show tools"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 3h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 1.5a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h8v-11Z"/><path d="m9 7-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="reopen"><button data-action="orbitalPanel">Orbitals</button><button data-action="buildMode">編集</button><button data-action="taskPanel">タスク</button><button data-action="camera">撮影</button><button data-action="compare">比較</button></div><div id="legend"></div>
+      <canvas id="axes" height="180" width="180"></canvas>
+      <div id="crop" hidden></div>
+      <button id="locked" data-action="unlock" hidden>構図を固定中　解除</button>
+      <div id="dropHint">分子ファイルをドロップ</div>
+    </section>
+    <aside id="dock">
+      <div id="dockSizer" tabindex="0" role="separator" aria-controls="dock" aria-label="Resize tools" title="Drag to resize · Double-click to reset"></div>
+      <nav aria-label="作業ツール"><button data-action="orbitalPanel">Orbitals</button><button data-action="buildMode">編集</button><button data-action="taskPanel">タスク</button><button data-action="camera">撮影</button><button data-action="compare">比較</button><button data-action="minimize" id="dockFold" aria-controls="dock" aria-label="Collapse tools" title="Collapse tools"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 3h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 1.5a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h8v-11Z"/><path d="m6 7 3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></nav>
+      <div id="toolBody"></div>
+    </aside>
+  </main>
+  <footer>
+    <button class="footUnit" data-action="calculation" id="condition">
+      <span>計算条件</span><b><span id="footerMol"></span> <span class="arrow"></span></b>
+    </button>
+    <div id="summaryBlock" class="footUnit" aria-live="polite"><span id="status"></span><b id="energy"></b></div>
+    <div id="dipoleStat" class="footUnit"></div>
+    <div class="spacer"></div>
+    <button id="next" data-action="next" class="primary btn">計算を実行</button>
+  </footer>
+  <dialog id="inspector">
+    <div class="sectionHeading">
+      <h2 id="inspectorTitle"></h2><div class="spacer"></div><button data-action="dismiss" class="close">閉じる</button>
+    </div>
+      <section class="settingsBlock">
+        <div class="sectionTitle"><b id="configMol"></b><div class="spacer"></div><button class="chip" data-action="compute"><i data-icon="Cpu"></i>計算先 · ローカル ▾</button></div>
+        <div class="fields">
+          <label class="wide">計算手法<div class="select"><select id="method"></select><i data-icon="ChevronDown"></i></div></label>
+          <label id="basisLabel">基底関数<div class="select"><select id="basis"><option>STO-3G</option></select><i data-icon="ChevronDown"></i></div></label>
+          <label>電荷<div class="step"><button data-action="minus" aria-label="電荷を減らす"><i data-icon="Minus"></i></button><input id="charge" type="number" min="-99" max="99" step="1" aria-label="電荷"><button data-action="plus" aria-label="電荷を増やす"><i data-icon="Plus"></i></button></div></label>
+          <label>スピン多重度<input type="number" min="1" max="64" step="1" id="multi"></label>
+          <label id="frozenLabel">内殻電子<select id="frozen"><option value="all">すべて相関に含める</option><option value="freeze">凍結する</option></select></label>
+        </div>
+        <div class="electron" id="spinInfo"></div>
+        <button data-action="tuning" class="link" style="margin-bottom:14px">SCF &amp; symmetry…</button>
+        <button class="run btn primary" data-action="run" id="run"></button>
+      </section>
+      <section class="resultsBlock" id="results" aria-live="polite"></section>
+  </dialog>
+  <dialog id="panel" aria-labelledby="panelTitle"></dialog>
+  <div id="toast" role="status"></div><input id="file" type="file" accept=".aetherpkg,.aetherprofile,.aetherbundle,.jdx,.dx,.jcamp,.mgf,.msp,.mzml,.fid,.aether,.pwi,.pwo,.xyz,.json,.txt,.gjf,.com,.inp,.out,.log,.in,.gau,.mol,.mol2,.rxn,.sdf,.pdb,.mmcif,.fch,.fchk,.chk,.gbw,.cube,.cub,.molden,.molden.input,.cif,.zmat" hidden>
+  <script type="text/plain" id="compute">%%WORKER%%</script>
+  <script>%%SCRIPTS%%</script>
+</body></html>

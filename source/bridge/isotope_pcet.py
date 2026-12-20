@@ -6,6 +6,7 @@ The harmonic, fixed-centre NEO and diabatic rate models are kept separate.
 import argparse
 import contextlib
 from functools import lru_cache
+from importlib import import_module
 import json
 import math
 import os
@@ -417,13 +418,24 @@ def _harmonic(mol, mf, solve, sites, warnings):
     return out
 
 
+@lru_cache(maxsize=2)
+def _engine(name):
+    if __package__:
+        return vars(import_module('.'+name,__package__))
+    return runpy.run_path(str(Path(__file__).with_name(name+'.py')))
+
+
 def _neo(mol, mf, sites, cycles, warnings, deadline):
-    engine = runpy.run_path(str(Path(__file__).with_name('multicomponent.py')))['calculate']
+    engine = _engine('multicomponent')
+    # The lifetime is one immutable geometry, reference and ordered site list.
+    # D has different nuclear exponents. Rebuild all mixed and nuclear data.
+    shared = {}
     out = {}
     for iso in ('H', 'D'):
         check(time.perf_counter()<deadline, 'Time budget exhausted before NEO-HF')
         spec = dict(kind='NEO-HF', nuclei=[dict(atom=i, isotope=iso) for i in sites], maxCycle=cycles)
-        result = engine(mol, mf, spec)
+        engine['preflight'](mol, spec, len(sites), mol.max_memory)
+        result = engine['mean_field'](mol, mf, spec, _pair=shared)
         check(result['converged'] and abs(sum(result['components'].values())-result['energyHa'])<1e-8,
               'NEO component accounting failed')
         result['correctionHa'] = result['energyHa']-float(mf.e_tot)
@@ -436,7 +448,7 @@ def _neo(mol, mf, sites, cycles, warnings, deadline):
     return out
 
 
-def _molecular(spec, warnings, deadline):
+def _molecular(spec, warnings, deadline, scan=None):
     import numpy as np
     from pyscf import __version__, gto, scf
     from scipy.constants import Avogadro, physical_constants
@@ -463,12 +475,70 @@ def _molecular(spec, warnings, deadline):
     check(not neorun or len(sites)<=min(8,len(atoms)-1),
           'NEO-HF permits up to eight selected sites. Leave a clamped anchor or disable neo.')
     memory = number(spec.get('memoryMB',1024),256,65536,'memoryMB',True)
+    order = scan.get('order') if scan is not None else None
+    if order:
+        atoms = [atoms[k] for k in order]
+        sites = [order.index(i-1)+1 for i in sites]
     mol = gto.M(atom=[(a['el'], [a[k] for k in 'xyz']) for a in atoms],
                 charge=charge,spin=0,basis=basis.lower(),unit='Angstrom',verbose=0,max_memory=memory)
-    check(0<mol.nelectron<2*mol.nao and mol.nao<=80,'Use a closed shell with virtual orbitals and ≤80 electronic AOs')
+    check(0<mol.nelectron<2*mol.nao and (scan is not None or mol.nao<=80),
+          'Use a closed shell with virtual orbitals. Use neo_scan for larger fixed geometries.')
     check(np.min(gto.inter_distance(mol)+np.eye(mol.natm)*100)>.45,'Check overlapping atoms')
     q = len(sites) if neorun else 0
-    check(8*(2*mol.nao**4+2*q*mol.nao**2*23**2+q*(q-1)//2*23**4)<.8*memory*1024**2,'Insufficient selected memory')
+    n = mol.nao
+    pairs = n*(n+1)//2
+    # A scan uses two s8 arrays and temporary shell blocks, not two dense
+    # four-index tensors. Include verification, DIIS and the fallback solve.
+    electron_words = (pairs*(pairs+1) + 128*n*n + max(1024**2, int(np.diff(mol.ao_loc_nr()).max())*n*pairs)
+                      if scan is not None else 2*n**4)
+    check(8*(electron_words+2*q*n*n*23**2+q*(q-1)//2*23**4)<.8*memory*1024**2,'Insufficient selected memory')
+    integrals = None
+    if order:
+        fixed = scan['fixed']
+        nf = int(mol.aoslice_by_atom()[fixed,2])
+        if n >= 14 and nf >= .70*n:
+            if 'integrals' not in scan:
+                scan['integrals'] = _engine('multicomponent')['ScanIntegrals'](mol,fixed)
+            integrals = scan['integrals']
+            scan['counts'] = integrals.update(mol)
+    if scan is not None and spec.get('energy_only'):
+        symbols = spec.get('isotopes', ('H', 'D'))
+        engine = _engine('multicomponent')
+        try:
+            mode = spec.get('predictor', 'auto')
+            trial = engine['energy_path'](mol, sites, symbols, cycles, scan.get('product'), deadline,
+                      integrals=integrals, relax=mode=='relaxed' or (mode=='auto' and integrals is not None and n>=36))
+        except (np.linalg.LinAlgError, FloatingPointError):
+            trial = None
+        if trial is None:
+            scan.pop('product', None)
+            warnings.append('Energy-only predictor was rejected. Recomputed with the full reference.')
+            check(time.perf_counter() < deadline, 'Time budget exhausted before clamped restart')
+            reference = scf.RHF(mol)
+            reference.chkfile = None
+            reference.conv_tol = 1.e-11
+            reference.max_cycle = cycles
+            reference.kernel()
+            check(reference.converged, 'Reference did not converge after energy-only rejection')
+            neo = {}
+            for symbol in symbols:
+                check(time.perf_counter() < deadline, 'Time budget exhausted before NEO-HF restart')
+                job = dict(kind='NEO-HF', maxCycle=cycles,
+                           nuclei=[dict(atom=i, isotope=symbol) for i in sites])
+                value = engine['mean_field'](mol, reference, job)
+                neo[symbol] = dict(energyHa=value['energyHa'], converged=value['converged'],
+                                   trace=value['trace'])
+            warm = False
+        else:
+            neo, carry, warm = trial
+            if scan['reuse']:
+                scan['product'] = carry
+        if len(symbols)==2:
+            neo['deltaEnergyHa'] = neo['D']['energyHa']-neo['H']['energyHa']
+        return dict(neo=neo, atoms=atoms, sites=sites, basis=basis, charge=charge,
+                    method='NEO-HF', nuclearBasis='PB4-D', engine='PySCF '+__version__,
+                    projectedInitialGuess=warm, energyOnly=True,
+                    solver='joint-verified' if trial is not None else 'full-restart')
     def solve(m, dm0=None):
         check(time.perf_counter()<deadline, 'Time budget exhausted before electronic SCF')
         solver = scf.RHF(m)
@@ -476,27 +546,147 @@ def _molecular(spec, warnings, deadline):
         solver.chkfile = None
         solver.conv_tol = 1e-11
         solver.max_cycle = cycles
+        if scan is not None:
+            if integrals is None:
+                _engine('multicomponent')['prepare_packed'](solver,dict(kind='NEO-HF',nuclei=sites))
+            else:
+                solver._eri = integrals.eri
+                solver._aether_packed = solver.get_veff = integrals.operator
         solver.kernel(dm0=dm0)
         check(solver.converged,'SCF failed to converge')
         return solver, solver.e_tot
-    jobs = runpy.run_path(str(Path(__file__).with_name('jobs.py')))
+    jobs = _engine('jobs')
+    reused=False
     if optimize:
         mf, _, gradient, _ = jobs['optimize'](mol, solve, 60)
         mol = mf.mol
     else:
-        mf, _ = solve(mol)
-        gradient = float(np.max(np.abs(mf.nuc_grad_method().kernel())))
-    if gradient>3e-5:
+        guess=None
+        if scan is not None and scan.get('previous') is not None:
+            last,occupied=scan['previous']
+            if (last.nao==mol.nao and last.nelectron==mol.nelectron
+                    and np.array_equal(last.atom_charges(),mol.atom_charges())
+                    and np.linalg.norm(mol.atom_coords()-last.atom_coords(),axis=1).max()<.5):
+                # Project the previous occupied space into the displaced AO basis.
+                u=scf.addons.project_mo_nr2nr(last,occupied,mol)
+                gram=u.T@mol.intor_symmetric('int1e_ovlp')@u
+                if np.linalg.eigvalsh(gram).min()>.90:
+                    guess=2*u@np.linalg.solve(gram,u.T)
+        try:
+            mf, _ = solve(mol,guess)
+            reused=guess is not None
+        except (ValueError,np.linalg.LinAlgError):
+            if guess is None:raise
+            mf,_=solve(mol)
+        if scan is not None:
+            gradient=None
+            if scan.get('reuse'):
+                scan['previous']=(mol,mf.mo_coeff[:,mf.mo_occ>0].copy())
+        else:
+            gradient = float(np.max(np.abs(mf.nuc_grad_method().kernel())))
+    if gradient is not None and gradient>3e-5:
         warnings.append('Geometry is not stationary. Inspect the gradient or turn on optimization.')
-    harmonic = _harmonic(mol, mf, solve, sites, warnings)
+    harmonic = _harmonic(mol, mf, solve, sites, warnings) if spec.get('harmonic',True) else None
     out = dict(atoms=jobs['geometry'](mol), sites=sites, name=spec.get('name',''),
                charge=charge, multiplicity=1, method='RHF', basis=basis.lower(), optimized=optimize,
                energyHa=float(mf.e_tot), maxGradientHaBohr=gradient,
-               engine='PySCF '+__version__, harmonic=harmonic,
+               engine='PySCF '+__version__,
                hartreeKJMol=physical_constants['Hartree energy'][0]*Avogadro/1000)
+    if harmonic is not None:
+        out['harmonic'] = harmonic
     if neorun:
         out['neo'] = _neo(mol, mf, sites, cycles, warnings, deadline)
+    if scan is not None:
+        out['projectedInitialGuess']=reused
     return out
+
+
+def _scan_chunk(chunk):
+    """Keep the geometry, operator and predictors private to one worker."""
+    from pyscf import lib
+    indices,settings,geometries,reuse=chunk
+    cache={'reuse':reuse}
+    if settings.get('integral_reuse', False) and len(geometries)>1:
+        fixed, moving = [], []
+        for i, atom in enumerate(geometries[0]):
+            (fixed if all(f[i]==atom for f in geometries[1:]) else moving).append(i)
+        if moving and fixed:
+            cache.update(order=fixed+moving, fixed=len(fixed))
+    pairs=[]
+    with lib.with_omp_threads(settings['cores']):
+        for index,atoms in zip(indices,geometries):
+            warnings=[]
+            start=time.perf_counter()
+            result=_molecular(dict(settings,atoms=atoms),warnings,start+settings['maxSeconds'],cache)
+            if 'order' in cache:
+                # Expose only the input numbering, including the nuclear profiles.
+                order = cache['order']
+                result['atoms'] = [result['atoms'][order.index(i)] for i in range(len(order))]
+                result['sites'] = settings['sites']
+                for sym in ('H','D'):
+                    for p in result['neo'][sym].get('nuclei',()):
+                        p['atom'] = order[p['atom']-1]+1
+            if 'counts' in cache:
+                result['integrals'] = cache['counts']
+            result.update(index=index,warnings=warnings,elapsedSeconds=time.perf_counter()-start)
+            pairs.append(result)
+    return pairs
+
+
+def neo_scan(geometries, sites, *, basis='6-31g', charge=0, workers=1, cores=1,
+             memoryMB=1024, maxCycle=100, maxSeconds=600, reuse=True, energy_only=False,
+             integral_reuse=None, predictor='auto'):
+    """NEO-HF H/D pairs. Memory and cores are per worker. Integral reuse
+    defaults to reuse. 'relaxed' minimizes one nucleus at every electronic step.
+    """
+    from concurrent.futures import ProcessPoolExecutor
+    import multiprocessing as mp
+    frames=list(geometries)
+    check(frames and type(reuse) is bool,'Provide geometries and a boolean reuse flag')
+    check(type(energy_only) is bool, 'energy_only must be boolean')
+    if integral_reuse is None:
+        integral_reuse = reuse
+    check(type(integral_reuse) is bool, 'integral_reuse must be boolean')
+    check(predictor in ('auto','joint','relaxed'), 'Unknown scan predictor')
+    sites = list(sites)
+    check(predictor=='auto' or energy_only, 'Explicit predictors require energy_only=True')
+    check(predictor!='relaxed' or len(sites)==1, 'Relaxed prediction requires a single quantum site')
+    check(type(workers) is int and workers>=1,'workers must be a positive integer')
+    check(all(isinstance(f,list) and all(isinstance(a,dict) for a in f) for f in frames),
+          'Each frame must contain Cartesian atom records')
+    elements=[a.get('el') for a in frames[0]]
+    check(all([a.get('el') for a in f]==elements for f in frames),'Keep atom identities and order fixed')
+    settings=dict(sites=sites,basis=basis,charge=charge,neo=True,optimize=False,harmonic=False,energy_only=energy_only,
+                  integral_reuse=integral_reuse,predictor=predictor,
+                  maxCycle=maxCycle,memoryMB=memoryMB,cores=number(cores,1,64,'cores',True),
+                  maxSeconds=number(maxSeconds,1,2**53-1,'maxSeconds',True))
+    count=min(len(frames),workers)
+    chunks=[]
+    for k in range(count):
+        i,j=k*len(frames)//count,(k+1)*len(frames)//count
+        chunks.append((range(i,j),settings,frames[i:j],reuse))
+    start=time.perf_counter()
+    if count==1:
+        rows=_scan_chunk(chunks[0])
+    else:
+        with ProcessPoolExecutor(max_workers=count,mp_context=mp.get_context('spawn')) as pool:
+            rows=[r for group in pool.map(_scan_chunk,chunks) for r in group]
+    return dict(format='aether.neo-scan.v1',settings=settings,workers=count,reuse=reuse,points=rows,
+                physicalConvergence='unresolved',elapsedSeconds=time.perf_counter()-start)
+
+
+def neo_energy(atoms, sites, *, isotope='H', basis='6-31g', charge=0, cores=1,
+               memoryMB=1024, maxCycle=100, maxSeconds=600):
+    """One verified molecular NEO-HF energy, without clamped observables."""
+    check(isotope in ('H', 'D'), 'Select H or D')
+    settings = dict(sites=list(sites), basis=basis, charge=charge, neo=True, optimize=False,
+                    harmonic=False, energy_only=True, isotopes=(isotope,), maxCycle=maxCycle,
+                    memoryMB=memoryMB, cores=number(cores,1,64,'cores',True),
+                    maxSeconds=number(maxSeconds,1,2**53-1,'maxSeconds',True))
+    result = _scan_chunk(([0],settings,[atoms],False))[0]
+    detail = result.pop('neo')[isotope]
+    result.pop('index')
+    return dict(result, **detail, isotope=isotope, physicalConvergence='unresolved')
 
 
 def calculate(spec):
@@ -506,7 +696,9 @@ def calculate(spec):
     kind = spec.get('kind','ISOTOPE')
     allowed = {'kind','pcet','cores','maxSeconds','memoryMB','name'}
     if kind=='ISOTOPE':
-        allowed |= {'atoms','charge','multiplicity','basis','method','sites','neo','optimize','maxCycle'}
+        allowed |= {'atoms','charge','multiplicity','basis','method','sites','neo','optimize','maxCycle','harmonic'}
+        check(type(spec.get('harmonic',True)) is bool and (spec.get('harmonic',True) or spec.get('neo',True)),
+              'Select a harmonic analysis or a paired NEO calculation')
     check(spec.keys()<=allowed,'Unexpected study option')
     check(isinstance(spec.get('name',''),str) and len(spec.get('name',''))<=160,'Invalid study name')
     check(kind=='ISOTOPE' or 'pcet' in spec,'Provide explicit PCET parameters')

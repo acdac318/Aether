@@ -154,7 +154,7 @@ def stamp():
 
 
 def versions():
-    out={'python':platform.python_version(),'aether':'0.5.0'}
+    out={'python':platform.python_version(),'aether':'0.5.1rc1'}
     for lib in ('numpy','scipy','pyscf','qiskit-aer'):
         try:out[lib]=importlib.metadata.version(lib)
         except importlib.metadata.PackageNotFoundError:out[lib]=None
@@ -339,6 +339,16 @@ def extract(r):
         for iso in ('H','D'):
             ranked=r.get('rankings',{}).get(iso,[])
             if ranked:add('best'+iso+'Ha',ranked[0]['energyHa'])
+    if r.get('kind')=='methodComparison':
+        for row in r['rows']:
+            if row['status']=='ok':
+                for key in ('energyHa','deltaMilliHa','deltaFullCIMilliHa'):
+                    add(row['method']+'.'+key,row.get(key))
+        add('activeSweep.lastDeltaMilliHa',(r.get('activeSweep') or {}).get('lastDeltaMilliHa'))
+    if r.get('kind')=='comparisonBenchmark':
+        for row in r['summary']:
+            for key in ('mae','rmse','bias','maxAbsError'):
+                add('.'.join((row['methodId'],row['property'],row['unit'],row['referenceType'],key)),row.get(key))
     if r.get('kind')=='quantumObservation':
         for name in ('survival','maxAbsDelta','balanceError'):
             add(name,r.get(name))

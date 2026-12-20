@@ -1,0 +1,75 @@
+{
+  "mobius": [
+    "A molecule with half-Möbius topology",
+    "10.1126/science.aea3321"
+  ],
+  "water": [
+    "A database of water transitions from experiment and theory (IUPAC Technical Report)",
+    "10.1515/pac-2014-5012"
+  ],
+  "pcet": [
+    "Explaining Kinetic Isotope Effects in Proton-Coupled Electron Transfer Reactions",
+    "10.1021/acs.accounts.5c00119"
+  ],
+  "neo": [
+    "Development of a practical multicomponent density functional for electron-proton correlation to produce accurate proton densities",
+    "10.1063/1.4996038"
+  ],
+  "diamond": [
+    "PySCF: the Python-based simulations of chemistry framework",
+    "10.1002/wcms.1340",
+    "pyscf/pyscf"
+  ],
+  "kernel": [
+    "PES regression using quantum kernel with VQE",
+    "10.11517/jsaifpai.135.0_23",
+    "G0wOz1PV/QML",
+    "VQEを用いた量子カーネルによるPES予測"
+  ],
+  "assqd": [
+    "Active Sampling Sample-Based Quantum Diagonalization from Finite-Shot Measurements",
+    "10.1109/QCNC69040.2026.00163",
+    "G0wOz1PV/SQD"
+  ],
+  "ether": [
+    "MAYGEN: an open-source chemical structure generator for constitutional isomers based on the orderly generation principle",
+    "10.1186/s13321-021-00529-9",
+    "MehmetAzizYirik/MAYGEN"
+  ],
+  "curve": [
+    "Born-Oppenheimer potential for H₂",
+    "10.1103/PhysRevA.82.032509"
+  ],
+  "photo": [
+    "Toward a systematic molecular orbital theory for excited states",
+    "10.1021/j100180a030"
+  ],
+  "emission": [
+    "Time-dependent density functional theory within the Tamm–Dancoff approximation",
+    "10.1016/S0009-2614(99)01149-5"
+  ],
+  "isotope": [
+    "Multiconfigurational nuclear-electronic orbital approach: Incorporation of nuclear quantum effects in electronic structure calculations",
+    "10.1063/1.1494980"
+  ],
+  "barrier": [
+    "A climbing image nudged elastic band method for finding saddle points and minimum energy paths",
+    "10.1063/1.1329672"
+  ],
+  "spectra": [
+    "Harmonic Scale Factors of Fundamental Transitions for Dispersion-corrected Quantum Chemical Methods",
+    "10.1002/cphc.202400547"
+  ],
+  "interface": [
+    "Atomic-resolved depth profile of strain and cation intermixing around LaAlO₃/SrTiO₃ interfaces",
+    "10.1038/srep28118"
+  ],
+  "protein": [
+    "Water structure of a hydrophobic protein at atomic resolution: Pentagon rings of water molecules in crystals of crambin",
+    "10.1073/pnas.81.19.6014"
+  ],
+  "dynamics": [
+    "Computer “Experiments” on Classical Fluids. I. Thermodynamical Properties of Lennard-Jones Molecules",
+    "10.1103/PhysRev.159.98"
+  ]
+}

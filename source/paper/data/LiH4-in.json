@@ -1,0 +1,60 @@
+{
+  "bands": {
+    "atoms": [
+      {
+        "el": "Li",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "el": "H",
+        "x": 2.04,
+        "y": 0,
+        "z": 0
+      }
+    ],
+    "basis": "gth-szv",
+    "cell": [
+      [
+        0,
+        2.04,
+        2.04
+      ],
+      [
+        2.04,
+        0,
+        2.04
+      ],
+      [
+        2.04,
+        2.04,
+        0
+      ]
+    ],
+    "mesh": [
+      4,
+      4,
+      4
+    ],
+    "precision": 1e-05
+  },
+  "cores": 1,
+  "exponents": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128
+  ],
+  "kind": "periodicNEO",
+  "maxCycles": 80,
+  "maxSeconds": 720,
+  "memoryMB": 1024,
+  "sites": [
+    2
+  ],
+  "toleranceHa": 1e-08
+}

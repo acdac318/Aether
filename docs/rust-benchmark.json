@@ -1,0 +1,965 @@
+{
+  "platform": {
+    "cpu": "Snapdragon X2 Elite X2E88100",
+    "os": "Windows ARM64",
+    "python": "3.13.12",
+    "native": "x86-64 Python 3 / PySCF 2.15.1 and DLL",
+    "rustc": "1.100.1",
+    "node": "v26.13.0",
+    "nominalBLASThreads": 1,
+    "method": "FP64",
+    "hostIsolated": false
+  },
+  "source": {
+    "main": "0b5c5d874c917940ad25ffc69807d16c28f1bc21",
+    "pages": "ed8c48fb2a933f3d8169e97e1ba12cf0927b30af",
+    "wasm": "6c97925ea6104479fc15cc93edd42e5c54c901ed1f7d7075006032ed54f8bc27",
+    "library": "e14f739cc3a85fce606b79f5a3f301fed883f21987c1f52910a44de59552b2e2",
+    "radial": "99e2ca39f568f155448d361367f16c3f19b85e5d0222e0ec98de06ad7d41407b"
+  },
+  "ice": {
+    "mesh": [
+      247,
+      247,
+      247
+    ],
+    "atoms": 192,
+    "quantumSites": 128,
+    "electrons": 512,
+    "basis": "gth-szv",
+    "ao": 384,
+    "tiles": [
+      {
+        "threads": 4,
+        "rust": true,
+        "wall": 1.790038999999524,
+        "cpu": 6.8125,
+        "density": 1.9502551000041422,
+        "densitySHA": "a667ed6baef85f2c774177337f38fef90492c755629fc01f8db716582a0e7ea9",
+        "slab": 0,
+        "Vsha": "a26dcaff78f9ab1f6936c35860e79bde0946516845f6e30b87f51e1f9d94fce9",
+        "transformedSha": "6ab16d72c3ab4651d07956dcec4f949c6ec11ab33841dd45b4b33d01db0ebd41"
+      },
+      {
+        "threads": 1,
+        "rust": false,
+        "wall": 6.871441800001776,
+        "cpu": 6.765625,
+        "density": 7.076345200002834,
+        "densitySHA": "a667ed6baef85f2c774177337f38fef90492c755629fc01f8db716582a0e7ea9",
+        "slab": 0,
+        "Vsha": "a26dcaff78f9ab1f6936c35860e79bde0946516845f6e30b87f51e1f9d94fce9",
+        "transformedSha": "6ab16d72c3ab4651d07956dcec4f949c6ec11ab33841dd45b4b33d01db0ebd41"
+      },
+      {
+        "threads": 1,
+        "rust": true,
+        "wall": 8.794845199998235,
+        "cpu": 8.25,
+        "density": 7.5298924000017,
+        "densitySHA": "a667ed6baef85f2c774177337f38fef90492c755629fc01f8db716582a0e7ea9",
+        "slab": 0,
+        "Vsha": "a26dcaff78f9ab1f6936c35860e79bde0946516845f6e30b87f51e1f9d94fce9",
+        "transformedSha": "6ab16d72c3ab4651d07956dcec4f949c6ec11ab33841dd45b4b33d01db0ebd41"
+      },
+      {
+        "threads": 1,
+        "rust": true,
+        "wall": 7.2840340999973705,
+        "cpu": 7.015625,
+        "density": 7.9124346999960835,
+        "densitySHA": "a8c650e3ff60ffa17ac3889d802cddb6f94665d288c9c56434c17fb8ba8e9043",
+        "slab": 1,
+        "Vsha": "795cdcc7569682404cbf8add9330e9ed6417cf876ac2f0d2b0be7860b6b56b42",
+        "transformedSha": "5302cbec2e075b1be52c4700716a7a2b52e028ae4980e479b9103d821c0e439b"
+      },
+      {
+        "threads": 1,
+        "rust": false,
+        "wall": 7.128936400004022,
+        "cpu": 6.90625,
+        "density": 7.655525900001521,
+        "densitySHA": "a8c650e3ff60ffa17ac3889d802cddb6f94665d288c9c56434c17fb8ba8e9043",
+        "slab": 1,
+        "Vsha": "795cdcc7569682404cbf8add9330e9ed6417cf876ac2f0d2b0be7860b6b56b42",
+        "transformedSha": "5302cbec2e075b1be52c4700716a7a2b52e028ae4980e479b9103d821c0e439b"
+      },
+      {
+        "threads": 4,
+        "rust": true,
+        "wall": 1.8026155999978073,
+        "cpu": 6.921875,
+        "density": 1.9583408000034979,
+        "densitySHA": "a8c650e3ff60ffa17ac3889d802cddb6f94665d288c9c56434c17fb8ba8e9043",
+        "slab": 1,
+        "Vsha": "795cdcc7569682404cbf8add9330e9ed6417cf876ac2f0d2b0be7860b6b56b42",
+        "transformedSha": "5302cbec2e075b1be52c4700716a7a2b52e028ae4980e479b9103d821c0e439b"
+      },
+      {
+        "threads": 4,
+        "rust": true,
+        "wall": 1.8179067000019131,
+        "cpu": 7,
+        "density": 1.9445199999972829,
+        "densitySHA": "3ebd1860c110d5b4c748e5bf03e023704b0dede809babe8c3538dca7a17f869f",
+        "slab": 2,
+        "Vsha": "b87f71c4ea2c74a2daaadf1cfe5e864936bc5c8bf48e30c56316c598e5ac9d84",
+        "transformedSha": "96b1775b5bd83ddd6c2833981359d219870d7d5d00cab03cc756db994962fdb0"
+      },
+      {
+        "threads": 1,
+        "rust": false,
+        "wall": 6.943308399997477,
+        "cpu": 6.890625,
+        "density": 7.427926500000467,
+        "densitySHA": "3ebd1860c110d5b4c748e5bf03e023704b0dede809babe8c3538dca7a17f869f",
+        "slab": 2,
+        "Vsha": "b87f71c4ea2c74a2daaadf1cfe5e864936bc5c8bf48e30c56316c598e5ac9d84",
+        "transformedSha": "96b1775b5bd83ddd6c2833981359d219870d7d5d00cab03cc756db994962fdb0"
+      },
+      {
+        "threads": 1,
+        "rust": true,
+        "wall": 7.184443800004374,
+        "cpu": 7.015625,
+        "density": 7.7179345000040485,
+        "densitySHA": "3ebd1860c110d5b4c748e5bf03e023704b0dede809babe8c3538dca7a17f869f",
+        "slab": 2,
+        "Vsha": "b87f71c4ea2c74a2daaadf1cfe5e864936bc5c8bf48e30c56316c598e5ac9d84",
+        "transformedSha": "96b1775b5bd83ddd6c2833981359d219870d7d5d00cab03cc756db994962fdb0"
+      },
+      {
+        "threads": 1,
+        "rust": true,
+        "wall": 7.124071999998705,
+        "cpu": 7.03125,
+        "density": 7.86189849999937,
+        "densitySHA": "24f5f77ad9ad69736992541edbc9bb8abe8a2ff9e814396b9d204749aef5029b",
+        "slab": 3,
+        "Vsha": "0ef33b3b5e4ab09e4b391de3bc52e349b35053d9d70afab8725ebb1fea6d6175",
+        "transformedSha": "1780ad30a6a4a543913845c37a893b32dd219939a38a3792c8d9fb92abe63643"
+      },
+      {
+        "threads": 1,
+        "rust": false,
+        "wall": 7.023201800002425,
+        "cpu": 6.890625,
+        "density": 7.10010340000008,
+        "densitySHA": "24f5f77ad9ad69736992541edbc9bb8abe8a2ff9e814396b9d204749aef5029b",
+        "slab": 3,
+        "Vsha": "0ef33b3b5e4ab09e4b391de3bc52e349b35053d9d70afab8725ebb1fea6d6175",
+        "transformedSha": "1780ad30a6a4a543913845c37a893b32dd219939a38a3792c8d9fb92abe63643"
+      },
+      {
+        "threads": 4,
+        "rust": true,
+        "wall": 1.7838324000040302,
+        "cpu": 7,
+        "density": 1.943796999999904,
+        "densitySHA": "24f5f77ad9ad69736992541edbc9bb8abe8a2ff9e814396b9d204749aef5029b",
+        "slab": 3,
+        "Vsha": "0ef33b3b5e4ab09e4b391de3bc52e349b35053d9d70afab8725ebb1fea6d6175",
+        "transformedSha": "1780ad30a6a4a543913845c37a893b32dd219939a38a3792c8d9fb92abe63643"
+      }
+    ],
+    "operator": [
+      {
+        "rust": false,
+        "workers": 1,
+        "potential": 27.9668884000057,
+        "density": 29.259901000004902,
+        "total": 57.2267894000106
+      },
+      {
+        "rust": true,
+        "workers": 1,
+        "potential": 30.387395099998685,
+        "density": 31.0221601000012,
+        "total": 61.409555199999886
+      },
+      {
+        "rust": true,
+        "workers": 4,
+        "potential": 7.194393700003275,
+        "density": 7.796912900004827,
+        "total": 14.991306600008102
+      }
+    ],
+    "sourceState": "First clamped density. Four contiguous grid slabs executed successively. Timings exclude preparation, FFT, diagonalization, nuclear update and I/O.",
+    "referenceMPI": {
+      "deltaGapMeV": -77.31320967887889,
+      "cycles": [
+        12,
+        8,
+        7
+      ],
+      "energyHa": [
+        -1093.7002186430268,
+        -1089.7504654547697,
+        -1090.8817299301877
+      ],
+      "statesHash": "71321c01475522fff14a66766c9b2ca10d2a8606033aa386948f63eae2b8871c",
+      "converged": true,
+      "physicalConvergence": "unresolved"
+    },
+    "earlyRust": {
+      "deltaGapMeV": -77.31320967889488,
+      "cycles": [
+        12,
+        8,
+        7
+      ],
+      "energyHa": [
+        -1093.700218643026,
+        -1089.7504654547784,
+        -1090.881729930185
+      ],
+      "statesHash": "1b562a49981a39f6a6b78fb0f425472c1b682c9ed38db62d06bf8ed504d131f1",
+      "converged": true,
+      "physicalConvergence": "unresolved",
+      "wall": 1254.9799776,
+      "notes": "First Rust prototype parallelizing only the full potential. Timings include varying system load."
+    },
+    "equalCpu": {
+      "rows": [
+        {
+          "threads": 4,
+          "rust": true,
+          "wall": 16.443865799999912,
+          "cpu": 7.828125,
+          "blasThreads": 1,
+          "density": 7.081598900003883,
+          "densitySHA": "a667ed6baef85f2c774177337f38fef90492c755629fc01f8db716582a0e7ea9",
+          "slab": 0,
+          "Vsha": "a26dcaff78f9ab1f6936c35860e79bde0946516845f6e30b87f51e1f9d94fce9",
+          "transformedSha": "6ab16d72c3ab4651d07956dcec4f949c6ec11ab33841dd45b4b33d01db0ebd41",
+          "match": true
+        },
+        {
+          "threads": 1,
+          "rust": false,
+          "wall": 9.572667999993428,
+          "cpu": 8.90625,
+          "blasThreads": 4,
+          "density": 24.613311199995223,
+          "densitySHA": "efe4341def0fd1042cd1f2bd0e5af0c1f9bba35bcb88d045a12bbfa9035e5195",
+          "slab": 0,
+          "Vsha": "72c5e509425b0daf3f1fe7a4ee77cc573d089285f6b1f3e7efc1f3c4bf797a20",
+          "transformedSha": "6ab16d72c3ab4651d07956dcec4f949c6ec11ab33841dd45b4b33d01db0ebd41",
+          "match": false
+        },
+        {
+          "threads": 1,
+          "rust": false,
+          "wall": 6.0752728000006755,
+          "cpu": 8.8125,
+          "blasThreads": 4,
+          "density": 13.793958000002021,
+          "densitySHA": "4078b3a98c79121bed501a18d2f6da3db346d5ffe80e470a45d807eff56cc90a",
+          "slab": 1,
+          "Vsha": "347b90e819fd2de480d576b31801340e90dbd6d2d32f9b1d2549267716abc8b5",
+          "transformedSha": "9adebf9525177057195ffa2921bfa13d0d8ee190b59c2a53ec65790ab35d3f28",
+          "match": false
+        },
+        {
+          "threads": 4,
+          "rust": true,
+          "wall": 2.629529400001047,
+          "cpu": 7.78125,
+          "blasThreads": 1,
+          "density": 3.6235057000012603,
+          "densitySHA": "a8c650e3ff60ffa17ac3889d802cddb6f94665d288c9c56434c17fb8ba8e9043",
+          "slab": 1,
+          "Vsha": "795cdcc7569682404cbf8add9330e9ed6417cf876ac2f0d2b0be7860b6b56b42",
+          "transformedSha": "5302cbec2e075b1be52c4700716a7a2b52e028ae4980e479b9103d821c0e439b",
+          "match": true
+        },
+        {
+          "threads": 4,
+          "rust": true,
+          "wall": 2.6209280000039143,
+          "cpu": 7.671875,
+          "blasThreads": 1,
+          "density": 2.255435999999463,
+          "densitySHA": "3ebd1860c110d5b4c748e5bf03e023704b0dede809babe8c3538dca7a17f869f",
+          "slab": 2,
+          "Vsha": "b87f71c4ea2c74a2daaadf1cfe5e864936bc5c8bf48e30c56316c598e5ac9d84",
+          "transformedSha": "96b1775b5bd83ddd6c2833981359d219870d7d5d00cab03cc756db994962fdb0",
+          "match": true
+        },
+        {
+          "threads": 1,
+          "rust": false,
+          "wall": 7.392894199998409,
+          "cpu": 8.46875,
+          "blasThreads": 4,
+          "density": 6.050273699998797,
+          "densitySHA": "c2307b826dd17c21dafa771f46ef8cbeb71a52a23af389a05391e82a07ab860d",
+          "slab": 2,
+          "Vsha": "91df6389e6fbd2a2aa98dc1562aca207767078856a95052b1bcb9be16e08b12b",
+          "transformedSha": "763a636cbdc6a1fd70d791297476a59e79dae8ff5824e8897756efe369094d24",
+          "match": false
+        },
+        {
+          "threads": 1,
+          "rust": false,
+          "wall": 5.577030000000377,
+          "cpu": 8.671875,
+          "blasThreads": 4,
+          "density": 9.975974799999676,
+          "densitySHA": "e67e23e27469b4ca5954fef3cfa9401e2f9a0df2cf3dc6e5ef1e829ea3fce067",
+          "slab": 3,
+          "Vsha": "076caa70cc37a0324d7830b9c87f4157103090bf411748447ad17937a37640bd",
+          "transformedSha": "92fca09ed24b19cf001ecb21747808a6f7f9b39734fc3fe16557964c95f94693",
+          "match": false
+        },
+        {
+          "threads": 4,
+          "rust": true,
+          "wall": 2.498795200001041,
+          "cpu": 7.578125,
+          "blasThreads": 1,
+          "density": 3.4153414000029443,
+          "densitySHA": "24f5f77ad9ad69736992541edbc9bb8abe8a2ff9e814396b9d204749aef5029b",
+          "slab": 3,
+          "Vsha": "0ef33b3b5e4ab09e4b391de3bc52e349b35053d9d70afab8725ebb1fea6d6175",
+          "transformedSha": "1780ad30a6a4a543913845c37a893b32dd219939a38a3792c8d9fb92abe63643",
+          "match": true
+        }
+      ],
+      "summary": [
+        {
+          "rust": false,
+          "slabs": 4,
+          "bitwiseMatch": false,
+          "total": 83.05138269998861
+        },
+        {
+          "rust": true,
+          "slabs": 4,
+          "bitwiseMatch": true,
+          "total": 40.569000400013465
+        }
+      ]
+    },
+    "replay": {
+      "exactVsOriginal": true,
+      "rows": [
+        {
+          "rustWorkers": 0,
+          "blas": 1,
+          "density": 17.940283800002362,
+          "potential": 14.065507100000104,
+          "digests": [
+            "a667ed6baef85f2c774177337f38fef90492c755629fc01f8db716582a0e7ea9",
+            "a26dcaff78f9ab1f6936c35860e79bde0946516845f6e30b87f51e1f9d94fce9",
+            "6ab16d72c3ab4651d07956dcec4f949c6ec11ab33841dd45b4b33d01db0ebd41"
+          ],
+          "slab": 0,
+          "maxAbs": [
+            0,
+            0,
+            0
+          ],
+          "exact": true
+        },
+        {
+          "rustWorkers": 4,
+          "blas": 1,
+          "density": 5.786021399995661,
+          "potential": 3.2263109000050463,
+          "digests": [
+            "a667ed6baef85f2c774177337f38fef90492c755629fc01f8db716582a0e7ea9",
+            "a26dcaff78f9ab1f6936c35860e79bde0946516845f6e30b87f51e1f9d94fce9",
+            "6ab16d72c3ab4651d07956dcec4f949c6ec11ab33841dd45b4b33d01db0ebd41"
+          ],
+          "slab": 0,
+          "maxAbs": [
+            0,
+            0,
+            0
+          ],
+          "exact": true
+        },
+        {
+          "rustWorkers": 0,
+          "blas": 4,
+          "density": 10.217227600005572,
+          "potential": 137.85593839999638,
+          "digests": [
+            "efe4341def0fd1042cd1f2bd0e5af0c1f9bba35bcb88d045a12bbfa9035e5195",
+            "72c5e509425b0daf3f1fe7a4ee77cc573d089285f6b1f3e7efc1f3c4bf797a20",
+            "6ab16d72c3ab4651d07956dcec4f949c6ec11ab33841dd45b4b33d01db0ebd41"
+          ],
+          "slab": 0,
+          "maxAbs": [
+            2.220446049250313e-16,
+            5.421010862427522e-20,
+            0
+          ],
+          "exact": false
+        },
+        {
+          "rustWorkers": 0,
+          "blas": 4,
+          "density": 11.083479100001568,
+          "potential": 4.062486700000591,
+          "digests": [
+            "4078b3a98c79121bed501a18d2f6da3db346d5ffe80e470a45d807eff56cc90a",
+            "347b90e819fd2de480d576b31801340e90dbd6d2d32f9b1d2549267716abc8b5",
+            "9adebf9525177057195ffa2921bfa13d0d8ee190b59c2a53ec65790ab35d3f28"
+          ],
+          "slab": 1,
+          "maxAbs": [
+            2.220446049250313e-16,
+            1.4210854715202004e-14,
+            5.684341886080802e-14
+          ],
+          "exact": false
+        },
+        {
+          "rustWorkers": 4,
+          "blas": 1,
+          "density": 2.786060599995835,
+          "potential": 2.573131500001182,
+          "digests": [
+            "a8c650e3ff60ffa17ac3889d802cddb6f94665d288c9c56434c17fb8ba8e9043",
+            "795cdcc7569682404cbf8add9330e9ed6417cf876ac2f0d2b0be7860b6b56b42",
+            "5302cbec2e075b1be52c4700716a7a2b52e028ae4980e479b9103d821c0e439b"
+          ],
+          "slab": 1,
+          "maxAbs": [
+            0,
+            0,
+            0
+          ],
+          "exact": true
+        },
+        {
+          "rustWorkers": 0,
+          "blas": 1,
+          "density": 13.390817600004084,
+          "potential": 13.860553300000902,
+          "digests": [
+            "a8c650e3ff60ffa17ac3889d802cddb6f94665d288c9c56434c17fb8ba8e9043",
+            "795cdcc7569682404cbf8add9330e9ed6417cf876ac2f0d2b0be7860b6b56b42",
+            "5302cbec2e075b1be52c4700716a7a2b52e028ae4980e479b9103d821c0e439b"
+          ],
+          "slab": 1,
+          "maxAbs": [
+            0,
+            0,
+            0
+          ],
+          "exact": true
+        },
+        {
+          "rustWorkers": 0,
+          "blas": 1,
+          "density": 15.722151299996767,
+          "potential": 13.497056799998973,
+          "digests": [
+            "3ebd1860c110d5b4c748e5bf03e023704b0dede809babe8c3538dca7a17f869f",
+            "b87f71c4ea2c74a2daaadf1cfe5e864936bc5c8bf48e30c56316c598e5ac9d84",
+            "96b1775b5bd83ddd6c2833981359d219870d7d5d00cab03cc756db994962fdb0"
+          ],
+          "slab": 2,
+          "maxAbs": [
+            0,
+            0,
+            0
+          ],
+          "exact": true
+        },
+        {
+          "rustWorkers": 4,
+          "blas": 1,
+          "density": 5.3673866000026464,
+          "potential": 3.4164927000019816,
+          "digests": [
+            "3ebd1860c110d5b4c748e5bf03e023704b0dede809babe8c3538dca7a17f869f",
+            "b87f71c4ea2c74a2daaadf1cfe5e864936bc5c8bf48e30c56316c598e5ac9d84",
+            "96b1775b5bd83ddd6c2833981359d219870d7d5d00cab03cc756db994962fdb0"
+          ],
+          "slab": 2,
+          "maxAbs": [
+            0,
+            0,
+            0
+          ],
+          "exact": true
+        },
+        {
+          "rustWorkers": 0,
+          "blas": 4,
+          "density": 12.450527200002398,
+          "potential": 9.225903099999414,
+          "digests": [
+            "c2307b826dd17c21dafa771f46ef8cbeb71a52a23af389a05391e82a07ab860d",
+            "91df6389e6fbd2a2aa98dc1562aca207767078856a95052b1bcb9be16e08b12b",
+            "763a636cbdc6a1fd70d791297476a59e79dae8ff5824e8897756efe369094d24"
+          ],
+          "slab": 2,
+          "maxAbs": [
+            2.220446049250313e-16,
+            1.4210854715202004e-14,
+            2.842170943040401e-14
+          ],
+          "exact": false
+        },
+        {
+          "rustWorkers": 0,
+          "blas": 4,
+          "density": 6.069897800000035,
+          "potential": 4.812398100002611,
+          "digests": [
+            "e67e23e27469b4ca5954fef3cfa9401e2f9a0df2cf3dc6e5ef1e829ea3fce067",
+            "076caa70cc37a0324d7830b9c87f4157103090bf411748447ad17937a37640bd",
+            "92fca09ed24b19cf001ecb21747808a6f7f9b39734fc3fe16557964c95f94693"
+          ],
+          "slab": 3,
+          "maxAbs": [
+            2.220446049250313e-16,
+            1.4210854715202004e-14,
+            2.842170943040401e-14
+          ],
+          "exact": false
+        },
+        {
+          "rustWorkers": 4,
+          "blas": 1,
+          "density": 5.673760999998194,
+          "potential": 2.838679400003457,
+          "digests": [
+            "24f5f77ad9ad69736992541edbc9bb8abe8a2ff9e814396b9d204749aef5029b",
+            "0ef33b3b5e4ab09e4b391de3bc52e349b35053d9d70afab8725ebb1fea6d6175",
+            "1780ad30a6a4a543913845c37a893b32dd219939a38a3792c8d9fb92abe63643"
+          ],
+          "slab": 3,
+          "maxAbs": [
+            0,
+            0,
+            0
+          ],
+          "exact": true
+        },
+        {
+          "rustWorkers": 0,
+          "blas": 1,
+          "density": 20.153360500000417,
+          "potential": 23.513444700001855,
+          "digests": [
+            "24f5f77ad9ad69736992541edbc9bb8abe8a2ff9e814396b9d204749aef5029b",
+            "0ef33b3b5e4ab09e4b391de3bc52e349b35053d9d70afab8725ebb1fea6d6175",
+            "1780ad30a6a4a543913845c37a893b32dd219939a38a3792c8d9fb92abe63643"
+          ],
+          "slab": 3,
+          "maxAbs": [
+            0,
+            0,
+            0
+          ],
+          "exact": true
+        }
+      ],
+      "order": [
+        "density",
+        "potential",
+        "transformed"
+      ],
+      "maxBlasAbs": [
+        2.220446049250313e-16,
+        1.4210854715202004e-14,
+        5.684341886080802e-14
+      ]
+    },
+    "changedSettingsFromPrototype": [
+      "memoryMB"
+    ],
+    "interrupted": {
+      "complete": false,
+      "reason": "Stopped by available system commit guard during H, 2645078016 bytes remaining. D was not run in this attempt.",
+      "trace": [
+        {
+          "elapsedS": 46.445,
+          "state": "clamped",
+          "cycle": 1,
+          "printedEnergyHa": -998.9268813540587,
+          "printedResidual": 2.38,
+          "prototypeEnergyHa": -998.9268813540587
+        },
+        {
+          "elapsedS": 65.122,
+          "state": "clamped",
+          "cycle": 2,
+          "printedEnergyHa": -1087.4204934068762,
+          "printedResidual": 0.424,
+          "prototypeEnergyHa": -1087.4204934068762
+        },
+        {
+          "elapsedS": 83.604,
+          "state": "clamped",
+          "cycle": 3,
+          "printedEnergyHa": -1092.6960539308714,
+          "printedResidual": 0.133,
+          "prototypeEnergyHa": -1092.6960539308714
+        },
+        {
+          "elapsedS": 105.159,
+          "state": "clamped",
+          "cycle": 4,
+          "printedEnergyHa": -1093.6464584697337,
+          "printedResidual": 0.0309,
+          "prototypeEnergyHa": -1093.6464584697337
+        },
+        {
+          "elapsedS": 129.693,
+          "state": "clamped",
+          "cycle": 5,
+          "printedEnergyHa": -1093.7001263438074,
+          "printedResidual": 0.000551,
+          "prototypeEnergyHa": -1093.7001263438074
+        },
+        {
+          "elapsedS": 151.535,
+          "state": "clamped",
+          "cycle": 6,
+          "printedEnergyHa": -1093.7002140433908,
+          "printedResidual": 0.000227,
+          "prototypeEnergyHa": -1093.7002140433908
+        },
+        {
+          "elapsedS": 193.198,
+          "state": "clamped",
+          "cycle": 7,
+          "printedEnergyHa": -1093.7002168355862,
+          "printedResidual": 0.000163,
+          "prototypeEnergyHa": -1093.7002168355862
+        },
+        {
+          "elapsedS": 222.805,
+          "state": "clamped",
+          "cycle": 8,
+          "printedEnergyHa": -1093.7002180668771,
+          "printedResidual": 0.0000944,
+          "prototypeEnergyHa": -1093.7002180668771
+        },
+        {
+          "elapsedS": 255.388,
+          "state": "clamped",
+          "cycle": 9,
+          "printedEnergyHa": -1093.7002186418536,
+          "printedResidual": 0.00000197,
+          "prototypeEnergyHa": -1093.7002186418536
+        },
+        {
+          "elapsedS": 297.158,
+          "state": "clamped",
+          "cycle": 10,
+          "printedEnergyHa": -1093.7002186429086,
+          "printedResidual": 8.95e-7,
+          "prototypeEnergyHa": -1093.7002186429086
+        },
+        {
+          "elapsedS": 325.83,
+          "state": "clamped",
+          "cycle": 11,
+          "printedEnergyHa": -1093.7002186430134,
+          "printedResidual": 3.27e-7,
+          "prototypeEnergyHa": -1093.7002186430134
+        },
+        {
+          "elapsedS": 384.517,
+          "state": "clamped",
+          "cycle": 12,
+          "printedEnergyHa": -1093.700218643026,
+          "printedResidual": 8.12e-8,
+          "prototypeEnergyHa": -1093.700218643026
+        },
+        {
+          "elapsedS": 425.727,
+          "state": "H",
+          "cycle": 1,
+          "printedEnergyHa": -1089.7175911625075,
+          "printedResidual": 0.0239,
+          "prototypeEnergyHa": -1089.7175911625075
+        },
+        {
+          "elapsedS": 466.003,
+          "state": "H",
+          "cycle": 2,
+          "printedEnergyHa": -1089.749214630513,
+          "printedResidual": 0.0165,
+          "prototypeEnergyHa": -1089.749214630513
+        },
+        {
+          "elapsedS": 500.054,
+          "state": "H",
+          "cycle": 3,
+          "printedEnergyHa": -1089.7503865581398,
+          "printedResidual": 0.00114,
+          "prototypeEnergyHa": -1089.7503865581398
+        },
+        {
+          "elapsedS": 556.006,
+          "state": "H",
+          "cycle": 4,
+          "printedEnergyHa": -1089.7504653751785,
+          "printedResidual": 0.0000375,
+          "prototypeEnergyHa": -1089.7504653751785
+        }
+      ],
+      "maxPrintedEnergyDifferenceHa": 0
+    }
+  },
+  "lih": {
+    "rows": [
+      {
+        "threads": 1,
+        "rustCalls": 0,
+        "seconds": 9.183741299995745,
+        "deltaGapMeV": 58.75402958699305,
+        "sha": "2272e0f889df97bc4487093c0d5ad898536dbeb62cb860d8e1837fe9ec5d9181",
+        "cycles": [
+          9,
+          7,
+          6
+        ]
+      },
+      {
+        "threads": 4,
+        "rustCalls": 23,
+        "seconds": 7.462643199993181,
+        "deltaGapMeV": 58.75402958699305,
+        "sha": "2272e0f889df97bc4487093c0d5ad898536dbeb62cb860d8e1837fe9ec5d9181",
+        "cycles": [
+          9,
+          7,
+          6
+        ]
+      },
+      {
+        "threads": 4,
+        "rustCalls": 23,
+        "seconds": 6.975632100002258,
+        "deltaGapMeV": 58.75402958699305,
+        "sha": "2272e0f889df97bc4487093c0d5ad898536dbeb62cb860d8e1837fe9ec5d9181",
+        "cycles": [
+          9,
+          7,
+          6
+        ]
+      },
+      {
+        "threads": 1,
+        "rustCalls": 0,
+        "seconds": 8.830231600004481,
+        "deltaGapMeV": 58.75402958699305,
+        "sha": "2272e0f889df97bc4487093c0d5ad898536dbeb62cb860d8e1837fe9ec5d9181",
+        "cycles": [
+          9,
+          7,
+          6
+        ]
+      }
+    ],
+    "baselineSeconds": 9.006986450000113,
+    "rustSeconds": 7.21913764999772,
+    "extraCheck": [
+      {
+        "wall": 12.868561199997202,
+        "cpu": 9.46875,
+        "workers": 0,
+        "rustTileCalls": 0,
+        "cycles": [
+          9,
+          7,
+          6
+        ],
+        "deltaGapMeV": 58.75402958699305,
+        "statesSHA256": "c51d6b9b2b062dcdf4d2292c241d0f23a2337bc5000e8505a13fb3ad80fb9b20"
+      },
+      {
+        "wall": 10.823989399999846,
+        "cpu": 10.359375,
+        "workers": 4,
+        "rustTileCalls": 23,
+        "cycles": [
+          9,
+          7,
+          6
+        ],
+        "deltaGapMeV": 58.75402958699305,
+        "statesSHA256": "c51d6b9b2b062dcdf4d2292c241d0f23a2337bc5000e8505a13fb3ad80fb9b20"
+      }
+    ]
+  },
+  "benzene": {
+    "rows": [
+      {
+        "name": "Benzene",
+        "backend": "js",
+        "totalMs": 382.476,
+        "scfMs": 99.731,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      },
+      {
+        "name": "Benzene",
+        "backend": "auto",
+        "totalMs": 255.13099999999997,
+        "scfMs": 34.08809999999994,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      },
+      {
+        "name": "Benzene",
+        "backend": "auto",
+        "totalMs": 270.72440000000006,
+        "scfMs": 39.53139999999985,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      },
+      {
+        "name": "Benzene",
+        "backend": "js",
+        "totalMs": 285.7313999999999,
+        "scfMs": 62.70310000000018,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      },
+      {
+        "name": "Benzene",
+        "backend": "js",
+        "totalMs": 291.4674,
+        "scfMs": 64.23959999999988,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      },
+      {
+        "name": "Benzene",
+        "backend": "auto",
+        "totalMs": 253.80099999999993,
+        "scfMs": 33.43309999999974,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      },
+      {
+        "name": "Benzene",
+        "backend": "auto",
+        "totalMs": 234.20550000000003,
+        "scfMs": 28.9679000000001,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      },
+      {
+        "name": "Benzene",
+        "backend": "js",
+        "totalMs": 269.85570000000007,
+        "scfMs": 60.82600000000002,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      },
+      {
+        "name": "Benzene",
+        "backend": "js",
+        "totalMs": 268.18330000000014,
+        "scfMs": 60.58440000000019,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      },
+      {
+        "name": "Benzene",
+        "backend": "auto",
+        "totalMs": 233.1207999999997,
+        "scfMs": 30.419800000000123,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      },
+      {
+        "name": "Benzene",
+        "backend": "auto",
+        "totalMs": 241.51080000000002,
+        "scfMs": 29.17380000000003,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      },
+      {
+        "name": "Benzene",
+        "backend": "js",
+        "totalMs": 314.38449999999966,
+        "scfMs": 57.01580000000013,
+        "energy": -227.8907449140578,
+        "cycles": 9
+      }
+    ],
+    "medians": {
+      "auto": {
+        "scfMs": 30.419800000000123,
+        "totalMs": 241.51080000000002
+      },
+      "js": {
+        "scfMs": 60.82600000000002,
+        "totalMs": 285.7313999999999
+      }
+    }
+  },
+  "pyscf": [
+    {
+      "name": "Benzene",
+      "basisSet": "sto-3g",
+      "energy": -227.8907449140578,
+      "cycles": 9,
+      "pyscfHa": -227.89074491418333,
+      "differenceHa": 1.255386905540945e-10
+    },
+    {
+      "name": "Ethanol",
+      "basisSet": "sto-3g",
+      "energy": -152.12869704220037,
+      "cycles": 13,
+      "pyscfHa": -152.12869704211698,
+      "differenceHa": -8.338929546880536e-11
+    },
+    {
+      "name": "Water",
+      "basisSet": "6-31g",
+      "energy": -75.98398454378093,
+      "cycles": 12,
+      "pyscfHa": -75.98398454379037,
+      "differenceHa": 9.43600753089413e-12
+    },
+    {
+      "name": "Ammonia",
+      "basisSet": "6-31g",
+      "energy": -56.1610883933369,
+      "cycles": 13,
+      "pyscfHa": -56.16108839335779,
+      "differenceHa": 2.0889956431346945e-11
+    },
+    {
+      "name": "Formaldehyde",
+      "basisSet": "3-21g",
+      "energy": -113.22095725067607,
+      "cycles": 14,
+      "pyscfHa": -113.22095725072963,
+      "differenceHa": 5.356071142159635e-11
+    },
+    {
+      "name": "Carbon dioxide",
+      "basisSet": "3-21g",
+      "energy": -186.56117907965938,
+      "cycles": 12,
+      "pyscfHa": -186.5611790796886,
+      "differenceHa": 2.921751729445532e-11
+    },
+    {
+      "name": "Ethylene",
+      "basisSet": "6-31g",
+      "energy": -78.00357298962385,
+      "cycles": 11,
+      "pyscfHa": -78.00357298971784,
+      "differenceHa": 9.399059308634605e-11
+    }
+  ]
+}

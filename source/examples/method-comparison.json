@@ -1,0 +1,24 @@
+{
+  "kind": "methodComparison",
+  "atoms": [
+    {"el": "Li", "x": 0, "y": 0, "z": 0},
+    {"el": "H", "x": 0, "y": 0, "z": 1.6}
+  ],
+  "basis": "sto-3g",
+  "charge": 0,
+  "multiplicity": 1,
+  "activeElectrons": 2,
+  "activeOrbitals": 2,
+  "activeSweep": [
+    {"activeElectrons": 2, "activeOrbitals": 4},
+    {"activeElectrons": 2, "activeOrbitals": 5},
+    {"activeElectrons": 4, "activeOrbitals": 6}
+  ],
+  "methods": ["RHF", "MP2", "CCSD", "CASCI", "VQE", "SQD"],
+  "shots": 4096,
+  "seed": 27,
+  "vqeLayers": 1,
+  "memoryMB": 512,
+  "cores": 1,
+  "maxSeconds": 120
+}

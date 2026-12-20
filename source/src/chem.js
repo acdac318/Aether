@@ -14,6 +14,8 @@
 ;(() => {
   'use strict';
   const BOHR = 0.529177210544, DEBYE = 2.54174647, MAX_BASIS = 64;
+  // The standalone chemistry API and CLI run without the site translation layer.
+  const message=(english,japanese)=>globalThis.interfaceLanguage==='ja'?japanese:english;
   const tuningDefaults=Object.freeze({
     maxIterations:80,energyTolerance:1e-10,densityTolerance:1e-9,
     guess:'atomic',diis:true,diisStart:1,diisHistory:8,
@@ -110,13 +112,13 @@
   };
   function canonicalBasis(value='sto-3g') {
     const key = typeof value==='string' ? value.toLowerCase() : '';
-    if (!Object.hasOwn(basisData,key)) throw Error('使用できる基底は STO-3G、3-21G、6-31G です。');
+    if (!Object.hasOwn(basisData,key)) throw Error(message(`Choose STO-3G, 3-21G or 6-31G as the basis set.`,'使用できる基底は STO-3G、3-21G、6-31G です。'));
     return key;
   }
   function countBasis(atoms,basisSet) {
     const family = basisData[canonicalBasis(basisSet)];
     return atoms.reduce((count,a)=>{
-      if (!a || !Object.hasOwn(atomicNumbers,a.el)) throw Error('H〜Ar までの元素を指定してください。');
+      if (!a || !Object.hasOwn(atomicNumbers,a.el)) throw Error(message(`Choose an element from H through Ar.`,'H〜Ar までの元素を指定してください。'));
       return count + family[atomicNumbers[a.el]].reduce((n,shell)=>n+(shell[0]?3:1),0);
     },0);
   }
@@ -477,7 +479,7 @@
       case 32: return y*z*(x*x*R[4] + R[3]);
       case 36: return x*z*(y*y*R[4] + R[3]);
       case 56: return x*y*(z*z*R[4] + R[3]);
-      default: throw new Error('ガウス積分の次数が範囲外です。');
+      default: throw new Error(message(`Gaussian integral order is outside the supported range.`,'ガウス積分の次数が範囲外です。'));
     }
   }
 
@@ -493,13 +495,21 @@
     const u = A.axis, v = B.axis, order = Number(u >= 0) + Number(v >= 0);
     const distance2 = A.r.reduce((d, r, i) => d + (r-B.r[i])**2, 0);
     const primitives = [], dip = [0,0,0], codes = [1,5,25];
+    const P=[0,0,0],da=[0,0,0],db=[0,0,0],base=[0,0,0],high=[0,0,0];
     let overlap = 0, core = 0, kineticEnergy = 0, embedding = 0;
     for (let g = 0; g < A.alpha.length; g++) for (let h = 0; h < B.alpha.length; h++) {
       const a = A.alpha[g], b = B.alpha[h], p = a+b, variance = 0.5/p;
-      const pref = A.w[g]*B.w[h] * Math.exp(-a*b/p*distance2);
       if (a*b/p*distance2>90) continue;
-      const P = A.atom===B.atom ? A.r : A.r.map((r,k)=>(a*r+b*B.r[k])/p);
-      const da = P.map((r, k) => r-A.r[k]), db = P.map((r, k) => r-B.r[k]);
+      const pref = A.w[g]*B.w[h] * Math.exp(-a*b/p*distance2);
+      // Each direction contributes the same order-zero moment to two
+      // raised kinetic terms. Evaluate that moment and its raised partner
+      // just once. Preserve x, y, z multiplication and subtraction order.
+      for(let k=0;k<3;k++){
+        const c=P[k]=A.atom===B.atom?A.r[k]:(a*A.r[k]+b*B.r[k])/p;
+        da[k]=c-A.r[k];db[k]=c-B.r[k];
+        base[k]=moment(da[k],db[k],variance,u===k,Number(v===k));
+        high[k]=moment(da[k],db[k],variance,u===k,2+Number(v===k));
+      }
       const e = [], code = [];
       function add(c, value) {
         if (value !== 0) { code.push(c); e.push(value); }
@@ -519,12 +529,10 @@
       const norm = pref * (Math.PI/p)**1.5;
       overlap += norm*s;
       let kinetic = b*(v >= 0 ? 5 : 3)*s;
+      kinetic-=2*b*b*(high[0]*base[1]*base[2]);
+      kinetic-=2*b*b*(base[0]*high[1]*base[2]);
+      kinetic-=2*b*b*(base[0]*base[1]*high[2]);
       for (let k = 0; k < 3; k++) {
-        let raised = 1;
-        for (let t = 0; t < 3; t++) {
-          raised *= moment(da[t], db[t], variance, u === t, Number(v === t) + (t === k ? 2 : 0));
-        }
-        kinetic -= 2*b*b*raised;
         dip[k] += norm * (P[k]*s + variance*((k === u ? vb : 0) + (k === v ? ua : 0)));
       }
       kineticEnergy += norm*kinetic;
@@ -545,6 +553,14 @@
   function repulsion(ab, cd) {
     const order = ab.order + cd.order;
     let sum = 0;
+    if(!order){
+      for(const P of ab.primitives)for(const Q of cd.primitives){
+        const x=P.x-Q.x,y=P.y-Q.y,z=P.z-Q.z,den=P.p+Q.p;
+        radial(P.p*Q.p/den,x*x+y*y+z*z,0);
+        sum+=P.weight*Q.weight/Math.sqrt(den)*R[0];
+      }
+      return 2*Math.PI**2.5*sum;
+    }
     for (const P of ab.primitives) for (const Q of cd.primitives) {
       const x = P.x-Q.x, y = P.y-Q.y, z = P.z-Q.z, den = P.p+Q.p;
       radial(P.p*Q.p/den, x*x+y*y+z*z, order);
@@ -566,7 +582,6 @@
   // Columns contain the non-zero AO coefficients for a derivative code.
   function assemble(group) {
     const pairs=group.pairs;
-    group.bound=Math.max(...pairs.map(p=>p.bound));
     group.order=Math.max(...pairs.map(p=>p.pair.order));
     group.terms=pairs[0].pair.primitives.map(({p,x,y,z},k)=>{
       const columns=new Map();
@@ -583,6 +598,26 @@
       return {p,x,y,z,columns:Array.from(columns.values())};
     });
     return group;
+  }
+  // Screening uses max_i sqrt((ii|ii)) over a block of AO pairs. The first
+  // member gives a lower bound. If every pair of lower bounds clears the
+  // threshold, no block can be screened. Otherwise recover all exact maxima
+  // before any screening or symmetry reuse. Use the same product comparison
+  // as the loop, including the case where a value rounds to the threshold.
+  function schwarzBounds(blocks,threshold){
+    let least=Infinity;
+    for(const b of blocks){
+      const {pair}=b.pairs[0];
+      const diagonal=repulsion(pair,pair);
+      b.bound=Math.sqrt(Math.abs(diagonal));
+      if(b.pairs.length===1)b.diagonal=diagonal;
+      least=Math.min(least,b.bound);
+    }
+    if(least*least>=threshold)return;
+    for(const b of blocks)for(let k=1;k<b.pairs.length;k++){
+      const {pair}=b.pairs[k];
+      b.bound=Math.max(b.bound,Math.sqrt(Math.abs(repulsion(pair,pair))));
+    }
   }
   function contractBlock(a,b,result) {
     const width=b.pairs.length, order=a.order+b.order;
@@ -757,7 +792,7 @@
     };
     const read=packed?(ij,kl)=>eri[slot(ij,kl)]:(ij,kl)=>eri[ij*n2+kl];
     const shell=basis.map(a=>a.atom+":"+a.alpha.join(","));
-    // Compute Schwarz bounds once per pair. Keep a single, unmodified table
+    // Compute Schwarz bounds once per block. Keep a single, unmodified table
     // in chemist's notation for SCF, MP2, and optional AO export.
     for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
       const ij = i*n+j, ji = j*n+i;
@@ -768,19 +803,20 @@
       attraction[ij] = attraction[ji] = ab.core-ab.kineticEnergy;
       if(embedding) embedding[ij]=embedding[ji]=ab.embedding;
       for (let k = 0; k < 3; k++) dipole[k][ij] = dipole[k][ji] = ab.dip[k];
-      const diagonal=repulsion(ab, ab);
-      const bound=Math.sqrt(Math.abs(diagonal));
       const key=shell[i]+'|'+shell[j];
       if(!groups.has(key)) groups.set(key,{pairs:[]});
-      groups.get(key).pairs.push({pair:ab, ij, ji, bound});
+      groups.get(key).pairs.push({pair:ab, ij, ji});
     }
     const blocks=Array.from(groups.values(),assemble);
+    schwarzBounds(blocks,tuning.screening);
     const {operations,copies,pointGroup}=symmetryPlan(basis,nuclei,blocks,tuning.symmetry==='auto');
     const diagnostics={symmetryOperations:operations,symmetryScope:'eri',atomPermutations:copies.length+1,
       totalBlocks:blocks.length*(blocks.length+1)/2,computedBlocks:0,reusedBlocks:0,screenedBlocks:0,
       eriBytes:eri.byteLength,eriPointGroup:pointGroup??null,rotatedBlocks:0};
     const maxWidth=Math.max(...blocks.map(group=>group.pairs.length));
     const buffer=new Float64Array(maxWidth*maxWidth),temp=new Float64Array(maxWidth);
+    const nativeBlocks=n>=5?globalThis.AetherRust?.eriBlocks?.(blocks,table,maxWidth):null;
+    if(nativeBlocks)diagnostics.eriBackend='rust-wasm-fp64';
     for(let left=0;left<blocks.length;left++) for(let right=0;right<=left;right++) {
       const a=blocks[left],b=blocks[right];
       if(a.bound*b.bound<tuning.screening){diagnostics.screenedBlocks++;continue}
@@ -802,8 +838,11 @@
         }
       }else{
         diagnostics.computedBlocks++;
-        if(a.pairs.length===1 && b.pairs.length===1) buffer[0]=repulsion(a.pairs[0].pair,b.pairs[0].pair);
-        else contractBlock(a,b,buffer);
+        if(left===right&&a.pairs.length===1)buffer[0]=a.diagonal;
+        else if(!nativeBlocks?.(left,right,buffer)){
+          if(a.pairs.length===1 && b.pairs.length===1) buffer[0]=repulsion(a.pairs[0].pair,b.pairs[0].pair);
+          else contractBlock(a,b,buffer);
+        }
       }
       for(let i=0;i<a.pairs.length;i++) for(let j=0;j<b.pairs.length;j++) {
         if(left===right && j>i) continue;
@@ -837,7 +876,7 @@
         }
       }
     }
-    if(points.length!==order) throw Error('数値積分点の生成に失敗しました。');
+    if(points.length!==order) throw Error(message(`Could not generate the numerical integration grid.`,'数値積分点の生成に失敗しました。'));
     return points;
   }
 
@@ -858,7 +897,15 @@
     const inv=centers.map(a=>centers.map(b=>a===b?0:1/Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])));
     const distances=new Float64Array(m),partition=new Float64Array(m);
     const size=m*dirs.length*radial.length;
-    const weights=new Float64Array(size),ao=new Float64Array(size*n);
+    const nativeGrid=globalThis.AetherRust?.grid?.(n,size);
+    const weights=nativeGrid?.weights??new Float64Array(size),ao=nativeGrid?.ao??new Float64Array(size*n);
+    // makeBasis emits Cartesian p triples with the same exponent and
+    // coefficient arrays. The radial contraction is independent of axis.
+    const shells=[];
+    for(let i=0;i<n;i++){
+      shells.push(i);
+      if(basis[i].axis===0)i+=2;
+    }
     let points=0;
     for(let owner=0;owner<m;owner++) {
       const center=centers[owner];
@@ -881,10 +928,17 @@
           if(partition[owner]<1e-18) continue;
           let sum=0,max=0;
           for(let i=0;i<m;i++) sum+=partition[i];
-          for(let i=0;i<n;i++) {
-            const phi=basisValue(basis[i],x,y,z);
-            ao[points*n+i]=phi;
-            max=Math.max(max,Math.abs(phi));
+          for(let k=0;k<shells.length;k++) {
+            const i=shells[k],b=basis[i],j=points*n+i;
+            const dx=x-b.r[0],dy=y-b.r[1],dz=z-b.r[2],t=-(dx*dx+dy*dy+dz*dz);
+            let phi=0;
+            for(let a=0;a<b.alpha.length;a++)phi+=b.w[a]*Math.exp(b.alpha[a]*t);
+            if(b.axis<0){
+              ao[j]=phi;max=Math.max(max,Math.abs(phi));
+            }else{
+              ao[j]=dx*phi;ao[j+1]=dy*phi;ao[j+2]=dz*phi;
+              max=Math.max(max,Math.abs(ao[j]),Math.abs(ao[j+1]),Math.abs(ao[j+2]));
+            }
           }
           if(max<1e-12) continue;
           weights[points++]=volume*solid*partition[owner]/sum;
@@ -892,6 +946,7 @@
       }
     }
     const factor=-Math.cbrt(3/Math.PI);
+    if(nativeGrid)return P=>nativeGrid.exchange(P,points,factor);
     return function exchange(P) {
       const V=new Float64Array(n*n);
       let exchangeEnergy=0,gridElectrons=0;
@@ -1010,12 +1065,12 @@
         return {vectors, values:indices.map(i => a[i*n+i])};
       }
     }
-    throw new Error('行列の対角化に失敗しました。原子間距離を確認してください。');
+    throw new Error(message(`Matrix diagonalization failed. Check the distances between atoms.`,'行列の対角化に失敗しました。原子間距離を確認してください。'));
   }
 
   function orthogonalizer(S) {
     const {vectors, values} = eigen(S), n = values.length;
-    if (!(values[0] > 1e-8)) throw new Error('基底関数がほぼ線形従属です。原子間距離を確認してください。');
+    if (!(values[0] > 1e-8)) throw new Error(message(`The basis functions are nearly linearly dependent. Check the distances between atoms.`,'基底関数がほぼ線形従属です。原子間距離を確認してください。'));
     for (let k = 0; k < n; k++) for (let i = 0; i < n; i++) vectors[i*n+k] /= Math.sqrt(values[k]);
     return vectors;
   }
@@ -1070,22 +1125,44 @@
   }
 
   // Pulay DIIS with a common set of coefficients for both UHF channels.
-  function extrapolate(history,F,P,S,X,limit) {
+  function extrapolate(history,F,P,S,X,limit,native) {
     const n = Math.sqrt(S.length), error = new Float64Array(n*n*F.length);
     for(let spin=0;spin<F.length;spin++) {
+      if(native?.residual){native.residual(F[spin],P[spin],error,spin*n*n);continue}
       const fps=matmul(F[spin], matmul(P[spin],S));
       const e=new Float64Array(n*n);
       for(let i=0;i<n;i++) for(let j=0;j<n;j++) e[i*n+j]=fps[i*n+j]-fps[j*n+i];
       error.set(matmul(X,matmul(e,X),true),spin*n*n);
     }
-    history.push({F,error});
+    return mixResidual(history,F,error,limit);
+  }
+
+  // The electronic and quantum-nuclear Fock matrices can have different
+  // dimensions. The coefficients are shared, but each block owns its size.
+  function mixResidual(history,F,error,limit) {
+    const gram=history.gram;
+    const slot=gram&&history.length?(history[history.length-1].slot+1)%limit:0;
+    history.push({F,error,slot});
     if (history.length > limit) history.shift();
+    // Residuals of retained DIIS entries never change. Update only the new
+    // row and column. The ring index travels with the entry when an unstable
+    // prefix is dropped, and after a clear no previous row can be referenced.
+    if(gram)for(const h of history)gram[slot][h.slot]=gram[h.slot][slot]=dot(h.error,error);
     while (history.length > 1) {
       const m = history.length;
-      const scale = Math.max(...history.map(h => dot(h.error, h.error)));
+      let scale=0;
+      for(const h of history)scale=Math.max(scale,gram?gram[h.slot][h.slot]:dot(h.error,h.error));
       if (scale < 1e-26) return F;
-      const A = history.map(h => [...history.map(g => dot(g.error, h.error) / scale), 1, 0]);
-      A.push([...Array(m).fill(1), 0, 1]);
+      const A=Array(m+1);
+      for(let i=0;i<m;i++){
+        const row=A[i]=Array(m+2),h=history[i];
+        for(let j=0;j<m;j++){
+          const g=history[j];
+          row[j]=(gram?gram[h.slot][g.slot]:dot(g.error,h.error))/scale;
+        }
+        row[m]=1;row[m+1]=0;
+      }
+      A[m]=Array(m+2).fill(1);A[m][m]=0;
       let singular = false;
       for (let k = 0; k <= m; k++) {
         let pivot = k;
@@ -1100,8 +1177,8 @@
         }
       }
       if (!singular && A.slice(0,m).every(row => Math.abs(row[m+1]) < 20)) {
-        return F.map((_,spin)=>{
-          const out = new Float64Array(n*n);
+        return F.map((matrix,spin)=>{
+          const out = new Float64Array(matrix.length);
           for (let i = 0; i < m; i++) for(let j=0;j<out.length;j++) out[j]+=A[i][m+1]*history[i].F[spin][j];
           return out;
         });
@@ -1117,9 +1194,9 @@
   // https://pycrawfordprogproj.readthedocs.io/en/latest/Project_04/Project_04.html
   function mp2(raw, {C, values}, occupied, frozen) {
     const n = values.length, virtual = n-occupied;
-    if (!virtual) throw new Error('MP2 には空軌道が必要です。この基底と電子数では RHF を選択してください。');
+    if (!virtual) throw new Error(message(`MP2 requires a virtual orbital. Use RHF for this basis and electron count.`,'MP2 には空軌道が必要です。この基底と電子数では RHF を選択してください。'));
     if (values[occupied] - values[occupied-1] < 1e-8) {
-      throw new Error('占有軌道と空軌道がほぼ縮退しているため MP2 を適用できません。');
+      throw new Error(message(`The occupied and virtual orbitals are nearly degenerate. MP2 is unsuitable for this calculation.`,'占有軌道と空軌道がほぼ縮退しているため MP2 を適用できません。'));
     }
     function contract(input, start, count) {
       const stride = input.length/n, out = new Float64Array(stride*count);
@@ -1145,7 +1222,7 @@
         sameSpinEnergy+=t*(t-g[idx(i,b,j,a)])/den;
       }
     }
-    if (!Number.isFinite(oppositeSpinEnergy+sameSpinEnergy)) throw new Error('MP2 の相関エネルギーを計算できませんでした。');
+    if (!Number.isFinite(oppositeSpinEnergy+sameSpinEnergy)) throw new Error(message(`Could not calculate the MP2 correlation energy.`,'MP2 の相関エネルギーを計算できませんでした。'));
     return {sameSpinEnergy,oppositeSpinEnergy};
   }
 
@@ -1153,44 +1230,44 @@
   // integral API can also serve external electronic solvers.
   function prepare({atoms,charge=0,basisSet='sto-3g',pointCharges=[]},limit=MAX_BASIS) {
     basisSet=canonicalBasis(basisSet);
-    if (!Array.isArray(atoms) || !atoms.length) throw new Error('原子を入力してください。');
-    if (atoms.length > MAX_BASIS) throw new Error('ローカル計算の上限は原子 '+MAX_BASIS+' 個です。');
-    if (!Number.isSafeInteger(charge)) throw new Error('分子の電荷は整数で指定してください。');
+    if (!Array.isArray(atoms) || !atoms.length) throw new Error(message(`Enter at least one atom.`,'原子を入力してください。'));
+    if (atoms.length > MAX_BASIS) throw new Error(message(`The local calculation supports up to ${MAX_BASIS} atoms.`,'ローカル計算の上限は原子 '+MAX_BASIS+' 個です。'));
+    if (!Number.isSafeInteger(charge)) throw new Error(message(`Enter an integer molecular charge.`,'分子の電荷は整数で指定してください。'));
     const nuclei = atoms.map((atom, i) => {
       const {el, x, y, z} = atom || {};
       if (typeof el !== 'string' || !Object.hasOwn(atomicNumbers, el)) {
-        throw new Error('原子 ' + (i+1) + ' は未対応です。H から Ar までの元素を指定してください。');
+        throw new Error(message(`Atom ${i+1} is unsupported. Choose an element from H through Ar.`,'原子 ' + (i+1) + ' は未対応です。H から Ar までの元素を指定してください。'));
       }
       if (![x,y,z].every(v => Number.isFinite(v) && Math.abs(v) <= 1e5)) {
-        throw new Error('原子 ' + (i+1) + ' の座標を確認してください。単位は Å です。');
+        throw new Error(message(`Check the coordinates of atom ${i+1}. Use Å.`,'原子 ' + (i+1) + ' の座標を確認してください。単位は Å です。'));
       }
       return {Z:atomicNumbers[el], r:[x/BOHR, y/BOHR, z/BOHR]};
     });
     const electrons = nuclei.reduce((s,a) => s + a.Z, 0) - charge;
     const n=countBasis(atoms,basisSet);
-    if (n > limit) throw new Error('基底関数が ' + n + ' 個あります。ローカル計算の上限は '+limit+' 個です。');
+    if (n > limit) throw new Error(message(`This calculation has ${n} basis functions. The local limit is ${limit}.`,'基底関数が ' + n + ' 個あります。ローカル計算の上限は '+limit+' 個です。'));
     const basis=makeBasis(nuclei,basisSet);
     let nuclearEnergy = 0;
     for (let i = 0; i < nuclei.length; i++) for (let j = 0; j < i; j++) {
       const a = nuclei[i], b = nuclei[j];
       const dist = Math.hypot(...a.r.map((r,k) => r-b.r[k]));
-      if (dist*BOHR < 0.1) throw new Error('原子 ' + (j+1) + ' と ' + (i+1) + ' の間隔を 0.1 Å 以上にしてください。');
+      if (dist*BOHR < 0.1) throw new Error(message(`Atoms ${j+1} and ${i+1} must be at least 0.1 Å apart.`,'原子 ' + (j+1) + ' と ' + (i+1) + ' の間隔を 0.1 Å 以上にしてください。'));
       nuclearEnergy += a.Z*b.Z/dist;
     }
     // Electrostatic embedding. Each external charge contributes to both the
     // one-electron Hamiltonian and nuclear repulsion, never to the QM count.
     // MM–MM interactions are the caller's responsibility.
-    if(!Array.isArray(pointCharges)||pointCharges.length>2048) throw Error('点電荷は 2048 個までの配列で指定してください。');
+    if(!Array.isArray(pointCharges)||pointCharges.length>2048) throw Error(message(`Provide an array of up to 2,048 point charges.`,'点電荷は 2048 個までの配列で指定してください。'));
     let embeddingNuclearEnergy=0;
     const external=[];
     for(const a of pointCharges) {
       if(!a||![a.x,a.y,a.z,a.q].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e5)) {
-        throw Error('点電荷の座標 x、y、z（Å）と電荷 q（e）を確認してください。');
+        throw Error(message(`Check the point-charge coordinates x, y and z (Å) and charge q (e).`,'点電荷の座標 x、y、z（Å）と電荷 q（e）を確認してください。'));
       }
       const r=[a.x/BOHR,a.y/BOHR,a.z/BOHR];
       for(const b of nuclei) {
         const d=Math.hypot(r[0]-b.r[0],r[1]-b.r[1],r[2]-b.r[2]);
-        if(d*BOHR<.1) throw Error('QM 核と点電荷の間隔を 0.1 Å 以上にしてください。');
+        if(d*BOHR<.1) throw Error(message(`Keep each quantum nucleus at least 0.1 Å from each point charge.`,'QM 核と点電荷の間隔を 0.1 Å 以上にしてください。'));
         embeddingNuclearEnergy+=a.q*b.Z/d;
       }
       external.push({r,Z:a.q,external:true});
@@ -1217,7 +1294,7 @@
     return Math.max(0,s2);
   }
   function restarter(previous,key,n,channels) {
-    const invalid='再開用の密度行列が無効です。原子の順序、基底、電荷、多重度と参照手法を確認してください。';
+    const invalid=message(`Invalid restart density matrix. Check atom order, basis, charge, multiplicity and reference method.`,'再開用の密度行列が無効です。原子の順序、基底、電荷、多重度と参照手法を確認してください。');
     if (previous?.format!=='aether.density.v1' || previous.key!==key ||
       !Array.isArray(previous.matrices) || previous.matrices.length!==channels) throw Error(invalid);
     return previous.matrices.map(values=>{
@@ -1245,11 +1322,11 @@
     const unrestricted=mode==='uhf', scs=mode==='scs-mp2', correlated=mode==='mp2'||scs;
     const lda=mode==='lda';
     if (!unrestricted && !correlated && !lda && mode!=='rhf' && custom?.type!=='correction') {
-      throw Error('ローカルの電子状態計算では RHF、UHF、LDA、MP2 または SCS-MP2 を選択してください。');
+      throw Error(message(`For local calculations, choose RHF, UHF, LDA, MP2 or SCS-MP2.`,'ローカルの電子状態計算では RHF、UHF、LDA、MP2 または SCS-MP2 を選択してください。'));
     }
-    if (!unrestricted && multiplicity!==1) throw Error('閉殻一重項（多重度 1）以外には UHF を選択してください。');
+    if (!unrestricted && multiplicity!==1) throw Error(message(`Use UHF unless the system is a closed-shell singlet (multiplicity 1).`,'閉殻一重項（多重度 1）以外には UHF を選択してください。'));
     if (!Number.isInteger(maxIterations) || maxIterations<1 || maxIterations>1000) {
-      throw Error('反復上限は 1〜1000 の整数で指定してください。');
+      throw Error(message(`Set the iteration limit to an integer from 1 through 1,000.`,'反復上限は 1〜1000 の整数で指定してください。'));
     }
     tuning.maxIterations=maxIterations;
     if(!globalThis.AetherSCFRules&&typeof require==='function')require('./scf-rules.js');
@@ -1257,20 +1334,20 @@
     const limit=compact?globalThis.AetherSCFRules?.basisLimit(mode,input.task)??MAX_BASIS:MAX_BASIS;
     const setup=prepare(input,limit);
     const {n,nuclei,basis,basisSet,nuclearEnergy,electrons}=setup;
-    if(lda&&n>24) throw Error('LDA の数値積分は 24 基底関数までです。');
+    if(lda&&n>24) throw Error(message(`LDA quadrature supports up to 24 basis functions.`,'LDA の数値積分は 24 基底関数までです。'));
     if(!unrestricted && (electrons<2 || electrons>2*n || electrons%2)) {
-      throw Error('電子数は '+electrons+' です。閉殻系では 2〜'+2*n+' の偶数にしてください。');
+      throw Error(message(`The electron count is ${electrons}. A closed shell requires an even count from 2 through ${2*n}.`,'電子数は '+electrons+' です。閉殻系では 2〜'+2*n+' の偶数にしてください。'));
     }
     const nAlpha=(electrons+multiplicity-1)/2,nBeta=electrons-nAlpha;
     if(!Number.isInteger(multiplicity) || multiplicity<1 || electrons<1 || !Number.isInteger(nAlpha) ||
-        nAlpha>n || nBeta<0) throw Error('電子数・スピン多重度・基底関数の数が一致しません。');
+        nAlpha>n || nBeta<0) throw Error(message(`Electron count, spin multiplicity and number of basis functions are inconsistent.`,'電子数・スピン多重度・基底関数の数が一致しません。'));
     const occupancy=unrestricted?[nAlpha,nBeta]:[nAlpha];
     let frozen=0;
     if(correlated) {
       frozen=frozenCore===true?nuclei.reduce((c,a)=>c+(a.Z<=2?0:a.Z<=10?1:5),0):
         frozenCore===false?0:frozenCore;
-      if(!Number.isInteger(frozen)||frozen<0||frozen>=nAlpha) throw Error('凍結する内殻軌道の数を確認してください。');
-      if(nAlpha===n) throw Error('MP2 には空軌道が必要です。この基底と電子数では RHF を選択してください。');
+      if(!Number.isInteger(frozen)||frozen<0||frozen>=nAlpha) throw Error(message(`Check the number of frozen core orbitals.`,'凍結する内殻軌道の数を確認してください。'));
+      if(nAlpha===n) throw Error(message(`MP2 requires a virtual orbital. Use RHF for this basis and electron count.`,'MP2 には空軌道が必要です。この基底と電子数では RHF を選択してください。'));
     }
     const key=[unrestricted?'UHF':lda?'LDA_X':'RHF',basisSet,nAlpha,nBeta,...nuclei.map(a=>a.Z)].join('/');
     const previous=restart==null?null:restarter(restart,key,n,occupancy.length);
@@ -1288,7 +1365,12 @@
       effectiveDiisStart:tuning.diis?diisStart:null,diisSteps:0,shiftedSteps:0,dampedSteps:0};
     const {overlap:S,core:H,dipole:D,eri}=data;
     const X=orthogonalizer(S),history=[],energies=[];
+    history.gram=Array.from({length:tuning.diisHistory},()=>new Float64Array(tuning.diisHistory));
+    const native=globalThis.AetherRust?.scf?.(n,X,S);
+    if(native)diagnostics.orbitalBackend='rust-wasm-fp64';
     function diagonalize(F,k,mix=0) {
+      const result=native?.solve?.(F,occupancy[k],unrestricted?1:2,mix);
+      if(result)return result;
       return solveOrbitals(F,X,occupancy[k],unrestricted?1:2,mix);
     }
     const exchange=lda?exchangeGrid(setup):null;
@@ -1310,7 +1392,7 @@
       // Half of Tr[P v_x] accounts for 2/3 E_x in the Fock contraction.
       const electronicEnergy=matrices.reduce((e,P,k)=>e+0.5*(dot(P,H)+dot(P,F[k])),xc?xc.exchangeEnergy/3:0);
       const energy=electronicEnergy+nuclearEnergy;
-      if(!Number.isFinite(energy)) throw Error('数値計算に失敗しました。入力構造を確認してください。');
+      if(!Number.isFinite(energy)) throw Error(message(`The calculation failed numerically. Check the input geometry.`,'数値計算に失敗しました。入力構造を確認してください。'));
       const delta=iteration===1?null:energy-energies[iteration-2];
       energies.push(energy);
       onProgress?.({iteration,energy,delta});
@@ -1324,7 +1406,7 @@
           diagnostics.scfMs=clock()-scfStart;
           diagnostics.energyResidual=Math.abs(delta);
           diagnostics.densityResidual=maxDelta;
-          if(xc&&Math.abs(xc.gridElectrons-electrons)>1e-4) throw Error('LDA の積分精度が不十分です。原子間距離を確認してください。');
+          if(xc&&Math.abs(xc.gridElectrons-electrons)>1e-4) throw Error(message(`LDA integration failed the accuracy check. Check the distances between atoms.`,'LDA の積分精度が不十分です。原子間距離を確認してください。'));
           const P=unrestricted?matrices[0].map((v,i)=>v+matrices[1][i]):matrices[0];
           const spin=unrestricted?matrices[0].map((v,i)=>v-matrices[1][i]):null;
           const charges=populations(P,S,basis,nuclei).map((p,i)=>nuclei[i].Z-p);
@@ -1368,7 +1450,7 @@
       const rule=rules&&AetherSCFRules.match(rules,iteration,energies,tuning.energyTolerance);
       if(rule)diagnostics.ruleMatches++;
       if(rule?.clear)history.length=0;
-      let next=(rule?.diis??tuning.diis)&&iteration>=diisStart?extrapolate(history,F,matrices,S,X,tuning.diisHistory):F;
+      let next=(rule?.diis??tuning.diis)&&iteration>=diisStart?extrapolate(history,F,matrices,S,X,tuning.diisHistory,native):F;
       if(next!==F)diagnostics.diisSteps++;
       const damping=rule?.damping??(iteration<=tuning.dampingSteps?tuning.damping:0);
       if(damping){
@@ -1393,12 +1475,20 @@
       }
       matrices=next.map((f,k)=>diagonalize(f,k).P);
     }
-    throw Error('SCF が '+maxIterations+' 回で収束しませんでした。構造、電荷、手法と多重度を確認してください。');
+    throw Error(message(`SCF did not converge in ${maxIterations} iterations. Check geometry, charge, method and multiplicity.`,'SCF が '+maxIterations+' 回で収束しませんでした。構造、電荷、手法と多重度を確認してください。'));
   }
-  globalThis.Chem=Object.freeze({run,singlePoints,evaluate,density,spinDensity,makeDensityEvaluator,makePotentialEvaluator,integrals,countBasis,atomicNumbers,eigen,
+  // Reuse the canonical RHF coefficients and AO integrals from this exact SCF.
+  function mp2FromReference(r){
+    const n=r.orbitals.length,C=new Float64Array(n*n);
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++)C[i*n+j]=r.orbitals[j].coefficients[i];
+    const {sameSpinEnergy,oppositeSpinEnergy}=mp2(r.integrals.eri,{C,values:r.orbitals.map(o=>o.energy)},r.nAlpha,0);
+    return r.energy+sameSpinEnergy+oppositeSpinEnergy;
+  }
+  globalThis.Chem=Object.freeze({run,mp2FromReference,singlePoints,evaluate,density,spinDensity,makeDensityEvaluator,makePotentialEvaluator,integrals,countBasis,atomicNumbers,eigen,
     // Shared FP64 kernels for the coupled browser NEO-HF solver. Build the
     // clamped reference first, which also initializes the Boys table.
-    neo:Object.freeze({BOHR,makePair,repulsion,orthogonalizer,solveOrbitals,matmul,fock,extrapolate,dot}),
+    neo:Object.freeze({BOHR,makePair,repulsion,orthogonalizer,solveOrbitals,matmul,fock,extrapolate,dot,
+      mixResidual,assemble,contractBlock,eriBlocks:(blocks,width)=>globalThis.AetherRust?.eriBlocks?.(blocks,table,width)}),
     validateTuning,tuningDefaults,
     basisSets:Object.freeze(Object.keys(basisData)),maxBasis:MAX_BASIS});
 })();

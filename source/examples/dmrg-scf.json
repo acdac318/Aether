@@ -1,0 +1,26 @@
+{
+  "kind": "dmrg",
+  "model": "molecule",
+  "atoms": [
+    {
+      "el": "Li",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "el": "H",
+      "x": 0,
+      "y": 0,
+      "z": 1.6
+    }
+  ],
+  "basis": "6-31g",
+  "activeOrbitals": 2,
+  "activeElectrons": 2,
+  "orbitalMethod": "DMRG-SCF+NEVPT2",
+  "sweeps": 3,
+  "bondDimensions": [
+    16
+  ]
+}

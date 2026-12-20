@@ -1,0 +1,59 @@
+#panel:has(.calcUI){width:min(914px,calc(100vw - 26px))}
+.calcUI{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,.66fr);gap:22px;align-items:start}
+.calcUI>div,.planGrid{display:grid;gap:15px;min-width:0}
+.planGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.calcUI .plane,.planSide{background:#f2f4f7;border-radius:12px;padding:16px;min-width:0}
+.calcUI summary,.basisList button,.planSide label{font-size:14px;cursor:pointer}
+.calcUI summary{font-weight:600;padding:4px 0}
+.calcUI input,.calcUI select{width:100%;min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+.calcUI label{min-width:0}
+.calcUI .planGrid>div:has(.basisFlow){display:grid;gap:7px;align-content:end;min-width:0}
+.calcUI .basisFlow{min-width:0}
+.calcUI #planFormula input{font-family:Consolas,monospace;background:#f1f5fb}
+.calcUI .planGrid>label{align-content:end}
+.calcUI .plane :is(input,select),.planSide :is(input,select){background:white}
+.calcUI details[open]>div{margin-top:12px}
+.calcUI .row>input{flex:1}
+.calcUI .row>label{flex:1 1 120px}
+.calcUI .row>button{min-height:34px}
+.calcUI .actionRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.calcUI .actionRow>button{flex:1 1 auto;white-space:normal}
+.calcUI #planRoute{font:14px/1.4 Consolas,monospace;letter-spacing:.01em;background:#edf3ff;color:#193c80}
+.calcUI .planSide{gap:14px;align-content:start}
+.calcUI .planSide .btn:not(.primary),.calcUI .plane .btn:not(.primary){background:#fff}
+.calcUI .planSide .primary{width:100%}
+.calcUI .planStat{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:6px 0;line-height:1.45;font-size:13px}
+.calcUI .planStat b{font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.calcUI .callout{font-size:13px;line-height:1.6;color:#465262;overflow-wrap:anywhere}
+.calcUI .invalid{color:#a5372c}
+.calcUI .basisFlow{position:relative;display:flex;align-items:center;gap:5px}
+.calcUI .basisFlow input{flex:1}
+.calcUI .basisFlow>button{background:#eef1f5;width:33px;height:38px;border-radius:8px;padding:0}
+.basisList{position:absolute;inset:100% 0 auto 0;width:max(100%,260px);max-width:calc(100vw - 80px);max-height:min(304px,37vh);overflow:auto;z-index:20;background:#e9edf4;border-radius:10px;padding:5px}
+.calcUI .basisList button{display:flex;min-height:36px;align-items:center;gap:9px;justify-content:space-between;border-radius:6px;background:#fff;color:#111;padding:9px 10px;width:100%;text-align:left;margin:1px 0;overflow-wrap:anywhere}
+.basisList small{display:block;font-size:11px;line-height:1.45;color:#48546b;letter-spacing:.02em}
+.basisList>small{padding:6px 10px}
+.basisList button:is(:hover,:focus,.picked){background:#d7e6ff}
+.calcUI textarea{width:100%;font:12px/1.5 Consolas,monospace;padding:10px;white-space:pre;overflow:auto;min-height:100px}
+.calcUI .planPreview{background:#fff;border-radius:9px;padding:8px 12px;max-height:228px;overflow:auto;font:12px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.calcUI .basisChip{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%}
+.calcUI .assignmentList{max-height:210px;overflow:auto}
+.calcUI .planActions,.calcUI .planLevels{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.calcUI .planActions{justify-content:space-between}
+.calcUI .planActions .chip{width:auto;min-height:30px;font-size:12px;padding:6px 12px;border-radius:7px;background:#eef1f5}
+.calcUI .planActions .chip[aria-pressed=true]{background:#1a56c2;color:#fff}
+.calcUI .planCandidates{display:grid;gap:3px}
+.calcUI .planCandidates button{display:grid;grid-template-columns:minmax(75px,.45fr) minmax(105px,.65fr) minmax(0,1fr);gap:8px;align-items:baseline;text-align:left;padding:7px 10px;min-height:30px;border-radius:8px;font-size:12px;line-height:1.4;background:#f5f7fa;color:#263b57}
+.calcUI .planCandidates button[aria-pressed=true]{background:#e8f0ff;box-shadow:inset 3px 0 #175cfa}
+.calcUI .planCandidates button[aria-disabled=true]{color:#656e7a;cursor:help}
+.calcUI .planCandidates button[aria-disabled=false]:hover{background:#d9e7ff}
+.calcUI .planCandidates button[data-status=ready] span{color:#006455}
+.calcUI .planCandidates small{font-size:11.5px;overflow-wrap:anywhere}
+.calcUI #planWarnings:not(:empty){margin-top:8px}
+.calcUI .planStat[title],.calcUI #planResolvedTitle{cursor:help}
+.calcUI.planBasic :is(#planLibrary,#planAdvanced,#planMixed),.calcUI.planBasic .planCandidates [aria-disabled=true] small{display:none}
+.calcUI.planBasic .planCandidates button[aria-disabled=true]{padding-block:4px;min-height:0}
+@media(max-width:860px){.calcUI .planCandidates button{grid-template-columns:1fr auto;gap:4px}.calcUI .planCandidates small{grid-column:1/-1}}
+#jobsPycustomBases{font:12px/1.5 Consolas,monospace}
+#shellCanvas{background:white;width:100%;height:180px;border-radius:8px}
+@media(max-width:740px){.calcUI{grid-template-columns:minmax(0,1fr)}.calcUI .planGrid{gap:10px}.calcUI .basisList{width:100%;min-width:0}.calcUI .basisList button{display:block}.calcUI .plane{padding:12px}#panel:has(.calcUI) .panelBody{padding:10px 15px 18px}}

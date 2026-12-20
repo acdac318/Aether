@@ -1,0 +1,653 @@
+{
+  "run": 86,
+  "date": "2026-12-17",
+  "platform": "Windows-11-10.0.28000-SP0",
+  "python": "3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]",
+  "ompThreads": 1,
+  "scope": "Local serial Idle priority on busy PC, 1 wall measurement per route. Same initial conditions. No Python startup. No speed extrapolation.",
+  "model": "Idealized S4 water tetramer, all 24 H components, RHF-MP2/STO-3G",
+  "input": {
+    "molecule": {
+      "atoms": [
+        {
+          "el": "O",
+          "x": -1.4,
+          "y": -1.4,
+          "z": 0
+        },
+        {
+          "el": "O",
+          "x": 1.4,
+          "y": -1.4,
+          "z": 0
+        },
+        {
+          "el": "O",
+          "x": 1.4,
+          "y": 1.4,
+          "z": 0
+        },
+        {
+          "el": "O",
+          "x": -1.4,
+          "y": 1.4,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": -0.44,
+          "y": -1.4,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": 1.4,
+          "y": -0.44,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": 0.44,
+          "y": 1.4,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": -1.4,
+          "y": 0.44,
+          "z": 0
+        },
+        {
+          "el": "H",
+          "x": -1.648,
+          "y": -1.4,
+          "z": 0.93
+        },
+        {
+          "el": "H",
+          "x": 1.4,
+          "y": -1.648,
+          "z": -0.93
+        },
+        {
+          "el": "H",
+          "x": 1.648,
+          "y": 1.4,
+          "z": 0.93
+        },
+        {
+          "el": "H",
+          "x": -1.4,
+          "y": 1.648,
+          "z": -0.93
+        }
+      ],
+      "basis": "sto-3g"
+    },
+    "kind": "mp2Derivatives",
+    "stepBohr": 0.005,
+    "coordinates": [
+      {
+        "atom": 4,
+        "axis": "x"
+      },
+      {
+        "atom": 4,
+        "axis": "y"
+      },
+      {
+        "atom": 4,
+        "axis": "z"
+      },
+      {
+        "atom": 5,
+        "axis": "x"
+      },
+      {
+        "atom": 5,
+        "axis": "y"
+      },
+      {
+        "atom": 5,
+        "axis": "z"
+      },
+      {
+        "atom": 6,
+        "axis": "x"
+      },
+      {
+        "atom": 6,
+        "axis": "y"
+      },
+      {
+        "atom": 6,
+        "axis": "z"
+      },
+      {
+        "atom": 7,
+        "axis": "x"
+      },
+      {
+        "atom": 7,
+        "axis": "y"
+      },
+      {
+        "atom": 7,
+        "axis": "z"
+      },
+      {
+        "atom": 8,
+        "axis": "x"
+      },
+      {
+        "atom": 8,
+        "axis": "y"
+      },
+      {
+        "atom": 8,
+        "axis": "z"
+      },
+      {
+        "atom": 9,
+        "axis": "x"
+      },
+      {
+        "atom": 9,
+        "axis": "y"
+      },
+      {
+        "atom": 9,
+        "axis": "z"
+      },
+      {
+        "atom": 10,
+        "axis": "x"
+      },
+      {
+        "atom": 10,
+        "axis": "y"
+      },
+      {
+        "atom": 10,
+        "axis": "z"
+      },
+      {
+        "atom": 11,
+        "axis": "x"
+      },
+      {
+        "atom": 11,
+        "axis": "y"
+      },
+      {
+        "atom": 11,
+        "axis": "z"
+      }
+    ]
+  },
+  "profileOneDisplacement": [
+    [
+      2.9958973,
+      0.00019050000000000002,
+      1,
+      "original.py",
+      "_point"
+    ],
+    [
+      2.5769279000000003,
+      0.00041620000000000003,
+      1,
+      "mp2.py",
+      "kernel"
+    ],
+    [
+      2.5682885,
+      0.027226300000000002,
+      1,
+      "mp2.py",
+      "grad_elec"
+    ],
+    [
+      2.3531399,
+      0.0004352,
+      44,
+      "mole.py",
+      "intor"
+    ],
+    [
+      2.3522414,
+      0.0030583000000000003,
+      44,
+      "moleintor.py",
+      "getints"
+    ],
+    [
+      2.2809738,
+      2.2674391000000003,
+      25,
+      "moleintor.py",
+      "getints4c"
+    ],
+    [
+      0.40115910000000005,
+      0.0037521000000000004,
+      28,
+      "hf.py",
+      "get_veff"
+    ],
+    [
+      0.395314,
+      0.00012670000000000002,
+      28,
+      "hf.py",
+      "get_jk"
+    ],
+    [
+      0.38727140000000004,
+      9.3e-06,
+      1,
+      "<string>",
+      "kernel"
+    ],
+    [
+      0.3872621,
+      8.680000000000001e-05,
+      1,
+      "hf.py",
+      "scf"
+    ],
+    [
+      0.3871348,
+      0.0008160000000000001,
+      1,
+      "hf.py",
+      "kernel"
+    ],
+    [
+      0.2051337,
+      0.0010332,
+      140,
+      "numpy_helper.py",
+      "dot"
+    ]
+  ],
+  "closedShell": true,
+  "physicalConvergence": "unresolved",
+  "accepted": {
+    "before": {
+      "file": "ring-base-one.json",
+      "fileSHA256": "61239557ac42ec9b3bcbdee68f2a9bf37617667c3123cf074765cdf1df59eb9b",
+      "sourceSHA256": "6468291aa914c8d1fbe0d6ea00cee46528f8813610d695ac60b377dcef792e4d",
+      "statesSHA256": "abac03ae544e2b4639400453ebd957f290d9b9c8596bd22517873a129e3117cb",
+      "numpy": "2.4.4",
+      "pyscf": "2.15.1",
+      "wallSeconds": 525.8434915999987,
+      "processSeconds": 200.28125,
+      "points": 97,
+      "converged": true,
+      "physicalConvergence": "unresolved",
+      "convergence": {
+        "stepsBohr": [
+          0.005,
+          0.0025
+        ],
+        "toleranceHaBohr2": 0.0001,
+        "maxChangeHaBohr2": 2.057355519280435e-05,
+        "maxAsymmetryHaBohr2": 8.29363498248796e-07,
+        "maxDiagonalErrorHaBohr2": 9.494403507837035e-06,
+        "minGapHa": 0.9398634246897134
+      },
+      "work": {
+        "gradientEvaluations": 97,
+        "scfCycles": 774,
+        "seededSCF": 94,
+        "freshRetries": 2,
+        "maxResponseResidual": 8.75268883565796e-12,
+        "fullGradientEvaluations": 145,
+        "energyStencilPoints": 2305,
+        "seconds": 525.8433273999999
+      }
+    },
+    "after": {
+      "file": "ring-release-one.json",
+      "fileSHA256": "8672ee3d2fe615458bd422d844af306f55431bc6e85fc1706e77a720a4945a08",
+      "sourceSHA256": "4facf92eaee15acf80e556186a2fe83745e47c5b00ffd6468bf9136b8454bb09",
+      "statesSHA256": "f2c74e4a08ee12b1894ac04e3f091b429e95703ae080da946bb6654b174f4a00",
+      "numpy": "2.4.4",
+      "pyscf": "2.15.1",
+      "wallSeconds": 89.4379542000006,
+      "processSeconds": 36.203125,
+      "points": 97,
+      "converged": true,
+      "physicalConvergence": "unresolved",
+      "convergence": {
+        "stepsBohr": [
+          0.005,
+          0.0025
+        ],
+        "toleranceHaBohr2": 0.0001,
+        "maxChangeHaBohr2": 2.0573554504466074e-05,
+        "maxAsymmetryHaBohr2": 8.293711754401439e-07,
+        "maxDiagonalErrorHaBohr2": 9.494403507837035e-06,
+        "minGapHa": 0.9398634246897134
+      },
+      "work": {
+        "gradientEvaluations": 36,
+        "scfCycles": 774,
+        "seededSCF": 94,
+        "freshRetries": 2,
+        "maxResponseResidual": 8.75268883565796e-12,
+        "fullGradientEvaluations": 145,
+        "energyStencilPoints": 2305,
+        "gradientIntegrals": {
+          "enabled": true,
+          "centerBytes": 10185728,
+          "reusedElements": 38578680,
+          "patchedBlocks": 770
+        },
+        "seconds": 89.43646259999878
+      },
+      "symmetry": {
+        "operations": 3,
+        "stateLimit": 5e-10,
+        "reusedGradients": 61,
+        "stateMismatches": 11,
+        "maxProjectorBound": 1.6110439369159645e-12,
+        "maxEnergyDifferenceHa": 8.526512829121202e-13,
+        "maxGapDifferenceHa": 1.6209256159527285e-14
+      }
+    },
+    "differences": {
+      "energyHa": 0.0,
+      "gapHa": 0.0,
+      "density": 0.0,
+      "gradientHaBohr": 1.234568003383174e-13,
+      "hessianHaBohr2": 1.3026690837136812e-11,
+      "energyDiagonalHaBohr2": 0.0
+    },
+    "identicalDensityBits": true,
+    "identicalSCFCyclesAllPoints": true,
+    "wallRatio": 5.879422179359232,
+    "processRatio": 5.532153646957273
+  },
+  "controls": {
+    "partialGroup": {
+      "file": "ring-fast-one.json",
+      "fileSHA256": "0f667c7891c0338ff16c99530eb278a35b9022525ccbd7847c1f299388c2b9ab",
+      "sourceSHA256": "29cf224543d1a04c0105f3a0a09c6f184d4f0a908cd66f4c326b7468ce8eeb32",
+      "statesSHA256": "15d51e7f909b46f9a36707413813a2c1108b1511ef9b0b916b699736a07efc99",
+      "numpy": "2.4.4",
+      "pyscf": "2.15.1",
+      "wallSeconds": 195.33541850000074,
+      "processSeconds": 54.734375,
+      "points": 97,
+      "converged": true,
+      "physicalConvergence": "unresolved",
+      "convergence": {
+        "stepsBohr": [
+          0.005,
+          0.0025
+        ],
+        "toleranceHaBohr2": 0.0001,
+        "maxChangeHaBohr2": 2.057355519280435e-05,
+        "maxAsymmetryHaBohr2": 8.293618773231801e-07,
+        "maxDiagonalErrorHaBohr2": 9.494403507837035e-06,
+        "minGapHa": 0.9398634246897134
+      },
+      "work": {
+        "gradientEvaluations": 55,
+        "scfCycles": 774,
+        "seededSCF": 94,
+        "freshRetries": 2,
+        "maxResponseResidual": 8.75268883565796e-12,
+        "fullGradientEvaluations": 145,
+        "energyStencilPoints": 2305,
+        "gradientIntegrals": {
+          "enabled": true,
+          "centerBytes": 10185728,
+          "reusedElements": 59521392,
+          "patchedBlocks": 1188
+        },
+        "seconds": 195.33413409999957
+      },
+      "symmetry": {
+        "operations": 1,
+        "stateLimit": 5e-10,
+        "reusedGradients": 42,
+        "stateMismatches": 6,
+        "maxProjectorBound": 1.6053742829871981e-12,
+        "maxEnergyDifferenceHa": 9.094947017729282e-13,
+        "maxGapDifferenceHa": 1.687538997430238e-14
+      }
+    },
+    "symmetryOnly": {
+      "file": "ring-state-one.json",
+      "fileSHA256": "aa4abb85b48dc01c8f7df792e4f1568425e2802f7b9a3682e2fe1adc5c6ee8e5",
+      "sourceSHA256": "bae9a4837e6281c3a07fe16506bf289857d5fe8e3b0dd6e091499fab43f7d0ce",
+      "statesSHA256": "f2c74e4a08ee12b1894ac04e3f091b429e95703ae080da946bb6654b174f4a00",
+      "numpy": "2.4.4",
+      "pyscf": "2.15.1",
+      "wallSeconds": 204.78977049999958,
+      "processSeconds": 96.859375,
+      "points": 97,
+      "converged": true,
+      "physicalConvergence": "unresolved",
+      "convergence": {
+        "stepsBohr": [
+          0.005,
+          0.0025
+        ],
+        "toleranceHaBohr2": 0.0001,
+        "maxChangeHaBohr2": 2.0573554504466074e-05,
+        "maxAsymmetryHaBohr2": 8.293711754401439e-07,
+        "maxDiagonalErrorHaBohr2": 9.494403507837035e-06,
+        "minGapHa": 0.9398634246897134
+      },
+      "work": {
+        "gradientEvaluations": 36,
+        "scfCycles": 774,
+        "seededSCF": 94,
+        "freshRetries": 2,
+        "maxResponseResidual": 8.75268883565796e-12,
+        "fullGradientEvaluations": 145,
+        "energyStencilPoints": 2305,
+        "gradientIntegrals": {
+          "enabled": true,
+          "centerBytes": 10185728,
+          "reusedElements": 0,
+          "patchedBlocks": 0
+        },
+        "seconds": 204.72595960000035
+      },
+      "symmetry": {
+        "operations": 3,
+        "stateLimit": 5e-10,
+        "reusedGradients": 61,
+        "stateMismatches": 11,
+        "maxProjectorBound": 1.6110439369159645e-12,
+        "maxEnergyDifferenceHa": 8.526512829121202e-13,
+        "maxGapDifferenceHa": 1.6209256159527285e-14
+      }
+    },
+    "cacheOnlyDeltaWithSymmetry": {
+      "energyHa": 0.0,
+      "gapHa": 0.0,
+      "density": 0.0,
+      "gradientHaBohr": 0.0,
+      "hessianHaBohr2": 0.0,
+      "energyDiagonalHaBohr2": 0.0
+    },
+    "cacheWallRatioWithSymmetry": 2.289741221518215,
+    "cacheProcessRatioWithSymmetry": 2.6754423823910227
+  },
+  "rawIntegralChecks": {
+    "ring": {
+      "stats": {
+        "gradientIntegrals": {
+          "enabled": true,
+          "centerBytes": 10185728,
+          "reusedElements": 2788512,
+          "patchedBlocks": 66
+        }
+      },
+      "runs": [
+        {
+          "moved": 0,
+          "maxAbs": 0.0,
+          "base": {
+            "wall": 3.3636344999995345,
+            "cpu": 2.046875,
+            "sha256": "162501c60a310287c2dad1fffc4e594fa0ead90e3e18d15427b62a8324681864"
+          },
+          "test": {
+            "wall": 1.9264206999996532,
+            "cpu": 1.1875,
+            "sha256": "162501c60a310287c2dad1fffc4e594fa0ead90e3e18d15427b62a8324681864"
+          }
+        },
+        {
+          "moved": 6,
+          "maxAbs": 0.0,
+          "base": {
+            "wall": 3.7503653000003396,
+            "cpu": 1.890625,
+            "sha256": "4949a8508280c4f11758a1c3264798e2cee78eebe0ec1485798bd3f82aa42307"
+          },
+          "test": {
+            "wall": 0.7979845999998361,
+            "cpu": 0.3125,
+            "sha256": "4949a8508280c4f11758a1c3264798e2cee78eebe0ec1485798bd3f82aa42307"
+          }
+        },
+        {
+          "moved": 11,
+          "maxAbs": 0.0,
+          "base": {
+            "wall": 3.7958335999992414,
+            "cpu": 1.859375,
+            "sha256": "a147dce56ec4296067d1b0b2a8d902c984a8a73adda9d4b698b1c03144da5596"
+          },
+          "test": {
+            "wall": 0.6861927000009018,
+            "cpu": 0.296875,
+            "sha256": "a147dce56ec4296067d1b0b2a8d902c984a8a73adda9d4b698b1c03144da5596"
+          }
+        }
+      ]
+    },
+    "ch4": {
+      "stats": {
+        "gradientIntegrals": {
+          "enabled": true,
+          "centerBytes": 3918464,
+          "reusedElements": 672000,
+          "patchedBlocks": 16
+        }
+      },
+      "runs": [
+        {
+          "moved": 1,
+          "maxAbs": 0.0,
+          "base": {
+            "wall": 0.4230255999991641,
+            "cpu": 0.25,
+            "sha256": "2c41c9e3db2fe64a92524cc73f2fb5d88a6dd9b4d384738080a1f7cc8c5c5144"
+          },
+          "test": {
+            "wall": 0.24875090000023192,
+            "cpu": 0.0625,
+            "sha256": "2c41c9e3db2fe64a92524cc73f2fb5d88a6dd9b4d384738080a1f7cc8c5c5144"
+          }
+        },
+        {
+          "moved": 4,
+          "maxAbs": 0.0,
+          "base": {
+            "wall": 0.4842778999991424,
+            "cpu": 0.1875,
+            "sha256": "b11e8ec978debc89aa14e2121dd3aeefa960e312afe563c27f85443253f0fa66"
+          },
+          "test": {
+            "wall": 0.22713939999994182,
+            "cpu": 0.078125,
+            "sha256": "b11e8ec978debc89aa14e2121dd3aeefa960e312afe563c27f85443253f0fa66"
+          }
+        }
+      ]
+    }
+  },
+  "localTests": 10,
+  "localPythonPackagesChecked": {
+    "periodic_neo.py": "daaa1da283bbb0139031b2d48b2fe0252f47b00f8fda765a4301f94f7bc8f50a",
+    "separable_ao.py": "180cba5f7ac414230d2e859f82c5cceb8b82c668d935dd32b5135d90a6e83247",
+    "mp2_derivatives.py": "4facf92eaee15acf80e556186a2fe83745e47c5b00ffd6468bf9136b8454bb09"
+  },
+  "iceIc128": {
+    "stage": "ARM64 packed adjoint, fixed test data, FP64",
+    "probes": [
+      {
+        "strict": true,
+        "width": 119,
+        "baseMS": 52.43535,
+        "trialMS": 63.87105,
+        "fasterPairs": 3,
+        "ratio": 0.8209564427076117,
+        "outputSHA256": "c36e9d0f6a3cbbb6f3749b0a49906f9afcbb102900bc1f37d1744a243f8f54f3"
+      },
+      {
+        "strict": true,
+        "width": 128,
+        "baseMS": 50.055299999999995,
+        "trialMS": 40.2115,
+        "fasterPairs": 7,
+        "ratio": 1.2448006167389924,
+        "outputSHA256": "fe35c5b5a97ff243c462ff2df294b60f3ccf12a2326da521f17690df22649be1"
+      },
+      {
+        "strict": false,
+        "width": 119,
+        "baseMS": 21.40625,
+        "trialMS": 21.684849999999997,
+        "fasterPairs": 5,
+        "ratio": 0.9871523206293796,
+        "outputSHA256": "85efdd0f0d691a0212bb2161cfc6c35fbc10fc37764068d840ffdb64c22dd2ed"
+      },
+      {
+        "strict": false,
+        "width": 128,
+        "baseMS": 25.50545,
+        "trialMS": 23.75625,
+        "fasterPairs": 8,
+        "ratio": 1.073631149697448,
+        "outputSHA256": "04ed053d52c6cab333cb2a05734fcd91a61e96d9e59328c91fa29254386cdad1"
+      }
+    ],
+    "adopted": false,
+    "reason": "variable time, smaller tile slower",
+    "fullRun": "deferred for active research",
+    "lastFullRun": 83,
+    "solverSeconds": 147.786
+  },
+  "evidenceSHA256": {
+    "original.py": "6468291aa914c8d1fbe0d6ea00cee46528f8813610d695ac60b377dcef792e4d",
+    "candidate.py": "29cf224543d1a04c0105f3a0a09c6f184d4f0a908cd66f4c326b7468ce8eeb32",
+    "final.py": "bae9a4837e6281c3a07fe16506bf289857d5fe8e3b0dd6e091499fab43f7d0ce",
+    "release.py": "4facf92eaee15acf80e556186a2fe83745e47c5b00ffd6468bf9136b8454bb09",
+    "profile_case.py": "9526bcc98ab57ba5e7ac2cf3b3600c340488b54cfffdc50d6dd9ca4547ecfec0",
+    "trajectory.py": "9770ee3dfae600992a11092bcf45d1ddd34200aaa63c98dd2ea7a8b6ff27b730",
+    "orientation.py": "15853b137d1c95f4ad0d450a68e548cbd5f1668c7e5697a64265a2e2b1278739",
+    "check_integrals.py": "c6a3a637c83cd92f236d9704e120922856f06a53f3c2b278323ba32782efebdd",
+    "check_pair.py": "4a49aa9a52b6bf797a4730f0f9064d0ca9c247a9006ecac4770fcf6b89a42c63",
+    "arm.c": "27738f3cb35811abe9d028e341d4d79af79bb992e0596dafb3eaf5d308c6d5bd",
+    "build.ps1": "627ccb7a6b6434619681cfe9fc2175992a4317ddb8c1a1f552fb81552cd939ac",
+    "arm_timing.py": "3e79dd0ad78e5464e05db63baa7386768204b7933072077f4835f40a27bcb8ce",
+    "arm-timing.json": "12f264fd56b8c29bd85b42f738190ad29466856648033e79cd00240629e8f81e",
+    "test.log": "020ed2d42a3937fd750a502f2d3a2b9dccdea5aadf9b9583f65e774212e9354f",
+    "../../tests/mp2_derivatives_test.py": "c26b64ee8a385fdecce1c1434719cef561efff53c954958c807f665405a2dc12",
+    "integral-ring.json": "f5b02de3cff0af945dbc422e74ebb912ee5d336a5cb039bfebc3c22ba487454e",
+    "integral-ch4.json": "5a6285c88776d2d111724ebdb87a4faf6119767666b25a56e893f8d2d1f293ef",
+    "profile-ring.json": "c481e837305d764aad02842e1aee679820057939b42718e3b74b6544bdc5f9b4",
+    "profile-ch4.json": "a4d4f68a9e03179b192f7fedcd7a493ad3d6adc82294357e6388628024e74b1f",
+    "profile-n2.json": "3df620e115d26433eb9a733c4b8147adbb267be074d1229ed8e8baf4fc76e106"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "kind": "activeSpace", "labels": ["N 2p"], "thresholds": [0.05, 0.2, 0.4],
+  "atoms": [{"el":"N","x":0,"y":0,"z":0},{"el":"N","x":0,"y":0,"z":1.1}],
+  "basis":"6-31g", "cores":1, "memoryMB":1024, "maxSeconds":120, "toleranceHa":0.0001
+}
+

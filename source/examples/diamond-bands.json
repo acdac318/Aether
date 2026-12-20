@@ -1,0 +1,23 @@
+{
+  "kind": "bands",
+  "cell": [[0, 1.7835, 1.7835], [1.7835, 0, 1.7835], [1.7835, 1.7835, 0]],
+  "atoms": [
+    {"el":"C", "x":0, "y":0, "z":0},
+    {"el":"C", "x":0.89175, "y":0.89175, "z":0.89175}
+  ],
+  "basis":"gth-szv",
+  "pseudo":"gth-pade",
+  "xc":"lda,vwn",
+  "mesh":[2,2,2],
+  "path":[
+    {"label":"L", "k":[0.5,0.5,0.5]},
+    {"label":"Γ", "k":[0,0,0]},
+    {"label":"X", "k":[0.5,0,0.5]}
+  ],
+  "pathSteps":4,
+  "precision":0.00001,
+  "cores":2,
+  "memoryMB":1024,
+  "maxCycles":40,
+  "maxSeconds":600
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "solidProperties",
+  "task": "transport",
+  "model": "cubic",
+  "mesh": [
+    32,
+    32,
+    32
+  ],
+  "latticeA": 5.43,
+  "bandGapEV": 1.1,
+  "tElectronEV": [
+    0.5,
+    0.5,
+    0.2
+  ],
+  "tHoleEV": [
+    0.25,
+    0.25,
+    0.18
+  ],
+  "tauFs": 10,
+  "chemicalPotentialEV": 0.03,
+  "temperaturesK": [
+    100,
+    200,
+    300,
+    400,
+    500
+  ]
+}

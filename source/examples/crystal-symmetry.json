@@ -1,0 +1,13 @@
+{
+  "kind": "crystalSymmetry",
+  "cell": [[0, 1.7835, 1.7835], [1.7835, 0, 1.7835], [1.7835, 1.7835, 0]],
+  "atoms": [
+    {"el":"C", "x":0, "y":0, "z":0},
+    {"el":"C", "x":0.89175, "y":0.89175, "z":0.89175}
+  ],
+  "mesh": [8, 8, 8],
+  "shift": [0, 0, 0],
+  "toleranceA": 0.00001,
+  "timeReversal": true,
+  "crossCheck": "auto"
+}

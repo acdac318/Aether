@@ -1,0 +1,25 @@
+{
+  "kind": "salmon",
+  "task": "tddft_response",
+  "name": "C2H2",
+  "periodic": false,
+  "atoms": [
+    ["C",0,0,0.599672], ["H",0,0,1.662257],
+    ["C",0,0,-0.599672], ["H",0,0,-1.662257]
+  ],
+  "pseudos": {
+    "C": {"file":"C_rps.dat","valence":4,"lloc":1},
+    "H": {"file":"H_rps.dat","valence":1,"lloc":0}
+  },
+  "cellA": [16,16,16],
+  "grid": [64,64,64],
+  "xc": "PZ",
+  "nstates": 6,
+  "nscf": 300,
+  "threshold": 1e-9,
+  "steps": 5000,
+  "dtFs": 0.00125,
+  "polarization": [0,0,1],
+  "deEV": 0.01,
+  "nenergy": 3000
+}

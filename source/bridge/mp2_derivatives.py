@@ -217,8 +217,8 @@ def _cartesian_operations(molecule, mol, density, gradient, state_limit):
 
 
 class _GradientImages:
-    """Reuse only relaxed derivatives. Every displaced SCF and MP2 energy runs."""
-    def __init__(self, molecule, mol, density, gradient, tol, step, work):
+    """Map equivalent displacements. Full point reuse is explicitly opt-in."""
+    def __init__(self, molecule, mol, density, gradient, tol, step, work, points=False):
         self.limit = min(1e-9, .001*step*tol)
         self.ops = list(_cartesian_operations(molecule, mol, density, gradient, self.limit))
         self.stats = work['cartesianSymmetry'] = dict(operations=len(self.ops),
@@ -226,6 +226,11 @@ class _GradientImages:
             maxEnergyDifferenceHa=0., maxGapDifferenceHa=0., images=[])
         self.xyz = mol.atom_coords()
         self.pending = {}
+        self.points = points
+        if points:
+            self.audit = work["symmetryPoints"] = dict(checked=0, reused=0, fallback=0,
+                maxOrthogonalityError=0., maxOrbitalGradient=0., maxProjectorError=0.,
+                maxRHFEnergyDifferenceHa=0., maxGapDifferenceHa=0.)
 
     def start(self, ids, step):
         self.step = step
@@ -237,7 +242,7 @@ class _GradientImages:
         candidate = self.pending.pop(key, None)
         if candidate is None:
             return None
-        source, src_dm, src_grad, src_e, src_gap, op = candidate
+        source, src_dm, src_grad, src_e, src_gap, op, _ = candidate
         dst, rotation, ao = op
         # Bound ||S^(1/2) (D' - U D U.T) S^(1/2) / 2||_F, including
         # occupied orbital rotations and sign changes. Keep MP2 energies
@@ -249,21 +254,77 @@ class _GradientImages:
         if not (err <= self.limit and de <= SCF_TOL and dg <= self.limit):
             self.stats['stateMismatches'] += 1
             return None
-        g = np.empty_like(src_grad)
-        g[dst] = src_grad@rotation.T
         self.stats['maxProjectorBound'] = max(self.stats['maxProjectorBound'], err)
         self.stats['maxEnergyDifferenceHa'] = max(self.stats['maxEnergyDifferenceHa'], de)
         self.stats['maxGapDifferenceHa'] = max(self.stats['maxGapDifferenceHa'], dg)
+        return self._rotate(source, label, src_grad, op)
+
+    def _rotate(self, source, label, src_grad, op):
+        dst, rotation, _ = op
+        g = np.empty_like(src_grad)
+        g[dst] = src_grad@rotation.T
         self.stats['reusedGradients'] += 1
         self.stats['images'].append(dict(source=source, target=label, permutation=dst,
                                          rotation=rotation.astype(int).tolist()))
         return g
 
-    def remember(self, key, frame, label, energy, gap, dm, gradient):
+    def point(self, key, label, mol):
+        """Check the mapped occupied space with a fresh target Fock build.
+
+        For an exact spatial isometry and the same RHF solution the all-electron
+        MP2 energy is a scalar, and each relaxed gradient is a polar vector.
+        No translated or rounded geometry is used to establish equivalence.
+        """
+        candidate = self.pending.pop(key, None)
+        if candidate is None:
+            return None
+        source, _, grad, energy, gap, op, state = candidate
+        self.audit["checked"] += 1
+        if state is not None:
+            coeff, occ, scf_energy, source_gap, source_projector = state
+            c = op[2] @ coeff
+            ref = scf.RHF(mol)
+            ref.chkfile = None
+            overlap = ref.get_ovlp()
+            gram = c.T @ overlap @ c
+            orth = float(np.max(abs(gram-np.eye(len(gram)))))
+            if orth <= 1e-10:
+                # Never reuse the source ERIs here. This independent one-step
+                # check also detects an incorrect atom permutation or AO map.
+                dm = ref.make_rdm1(c, occ)
+                h = ref.get_hcore()
+                v = ref.get_veff(dm=dm)
+                de = abs(float(ref.energy_tot(dm, h, v))-scf_energy)
+                fock = c.T @ (h+v) @ c
+                k = mol.nelectron//2
+                norm = float(2*np.linalg.norm(fock[k:,:k]))
+                if de <= SCF_TOL and norm <= GRAD_TOL:
+                    eig, u = np.linalg.eigh(fock)
+                    gap_here = float(eig[k]-eig[k-1])
+                    # Apply the same one-step Fock test to both geometries.
+                    # Comparing a once-updated projector to a pre-update one
+                    # would conflate SCF tolerance with a broken isometry.
+                    err = float(np.linalg.norm(u[:,:k]@u[:,:k].T-source_projector))
+                    dg = abs(gap_here-source_gap)
+                    if min(gap_here,source_gap) > GRAD_TOL and dg <= self.limit and err <= self.limit:
+                        self.remaining.remove(key)
+                        self.audit["reused"] += 1
+                        for name, value in (("maxOrthogonalityError",orth),("maxOrbitalGradient",norm),
+                                            ("maxProjectorError",err),("maxRHFEnergyDifferenceHa",de),
+                                            ("maxGapDifferenceHa",dg)):
+                            self.audit[name] = max(self.audit[name],value)
+                        return energy, self._rotate(source,label,grad,op), dm, min(gap,gap_here)
+        # A failed check consumes the candidate, so lookup() cannot use its
+        # gradient either. Run the entire point with the original settings.
+        self.audit["fallback"] += 1
+        return None
+
+    def remember(self, key, frame, label, energy, gap, dm, gradient, mf=None):
         from fractions import Fraction
         index, sign = key
         atom, axis = divmod(index, 3)
         diff = Fraction(float(frame.flat[index])) - Fraction(float(self.xyz.flat[index]))
+        state = None
         for op in self.ops:
             dst, rotation, _ = op
             j = int(np.argmax(abs(rotation[:,axis])))
@@ -275,11 +336,22 @@ class _GradientImages:
             # adding a floating-point step. Demand the same exact increment.
             pos = float(self.xyz.flat[target[0]])
             if Fraction(pos+self.step*target[1])-Fraction(pos) == direction*diff:
-                self.pending[target] = label,dm,gradient,energy,gap,op
+                # Only representatives with an actual image pay for a source
+                # check. Do not retain the SCF object or its four-index ERIs.
+                if self.points and mf is not None and state is None:
+                    c, k = mf.mo_coeff, mf.mol.nelectron//2
+                    f = c.T @ (mf.get_hcore()+mf.get_veff(dm=dm)) @ c
+                    eig, u = np.linalg.eigh(f)
+                    state = (c, mf.mo_occ, float(mf.e_tot), float(eig[k]-eig[k-1]), u[:,:k]@u[:,:k].T)
+                self.pending[target] = label,dm,gradient,energy,gap,op,state
 
 
 def _point(mol, seed, label, work, images=None, key=None, integrals=None):
     """Only a converged density can seed a new, independent RHF solve."""
+    if images is not None and images.points:
+        image = images.point(key, label, mol)
+        if image is not None:
+            return image
     for dm in ([None] if seed is None else [seed, None]):
         mf = scf.RHF(mol)
         mf.chkfile = None
@@ -299,6 +371,7 @@ def _point(mol, seed, label, work, images=None, key=None, integrals=None):
         raise RuntimeError(f"Invalid RHF orbital gap at {label}.")
     post = mp.MP2(mf)
     post.kernel(with_t2=True)
+    work["mp2Evaluations"] = work.get("mp2Evaluations",0) + 1
     dm = mf.make_rdm1()
     if not math.isfinite(post.e_tot):
         raise RuntimeError(f"Non-finite MP2 energy at {label}.")
@@ -333,7 +406,7 @@ def _point(mol, seed, label, work, images=None, key=None, integrals=None):
         raise RuntimeError(f"Non-finite MP2 energy or gradient at {label}.")
     work["gradientEvaluations"] += 1
     if images is not None:
-        images.remember(key, mol.atom_coords(), label, float(post.e_tot), gap, dm, gradient)
+        images.remember(key, mol.atom_coords(), label, float(post.e_tot), gap, dm, gradient, mf)
     return float(post.e_tot), gradient, dm, gap
 
 
@@ -367,7 +440,8 @@ def _stencil(mol, ids, step, seed, energy, work, images=None, integrals=None):
 
 def calculate(job):
     start = perf_counter()
-    keys = {"kind", "molecule", "coordinates", "stepBohr", "toleranceHaBohr2", "reuseDensity", "threads", "cartesianSymmetry", "reuseGradientIntegrals"}
+    keys = {"kind", "molecule", "coordinates", "stepBohr", "toleranceHaBohr2", "reuseDensity", "threads",
+            "cartesianSymmetry", "reuseGradientIntegrals", "reuseSymmetryPoints"}
     _require(type(job) is dict and job.get("kind") == "mp2Derivatives" and set(job) <= keys,
              "Use a conventional mp2Derivatives job with supported options.")
     spec = job.get("molecule")
@@ -381,8 +455,11 @@ def calculate(job):
     reuse = job.get("reuseDensity", True)
     cache = job.get("reuseGradientIntegrals", True)
     _require(type(cache) is bool, "reuseGradientIntegrals must be boolean.")
-    symmetry = job.get("cartesianSymmetry", False)
+    points = job.get("reuseSymmetryPoints", False)
+    _require(type(points) is bool, "reuseSymmetryPoints must be boolean.")
+    symmetry = job.get("cartesianSymmetry", points)
     _require(type(symmetry) is bool, "cartesianSymmetry must be boolean.")
+    _require(not points or (symmetry and reuse), "Point reuse requires cartesianSymmetry and reuseDensity.")
     threads = job.get("threads", 1)
     _require(type(step) in (int, float) and .0001 <= step <= .1, "stepBohr must be 0.0001–0.1.")
     _require(type(tol) in (int, float) and math.isfinite(tol) and tol > 0,
@@ -401,7 +478,7 @@ def calculate(job):
         _require(0 < mol.nelectron//2 < mol.nao, "MP2 needs occupied and virtual orbitals.")
         integrals = _GradientIntegrals(mol, work) if cache and mol.natm>=6 else None
         energy, grad, dm, gap = _point(mol, None, "center", work, integrals=integrals)
-        images = _GradientImages(molecule, mol, dm, grad, tol, step, work) if symmetry else None
+        images = _GradientImages(molecule, mol, dm, grad, tol, step, work, points) if symmetry else None
         seed = dm if reuse else None
         coarse, diag1, gap1 = _stencil(mol, ids, step, seed, energy, work, images, integrals)
         fine, diag2, gap2 = _stencil(mol, ids, step/2, seed, energy, work, images, integrals)
@@ -414,7 +491,9 @@ def calculate(job):
     disagreement = float(np.max(np.abs(energy_diag - np.diag(rich))))
     ok = max(delta, asym, disagreement) <= tol
     warnings = ["Numerical derivative checks do not establish basis convergence or RHF state stability."]
-    if symmetry and images.stats["reusedGradients"]:
+    if points and images.audit["reused"]:
+        warnings.append("Exact symmetry images share MP2 energies and gradients. Target RHF states passed a fresh Fock check. Equivalent displacements are not independent checks.")
+    elif symmetry and images.stats["reusedGradients"]:
         warnings.append("Symmetry-related gradients share a response calculation. Each displaced RHF state and MP2 energy was computed independently.")
     if k < 3*mol.natm:
         warnings.append("Selected Cartesian block with other coordinates fixed. No full vibrational spectrum.")

@@ -3,10 +3,12 @@ import json
 import math
 from pathlib import Path
 import runpy
+import shutil
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+requires_node = unittest.skipUnless(shutil.which("node"), "Node.js required for the reduced calculation")
 def api(name):
     return runpy.run_path(str(ROOT / "bridge" / (name+".py")))
 
@@ -21,6 +23,7 @@ class Observation(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.job=json.loads((ROOT/"examples/quantum-observation.json").read_text(encoding="utf-8"))
 
+    @requires_node
     def test_reference(self):
         r=calculate(dict(self.job,reference=True))
         self.assertTrue(r["converged"])
@@ -29,6 +32,7 @@ class Observation(unittest.TestCase):
         self.assertLess(r["propagations"], len(r["rows"])*len(self.job["model"]["states"])*3)
         self.assertFalse(r["rows"][-1]["open"][1])
 
+    @requires_node
     def test_balance(self):
         m=self.job["model"]
         m["states"]=m["states"][:1]
@@ -47,6 +51,7 @@ class Observation(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"coordinates"):
             calculate(self.job)
 
+    @requires_node
     def test_study_roundtrip(self):
         Study=api("study_api")["Study"]
         study=Study("Photochemistry",self.temp.name,timeout=120)
@@ -55,6 +60,7 @@ class Observation(unittest.TestCase):
         self.assertIn("yield.OH.193nm",d["metrics"])
         self.assertEqual(Study("Photochemistry",self.temp.name,timeout=120).run(self.job)["digest"],d["digest"])
 
+    @requires_node
     def test_freeze(self):
         folder=Path(self.temp.name)/"record"
         with self.assertRaises(ValueError):

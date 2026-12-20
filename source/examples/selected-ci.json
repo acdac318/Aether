@@ -1,0 +1,25 @@
+{
+  "kind": "selectedCI",
+  "variant": "shci",
+  "atoms": [
+    {"el":"N", "x":0, "y":0, "z":-0.8},
+    {"el":"N", "x":0, "y":0, "z": 0.8}
+  ],
+  "basis": "sto-3g",
+  "charge": 0,
+  "multiplicity": 1,
+  "activeElectrons": 6,
+  "activeOrbitals": 6,
+  "selectionThresholdHa": 0.005,
+  "maxIterations": 12,
+  "maxDeterminants": 5000,
+  "batchSize": 64,
+  "pt2ThresholdHa": 0.001,
+  "samples": 2000,
+  "replicas": 12,
+  "seed": 42,
+  "compareCASCI": true,
+  "cores": 1,
+  "memoryMB": 1024,
+  "maxSeconds": 120
+}

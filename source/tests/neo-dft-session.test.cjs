@@ -1,0 +1,93 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const vm=require('node:vm'),test=require('node:test');
+
+function openStudy(call,language='en'){
+  const nodes=Object.create(null),atoms=[
+    {el:'O',x:0,y:0,z:0},{el:'H',x:0,y:.757,z:.586},{el:'H',x:0,y:-.757,z:.586}
+  ];
+  const checked=[2,3].map(qh=>({checked:true,dataset:{qh}}));
+  const get=id=>nodes[id]??={
+    value:'',checked:false,hidden:false,disabled:false,
+    querySelector:()=>({}),querySelectorAll:()=>checked,checkValidity:()=>true,
+    addEventListener(event,fn){this['on'+event]=fn;}
+  };
+  const control=id=>get('qs'+id);
+  let task;
+  const ctx={
+    document:{getElementById:get},actions:{},state:{m:{name:'Water',atoms}},view:{selected:[1,2]},
+    interfaceLanguage:language,structuredClone,esc:String,show:()=>{},panel:{querySelectorAll:()=>checked},
+    studyAPI:{ready:()=>true,call},TaskDesk:{options:()=>()=>{},submit:record=>{task=record;}},
+    select(label,id,options){Object.assign(get(id),{label,value:Object.keys(options)[0],options});return '';},
+    field(label,id,n){get(id).valueAsNumber=n;return '';}
+  };
+  control('NB').value='PB4-D';control('Iso2').value='H';control('Iso3').value='H';
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../src/quantum-study.js'),'utf8'),ctx);
+  ctx.actions.neoStudy();
+  const change=(id,value)=>{
+    const el=control(id);
+    if(typeof value==='boolean')el.checked=value;else el.value=value;
+    (el.onchange||el.oninput)?.();
+  };
+  return {control,change,run(){
+    task=null;control('Run').onclick();
+    assert.ok(task,control('Status').textContent);
+    return task.compute();
+  }};
+}
+
+test('study settings send the predictor only for supported jobs',()=>{
+  const {control,change,run}=openStudy((op,{job})=>{
+    assert.equal(op,'quantumStudy');
+    return job;
+  },'ja');
+  assert.equal(control('DftRow').hidden,true);
+  change('Kind','NEO-DFT');
+  assert.equal(control('DftRow').hidden,false);
+  assert.equal(control('DftSolver').label,'基底状態の解法');
+  assert.equal(control('DftSolver').value,'standard');
+  assert.equal(run().neoDftSolver,undefined);
+  change('DftSolver','semi');
+  assert.equal(run().neoDftSolver,'semi');
+  for(const [id,value,restore] of [['Epc','none','epc17-2'],['Opt',true,false],
+     ['Deriv','gradient','energy'],['OptimizeBasis',true,false],['NB','{"s":[2,8]}','PB4-D']]){
+    change(id,value);
+    assert.ok(control('DftSolver').disabled);
+    assert.equal(run().neoDftSolver,undefined);
+    change(id,restore);
+    assert.equal(run().neoDftSolver,'semi');
+  }
+  change('Kind','NEO-TDDFT');
+  assert.equal(run().neoDftSolver,'semi');
+  change('Kind','NEO-HF');
+  assert.equal(run().neoDftSolver,undefined);
+});
+
+const python=process.env.AETHER_TEST_PYSCF_BIN;
+test('desktop NEO-DFT job runs through IPC and retains the verification record',
+     {skip:!python},async()=>{
+  const {createQueue}=require('../bridge/jobs.cjs');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'aether-dft-'));
+  const open=()=>createQueue({root,persistent:true,engines:{pyscf:python}});
+  const q=open();
+  try{
+    const {change,run}=openStudy((op,{job})=>q.handle({action:'study',op,job:structuredClone(job)}));
+    change('Kind','NEO-TDDFT');
+    change('Solver','mo');
+    change('DftSolver','semi');
+    const result=await run();
+    assert.equal(result.neoDftSolver,'semi-verified');
+    assert.equal(result.trace.at(-1).stage,'full-verification');
+    assert.ok(Math.abs(result.energyHa+76.27846585662718)<2e-10);
+    assert.ok(Math.abs(result.states[0].excitationEV-.576323078)<1e-6);
+  }finally{q.shutdown();}
+  const reopened=open();
+  try{
+    const [report]=await reopened.handle({action:'study',op:'quantumReports'});
+    assert.equal(report.job.neoDftSolver,'semi');
+    assert.equal(report.job.responseSolver,'mo');
+    assert.equal(report.result.neoDftSolver,'semi-verified');
+    assert.equal(report.result.trace.at(-1).stage,'full-verification');
+  }finally{reopened.shutdown();}
+});

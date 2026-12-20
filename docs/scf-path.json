@@ -1,0 +1,636 @@
+{
+  "solverHash": "1a16f3a388d6d1a420bf995aaf8e7260d1f9234d3973777c9e8ea06055c3eb3a",
+  "pyscf": "2.15.1",
+  "measurements": [
+    {
+      "mode": "cold",
+      "seconds": 5.815202000012505,
+      "cycles": 112,
+      "points": [
+        {
+          "distanceA": 1.47,
+          "energyHa": -8.04129938976038,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.49,
+          "energyHa": -8.042207919751972,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.51,
+          "energyHa": -8.042972688506698,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.53,
+          "energyHa": -8.04360279810784,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.55,
+          "energyHa": -8.044106892893147,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.57,
+          "energyHa": -8.044493103131558,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.59,
+          "energyHa": -8.04476898684499,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.6099999999999999,
+          "energyHa": -8.04494149276193,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.63,
+          "energyHa": -8.04501697717081,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.65,
+          "energyHa": -8.045001278664587,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.67,
+          "energyHa": -8.044899837640951,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.69,
+          "energyHa": -8.044717823397397,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.71,
+          "energyHa": -8.044460237253407,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.73,
+          "energyHa": -8.04413195480256,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.75,
+          "energyHa": -8.043737722216383,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.77,
+          "energyHa": -8.043282112080918,
+          "cycles": 7,
+          "seed": "minao"
+        }
+      ],
+      "minOccupiedOverlap": 0.9999999999999997,
+      "maxDifferenceHa": 0.0
+    },
+    {
+      "mode": "warm",
+      "seconds": 4.33312689999002,
+      "cycles": 82,
+      "points": [
+        {
+          "distanceA": 1.47,
+          "energyHa": -8.04129938976038,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.49,
+          "energyHa": -8.04220791975197,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.51,
+          "energyHa": -8.042972688506705,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.53,
+          "energyHa": -8.043602798107843,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.55,
+          "energyHa": -8.04410689289315,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.57,
+          "energyHa": -8.04449310313155,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.59,
+          "energyHa": -8.044768986844982,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.6099999999999999,
+          "energyHa": -8.044941492761934,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.63,
+          "energyHa": -8.045016977170809,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.65,
+          "energyHa": -8.04500127866458,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.67,
+          "energyHa": -8.044899837640948,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.69,
+          "energyHa": -8.044717823397383,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.71,
+          "energyHa": -8.044460237253386,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.73,
+          "energyHa": -8.044131954802541,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.75,
+          "energyHa": -8.043737722216353,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.77,
+          "energyHa": -8.043282112080895,
+          "cycles": 5,
+          "seed": "previous"
+        }
+      ],
+      "minOccupiedOverlap": 0.9999999999999655,
+      "maxDifferenceHa": 3.019806626980426e-14
+    },
+    {
+      "mode": "aether",
+      "seconds": 2.792898999992758,
+      "cycles": 44,
+      "points": [
+        {
+          "distanceA": 1.47,
+          "energyHa": -8.041299389760374,
+          "cycles": 6,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.49,
+          "energyHa": -8.04220791975194,
+          "cycles": 4,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.51,
+          "energyHa": -8.042972688506687,
+          "cycles": 4,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.53,
+          "energyHa": -8.043602798107804,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.55,
+          "energyHa": -8.044106892893005,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.57,
+          "energyHa": -8.04449310313155,
+          "cycles": 3,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.59,
+          "energyHa": -8.044768986844991,
+          "cycles": 3,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.6099999999999999,
+          "energyHa": -8.044941492761934,
+          "cycles": 3,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.63,
+          "energyHa": -8.045016977170812,
+          "cycles": 3,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.65,
+          "energyHa": -8.045001278664532,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.67,
+          "energyHa": -8.04489983764094,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.69,
+          "energyHa": -8.044717823397393,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.71,
+          "energyHa": -8.044460237253393,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.73,
+          "energyHa": -8.04413195480255,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.75,
+          "energyHa": -8.043737722216365,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.77,
+          "energyHa": -8.043282112080911,
+          "cycles": 2,
+          "seed": "ridge"
+        }
+      ],
+      "minOccupiedOverlap": 0.9999999999999256,
+      "maxDifferenceHa": 1.4210854715202004e-13
+    },
+    {
+      "mode": "aether",
+      "seconds": 2.8260819999995874,
+      "cycles": 44,
+      "points": [
+        {
+          "distanceA": 1.47,
+          "energyHa": -8.041299389760374,
+          "cycles": 6,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.49,
+          "energyHa": -8.04220791975194,
+          "cycles": 4,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.51,
+          "energyHa": -8.042972688506687,
+          "cycles": 4,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.53,
+          "energyHa": -8.043602798107804,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.55,
+          "energyHa": -8.044106892893005,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.57,
+          "energyHa": -8.04449310313155,
+          "cycles": 3,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.59,
+          "energyHa": -8.044768986844991,
+          "cycles": 3,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.6099999999999999,
+          "energyHa": -8.044941492761934,
+          "cycles": 3,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.63,
+          "energyHa": -8.045016977170812,
+          "cycles": 3,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.65,
+          "energyHa": -8.045001278664532,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.67,
+          "energyHa": -8.04489983764094,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.69,
+          "energyHa": -8.044717823397393,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.71,
+          "energyHa": -8.044460237253393,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.73,
+          "energyHa": -8.04413195480255,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.75,
+          "energyHa": -8.043737722216365,
+          "cycles": 2,
+          "seed": "ridge"
+        },
+        {
+          "distanceA": 1.77,
+          "energyHa": -8.043282112080911,
+          "cycles": 2,
+          "seed": "ridge"
+        }
+      ],
+      "minOccupiedOverlap": 0.9999999999999256,
+      "maxDifferenceHa": 1.4210854715202004e-13
+    },
+    {
+      "mode": "warm",
+      "seconds": 4.2567372000048636,
+      "cycles": 82,
+      "points": [
+        {
+          "distanceA": 1.47,
+          "energyHa": -8.04129938976038,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.49,
+          "energyHa": -8.04220791975197,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.51,
+          "energyHa": -8.042972688506705,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.53,
+          "energyHa": -8.043602798107843,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.55,
+          "energyHa": -8.04410689289315,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.57,
+          "energyHa": -8.04449310313155,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.59,
+          "energyHa": -8.044768986844982,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.6099999999999999,
+          "energyHa": -8.044941492761934,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.63,
+          "energyHa": -8.045016977170809,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.65,
+          "energyHa": -8.04500127866458,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.67,
+          "energyHa": -8.044899837640948,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.69,
+          "energyHa": -8.044717823397383,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.71,
+          "energyHa": -8.044460237253386,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.73,
+          "energyHa": -8.044131954802541,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.75,
+          "energyHa": -8.043737722216353,
+          "cycles": 5,
+          "seed": "previous"
+        },
+        {
+          "distanceA": 1.77,
+          "energyHa": -8.043282112080895,
+          "cycles": 5,
+          "seed": "previous"
+        }
+      ],
+      "minOccupiedOverlap": 0.9999999999999655,
+      "maxDifferenceHa": 3.019806626980426e-14
+    },
+    {
+      "mode": "cold",
+      "seconds": 5.953637099999469,
+      "cycles": 112,
+      "points": [
+        {
+          "distanceA": 1.47,
+          "energyHa": -8.04129938976038,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.49,
+          "energyHa": -8.042207919751972,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.51,
+          "energyHa": -8.042972688506698,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.53,
+          "energyHa": -8.04360279810784,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.55,
+          "energyHa": -8.044106892893147,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.57,
+          "energyHa": -8.044493103131558,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.59,
+          "energyHa": -8.04476898684499,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.6099999999999999,
+          "energyHa": -8.04494149276193,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.63,
+          "energyHa": -8.04501697717081,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.65,
+          "energyHa": -8.045001278664587,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.67,
+          "energyHa": -8.044899837640951,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.69,
+          "energyHa": -8.044717823397397,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.71,
+          "energyHa": -8.044460237253407,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.73,
+          "energyHa": -8.04413195480256,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.75,
+          "energyHa": -8.043737722216383,
+          "cycles": 7,
+          "seed": "minao"
+        },
+        {
+          "distanceA": 1.77,
+          "energyHa": -8.043282112080918,
+          "cycles": 7,
+          "seed": "minao"
+        }
+      ],
+      "minOccupiedOverlap": 0.9999999999999997,
+      "maxDifferenceHa": 0.0
+    }
+  ]
+}

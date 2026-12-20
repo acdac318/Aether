@@ -1,0 +1,81 @@
+/* Match the first paint to the theme before the saved canvas color loads. */
+:root{--sky:#dfedfc}
+:root[data-theme=dark]{--sky:#151a21}
+:root[data-theme=dark] #moleculeTabs{background:#20252c}
+:root[data-theme=dark] #moleculeTabs button{color:#b9c3cf}
+:root[data-theme=dark] #moleculeTabs button:is(.on,:hover){background:#313946;color:#ecf4ff}
+/* The OS border around the native color well is independent of the button. */
+.bgModes button,#toolBody .bgModes #stageTint,input[type="color"]{appearance:none;-webkit-appearance:none;border:0;box-shadow:none;padding:0}
+input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+input[type="color"]::-webkit-color-swatch{border:0;border-radius:inherit;box-shadow:none}
+input[type="color"]::-moz-color-swatch{border:0;border-radius:inherit;box-shadow:none}
+#stageTint::-webkit-color-swatch-wrapper{padding:4px}
+#stageTint::-webkit-color-swatch{border:0;border-radius:50%}
+#stageTint::-moz-color-swatch{border:0;border-radius:50%;margin:4px}
+.bgModes button{position:relative}
+.bgModes button[aria-pressed=true]::after{content:"";position:absolute;height:3px;width:12px;background:var(--linkcolor);inset:auto 0 -6px;margin:auto;border-radius:2px}
+.bgModes :is(button,input):not(:focus-visible){outline:none!important}
+.bgModes :is(button,input):focus-visible{outline:2px solid var(--linkcolor);outline-offset:3px}
+:root[data-theme=dark]{color-scheme:dark;color:#e9edf3;--ink:#eef1f6;--slate:#b8c4d1;--gray:#303640;--field:#2c323b;--muted:#aeb8c6;--rail:#252b33;--soft:color-mix(in srgb,var(--blue) 23%,#222a35);--linkcolor:color-mix(in srgb,var(--blue) 44%,#e1edff)!important}
+:root[data-theme=dark] :is(body,header,footer){background:#191d23;color:var(--ink)}
+:root[data-theme=dark] #brandLaunch.lessonCover{background:rgb(10 15 23/.38)}
+:root[data-theme=dark] #workbar{background:#242931}
+:root[data-theme=dark] #dock{background:#1b2027}
+:root[data-theme=dark] #dock nav{background:#252b33}
+:root[data-theme=dark] :is(#menu,dialog){background:#20242b;color:var(--ink)}
+:root[data-theme=dark] dialog::backdrop{background:rgb(0 0 0/.43)}
+:root[data-theme=dark] :is(.chip,.btn:not(.primary),.item,.close,select,input,textarea):not([type=color]):not([type=range]){color:var(--ink)}
+:root[data-theme=dark] :is(.btn.primary,.primary,#next){color:var(--accent-text)}
+:root[data-theme=dark] :is(a,.link,.chip.on,button.active,#workbar button.on,#dock nav button.on,.reopen,.btn:hover:not(.primary)){color:var(--linkcolor)}
+:root[data-theme=dark] :is(.item:hover,#menu button:hover,.btn:not(.primary):hover,#workbar button:hover,header button:hover){background:#343d49}
+:root[data-theme=dark] :is(input,select,textarea){accent-color:var(--blue)}
+:root[data-theme=dark] input::placeholder,:root[data-theme=dark] textarea::placeholder{color:#98a6b6}
+:root[data-theme=dark] #stage .tabs{background:#161c26ed!important;color:#eef2f7}
+:root[data-theme=dark] #stage .tabs button:not(.active){color:#dbe4ef}
+:root[data-theme=dark] #toolBody .bgModes span{color:#bec8d6}
+:root[data-theme=dark] select{background-image:linear-gradient(45deg,transparent 50%,#bcc6d3 50%),linear-gradient(135deg,#bcc6d3 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-repeat:no-repeat}
+:root[data-theme=dark] .select::after{background:var(--slate)}
+:root[data-theme=dark] .select select{background-image:none}
+:root[data-theme=dark] :is(select,option,optgroup){color-scheme:dark}
+:root[data-theme=dark] :is(option,optgroup){color:var(--ink);background-color:var(--field)}
+:root[data-theme=dark] :is(input,textarea){caret-color:currentColor}
+:root[data-theme=dark] :is(input,textarea)::selection{background:#a9caff;color:#111827}
+:root[data-theme=dark] #stage .tabs button{color:#cfdae7}
+:root[data-theme=dark] #stage .tabs button.active{color:var(--linkcolor);background:#323a49}
+:root[data-theme=dark] #stage.plain{background:#fff}
+:root[data-theme=dark] #stage:not(.dark) :is(.molTitle,.summary strong,#legend,#percent){color:#182331}
+:root[data-theme=dark] #stage:not(.dark) .summary{color:#3c5367}
+:root[data-theme=dark] #stage.dark :is(.molTitle,.summary,.summary strong,#legend,#percent){color:#fff}
+:root[data-theme=dark] #stage .playbar button:not(.playing,#percent){background:#242b36dc;color:#e5edf5}
+:root[data-theme=dark] :is(.calcUI .plane,.planSide){background:#282e37}
+:root[data-theme=dark] .calcUI :is(.plane,.planSide) :is(input,select,.btn:not(.primary),textarea){background:#353d49}
+:root[data-theme=dark] .calcUI #planRoute{background:#233751;color:#c2dcff}
+:root[data-theme=dark] .calcUI .basisList button:hover,:root[data-theme=dark] .calcUI .basisList button.picked{background:#364e70}
+:root[data-theme=dark] .calcUI .callout.invalid{color:#ffaba1}
+:root[data-theme=dark] #toolBody .orbRow[aria-selected=true]{background:var(--soft);color:#cfe2ff}
+:root[data-theme=dark] :is(.spectra .ladder,#moPlot){background:#20242b}
+:root[data-theme=dark] :is(#siteGraph,#shellCanvas){background:#fff;border-radius:6px}
+:root[data-theme=dark] :is(code,pre,kbd){color:#d9e5ef}
+:root[data-theme=dark] pre[data-edit] .unknownKeyword{background:#624823}
+:root[data-theme=dark] pre[data-edit] ins{background:#174e3c}
+:root[data-theme=dark] pre[data-edit] del{background:#603139}
+:root[data-theme=dark] :is(.primary,#run) kbd{color:inherit}
+:root[data-theme=dark] .formulaWorkbench :is(.formulaEntry input,.formulaEntry select,.skSetting select,.skNote input){
+  background-color:#353d49;box-shadow:inset 0 0 0 1px #505b6a;color:var(--ink)
+}
+:root[data-theme=dark] #formulaParse{background:#e2e8f1;color:#192331}
+:root[data-theme=dark] #panel #formulaParse:hover{background:#fff;color:#101722}
+:root[data-theme=dark] .formulaStage{background:#161b22;color:#eef3fa}
+:root[data-theme=dark] #formulaCanvas{
+  --atom-O:#ff878b;--atom-N:#80b3ff;--atom-Br:#ffa696;--atom-F:#72dfa2;--atom-Cl:#72dfa2;
+  --atom-S:#ffdb64;--atom-I:#d4a0ff;--atom-P:#ffad6e
+}
+:root[data-theme=dark] #formulaGhost{stroke:var(--linkcolor)}
+:root[data-theme=dark] #formulaCanvas .hit:hover{fill:#82afff42}
+:root[data-theme=dark] :is(#formulaExamples,.skViewport,.formulaTools) button:hover:not([aria-pressed=true]){background:#414d5f;color:#fff}
+:root[data-theme=dark] #matApp .matPlot{background:linear-gradient(170deg,#303945,#232932);color:var(--ink)}
+:root[data-theme=dark] #matApp .matLegend{color:var(--slate)}
+:root[data-theme=dark] #matApp .matLegend i{box-shadow:0 0 0 1px #ffffff55}
+:root[data-theme=dark] #toast{background:#e4ebf1;color:#172432}
+/* These SVG plots have dark strokes and labels in both themes. */
+:root[data-theme="dark"] .n2Lesson :is(#n2GateMap,#n2Wires,.n2Math,#n2Plot) {color:#17212b;background:#fff}

@@ -1,0 +1,21 @@
+{
+  "kind": "dmrg",
+  "model": "molecule",
+  "atoms": [
+    {"el":"H","x":0,"y":0,"z":0},
+    {"el":"H","x":0,"y":0,"z":1.4},
+    {"el":"H","x":0,"y":0,"z":2.8},
+    {"el":"H","x":0,"y":0,"z":4.2}
+  ],
+  "basis": "sto-3g",
+  "charge": 0,
+  "activeOrbitals": 4,
+  "activeElectrons": 4,
+  "bondDimensions": [2,4,8,16],
+  "sweeps": 2,
+  "toleranceHa": 1e-8,
+  "exactCheck": true,
+  "cores": 1,
+  "memoryMB": 1024,
+  "maxSeconds": 180
+}

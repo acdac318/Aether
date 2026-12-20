@@ -1,0 +1,62 @@
+{
+  "en": [
+    "Can a few points predict the curve?",
+    "Stretch a bond in LiH or BeH₂. Use similar quantum states to predict energies, then reveal the hidden points.",
+    "Which states matter most?",
+    "With the same measurements, compare three ways of choosing states and check how close they get to the exact energy."
+  ],
+  "ja": [
+    "少ない点から曲線を予測できる？",
+    "LiHやBeH₂の結合を伸ばします。量子状態の似かよい方からエネルギーを予測し、隠した点で答え合わせします。",
+    "どの状態を選ぶと正確になる？",
+    "同じ測定結果から3通りの方法で状態を選び、エネルギーが正解にどこまで近づくか比べます。"
+  ],
+  "de": [
+    "Genügen wenige Punkte für die Kurve?",
+    "Strecke eine Bindung in LiH oder BeH₂. Nutze ähnliche Quantenzustände zur Vorhersage und prüfe sie an verdeckten Punkten.",
+    "Welche Zustände zählen?",
+    "Vergleiche bei gleichen Messungen drei Auswahlverfahren mit der exakten Energie."
+  ],
+  "fr": [
+    "Quelques points suffisent-ils ?",
+    "Étirez une liaison de LiH ou BeH₂. Prédisez les énergies à partir des états quantiques et comparez avec les points cachés.",
+    "Quels états retenir ?",
+    "Avec les mêmes mesures, comparez trois sélections à l’énergie exacte."
+  ],
+  "es": [
+    "¿Bastan pocos puntos para predecir la curva?",
+    "Estira un enlace de LiH o BeH₂. Predice energías con estados cuánticos similares y comprueba los puntos ocultos.",
+    "¿Qué estados importan?",
+    "Compara tres selecciones a partir de las mismas mediciones con la energía exacta."
+  ],
+  "ko": [
+    "몇 개의 점으로 곡선을 예측할 수 있을까요?",
+    "LiH와 BeH₂의 결합을 늘려 보세요. 양자 상태의 유사성으로 에너지를 예측하고 숨겨진 점과 비교합니다.",
+    "어떤 상태를 선택할까요?",
+    "같은 측정 결과에서 세 가지 방법을 정확한 에너지와 비교합니다."
+  ],
+  "zh": [
+    "能从几个点预测整条曲线吗？",
+    "拉伸 LiH 或 BeH₂ 的化学键，根据量子态的相似程度预测能量，再用隐藏的点检验结果。",
+    "应该选择哪些状态？",
+    "用相同的测量结果，比较三种方法与精确能量的差距。"
+  ],
+  "zh-TW": [
+    "能從幾個點預測整條曲線嗎？",
+    "拉伸 LiH 或 BeH₂ 的化學鍵，根據量子態的相似度預測能量，再用隱藏的點驗證。",
+    "應該選擇哪些狀態？",
+    "用相同的測量結果，比較三種方法與精確能量的差異。"
+  ],
+  "ar": [
+    "هل تكفي بضع نقاط لتوقع المنحنى؟",
+    "مدّد رابطة في LiH أو BeH₂ وتوقع الطاقة من تشابه الحالات الكمومية، ثم قارنها بالنقاط المخفية.",
+    "أي الحالات نختار؟",
+    "قارن طرق اختيار الحالات الثلاث بالطاقة الدقيقة باستخدام القياسات نفسها."
+  ],
+  "hi": [
+    "क्या कुछ बिंदुओं से पूरा वक्र पता चल सकता है?",
+    "LiH या BeH₂ के बंध को खींचें। क्वांटम अवस्थाओं की समानता से ऊर्जा का अनुमान लगाएँ और छिपे हुए बिंदुओं से जाँचें।",
+    "किन अवस्थाओं को चुनें?",
+    "एक ही मापन के आधार पर तीन तरीकों के नतीजों की सही ऊर्जा से तुलना करें।"
+  ]
+}

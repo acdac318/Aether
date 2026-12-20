@@ -1,5 +1,6 @@
 """Offline nuclear split-operator checks. No remote service or provider."""
 import json
+from importlib.util import find_spec
 from pathlib import Path
 import runpy
 import unittest
@@ -20,6 +21,7 @@ def model(n=32):
 
 
 class NuclearQFT(unittest.TestCase):
+    @unittest.skipUnless(find_spec("qiskit"), "Install the quantum extra to test QFT circuits")
     def test_positions_against_existing_solver(self):
         m = model()
         m["detectors"] += [dict(name=str(j), axis=0, weights=w) for j, w in enumerate(np.eye(32))]
@@ -40,6 +42,7 @@ class NuclearQFT(unittest.TestCase):
             self.assertFalse(out["hardwareSubmission"])
             json.dumps(out, allow_nan=False)
 
+    @unittest.skipUnless(find_spec("qiskit"), "Install the quantum extra to test QFT circuits")
     def test_signed_modes_nyquist_and_circuit(self):
         from qiskit.quantum_info import Statevector
         n = 16

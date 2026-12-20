@@ -1,0 +1,9 @@
+{
+  "question": "水素を重水素に替えると、分子の回転に伴う基本振動の低下はどれくらい変わるか。HDも調べ、計算が収束するか、独立な理論と測定に合うかを検証し、論文用の図表を作る。",
+  "observable": "H2-D2 change in rotational softening at J=1",
+  "targetCm1": 0.01,
+  "numericalToleranceCm1": 0.0001,
+  "curvatureTargetCm1": 0.002,
+  "electronicSource": "https://doi.org/10.1063/1.2173250",
+  "comparisonSource": "https://doi.org/10.1016/j.jms.2014.03.011"
+}

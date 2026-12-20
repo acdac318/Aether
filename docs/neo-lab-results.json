@@ -1,0 +1,824 @@
+{
+  "platform": "aarch64",
+  "python": "3.12.15",
+  "pyscf": "2.15.1",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "version": "0.5.1rc1",
+  "workers": 1,
+  "single": [
+    {
+      "sites": [
+        2,
+        3
+      ],
+      "basis": "sto-3g",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 0.1270080180001969,
+      "energyHa": -74.88458117180116,
+      "converged": true,
+      "iterations": 10,
+      "jointResidual": 7.484606825333959e-13,
+      "nuclearResidual": 3.311344500401998e-12,
+      "deltaDensity": 3.4983127505938683e-13,
+      "verificationDeltaHa": 4.263256414560601e-14,
+      "occupiedOverlap": 0.9999914138970721,
+      "isotope": "H",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        2,
+        3
+      ],
+      "basis": "6-31g",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 0.03737590600030671,
+      "energyHa": -75.90791748791138,
+      "converged": true,
+      "iterations": 15,
+      "jointResidual": 4.1971953438845366e-11,
+      "nuclearResidual": 2.4372739086653585e-10,
+      "deltaDensity": 1.503444591044456e-11,
+      "verificationDeltaHa": 5.684341886080802e-14,
+      "occupiedOverlap": 0.9992396699370856,
+      "isotope": "H",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        2,
+        3
+      ],
+      "basis": "cc-pvdz",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 0.08773901299900899,
+      "energyHa": -75.94656925921693,
+      "converged": true,
+      "iterations": 18,
+      "jointResidual": 6.510858887396164e-11,
+      "nuclearResidual": 3.6755338477732807e-10,
+      "deltaDensity": 1.506289537545058e-11,
+      "verificationDeltaHa": 1.4210854715202004e-14,
+      "occupiedOverlap": 0.9997054101118589,
+      "isotope": "H",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        2,
+        3
+      ],
+      "basis": "cc-pvdz",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 0.09719811399918399,
+      "energyHa": -75.96899882771582,
+      "converged": true,
+      "iterations": 18,
+      "jointResidual": 4.1865198070353915e-11,
+      "nuclearResidual": 3.51079358675168e-10,
+      "deltaDensity": 1.0249079362978364e-11,
+      "verificationDeltaHa": 1.4210854715202004e-14,
+      "occupiedOverlap": 0.9998203163848772,
+      "isotope": "D",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        2
+      ],
+      "basis": "6-31g",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 0.01847390299917606,
+      "energyHa": -7.942626764960345,
+      "converged": true,
+      "iterations": 14,
+      "jointResidual": 4.1535139116408006e-13,
+      "nuclearResidual": 6.5594870954448875e-12,
+      "deltaDensity": 4.602984660095899e-13,
+      "verificationDeltaHa": 2.6645352591003757e-15,
+      "occupiedOverlap": 0.9996072551347065,
+      "isotope": "H",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        2
+      ],
+      "basis": "6-31g",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 0.048895506999542704,
+      "energyHa": -7.952998579050576,
+      "converged": true,
+      "iterations": 13,
+      "jointResidual": 1.2616673011525792e-11,
+      "nuclearResidual": 1.552030568795314e-10,
+      "deltaDensity": 1.2386352360449493e-11,
+      "verificationDeltaHa": 5.329070518200751e-15,
+      "occupiedOverlap": 0.99977192282375,
+      "isotope": "D",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        2
+      ],
+      "basis": "6-31g",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 0.02381620300002396,
+      "energyHa": -99.94804473578687,
+      "converged": true,
+      "iterations": 13,
+      "jointResidual": 2.6812594656627535e-11,
+      "nuclearResidual": 2.1052194275708896e-11,
+      "deltaDensity": 6.18960438458771e-12,
+      "verificationDeltaHa": 1.4210854715202004e-14,
+      "occupiedOverlap": 0.9993650261988695,
+      "isotope": "H",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        2
+      ],
+      "basis": "cc-pvdz",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 0.3990873590009869,
+      "energyHa": -152.0142120269103,
+      "converged": true,
+      "iterations": 23,
+      "jointResidual": 3.6643583377787114e-11,
+      "nuclearResidual": 1.4721839022216275e-10,
+      "deltaDensity": 9.18531917193377e-12,
+      "verificationDeltaHa": 2.842170943040401e-14,
+      "occupiedOverlap": 0.9974023593874863,
+      "isotope": "H",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        6
+      ],
+      "basis": "6-31g",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 1.3157971909986372,
+      "energyHa": -265.4681750517169,
+      "converged": true,
+      "iterations": 23,
+      "jointResidual": 8.172101638294871e-11,
+      "nuclearResidual": 1.5139062761794077e-10,
+      "deltaDensity": 3.39644978808451e-11,
+      "verificationDeltaHa": 0.0,
+      "occupiedOverlap": 0.9930253090521711,
+      "isotope": "H",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        6
+      ],
+      "basis": "cc-pvdz",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 12.059804692000398,
+      "energyHa": -265.6119995771464,
+      "converged": true,
+      "iterations": 27,
+      "jointResidual": 7.953444215844658e-11,
+      "nuclearResidual": 2.371955989692231e-10,
+      "deltaDensity": 1.8186341321779764e-11,
+      "verificationDeltaHa": 1.7053025658242404e-13,
+      "occupiedOverlap": 0.9888300083775236,
+      "isotope": "H",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        6
+      ],
+      "basis": "cc-pvdz",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 10.366612052999699,
+      "energyHa": -265.6222884337505,
+      "converged": true,
+      "iterations": 27,
+      "jointResidual": 7.53294937714018e-11,
+      "nuclearResidual": 2.4881782804172753e-10,
+      "deltaDensity": 1.7267853813507372e-11,
+      "verificationDeltaHa": 1.7053025658242404e-13,
+      "occupiedOverlap": 0.9885980189298433,
+      "isotope": "D",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "basis": "6-31g",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 3.03826565899908,
+      "energyHa": -303.82985772132497,
+      "converged": true,
+      "iterations": 17,
+      "jointResidual": 3.078461266294757e-11,
+      "nuclearResidual": 6.019498944065803e-11,
+      "deltaDensity": 3.78899689401635e-12,
+      "verificationDeltaHa": 0.0,
+      "occupiedOverlap": 0.9996845427269264,
+      "isotope": "H",
+      "physicalConvergence": "unresolved"
+    },
+    {
+      "sites": [
+        2,
+        5,
+        8,
+        11
+      ],
+      "basis": "cc-pvdz",
+      "charge": 0,
+      "method": "NEO-HF",
+      "nuclearBasis": "PB4-D",
+      "engine": "PySCF 2.15.1",
+      "projectedInitialGuess": false,
+      "energyOnly": true,
+      "solver": "joint-verified",
+      "warnings": [],
+      "elapsedSeconds": 15.042571084000883,
+      "energyHa": -303.98372083542614,
+      "converged": true,
+      "iterations": 25,
+      "jointResidual": 1.5664987181057794e-11,
+      "nuclearResidual": 1.8221784482755686e-10,
+      "deltaDensity": 1.577057928692227e-12,
+      "verificationDeltaHa": 5.115907697472721e-13,
+      "occupiedOverlap": 0.9997134621401945,
+      "isotope": "H",
+      "physicalConvergence": "unresolved"
+    }
+  ],
+  "scans": [
+    {
+      "basis": "6-31g",
+      "seconds": 24.511856383000122,
+      "energiesHa": [
+        [
+          -265.4681750517169,
+          -265.47844186101185
+        ],
+        [
+          -265.46004223052665,
+          -265.4695730488662
+        ],
+        [
+          -265.4499483614377,
+          -265.4587006551082
+        ],
+        [
+          -265.4419047260764,
+          -265.4500698131385
+        ],
+        [
+          -265.4390744340072,
+          -265.447097276769
+        ],
+        [
+          -265.44228495531314,
+          -265.4507096899811
+        ],
+        [
+          -265.44911588188694,
+          -265.4583011399479
+        ],
+        [
+          -265.4547649091446,
+          -265.4647378640887
+        ]
+      ],
+      "maxAbsErrorHa": 5.684341886080801e-13,
+      "maxAbsShiftErrorHa": 5.684341886080801e-13,
+      "projected": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "solver": [
+        "joint-verified",
+        "joint-verified",
+        "joint-verified",
+        "joint-verified",
+        "joint-verified",
+        "joint-verified",
+        "joint-verified",
+        "joint-verified"
+      ],
+      "diagnostics": [
+        [
+          {
+            "energyHa": -265.4681750517169,
+            "converged": true,
+            "iterations": 23,
+            "jointResidual": 8.172101638294871e-11,
+            "nuclearResidual": 1.5139062761794077e-10,
+            "deltaDensity": 3.39644978808451e-11,
+            "verificationDeltaHa": 0.0,
+            "occupiedOverlap": 0.9930253090521711
+          },
+          {
+            "energyHa": -265.47844186101185,
+            "converged": true,
+            "iterations": 20,
+            "jointResidual": 4.246460454522952e-11,
+            "nuclearResidual": 3.202617469866036e-11,
+            "deltaDensity": 1.559152806862585e-11,
+            "verificationDeltaHa": 0.0,
+            "occupiedOverlap": 0.992884183478357
+          }
+        ],
+        [
+          {
+            "energyHa": -265.46004223052665,
+            "converged": true,
+            "iterations": 23,
+            "jointResidual": 5.0230988302877357e-11,
+            "nuclearResidual": 1.7673511434729745e-10,
+            "deltaDensity": 1.364008905824221e-11,
+            "verificationDeltaHa": 1.7053025658242404e-13,
+            "occupiedOverlap": 0.999615886113334
+          },
+          {
+            "energyHa": -265.4695730488662,
+            "converged": true,
+            "iterations": 21,
+            "jointResidual": 3.129768983875802e-11,
+            "nuclearResidual": 1.5205764977804773e-11,
+            "deltaDensity": 6.962541654331744e-12,
+            "verificationDeltaHa": 1.1368683772161603e-13,
+            "occupiedOverlap": 0.9995510545221223
+          }
+        ],
+        [
+          {
+            "energyHa": -265.4499483614377,
+            "converged": true,
+            "iterations": 23,
+            "jointResidual": 6.077228371403371e-11,
+            "nuclearResidual": 8.984037727039078e-11,
+            "deltaDensity": 2.3416490968486414e-11,
+            "verificationDeltaHa": 5.684341886080802e-14,
+            "occupiedOverlap": 0.999483641881999
+          },
+          {
+            "energyHa": -265.4587006551082,
+            "converged": true,
+            "iterations": 22,
+            "jointResidual": 3.002469833502395e-11,
+            "nuclearResidual": 1.0083093019717111e-10,
+            "deltaDensity": 8.146705532396936e-12,
+            "verificationDeltaHa": 1.7053025658242404e-13,
+            "occupiedOverlap": 0.9995091275075803
+          }
+        ],
+        [
+          {
+            "energyHa": -265.4419047260764,
+            "converged": true,
+            "iterations": 22,
+            "jointResidual": 5.7082642739248856e-11,
+            "nuclearResidual": 1.8530803112734255e-10,
+            "deltaDensity": 1.4233780820660513e-11,
+            "verificationDeltaHa": 1.7053025658242404e-13,
+            "occupiedOverlap": 0.9990474152527237
+          },
+          {
+            "energyHa": -265.4500698131385,
+            "converged": true,
+            "iterations": 21,
+            "jointResidual": 1.1213302236366361e-10,
+            "nuclearResidual": 5.323319701790977e-10,
+            "deltaDensity": 2.735600634906632e-11,
+            "verificationDeltaHa": 1.1368683772161603e-13,
+            "occupiedOverlap": 0.999095418945288
+          }
+        ],
+        [
+          {
+            "energyHa": -265.4390744340072,
+            "converged": true,
+            "iterations": 22,
+            "jointResidual": 9.070637182172535e-11,
+            "nuclearResidual": 1.3635374233339957e-10,
+            "deltaDensity": 2.110506214236807e-11,
+            "verificationDeltaHa": 1.7053025658242404e-13,
+            "occupiedOverlap": 0.9985978260019865
+          },
+          {
+            "energyHa": -265.447097276769,
+            "converged": true,
+            "iterations": 22,
+            "jointResidual": 7.472202119539302e-11,
+            "nuclearResidual": 3.334300164645994e-10,
+            "deltaDensity": 2.5484503396455693e-11,
+            "verificationDeltaHa": 1.7053025658242404e-13,
+            "occupiedOverlap": 0.998572902479119
+          }
+        ],
+        [
+          {
+            "energyHa": -265.44228495531314,
+            "converged": true,
+            "iterations": 23,
+            "jointResidual": 7.683748104806716e-11,
+            "nuclearResidual": 1.8502184800885094e-10,
+            "deltaDensity": 2.5364044198283864e-11,
+            "verificationDeltaHa": 5.684341886080802e-14,
+            "occupiedOverlap": 0.9986993324930228
+          },
+          {
+            "energyHa": -265.4507096899811,
+            "converged": true,
+            "iterations": 22,
+            "jointResidual": 9.22767332931115e-11,
+            "nuclearResidual": 4.057946790083546e-10,
+            "deltaDensity": 2.4867996550881344e-11,
+            "verificationDeltaHa": 1.7053025658242404e-13,
+            "occupiedOverlap": 0.9985973910345212
+          }
+        ],
+        [
+          {
+            "energyHa": -265.44911588188694,
+            "converged": true,
+            "iterations": 22,
+            "jointResidual": 9.720638383773157e-11,
+            "nuclearResidual": 3.0733157926985545e-10,
+            "deltaDensity": 2.991959457965265e-11,
+            "verificationDeltaHa": 2.2737367544323206e-13,
+            "occupiedOverlap": 0.9991881451674212
+          },
+          {
+            "energyHa": -265.4583011399479,
+            "converged": true,
+            "iterations": 21,
+            "jointResidual": 8.542369836571665e-11,
+            "nuclearResidual": 4.8073393865476854e-11,
+            "deltaDensity": 3.538869197683425e-11,
+            "verificationDeltaHa": 5.684341886080802e-14,
+            "occupiedOverlap": 0.9990698426720892
+          }
+        ],
+        [
+          {
+            "energyHa": -265.4547649091446,
+            "converged": true,
+            "iterations": 22,
+            "jointResidual": 9.514579925655608e-11,
+            "nuclearResidual": 1.8045012278988548e-10,
+            "deltaDensity": 4.781863793823504e-11,
+            "verificationDeltaHa": 2.8421709430404007e-13,
+            "occupiedOverlap": 0.9995764031563178
+          },
+          {
+            "energyHa": -265.4647378640887,
+            "converged": true,
+            "iterations": 21,
+            "jointResidual": 6.208383513012529e-11,
+            "nuclearResidual": 2.215806717794484e-10,
+            "deltaDensity": 2.6102453531962055e-11,
+            "verificationDeltaHa": 0.0,
+            "occupiedOverlap": 0.9994722468129793
+          }
+        ]
+      ]
+    },
+    {
+      "basis": "cc-pvdz",
+      "seconds": 83.5912493729993,
+      "energiesHa": [
+        [
+          -265.6119995771464,
+          -265.6222884337504
+        ],
+        [
+          -265.60818590244537,
+          -265.6177524328986
+        ],
+        [
+          -265.60072254918856,
+          -265.6093601781321
+        ],
+        [
+          -265.5923126473029,
+          -265.60018907880874
+        ],
+        [
+          -265.5877251059808,
+          -265.595548162713
+        ],
+        [
+          -265.59192238955853,
+          -265.600271925583
+        ],
+        [
+          -265.5979005301634,
+          -265.6071355116444
+        ],
+        [
+          -265.600490933743,
+          -265.6104991248678
+        ]
+      ],
+      "maxAbsErrorHa": 2.3874235921539366e-12,
+      "maxAbsShiftErrorHa": 6.821210263296962e-13,
+      "projected": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "solver": [
+        "joint-verified",
+        "joint-verified",
+        "joint-verified",
+        "joint-verified",
+        "joint-verified",
+        "joint-verified",
+        "joint-verified",
+        "joint-verified"
+      ],
+      "diagnostics": [
+        [
+          {
+            "energyHa": -265.6119995771464,
+            "converged": true,
+            "iterations": 27,
+            "jointResidual": 7.953444215844658e-11,
+            "nuclearResidual": 2.371955989692231e-10,
+            "deltaDensity": 1.8186341321779764e-11,
+            "verificationDeltaHa": 1.7053025658242404e-13,
+            "occupiedOverlap": 0.9888300083775236
+          },
+          {
+            "energyHa": -265.6222884337504,
+            "converged": true,
+            "iterations": 23,
+            "jointResidual": 1.0074766713199033e-10,
+            "nuclearResidual": 2.360229344059112e-10,
+            "deltaDensity": 2.406463917026258e-11,
+            "verificationDeltaHa": 2.2737367544323206e-13,
+            "occupiedOverlap": 0.9885980189218307
+          }
+        ],
+        [
+          {
+            "energyHa": -265.60818590244537,
+            "converged": true,
+            "iterations": 26,
+            "jointResidual": 7.272159834198619e-11,
+            "nuclearResidual": 6.998463752926899e-10,
+            "deltaDensity": 1.499578239361199e-11,
+            "verificationDeltaHa": 1.1368683772161603e-13,
+            "occupiedOverlap": 0.9995108486107507
+          },
+          {
+            "energyHa": -265.6177524328986,
+            "converged": true,
+            "iterations": 25,
+            "jointResidual": 5.1004536732290336e-11,
+            "nuclearResidual": 4.633885651214432e-10,
+            "deltaDensity": 1.338318345034395e-11,
+            "verificationDeltaHa": 1.1368683772161603e-13,
+            "occupiedOverlap": 0.9994760139962656
+          }
+        ],
+        [
+          {
+            "energyHa": -265.60072254918856,
+            "converged": true,
+            "iterations": 27,
+            "jointResidual": 5.76300353127819e-11,
+            "nuclearResidual": 5.05507513355848e-10,
+            "deltaDensity": 1.2847389818659849e-11,
+            "verificationDeltaHa": 1.7053025658242404e-13,
+            "occupiedOverlap": 0.9994868022993001
+          },
+          {
+            "energyHa": -265.6093601781321,
+            "converged": true,
+            "iterations": 23,
+            "jointResidual": 8.430421739141619e-11,
+            "nuclearResidual": 7.141506710393886e-10,
+            "deltaDensity": 2.6468605085483432e-11,
+            "verificationDeltaHa": 5.115907697472721e-13,
+            "occupiedOverlap": 0.9993912144310156
+          }
+        ],
+        [
+          {
+            "energyHa": -265.5923126473029,
+            "converged": true,
+            "iterations": 27,
+            "jointResidual": 6.541034848654754e-11,
+            "nuclearResidual": 6.287375191996805e-10,
+            "deltaDensity": 1.3194556558460135e-11,
+            "verificationDeltaHa": 1.7053025658242404e-13,
+            "occupiedOverlap": 0.9992533245386955
+          },
+          {
+            "energyHa": -265.60018907880874,
+            "converged": true,
+            "iterations": 24,
+            "jointResidual": 7.85714145599419e-11,
+            "nuclearResidual": 8.761011331925007e-10,
+            "deltaDensity": 1.858868614590392e-11,
+            "verificationDeltaHa": 2.8421709430404007e-13,
+            "occupiedOverlap": 0.9990542261940379
+          }
+        ],
+        [
+          {
+            "energyHa": -265.5877251059808,
+            "converged": true,
+            "iterations": 29,
+            "jointResidual": 4.5188170475702644e-11,
+            "nuclearResidual": 3.2256077089171863e-10,
+            "deltaDensity": 1.1174727809759588e-11,
+            "verificationDeltaHa": 3.979039320256561e-13,
+            "occupiedOverlap": 0.9969937258668382
+          },
+          {
+            "energyHa": -265.595548162713,
+            "converged": true,
+            "iterations": 25,
+            "jointResidual": 6.494813273657072e-11,
+            "nuclearResidual": 1.0227105403044666e-09,
+            "deltaDensity": 1.0684120255177731e-11,
+            "verificationDeltaHa": 2.2737367544323206e-13,
+            "occupiedOverlap": 0.9968862571078676
+          }
+        ],
+        [
+          {
+            "energyHa": -265.59192238955853,
+            "converged": true,
+            "iterations": 28,
+            "jointResidual": 4.9125955664689066e-11,
+            "nuclearResidual": 3.777303588432118e-10,
+            "deltaDensity": 1.0848544285124717e-11,
+            "verificationDeltaHa": 2.8421709430404007e-13,
+            "occupiedOverlap": 0.9975927113364628
+          },
+          {
+            "energyHa": -265.600271925583,
+            "converged": true,
+            "iterations": 25,
+            "jointResidual": 7.878081863666801e-11,
+            "nuclearResidual": 5.416072672526807e-10,
+            "deltaDensity": 1.6278867143171283e-11,
+            "verificationDeltaHa": 0.0,
+            "occupiedOverlap": 0.997526505516986
+          }
+        ],
+        [
+          {
+            "energyHa": -265.5979005301634,
+            "converged": true,
+            "iterations": 29,
+            "jointResidual": 3.193674460054768e-11,
+            "nuclearResidual": 2.8134144211094857e-10,
+            "deltaDensity": 8.578360244371197e-12,
+            "verificationDeltaHa": 1.1368683772161603e-13,
+            "occupiedOverlap": 0.9993839595715289
+          },
+          {
+            "energyHa": -265.6071355116444,
+            "converged": true,
+            "iterations": 25,
+            "jointResidual": 3.556691247009098e-11,
+            "nuclearResidual": 3.3437498329583406e-10,
+            "deltaDensity": 6.233014104850554e-12,
+            "verificationDeltaHa": 1.7053025658242404e-13,
+            "occupiedOverlap": 0.9993212052080211
+          }
+        ],
+        [
+          {
+            "energyHa": -265.600490933743,
+            "converged": true,
+            "iterations": 26,
+            "jointResidual": 1.192659624088828e-10,
+            "nuclearResidual": 6.810618862014828e-10,
+            "deltaDensity": 3.5064950942853557e-11,
+            "verificationDeltaHa": 5.684341886080802e-14,
+            "occupiedOverlap": 0.9995708805503821
+          },
+          {
+            "energyHa": -265.6104991248678,
+            "converged": true,
+            "iterations": 25,
+            "jointResidual": 6.68072539653475e-11,
+            "nuclearResidual": 2.7855386796501457e-10,
+            "deltaDensity": 8.754663660681672e-12,
+            "verificationDeltaHa": 0.0,
+            "occupiedOverlap": 0.9994813498254167
+          }
+        ]
+      ]
+    }
+  ]
+}

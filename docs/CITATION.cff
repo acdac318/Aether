@@ -1,14 +1,13 @@
 cff-version: 1.2.0
 type: software
 message: "Please cite the Aether version used and the associated publication when available. Cite the methods, engines and datasets used."
-title: "Aether: Molecular workspace"
+title: "Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids"
 authors:
   - family-names: "Miura"
     given-names: "Rinka"
     orcid: "https://orcid.org/0009-0003-6502-2243"
-version: "0.5.0"
+version: "0.5.1rc1"
 license: Apache-2.0
 repository-code: "https://github.com/acdac318/Aether"
 url: "https://acdac318.github.io/Aether/"
-keywords: [computational chemistry, nuclear-electronic orbitals, isotope effects, scientific software, electronic structure, reproducibility]
-abstract: "Research source edition of Aether. Local electronic structure, periodic nuclear-electronic orbital calculations, isotope comparisons, molecular rendering, and reproducible studies with Python and MCP."
+keywords: [computational chemistry, electronic structure, isotope effects, reproducibility, nuclear-electronic orbital]

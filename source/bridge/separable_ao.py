@@ -931,13 +931,100 @@ class Axial:
             return ref
         return wide
 
+    def _lc_plane(self, c, rows):
+        """Fuse stable CSR construction and projection into BLAS-ready columns.
+
+        Only use the eight-column shape measured on a complete y plane.
+        A comparison against the original path gates each new projection plan.
+        """
+        import os
+        ny,nz = self.raw.grid[1:]
+        n,r = self.inv.shape
+        m = self.m
+        if (self.native is None or c.shape != (n,8) or rows != ny or ny < 16
+                or c.dtype != np.float64 or not c.flags.aligned or not c.flags.c_contiguous
+                or len(self.raw.x) < 2 or self._z_batch.get((ny,8)) is False
+                or getattr(self,'_lc',None) is False
+                or os.environ.get('AETHER_RUST_LC','auto') == 'off'
+                or os.environ.get('AETHER_RUST','').lower() in ('0','false','off')):
+            return None
+        lib = os.environ.get('AETHER_RUST_LIBRARY')
+        if not lib or not os.path.isabs(lib):
+            return None
+        import ctypes
+        if not hasattr(self,'_lc') or self._lc[0] != lib:
+            self._lc = False
+            x,y = self.raw.x,self.raw.y
+            if (x.shape != (len(x),n,r) or y.shape != (n,ny,r)
+                    or x.dtype != np.float64 or y.dtype != np.float64
+                    or x.nbytes + y.nbytes > 2 << 20 or n*r >= (1 << 31)
+                    or 8*ny*(m+nz)*8 > 8 << 20
+                    or not (0 <= self.inv.min() and self.inv.max() < m)):
+                return None
+            try:
+                fn = ctypes.CDLL(lib).aether_lc_plane_v1
+            except (OSError,AttributeError):
+                return None
+            fn.argtypes = [ctypes.c_size_t]*5+[ctypes.c_void_p]*6
+            fn.restype = ctypes.c_int
+            idx,col,ptr = self._mapping(1)[:3]
+            ao,primitive = np.divmod(idx,r)
+            if (ptr.size != m+1 or np.any(np.diff(ptr)<=0)
+                    or col.dtype != np.int32 or ptr.dtype != np.int32):
+                return None
+            self._lc = (lib, fn, np.ascontiguousarray(ptr), np.ascontiguousarray(col),
+                        np.ascontiguousarray(x.reshape(len(x),-1)[:,idx]),
+                        np.ascontiguousarray(y[ao,:,primitive]))
+            self._lc_checked = False
+        _, fn, ptr, col, xs, ys = self._lc
+        tmp = np.empty((m,ny*8))
+        buf = np.empty((nz,ny*8))
+        out = np.empty((len(xs),ny,nz))
+        args = n,m,ny,8,n*r,ptr.ctypes.data,col.ctypes.data
+        xp,yp,cp,tp = xs.ctypes.data,ys.ctypes.data,c.ctypes.data,tmp.ctypes.data
+        view = buf.reshape(nz,ny,8)
+        for i in range(len(xs)):
+            self.raw.check()
+            if fn(*args,xp+i*xs.strides[0],yp,cp,tp):
+                self._lc = False
+                return None
+            np.matmul(self.z,tmp,out=buf)
+            np.einsum('ijk,ijk->ji',view,view,out=out[i])
+            out[i] *= 2
+            if not self._lc_checked:
+                _,_,mat = next(self._density_matrices(rows))
+                reference = (mat@c).reshape(ny,m,8)
+                ao = self._project_z(reference).reshape(-1,8)
+                rho = 2*np.einsum('ij,ij->i',ao,ao)
+                if (self._z_batch.get((ny,8)) is not True or not np.any(rho)
+                        or not np.array_equal(rho.view(np.uint64),out[i].ravel().view(np.uint64))):
+                    self._lc = False
+                    return None
+                self._lc_checked = True
+        return out.ravel()
+
     def density(self, c, full=None, occupied=None):
         """Apply L to the orbital coefficients before building grid rows."""
         c = np.ascontiguousarray(c)
         _,width = c.shape
         m = self.m
-        out = np.empty(self.raw.stop-self.raw.start)
         rows = min(self.raw.grid[1], (16 << 20)//(8*((m+self.z.shape[0])*width+6*self.inv.size)))
+        if width == 8:
+            fast = self._lc_plane(c,rows)
+            if fast is not None:
+                if full is not None:
+                    np.subtract(full,fast,out=fast)
+                    direct = None
+                    step = self.raw.grid[1]*self.raw.grid[2]
+                    for start in range(0,len(fast),step):
+                        sl = slice(start,start+step)
+                        tiny = np.flatnonzero(fast[sl] < 1e-8*full[sl])
+                        if tiny.size:
+                            if direct is None:
+                                direct = occupied()
+                            self._repair(fast,start+tiny,direct)
+                return fast
+        out = np.empty(self.raw.stop-self.raw.start)
         direct = None
         for sl,size,mat in self._density_matrices(rows):
             tmp = (mat@c).reshape(size,m,width)

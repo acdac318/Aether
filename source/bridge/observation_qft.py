@@ -113,8 +113,8 @@ def _fft(prepared):
 def calculate(model, sample=None):
     """Compare final complex amplitudes and probabilities without finite-shot noise."""
     start = time.perf_counter()
-    from qiskit.quantum_info import Statevector
     prepared = _prepare(model, sample)
+    from qiskit.quantum_info import Statevector
     x, dx, mass, _, _, steps, dt, windows = prepared
     t0 = time.perf_counter()
     cpu = _fft(prepared)

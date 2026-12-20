@@ -1,0 +1,42 @@
+{
+  "format": "aether.extension.v1",
+  "name": "水素と水のポテンシャル入門",
+  "description": "距離とパラメーターを変えて曲線の形を調べる教材です。係数は動作確認用です。実験値の再現や物性の予測には使えません。",
+  "version": "1.0.0",
+  "parameters": {
+    "r0": { "label": "H–H 平衡距離（Å）", "default": 0.74, "min": 0.3, "max": 2 },
+    "depth": { "label": "井戸の深さ（Ha）", "default": 0.15, "min": 0, "max": 1 },
+    "a": { "label": "幅の逆数（Å⁻¹）", "default": 2, "min": 0.01, "max": 10 },
+    "scale": { "label": "補正の強さ（Ha）", "default": 0.001, "min": -0.1, "max": 0.1 }
+  },
+  "methods": [
+    {
+      "name": "H–H の Morse ポテンシャル",
+      "type": "pairs",
+      "terms": [
+        { "pair": ["H", "H"], "expression": "$depth*((1-exp(-$a*(r-$r0)))^2-1)" }
+      ]
+    },
+    {
+      "name": "水の原子対モデル",
+      "type": "pairs",
+      "terms": [
+        { "pair": ["H", "O"], "expression": "0.25*(r-0.96)^2" },
+        { "pair": ["H", "H"], "expression": "0.08*(r-1.52)^2" }
+      ]
+    },
+    {
+      "name": "O–H 距離に応じた RHF 補正",
+      "type": "correction",
+      "terms": [
+        { "pair": ["O", "H"], "expression": "$scale*exp(-r)" }
+      ]
+    }
+  ],
+  "molecules": [
+    { "name": "短い H₂", "xyz": "H -0.30 0 0\nH 0.30 0 0" },
+    { "name": "基準の H₂", "xyz": "H -0.37 0 0\nH 0.37 0 0" },
+    { "name": "長い H₂", "xyz": "H -0.60 0 0\nH 0.60 0 0" },
+    { "name": "水のモデル", "xyz": "O 0 0 0\nH -0.75716 -0.58626 0\nH 0.75716 -0.58626 0" }
+  ]
+}

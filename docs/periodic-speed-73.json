@@ -1,0 +1,1029 @@
+{
+  "iceIc": {
+    "inputSHA256": "32e88609b27925e17da153394cd16d5ba876605b939e9fcc13c87f4fb4aaa311",
+    "baselineSHA256": "2ee0be3d223103a3c8b11104f9095a5f60772bcfaf9e3f347da8762bfe097893",
+    "currentSHA256": "ba461be7625aada7d9924a1417c2908f5be09ed724768339272c7b2abf7aedee",
+    "trajectory": {
+      "clamped": {
+        "iterations": 12,
+        "maxStepEnergyDiffHa": 0.0,
+        "maxStepResidualDiffHa": 0.0,
+        "panelSteps": 11,
+        "fullReplay": false
+      },
+      "H": {
+        "iterations": 8,
+        "maxStepEnergyDiffHa": 0.0,
+        "maxStepResidualDiffHa": 0.0,
+        "panelSteps": 6,
+        "fullReplay": false,
+        "maxPhaseAlignedCoeffDiff": 0.0
+      },
+      "D": {
+        "iterations": 7,
+        "maxStepEnergyDiffHa": 0.0,
+        "maxStepResidualDiffHa": 0.0,
+        "panelSteps": 6,
+        "fullReplay": false,
+        "maxPhaseAlignedCoeffDiff": 0.0
+      }
+    },
+    "finalDifferences": {
+      "energyHa": 0.0,
+      "gapEV": 0.0,
+      "bandsEV": 0.0,
+      "electronCount": 0.0,
+      "rmsA": 0.0,
+      "l1Change": 0.0,
+      "deltaGapMeV": 0.0
+    },
+    "phases": {
+      "setup": {
+        "previousSeconds": 6.467,
+        "newSeconds": 6.128,
+        "speedup": 1.0553198433420365
+      },
+      "clamped": {
+        "previousSeconds": 60.68300000000001,
+        "newSeconds": 61.581,
+        "speedup": 0.9854175800977575
+      },
+      "H": {
+        "previousSeconds": 58.28399999999999,
+        "newSeconds": 57.899,
+        "speedup": 1.0066495103542374
+      },
+      "D": {
+        "previousSeconds": 43.888000000000005,
+        "newSeconds": 43.209,
+        "speedup": 1.015714318776181
+      },
+      "solver": {
+        "previousSeconds": 169.36360017100014,
+        "newSeconds": 168.83437844199943,
+        "speedup": 1.003134561419803
+      },
+      "withImports": {
+        "previousSeconds": 172.02636864700253,
+        "newSeconds": 171.42518850400302,
+        "speedup": 1.0035069533727563
+      }
+    },
+    "physicalConvergence": "unresolved"
+  },
+  "cumulative": {
+    "inputSHA256": "32e88609b27925e17da153394cd16d5ba876605b939e9fcc13c87f4fb4aaa311",
+    "baselineSHA256": "110f92262d2acb43362f4861b1bb081d51e00b584c239c8a30761031dfd6302c",
+    "currentSHA256": "ba461be7625aada7d9924a1417c2908f5be09ed724768339272c7b2abf7aedee",
+    "trajectory": {
+      "clamped": {
+        "iterations": 12,
+        "maxStepEnergyDiffHa": 3.115019353572279e-11,
+        "maxStepResidualDiffHa": 5.280498260873401e-14,
+        "panelSteps": 11,
+        "fullReplay": false
+      },
+      "H": {
+        "iterations": 8,
+        "maxStepEnergyDiffHa": 2.955857780762017e-11,
+        "maxStepResidualDiffHa": 7.882583474838611e-15,
+        "panelSteps": 6,
+        "fullReplay": false,
+        "maxPhaseAlignedCoeffDiff": 3.04867242562068e-13
+      },
+      "D": {
+        "iterations": 7,
+        "maxStepEnergyDiffHa": 2.8194335754960775e-11,
+        "maxStepResidualDiffHa": 6.106226635438361e-15,
+        "panelSteps": 6,
+        "fullReplay": false,
+        "maxPhaseAlignedCoeffDiff": 2.2498669594028797e-13
+      }
+    },
+    "finalDifferences": {
+      "energyHa": 2.660272002685815e-11,
+      "gapEV": 3.3217872896784684e-13,
+      "bandsEV": 2.163602630389505e-12,
+      "electronCount": 2.2737367544323206e-13,
+      "rmsA": 3.344546861683284e-15,
+      "l1Change": 2.7977620220553945e-13,
+      "deltaGapMeV": 2.1316282072803006e-11
+    },
+    "phases": {
+      "setup": {
+        "previousSeconds": 80.041,
+        "newSeconds": 6.128,
+        "speedup": 13.06152088772846
+      },
+      "clamped": {
+        "previousSeconds": 496.311,
+        "newSeconds": 61.581,
+        "speedup": 8.059482632630194
+      },
+      "H": {
+        "previousSeconds": 399.10400000000004,
+        "newSeconds": 57.899,
+        "speedup": 6.8931069621236984
+      },
+      "D": {
+        "previousSeconds": 283.16700000000003,
+        "newSeconds": 43.209,
+        "speedup": 6.5534263695063535
+      },
+      "solver": {
+        "previousSeconds": 1258.7298425530007,
+        "newSeconds": 168.83437844199943,
+        "speedup": 7.455411949678358
+      },
+      "withImports": {
+        "previousSeconds": 1265.5267848849999,
+        "newSeconds": 171.42518850400302,
+        "speedup": 7.382385260468581
+      }
+    },
+    "physicalConvergence": "unresolved"
+  },
+  "parallel": {
+    "inputSHA256": "32e88609b27925e17da153394cd16d5ba876605b939e9fcc13c87f4fb4aaa311",
+    "baselineSHA256": "43d041753822dae5e454bb6f3c4c6cc90c7c81eddcbe34a28673191014479877",
+    "currentSHA256": "ba461be7625aada7d9924a1417c2908f5be09ed724768339272c7b2abf7aedee",
+    "trajectory": {
+      "clamped": {
+        "iterations": 12,
+        "maxStepEnergyDiffHa": 3.2514435588382185e-11,
+        "maxStepResidualDiffHa": 1.3405943022348765e-14,
+        "panelSteps": 11,
+        "fullReplay": false
+      },
+      "H": {
+        "iterations": 8,
+        "maxStepEnergyDiffHa": 2.091837814077735e-11,
+        "maxStepResidualDiffHa": 1.6653345369377348e-15,
+        "panelSteps": 6,
+        "fullReplay": false,
+        "maxPhaseAlignedCoeffDiff": 2.6056934387952424e-13
+      },
+      "D": {
+        "iterations": 7,
+        "maxStepEnergyDiffHa": 2.319211489520967e-11,
+        "maxStepResidualDiffHa": 1.4432899320127035e-15,
+        "panelSteps": 6,
+        "fullReplay": false,
+        "maxPhaseAlignedCoeffDiff": 2.1355139878664886e-13
+      }
+    },
+    "finalDifferences": {
+      "energyHa": 3.2514435588382185e-11,
+      "gapEV": 4.973799150320701e-14,
+      "bandsEV": 1.0835776720341528e-13,
+      "electronCount": 1.1368683772161603e-13,
+      "rmsA": 7.216449660063518e-16,
+      "l1Change": 7.682743330406083e-14,
+      "deltaGapMeV": 7.105427357601002e-12
+    },
+    "phases": {
+      "setup": {
+        "previousSeconds": 20.897,
+        "newSeconds": 6.128,
+        "speedup": 3.4100848563968666
+      },
+      "clamped": {
+        "previousSeconds": 223.618,
+        "newSeconds": 61.581,
+        "speedup": 3.63128237605755
+      },
+      "H": {
+        "previousSeconds": 211.96000000000004,
+        "newSeconds": 57.899,
+        "speedup": 3.6608577004784197
+      },
+      "D": {
+        "previousSeconds": 162.144,
+        "newSeconds": 43.209,
+        "speedup": 3.7525515517600496
+      },
+      "solver": {
+        "previousSeconds": 618.6908204130013,
+        "newSeconds": 168.83437844199943,
+        "speedup": 3.664483656245067
+      },
+      "withImports": {
+        "previousSeconds": 621.4512443159983,
+        "newSeconds": 171.42518850400302,
+        "speedup": 3.6252037972907734
+      }
+    },
+    "physicalConvergence": "unresolved"
+  },
+  "axialControl": [
+    {
+      "inputSHA256": "32e88609b27925e17da153394cd16d5ba876605b939e9fcc13c87f4fb4aaa311",
+      "scope": "Ice Ic AO contractions, seeded occupied trial and signed weights.",
+      "planes": [
+        [
+          0,
+          61
+        ],
+        [
+          61,
+          123
+        ],
+        [
+          123,
+          185
+        ],
+        [
+          185,
+          247
+        ]
+      ],
+      "mpiRanks": 4,
+      "grid": [
+        247,
+        247,
+        247
+      ],
+      "aos": 384,
+      "width": 256,
+      "uniqueZ": 156,
+      "setupSeconds": 0.054451899999548914
+    },
+    {
+      "screen": true,
+      "factorError": 6.792063295354629e-15,
+      "columns": 128,
+      "groups": 50,
+      "fraction": 0.27817461340760036,
+      "bound": 4.323118186251799e-19,
+      "potentialSeconds": [
+        1.8728589799975452,
+        1.8895268390006095
+      ],
+      "densitySeconds": [
+        2.1209894559979148,
+        2.141609852998954
+      ],
+      "densityMaxAbs": 0.0,
+      "densityAbsIntegral": 0.0,
+      "matrixMaxAbs": 0.0,
+      "adjointAbs": 2.4868995751603507e-14
+    },
+    {
+      "screen": false,
+      "factorError": 6.792063295354629e-15,
+      "columns": 128,
+      "groups": 0,
+      "fraction": 1.0,
+      "bound": 0.0,
+      "potentialSeconds": [
+        4.382252014998812,
+        4.214861346001271
+      ],
+      "densitySeconds": [
+        4.430968167998799,
+        4.417782200998772
+      ],
+      "densityMaxAbs": 0.0,
+      "densityAbsIntegral": 0.0,
+      "matrixMaxAbs": 0.0,
+      "adjointAbs": 2.1316282072803006e-14
+    }
+  ],
+  "directControl": {
+    "parentInputSHA256": "32e88609b27925e17da153394cd16d5ba876605b939e9fcc13c87f4fb4aaa311",
+    "seed": 71371,
+    "transversePerturbationAngstrom": 0.08,
+    "planes": [
+      0,
+      67,
+      177
+    ],
+    "grid": [
+      247,
+      247,
+      247
+    ],
+    "points": 183027,
+    "basisSize": 384,
+    "width": 256,
+    "allowance": 1.734723475976807e-18,
+    "reference": "Direct AO blocks on the same samples",
+    "maxAbs": {
+      "previous": {
+        "matrix": 3.469446951953614e-18,
+        "density": 8.881784197001252e-16,
+        "densityL1": 1.920491902296054e-15,
+        "adjoint": 3.608224830031759e-16
+      },
+      "trial": {
+        "matrix": 3.469446951953614e-18,
+        "density": 8.881784197001252e-16,
+        "densityL1": 1.920491902296054e-15,
+        "adjoint": 3.608224830031759e-16
+      },
+      "full": {
+        "matrix": 4.336808689942018e-18,
+        "density": 1.3322676295501878e-15,
+        "densityL1": 2.1723573562789255e-15,
+        "adjoint": 2.914335439641036e-16
+      }
+    }
+  },
+  "axialPaired": {
+    "scope": {
+      "inputSHA256": "32e88609b27925e17da153394cd16d5ba876605b939e9fcc13c87f4fb4aaa311",
+      "scope": "Ice Ic AO contractions, seeded occupied trial and signed weights.",
+      "planes": [
+        [
+          0,
+          12
+        ],
+        [
+          61,
+          73
+        ],
+        [
+          123,
+          135
+        ],
+        [
+          185,
+          197
+        ]
+      ],
+      "mpiRanks": 4,
+      "grid": [
+        247,
+        247,
+        247
+      ],
+      "aos": 384,
+      "width": 256,
+      "uniqueZ": 156,
+      "setupSeconds": 0.05567581100331154
+    },
+    "full": {
+      "potential": {
+        "oldMedian": 0.8417394099997182,
+        "newMedian": 0.8255840490000992,
+        "speedup": 1.0195684025377978
+      },
+      "density": {
+        "oldMedian": 0.8766401959983341,
+        "newMedian": 0.8694347665004898,
+        "speedup": 1.0082874871991219
+      },
+      "total": {
+        "oldMedian": 1.719117375998394,
+        "newMedian": 1.6903461724996305,
+        "speedup": 1.0170208942800265
+      }
+    }
+  },
+  "fieldPaired": {
+    "scope": "Field.apply(1) only, maximum per rank. Untimed allocation and setup. Frozen densities.",
+    "slabsAndNorms": [
+      [
+        61,
+        68182
+      ],
+      [
+        62,
+        66318
+      ],
+      [
+        62,
+        65684
+      ],
+      [
+        62,
+        68381
+      ]
+    ],
+    "sha256": "a3c1fb045f780f0d4bd2d7f7d3a8efe725b6ad7555366efc1d25d897afc46585",
+    "H": {
+      "oldMedian": 0.6384850110007392,
+      "newMedian": 0.500761296500059,
+      "speedup": 1.2750286722701303,
+      "maxAbsolute": 0.0
+    },
+    "D": {
+      "oldMedian": 0.6034808340009477,
+      "newMedian": 0.504766928999743,
+      "speedup": 1.1955633369183245,
+      "maxAbsolute": 0.0
+    }
+  },
+  "versions": {
+    "sources": {
+      "gamma_radial.c": "bfd3ca8c0fddfeabf55c4fd7184f768a89fdeafc64e831a2a2bdf4d38bc4776a",
+      "separable_ao.py": "a111a762fbff1194785a58c906c7c6252a34956f40b448f54532a4ec2c6237bd",
+      "gamma_fields.py": "8b764d09f302e834dc5fc2002d33b7c374e99738a87541ba802146cb9ad103b5",
+      "periodic_neo.py": "8eb2e9e0095e9c2fc8d1b924282ba231d76d48774e05351c9a3c00df860f2e30"
+    },
+    "kernels": {
+      "previousSource": "205d0c32b3267d123db1e5081728787bc6a41f09ee6a5ee3543bd74cf28ebd45",
+      "newSource": "bfd3ca8c0fddfeabf55c4fd7184f768a89fdeafc64e831a2a2bdf4d38bc4776a",
+      "old": "420a0c25b264ed887eb37dfa2b0ca09ed4940fb3bdb74019d6632d07835bf831",
+      "new": "6c7ea053c3da30f0a556435e2cf5b891524aaaff04cc3f9a88bd2399baaff771",
+      "selectedPilot": "6c7ea053c3da30f0a556435e2cf5b891524aaaff04cc3f9a88bd2399baaff771",
+      "command": "zig cc -target aarch64-linux-gnu -O3 -ffp-contract=off -fPIC -nostdlib -shared -s bridge/gamma_radial.c -o native.so",
+      "compiler": "Zig 0.14.1"
+    }
+  },
+  "rankZero": [
+    {
+      "source": "periodic_neo.py",
+      "line": 674,
+      "function": "calculate",
+      "primitiveCalls": 1,
+      "ownSeconds": 0.001078713,
+      "inclusiveSeconds": 170.066604544
+    },
+    {
+      "source": "periodic_neo.py",
+      "line": 688,
+      "function": "_solve",
+      "primitiveCalls": 1,
+      "ownSeconds": 0.049957613000000005,
+      "inclusiveSeconds": 169.260944104
+    },
+    {
+      "source": "periodic_neo.py",
+      "line": 1193,
+      "function": "solve",
+      "primitiveCalls": 3,
+      "ownSeconds": 1.32375971,
+      "inclusiveSeconds": 162.668458124
+    },
+    {
+      "source": "periodic_neo.py",
+      "line": 979,
+      "function": "integrate",
+      "primitiveCalls": 28,
+      "ownSeconds": 0.193895688,
+      "inclusiveSeconds": 64.946487669
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 620,
+      "function": "potential",
+      "primitiveCalls": 28,
+      "ownSeconds": 20.80021009,
+      "inclusiveSeconds": 64.75259198100001
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 560,
+      "function": "occupied_density",
+      "primitiveCalls": 26,
+      "ownSeconds": 0.075596734,
+      "inclusiveSeconds": 64.65735764200001
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 578,
+      "function": "_adjoint_density",
+      "primitiveCalls": 26,
+      "ownSeconds": 17.414049996000003,
+      "inclusiveSeconds": 64.561549259
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 571,
+      "function": "_ranged",
+      "primitiveCalls": 5490,
+      "ownSeconds": 42.188046651,
+      "inclusiveSeconds": 42.231972323
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 327,
+      "function": "adjoint",
+      "primitiveCalls": 2684,
+      "ownSeconds": 23.869680135000003,
+      "inclusiveSeconds": 23.891564185
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 315,
+      "function": "project",
+      "primitiveCalls": 2806,
+      "ownSeconds": 21.471310755,
+      "inclusiveSeconds": 21.498086493000002
+    },
+    {
+      "source": "gamma_fields.py",
+      "line": 170,
+      "function": "apply",
+      "primitiveCalls": 29,
+      "ownSeconds": 16.540948521,
+      "inclusiveSeconds": 16.552702271
+    },
+    {
+      "source": "periodic_neo.py",
+      "line": 1129,
+      "function": "nuclear",
+      "primitiveCalls": 15,
+      "ownSeconds": 0.037421021000000006,
+      "inclusiveSeconds": 9.690520011
+    },
+    {
+      "source": "periodic_neo.py",
+      "line": 1126,
+      "function": "project_density",
+      "primitiveCalls": 14,
+      "ownSeconds": 0.003935448,
+      "inclusiveSeconds": 9.421719268
+    },
+    {
+      "source": "gamma_fields.py",
+      "line": 197,
+      "function": "project",
+      "primitiveCalls": 14,
+      "ownSeconds": 0.5553139260000001,
+      "inclusiveSeconds": 9.41778382
+    },
+    {
+      "source": "gamma_fields.py",
+      "line": 210,
+      "function": "potential",
+      "primitiveCalls": 15,
+      "ownSeconds": 0.690559205,
+      "inclusiveSeconds": 9.409176650000001
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 484,
+      "function": "_tiles",
+      "primitiveCalls": 6765,
+      "ownSeconds": 2.9172699300000002,
+      "inclusiveSeconds": 2.99583142
+    },
+    {
+      "source": "gamma_fields.py",
+      "line": 86,
+      "function": "back",
+      "primitiveCalls": 42,
+      "ownSeconds": 0.0039452490000000005,
+      "inclusiveSeconds": 2.9253382510000003
+    }
+  ],
+  "singleRank": [
+    {
+      "source": "periodic_neo.py",
+      "line": 674,
+      "function": "calculate",
+      "primitiveCalls": 1,
+      "ownSeconds": 0.018524272,
+      "inclusiveSeconds": 620.1024090220001
+    },
+    {
+      "source": "periodic_neo.py",
+      "line": 688,
+      "function": "_solve",
+      "primitiveCalls": 1,
+      "ownSeconds": 0.12140502500000001,
+      "inclusiveSeconds": 619.141379357
+    },
+    {
+      "source": "periodic_neo.py",
+      "line": 1193,
+      "function": "solve",
+      "primitiveCalls": 3,
+      "ownSeconds": 3.8557318730000003,
+      "inclusiveSeconds": 597.670448985
+    },
+    {
+      "source": "periodic_neo.py",
+      "line": 979,
+      "function": "integrate",
+      "primitiveCalls": 28,
+      "ownSeconds": 0.201335225,
+      "inclusiveSeconds": 250.40990126000003
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 620,
+      "function": "potential",
+      "primitiveCalls": 28,
+      "ownSeconds": 85.013837412,
+      "inclusiveSeconds": 250.20856603500002
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 560,
+      "function": "occupied_density",
+      "primitiveCalls": 26,
+      "ownSeconds": 0.47642324100000005,
+      "inclusiveSeconds": 245.697540155
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 578,
+      "function": "_adjoint_density",
+      "primitiveCalls": 26,
+      "ownSeconds": 70.86681359,
+      "inclusiveSeconds": 245.14250076500002
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 571,
+      "function": "_ranged",
+      "primitiveCalls": 22230,
+      "ownSeconds": 144.945185027,
+      "inclusiveSeconds": 145.106485703
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 327,
+      "function": "adjoint",
+      "primitiveCalls": 10868,
+      "ownSeconds": 93.65657628700001,
+      "inclusiveSeconds": 93.71099521500001
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 315,
+      "function": "project",
+      "primitiveCalls": 11362,
+      "ownSeconds": 87.48687508,
+      "inclusiveSeconds": 87.60260412000001
+    },
+    {
+      "source": "gamma_fields.py",
+      "line": 170,
+      "function": "apply",
+      "primitiveCalls": 29,
+      "ownSeconds": 53.435182846000004,
+      "inclusiveSeconds": 55.684160208
+    },
+    {
+      "source": "periodic_neo.py",
+      "line": 1129,
+      "function": "nuclear",
+      "primitiveCalls": 15,
+      "ownSeconds": 0.210612296,
+      "inclusiveSeconds": 32.80387159
+    },
+    {
+      "source": "gamma_fields.py",
+      "line": 210,
+      "function": "potential",
+      "primitiveCalls": 15,
+      "ownSeconds": 0.806175987,
+      "inclusiveSeconds": 32.329942217
+    },
+    {
+      "source": "periodic_neo.py",
+      "line": 1126,
+      "function": "project_density",
+      "primitiveCalls": 14,
+      "ownSeconds": 0.015073855,
+      "inclusiveSeconds": 29.969377685
+    },
+    {
+      "source": "gamma_fields.py",
+      "line": 197,
+      "function": "project",
+      "primitiveCalls": 14,
+      "ownSeconds": 0.8023744150000001,
+      "inclusiveSeconds": 29.95430383
+    },
+    {
+      "source": "separable_ao.py",
+      "line": 484,
+      "function": "_tiles",
+      "primitiveCalls": 27225,
+      "ownSeconds": 11.123869366000001,
+      "inclusiveSeconds": 11.416080518000001
+    },
+    {
+      "source": "gamma_fields.py",
+      "line": 139,
+      "function": "back",
+      "primitiveCalls": 16,
+      "ownSeconds": 0.000727406,
+      "inclusiveSeconds": 5.083425685
+    }
+  ],
+  "occupied": {
+    "projectors": 27,
+    "previous": {
+      "traceError": 1.1368683772161603e-13,
+      "symmetryError": 0.0,
+      "idempotencyError": 3.6637359812630166e-15,
+      "copySeconds": 0.0012623239963431843,
+      "sha256": "81c6f1a44a4a2f33284c5c1e572bf24e656ee5ac1c33f211ebadae98ed9bc226"
+    },
+    "previousFour": {
+      "traceError": 1.1368683772161603e-13,
+      "symmetryError": 0.0,
+      "idempotencyError": 3.6637359812630166e-15,
+      "copySeconds": 0.0013738290072069503,
+      "sha256": "347f98bfa5ddf908fcb5d4a7e945f2c1763acb94f64f3659c1cf6619fb2d9b9a"
+    },
+    "one": {
+      "traceError": 1.1368683772161603e-13,
+      "symmetryError": 0.0,
+      "idempotencyError": 3.6637359812630166e-15,
+      "copySeconds": 0.0013892199967813212,
+      "sha256": "77c5a23002ed15939b74fd49ee1a254db09ffb8d8dd5fec8f68599d5670a3c28"
+    },
+    "four": {
+      "traceError": 1.1368683772161603e-13,
+      "symmetryError": 0.0,
+      "idempotencyError": 3.6637359812630166e-15,
+      "copySeconds": 0.002749635994405253,
+      "sha256": "6be0135d0cf8cb5975a4916a012456d306ffe46623a41a8a4f662ddbada09ab7"
+    },
+    "single": {
+      "firstOperatorHa": 0.0,
+      "maxDifference": 0.0,
+      "perStep": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "fourChange": {
+      "firstOperatorHa": 0.0,
+      "maxDifference": 0.0,
+      "perStep": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "parallel": {
+      "firstOperatorHa": 4.440892098500626e-15,
+      "maxDifference": 4.9960036108132044e-15,
+      "perStep": [
+        1.7763568394002505e-15,
+        2.220446049250313e-15,
+        2.6645352591003757e-15,
+        2.7755575615628914e-15,
+        4.9960036108132044e-15,
+        3.1086244689504383e-15,
+        2.55351295663786e-15,
+        2.9976021664879227e-15,
+        2.7755575615628914e-15,
+        2.220446049250313e-15,
+        2.6645352591003757e-15,
+        2.7755575615628914e-15,
+        3.4416913763379853e-15,
+        2.55351295663786e-15,
+        2.886579864025407e-15,
+        3.1086244689504383e-15,
+        3.3306690738754696e-15,
+        2.3314683517128287e-15,
+        2.4424906541753444e-15,
+        2.220446049250313e-15,
+        3.4416913763379853e-15,
+        2.886579864025407e-15,
+        3.9968028886505635e-15,
+        2.6645352591003757e-15,
+        2.55351295663786e-15,
+        2.6645352591003757e-15,
+        1.9984014443252818e-15
+      ]
+    },
+    "oldOneToNewFour": {
+      "firstOperatorHa": 4.440892098500626e-15,
+      "maxDifference": 4.9960036108132044e-15,
+      "perStep": [
+        1.7763568394002505e-15,
+        2.220446049250313e-15,
+        2.6645352591003757e-15,
+        2.7755575615628914e-15,
+        4.9960036108132044e-15,
+        3.1086244689504383e-15,
+        2.55351295663786e-15,
+        2.9976021664879227e-15,
+        2.7755575615628914e-15,
+        2.220446049250313e-15,
+        2.6645352591003757e-15,
+        2.7755575615628914e-15,
+        3.4416913763379853e-15,
+        2.55351295663786e-15,
+        2.886579864025407e-15,
+        3.1086244689504383e-15,
+        3.3306690738754696e-15,
+        2.3314683517128287e-15,
+        2.4424906541753444e-15,
+        2.220446049250313e-15,
+        3.4416913763379853e-15,
+        2.886579864025407e-15,
+        3.9968028886505635e-15,
+        2.6645352591003757e-15,
+        2.55351295663786e-15,
+        2.6645352591003757e-15,
+        1.9984014443252818e-15
+      ]
+    }
+  },
+  "single": {
+    "inputSHA256": "32e88609b27925e17da153394cd16d5ba876605b939e9fcc13c87f4fb4aaa311",
+    "baselineSHA256": "4fec800c9b292a6c27305f0a80e1ed7cca0f2f8bd4c40ee5e40a6537888f8071",
+    "currentSHA256": "43d041753822dae5e454bb6f3c4c6cc90c7c81eddcbe34a28673191014479877",
+    "trajectory": {
+      "clamped": {
+        "iterations": 12,
+        "maxStepEnergyDiffHa": 0.0,
+        "maxStepResidualDiffHa": 0.0,
+        "panelSteps": 11,
+        "fullReplay": false
+      },
+      "H": {
+        "iterations": 8,
+        "maxStepEnergyDiffHa": 0.0,
+        "maxStepResidualDiffHa": 0.0,
+        "panelSteps": 6,
+        "fullReplay": false,
+        "maxPhaseAlignedCoeffDiff": 0.0
+      },
+      "D": {
+        "iterations": 7,
+        "maxStepEnergyDiffHa": 0.0,
+        "maxStepResidualDiffHa": 0.0,
+        "panelSteps": 6,
+        "fullReplay": false,
+        "maxPhaseAlignedCoeffDiff": 0.0
+      }
+    },
+    "finalDifferences": {
+      "energyHa": 0.0,
+      "gapEV": 0.0,
+      "bandsEV": 0.0,
+      "electronCount": 0.0,
+      "rmsA": 0.0,
+      "l1Change": 0.0,
+      "deltaGapMeV": 0.0
+    },
+    "phases": {
+      "setup": {
+        "previousSeconds": 21.703,
+        "newSeconds": 20.897,
+        "speedup": 1.0385701296836867
+      },
+      "clamped": {
+        "previousSeconds": 233.356,
+        "newSeconds": 223.618,
+        "speedup": 1.0435474782888676
+      },
+      "H": {
+        "previousSeconds": 223.98999999999998,
+        "newSeconds": 211.96000000000004,
+        "speedup": 1.0567559916965463
+      },
+      "D": {
+        "previousSeconds": 167.062,
+        "newSeconds": 162.144,
+        "speedup": 1.0303310637458063
+      },
+      "solver": {
+        "previousSeconds": 646.173536358001,
+        "newSeconds": 618.6908204130013,
+        "speedup": 1.0444207591873658
+      },
+      "withImports": {
+        "previousSeconds": 648.9109448769996,
+        "newSeconds": 621.4512443159983,
+        "speedup": 1.044186411745341
+      }
+    },
+    "physicalConvergence": "unresolved"
+  },
+  "finiteFieldResponse": {
+    "H2CO": {
+      "medianSeconds": {
+        "old": 6.865794100012863,
+        "new": 5.427548799998476
+      },
+      "speedup": 1.264989842194471,
+      "setup": {
+        "old": {
+          "fullERIBuilds": 19,
+          "positionBuilds": 38
+        },
+        "new": {
+          "fullERIBuilds": 1,
+          "positionBuilds": 20
+        }
+      },
+      "identicalOutputs": true,
+      "alphaRelativeMismatch": 6.075063537910647e-06,
+      "scfCalls": 19,
+      "warnings": []
+    },
+    "H2O Raman": {
+      "medianSeconds": {
+        "old": 4.329311500012409,
+        "new": 3.955076799989911
+      },
+      "speedup": 1.0946213484459903,
+      "setup": {
+        "old": {
+          "fullERIBuilds": 25,
+          "positionBuilds": 44
+        },
+        "new": {
+          "fullERIBuilds": 7,
+          "positionBuilds": 26
+        }
+      },
+      "identicalOutputs": true,
+      "alphaRelativeMismatch": 3.732742328573832e-06,
+      "scfCalls": 25,
+      "warnings": [
+        "Geometry is not stationary at this level. Optimize before interpreting modes."
+      ]
+    }
+  },
+  "rankZeroComparison": {
+    "potential": {
+      "seconds1": 250.20856603500002,
+      "seconds4": 64.75259198100001,
+      "calls1": 28,
+      "calls4": 28,
+      "rankZeroRatio": 3.8640702770387527
+    },
+    "occupied_density": {
+      "seconds1": 245.697540155,
+      "seconds4": 64.65735764200001,
+      "calls1": 26,
+      "calls4": 26,
+      "rankZeroRatio": 3.7999935214704825
+    },
+    "project": {
+      "seconds1": 87.60260412000001,
+      "seconds4": 21.498086493000002,
+      "calls1": 11362,
+      "calls4": 2806,
+      "rankZeroRatio": 4.07490239415142
+    },
+    "adjoint": {
+      "seconds1": 93.71099521500001,
+      "seconds4": 23.891564185,
+      "calls1": 10868,
+      "calls4": 2684,
+      "rankZeroRatio": 3.92234658599018
+    },
+    "apply": {
+      "seconds1": 55.684160208,
+      "seconds4": 16.552702271,
+      "calls1": 29,
+      "calls4": 29,
+      "rankZeroRatio": 3.364052545399643
+    }
+  },
+  "responseSHA256": "2500fea2bc006c224a51882f8a4b1a2dd00cff04e92ea62a3136460b34d5eb25"
+}

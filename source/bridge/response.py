@@ -3,6 +3,7 @@ Usage: python -I -B response.py input.json > result.json
 Inputs: aether.response.v1 or aether.response.series.v1 (template and variants).
 Needs PySCF, SciPy and NumPy. No solver files or code are accepted from JSON.
 """
+from functools import lru_cache
 import json
 import math
 import os
@@ -138,6 +139,27 @@ def _field_state(ref, h, overlap, trial, nocc, cycles):
     return mf
 
 
+@lru_cache(maxsize=1)
+def _pair_backend(path):
+    """Resolve the local implementation once. No molecule or matrix is cached."""
+    import runpy
+    module = runpy.run_path(str(path))
+    return module.get('_pair_maps'), module.get('_native_module')
+
+
+def _response_charge(path, eri, n, scratch_bytes):
+    """Form J-K/2 once, then retain the dense map for batched products."""
+    build, load = _pair_backend(path)
+    if load and scratch_bytes >= eri.nbytes:
+        exchange = load().get("half_exchange")
+        half = exchange(eri,n) if exchange else None
+        if half is not None:
+            import numpy as np
+            from pyscf import lib
+            return lib.unpack_tril(np.subtract(eri,half,out=half))
+    return build(eri,n,False)[0] if build else None
+
+
 def _field_batch(ref, cores, curvature, factor=None):
     """Solve nearby closed-shell states using the common static RHF Jacobian.
 
@@ -146,7 +168,6 @@ def _field_batch(ref, cores, curvature, factor=None):
     frozen. A failed check returns the entire stencil to ordinary RHF.
     """
     from pathlib import Path
-    import runpy
     import numpy as np
     from scipy.linalg import cho_factor, cho_solve
     n = ref.mol.nao_nr()
@@ -168,10 +189,12 @@ def _field_batch(ref, cores, curvature, factor=None):
         if np.max(np.abs(c.T@overlap@c-np.eye(n)))>1.e-11:
             return empty
         co, cv = c[:,:nocc], c[:,nocc:]
-        build = runpy.run_path(str(path)).get("_pair_maps")
-        if build is None:
+        # The single displaced-state route amortizes a packed Rust build.
+        # Multiple field vectors showed no consistent end-to-end gain.
+        scratch = ref.max_memory*1e6*.25-memory if len(cores)==1 else 0
+        charge = _response_charge(path,ref._eri,n,scratch)
+        if charge is None:
             return empty
-        charge, _ = build(ref._eri,n,False)
         from pyscf import lib
         i,j = np.tril_indices(n)
         weights = np.where(i==j,1.,2.)

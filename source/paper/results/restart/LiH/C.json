@@ -1,0 +1,71 @@
+{
+  "case": "LiH",
+  "code": "C",
+  "workers": 4,
+  "load": [
+    5.0361328125,
+    7.61669921875,
+    12.83642578125
+  ],
+  "sites": 1,
+  "energy": [
+    -8.191520543755225,
+    -8.160006388263797,
+    -8.168868248616327
+  ],
+  "steps": [
+    13,
+    8,
+    8
+  ],
+  "info": [
+    [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    4",
+      "*** WARNING in cell_methods.F:528 :: CELL%CANONICALIZE AUTO keeps the     ***",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in    13 steps ***",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -8.191520543755225",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 1"
+    ],
+    [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    4",
+      "*** WARNING in cell_methods.F:528 :: CELL%CANONICALIZE AUTO keeps the     ***",
+      "SCF PARAMETERS         Density guess:                                   RESTART",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in     8 steps ***",
+      "Total CNEO nuc. char. den. (Lebedev):         1.0000000000",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -8.160006388263797",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 1"
+    ],
+    [
+      "CP2K| version string:                                       CP2K version 2026.2",
+      "GLOBAL| Total number of message passing processes                             1",
+      "GLOBAL| Number of threads for this process                                    4",
+      "*** WARNING in cell_methods.F:528 :: CELL%CANONICALIZE AUTO keeps the     ***",
+      "SCF PARAMETERS         Density guess:                                   RESTART",
+      "SCF WAVEFUNCTION OPTIMIZATION",
+      "*** SCF run converged in     8 steps ***",
+      "Total CNEO nuc. char. den. (Lebedev):         1.0000000000",
+      "ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]             -8.168868248616327",
+      "CP2K version 2026.2, the CP2K developers group (2026).",
+      "The number of warnings for this run is : 1"
+    ]
+  ],
+  "seconds": [
+    383.21929832299975,
+    221.10092217500005,
+    87.61499284699948
+  ],
+  "cpu": [
+    562.78477,
+    372.61300000000006,
+    143.10043199999996
+  ],
+  "shiftMeV": -241.14350491070437
+}

@@ -1,0 +1,849 @@
+{
+  "pyscf": "2.15.1",
+  "numpy": "2.4.4",
+  "os": "Windows",
+  "machine": "AMD64",
+  "sourceSHA256": {
+    "old": {
+      "jobs.py": "106a55acfc4a4ccf8affa5ab7776acb2cee0624f2cf239abd50767e33604b517",
+      "aether_scf.py": "b82751e1c2ff41c6b13f38d7a4b57038fc1ea99ff95305bc8fac7a17ef8cfd51"
+    },
+    "new": {
+      "jobs.py": "bb62a68d8fed87af368d9f4c81157518f3ed3fdfd0c3e5230ce7e6fa6d07f94c",
+      "aether_scf.py": "a332c3bf89a4f9fc4939662a67b8f7bd0ca6fbe3dc993885e7280707591e2741"
+    }
+  },
+  "cases": {
+    "O2 triplet RI": {
+      "input": {
+        "method": "pbe0",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 3,
+        "cores": 1,
+        "memoryMB": 1024,
+        "task": "sp",
+        "atoms": [
+          {
+            "el": "O",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "O",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.21
+          }
+        ],
+        "pyscf": {
+          "convTol": 1e-10,
+          "ri": true
+        }
+      },
+      "gridCalls": {
+        "old": 9,
+        "new": 1
+      },
+      "seconds": {
+        "old": [
+          2.3730749000096694,
+          2.496822900007828,
+          2.608934699994279,
+          2.543538800004171
+        ],
+        "new": [
+          2.0078584000002593,
+          2.0123647000000346,
+          2.0821645999967586,
+          2.1191231999982847
+        ]
+      },
+      "maxDifference": {
+        "energy": 0.0,
+        "energies": 0.0,
+        "scfEnergy": 0.0,
+        "charges": 0.0,
+        "dipole": 0.0,
+        "spinSquare": 0.0,
+        "spinPopulations": 0.0,
+        "effectiveSCFTolerance": 0.0,
+        "orbitalEnergies": 0.0
+      },
+      "occupations": [
+        [
+          "alpha",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ]
+      ],
+      "cycles": [
+        7
+      ],
+      "energyHa": -150.18170491556933,
+      "spinSquare": 2.0070018354158954,
+      "cachedAOBytes": 25238528,
+      "reusedGridPasses": 8,
+      "order": [
+        "old",
+        "new",
+        "new",
+        "old",
+        "old",
+        "new",
+        "new",
+        "old"
+      ],
+      "medianSeconds": {
+        "old": 2.5201808500059997,
+        "new": 2.0472646499983966
+      },
+      "speedup": 1.230999055255496
+    },
+    "H2CO": {
+      "input": {
+        "method": "pbe0",
+        "basis": "6-31g*",
+        "charge": 0,
+        "multiplicity": 1,
+        "cores": 1,
+        "memoryMB": 1024,
+        "task": "sp",
+        "atoms": [
+          {
+            "el": "C",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "O",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.21
+          },
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": 0.94,
+            "z": -0.58
+          },
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": -0.94,
+            "z": -0.58
+          }
+        ],
+        "pyscf": {
+          "convTol": 1e-10
+        }
+      },
+      "gridCalls": {
+        "old": 11,
+        "new": 1
+      },
+      "seconds": {
+        "old": [
+          2.796611199999461,
+          2.7436909999960335,
+          2.780499400003464,
+          2.7869820999912918
+        ],
+        "new": [
+          1.7437533999909647,
+          1.699389199988218,
+          1.7571826999919722,
+          1.7778456000087317
+        ]
+      },
+      "maxDifference": {
+        "energy": 0.0,
+        "energies": 0.0,
+        "scfEnergy": 0.0,
+        "charges": 0.0,
+        "dipole": 0.0,
+        "spinSquare": 0.0,
+        "effectiveSCFTolerance": 0.0,
+        "orbitalEnergies": 0.0
+      },
+      "occupations": [
+        [
+          "R",
+          2
+        ],
+        [
+          "R",
+          2
+        ],
+        [
+          "R",
+          2
+        ],
+        [
+          "R",
+          2
+        ],
+        [
+          "R",
+          2
+        ],
+        [
+          "R",
+          2
+        ],
+        [
+          "R",
+          2
+        ],
+        [
+          "R",
+          2
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ],
+        [
+          "R",
+          0
+        ]
+      ],
+      "cycles": [
+        9
+      ],
+      "energyHa": -114.36620174168132,
+      "spinSquare": 0.0,
+      "cachedAOBytes": 48963584,
+      "reusedGridPasses": 10,
+      "order": [
+        "old",
+        "new",
+        "new",
+        "old",
+        "old",
+        "new",
+        "new",
+        "old"
+      ],
+      "medianSeconds": {
+        "old": 2.783740749997378,
+        "new": 1.7504680499914684
+      },
+      "speedup": 1.5902836672802714
+    },
+    "NO radical": {
+      "input": {
+        "method": "b3lyp",
+        "basis": "cc-pvdz",
+        "charge": 0,
+        "multiplicity": 2,
+        "cores": 1,
+        "memoryMB": 1024,
+        "task": "sp",
+        "atoms": [
+          {
+            "el": "N",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "O",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.15
+          }
+        ],
+        "pyscf": {
+          "convTol": 1e-10
+        }
+      },
+      "gridCalls": {
+        "old": 13,
+        "new": 1
+      },
+      "seconds": {
+        "old": [
+          3.860118500000681,
+          3.9321544999984326,
+          4.00743529999454,
+          3.7955881000088993
+        ],
+        "new": [
+          3.1406144999928074,
+          3.2152016000036383,
+          3.394218200002797,
+          3.1827699999994365
+        ]
+      },
+      "maxDifference": {
+        "energy": 0.0,
+        "energies": 0.0,
+        "scfEnergy": 0.0,
+        "charges": 0.0,
+        "dipole": 0.0,
+        "spinSquare": 0.0,
+        "spinPopulations": 0.0,
+        "effectiveSCFTolerance": 0.0,
+        "orbitalEnergies": 0.0
+      },
+      "occupations": [
+        [
+          "alpha",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "beta",
+          1
+        ],
+        [
+          "alpha",
+          1
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "beta",
+          0
+        ],
+        [
+          "alpha",
+          0
+        ],
+        [
+          "beta",
+          0
+        ]
+      ],
+      "cycles": [
+        11
+      ],
+      "energyHa": -129.90091953956318,
+      "spinSquare": 0.7523931097928571,
+      "cachedAOBytes": 25073664,
+      "reusedGridPasses": 12,
+      "order": [
+        "old",
+        "new",
+        "new",
+        "old",
+        "old",
+        "new",
+        "new",
+        "old"
+      ],
+      "medianSeconds": {
+        "old": 3.8961364999995567,
+        "new": 3.1989858000015374
+      },
+      "speedup": 1.2179286635150692
+    }
+  }
+}

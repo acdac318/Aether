@@ -227,9 +227,25 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
     g[:,0]=np.sqrt(radii)
     one=cell.copy()
     static=np.zeros((b-a,shape[-1]),complex) if local else None
-    def xy(start,end,indices):
-        i,j=np.divmod(np.arange(a+start,a+end),shape[1])
-        return np.ascontiguousarray(ux.T[i][:,indices]*uy.T[j][:,indices])
+    def axes_for(indices):
+        # Select sites before expanding grid rows. Otherwise a 1,024-row
+        # tile first gathers every atom, even for one selected hydrogen.
+        return np.ascontiguousarray(ux[indices].T),np.ascontiguousarray(uy[indices].T)
+    def xy(start,end,axes):
+        # A contiguous run of y rows at fixed x is one broadcast product.
+        # No all-atom gather, second expanded axis or index arrays.
+        x,y=axes
+        width=shape[1]
+        result=np.empty((end-start,x.shape[1]),np.complex128)
+        i,j=divmod(a+start,width)
+        row=0
+        while row<end-start:
+            length=min(width-j,end-start-row)
+            np.multiply(x[i],y[j:j+length],out=result[row:row+length])
+            row+=length
+            i+=1
+            j=0
+        return result
     def collect(v):
         if comm is None:return v.ravel()
         buf=np.empty(n,complex)
@@ -246,10 +262,11 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
         coeff=-pseudo.get_vlocG(one,g)[0]
         if el=='H':ionic=coeff
         if local:
+            axis_pair=axes_for(group)
             for i in range(0,b-a,2048):
                 check()
                 j=min(i+2048,b-a)
-                factor=xy(i,j,group)@uz[group]
+                factor=xy(i,j,axis_pair)@uz[group]
                 static[i:j]+=factor*coeff[which[i*shape[2]:j*shape[2]]].reshape(factor.shape)
     if local:
         static=back(static)
@@ -258,6 +275,7 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
     nz=shape[2]
     width=-.5*np.asarray(s2)
     zz=np.ascontiguousarray(uz[ids])
+    site_axes=axes_for(ids)
     sites=getattr(fn,'sites',None)
     # Keep the two-site table small, and reserve two real values per
     # shell in the disposable spectrum for restoring site-major order.
@@ -279,9 +297,19 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
             self.table=None
             if len(radii)*len(s2)*8<=64<<20:
                 self.table=np.expm1(radii[:,None]*width)*ionic[:,None]
-            self.xy=xy(0,b-a,ids) if (b-a)*nsite*16<=64<<20 else None
+            self.xy=xy(0,b-a,site_axes) if (b-a)*nsite*16<=64<<20 else None
 
-        def _parallel(self,mode,shell,spec):
+        def _block(self,i,j,spec,buf):
+            data=spec[i*nz:j*nz]
+            if buf is not None:
+                # Normalize just this block. The original, unweighted
+                # half-spectrum remains available to the Hartree inversion.
+                data=np.conjugate(data,out=buf[:data.size])
+                data/=math.prod(grid)
+                data.reshape(-1,nz)[:,1:]*=2
+            return data
+
+        def _parallel(self,mode,shell,spec,buf):
             from concurrent.futures import ThreadPoolExecutor
             # Projection: a worker owns complete site rows, including both
             # members of each packed SIMD pair. Each sum visits G in order.
@@ -305,22 +333,22 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
                 for i in range(0,b-a,1024):
                     check()
                     j=min(i+1024,b-a)
-                    xx=self.xy[i:j] if self.xy is not None else xy(i,j,ids)
+                    xx=self.xy[i:j] if self.xy is not None else xy(i,j,site_axes)
                     indices=which[i*nz:j*nz]
-                    data=spec[i*nz:j*nz]
+                    data=self._block(i,j,spec,buf)
                     count,stride=(j-i,1) if mode else (nsite//group,group)
                     tasks=min(lanes,count)
                     edges=[k*count//tasks*stride for k in range(tasks+1)]
                     # Exhaust the iterator before changing the tile views.
                     list(pool.map(synthesize if mode else project,zip(edges,edges[1:])))
 
-        def _serial(self,mode,shell,spec):
+        def _serial(self,mode,shell,spec,buf):
             for i in range(0,b-a,1024):
                 check()
                 j=min(i+1024,b-a)
-                xx=self.xy[i:j] if self.xy is not None else xy(i,j,ids)
+                xx=self.xy[i:j] if self.xy is not None else xy(i,j,site_axes)
                 indices=which[i*nz:j*nz]
-                data=spec[i*nz:j*nz]
+                data=self._block(i,j,spec,buf)
                 if mode==0 and paired_z is not None:
                     sites(nsite,nz,j-i,len(radii),indices.ctypes.data,xx.ctypes.data,paired_z.ctypes.data,
                           shell.ctypes.data,data.ctypes.data)
@@ -333,18 +361,18 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
                         if mode:data+=v*shell[m,indices]
                         else:shell[m]+=np.bincount(indices,weights=(data*v).real,minlength=len(radii))
 
-        def apply(self,mode,shell,spec):
+        def apply(self,mode,shell,spec,buf=None):
             if not (spec.flags.c_contiguous and shell.flags.c_contiguous and spec.dtype==np.complex128
                     and shell.dtype==np.float64 and shell.shape==(nsite,len(radii)) and spec.size==(b-a)*nz):
                 raise ValueError('Inconsistent reciprocal buffer layout')
             if lanes>1:
-                self._parallel(mode,shell,spec)
+                self._parallel(mode,shell,spec,buf)
             else:
-                self._serial(mode,shell,spec)
+                self._serial(mode,shell,spec,buf)
             if mode==0 and paired_z is not None:
-                # Projection consumes spec, which has at least one complex
-                # entry per distinct radius. No second shell table needed.
-                buf=spec.view(np.float64)[:2*len(radii)].reshape(2,-1)
+                # Reuse the consumed tile, or the disposable spectrum.
+                tmp=spec if buf is None else buf
+                buf=tmp.view(np.float64)[:2*len(radii)].reshape(2,-1)
                 for pair in shell.reshape(-1,2,len(radii)):
                     buf[:]=pair.reshape(-1,2).T
                     pair[:]=buf
@@ -357,19 +385,25 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
                 block=slice(i,i+8192)
                 yield block,np.expm1(radii[block,None]*width)*ionic[block,None]
 
-        def project(self,rho,spectrum,*,consume=False):
+        def project(self,rho,spectrum,*,consume=False,preserve=False):
             # Only the single-rank solver can hand off the complete spectrum
             # after Hartree inversion. All other callers keep their input.
-            if (consume and comm is None and split is None and spectrum.flags.carray
+            buf=None
+            if (preserve and comm is None and split is None and spectrum.flags.c_contiguous
+                    and spectrum.dtype==np.complex128 and spectrum.size==(b-a)*nz):
+                spec=spectrum.reshape(-1)
+                buf=np.empty(max(min(b-a,1024)*nz,len(radii) if paired_z is not None else 0),complex)
+            elif (consume and comm is None and split is None and spectrum.flags.carray
                     and spectrum.dtype==np.complex128 and spectrum.size==(b-a)*nz):
                 spec=spectrum.reshape(-1)
                 np.conjugate(spec,out=spec)
             else:
                 spec=np.conjugate(spectrum.ravel()[q],order='C')
-            spec/=math.prod(grid)
-            spec.reshape(-1,nz)[:,1:]*=2
+            if buf is None:
+                spec/=math.prod(grid)
+                spec.reshape(-1,nz)[:,1:]*=2
             shell=np.zeros((nsite,len(radii)))
-            self.apply(0,shell,spec)
+            self.apply(0,shell,spec,buf)
             out=np.zeros((nsite,len(s2)))
             for sl,tab in self.tiles():out+=shell[:,sl]@tab
             if comm:

@@ -1,0 +1,897 @@
+{
+  "format": "aether.eom-ee.v1",
+  "cases": [
+    {
+      "spec": {
+        "name": "Li",
+        "method": "eom-ee",
+        "basis": "6-31g",
+        "multiplicity": 2,
+        "charge": 0,
+        "engine": "pyscf",
+        "task": "sp",
+        "cores": 1,
+        "memoryMB": 768,
+        "pyscf": {
+          "roots": 3,
+          "convTol": 1e-10
+        },
+        "atoms": [
+          {
+            "el": "Li",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        ]
+      },
+      "result": {
+        "method": "PySCF 2.14.0 \u00b7 EOM-EE-UCCSD (dMs=0) / 6-31g \u00b7 SP",
+        "task": "sp",
+        "atoms": [
+          {
+            "el": "Li",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        ],
+        "electronicSettings": {
+          "pyscfVersion": "2.14.0",
+          "basis": "6-31g",
+          "xc": null,
+          "reference": "UHF",
+          "integrals": "conventional",
+          "hamiltonian": "nonrelativistic",
+          "alpha": 2,
+          "beta": 1
+        },
+        "ecp": "none",
+        "ecpElectrons": 0,
+        "electrons": 3,
+        "sgx": false,
+        "x2c": false,
+        "energyUnit": "Ha",
+        "energy": -7.4315538708288384,
+        "energies": [
+          -7.4295194886449245,
+          -7.430926091956759,
+          -7.431235751699942,
+          -7.431235811076512,
+          -7.4312358110836705,
+          -7.431235811083674,
+          -7.4315538708288384
+        ],
+        "converged": true,
+        "scfEnergy": -7.431235811083674,
+        "correlationEnergy": -0.0003180597451644118,
+        "orbitals": [
+          {
+            "energy": -2.4774758618939976,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": -2.4610820930307526,
+            "occupation": 1,
+            "spin": "beta"
+          },
+          {
+            "energy": -0.19576308298651496,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.03218916315202794,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.03733242482945367,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.03733242482945393,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.03733242482945407,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.07153481952114484,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.07153481952114497,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.07153481952114499,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.19670226606393523,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.20583617777930258,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.20583617777930305,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.2058361777793037,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.23322487707798895,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.23322487707798925,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.23322487707798953,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.23714543653488895,
+            "occupation": 0,
+            "spin": "beta"
+          }
+        ],
+        "frozen": 0,
+        "spinSquare": 0.7500006790986466,
+        "dipole": [
+          -1.9035432624912487e-15,
+          1.9128154795249423e-15,
+          3.493948321908027e-16
+        ],
+        "dipoleUnit": "D",
+        "charges": [
+          -1.7763568394002505e-15
+        ],
+        "execution": {
+          "device": "cpu",
+          "requested": "cpu",
+          "nao": 9,
+          "packedMB": 0.00828,
+          "autoRI": false,
+          "stages": [
+            {
+              "name": "CDIIS",
+              "cycles": 5,
+              "seconds": 0.03040580200001841,
+              "energyHa": -7.431235811083674,
+              "converged": true
+            }
+          ],
+          "scfCalls": 1
+        },
+        "diagnostics": {
+          "maxT1": 0.00035588161090639454,
+          "maxT2": 0.0036902104262924677
+        },
+        "eom": {
+          "branch": "eom-ee",
+          "sector": "spin-conserving",
+          "reference": "UCCSD",
+          "deltaMs": 0,
+          "deltaEV": [
+            1.9384051841828833,
+            1.9384051841829089,
+            1.9384051841829089
+          ],
+          "residualHa": [
+            4.087078806280096e-08,
+            4.0870788108909234e-08,
+            4.0870788117431875e-08
+          ]
+        },
+        "spinPopulations": [
+          1.000000000000001
+        ],
+        "effectiveSCFTolerance": 1e-10,
+        "basisDigest": "9ae487334c271f449ba4d84c1aa968656c40145b27d99d1e2d7c5610b612f9cb",
+        "propertyOrigins": {
+          "energy": "UCCSD",
+          "scfEnergy": "UHF",
+          "energies": "UHF iterations, final UCCSD",
+          "dipole": "UHF",
+          "charges": "UHF / Mulliken",
+          "orbitals": "UHF",
+          "spinSquare": "UHF",
+          "correlationEnergy": "UCCSD minus UHF",
+          "spinPopulations": "UHF",
+          "diagnostics": "UCCSD",
+          "eom": "EOM-EE-UCCSD (dMs=0)"
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "CH3",
+        "method": "eom-ee",
+        "basis": "sto-3g",
+        "multiplicity": 2,
+        "charge": 0,
+        "engine": "pyscf",
+        "task": "sp",
+        "cores": 1,
+        "memoryMB": 768,
+        "pyscf": {
+          "roots": 2,
+          "convTol": 1e-10
+        },
+        "atoms": [
+          {
+            "el": "C",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": 1.08,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": -0.54,
+            "y": 0.935307436,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": -0.54,
+            "y": -0.935307436,
+            "z": 0.0
+          }
+        ]
+      },
+      "result": {
+        "method": "PySCF 2.14.0 \u00b7 EOM-EE-UCCSD (dMs=0) / sto-3g \u00b7 SP",
+        "task": "sp",
+        "atoms": [
+          {
+            "el": "C",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": 1.0799999999999998,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": -0.5399999999999999,
+            "y": 0.935307436,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": -0.5399999999999999,
+            "y": -0.935307436,
+            "z": 0.0
+          }
+        ],
+        "electronicSettings": {
+          "pyscfVersion": "2.14.0",
+          "basis": "sto-3g",
+          "xc": null,
+          "reference": "UHF",
+          "integrals": "conventional",
+          "hamiltonian": "nonrelativistic",
+          "alpha": 5,
+          "beta": 4
+        },
+        "ecp": "none",
+        "ecpElectrons": 0,
+        "electrons": 9,
+        "sgx": false,
+        "x2c": false,
+        "energyUnit": "Ha",
+        "energy": -39.134492595476836,
+        "energies": [
+          -39.06780705080432,
+          -39.07497351994891,
+          -39.07631492342462,
+          -39.07664487242235,
+          -39.0767018377385,
+          -39.076701845037256,
+          -39.0767018451953,
+          -39.076701845195856,
+          -39.134492595476836
+        ],
+        "converged": true,
+        "scfEnergy": -39.076701845195856,
+        "correlationEnergy": -0.05779075028097935,
+        "orbitals": [
+          {
+            "energy": -11.005393149455177,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": -10.97405825537258,
+            "occupation": 1,
+            "spin": "beta"
+          },
+          {
+            "energy": -0.9055861095986792,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": -0.795910444416784,
+            "occupation": 1,
+            "spin": "beta"
+          },
+          {
+            "energy": -0.5381573123746048,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": -0.5381573123705178,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": -0.5213123274430631,
+            "occupation": 1,
+            "spin": "beta"
+          },
+          {
+            "energy": -0.5213123274421141,
+            "occupation": 1,
+            "spin": "beta"
+          },
+          {
+            "energy": -0.3565602611861327,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.3345674289906415,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.6294266976997691,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.6925549268492951,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.7681523860173773,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.7681523860355677,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.7949334911730276,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.7949334911919006,
+            "occupation": 0,
+            "spin": "beta"
+          }
+        ],
+        "frozen": 0,
+        "spinSquare": 0.7652948724534157,
+        "dipole": [
+          9.732751702245159e-12,
+          2.2575243148147657e-15,
+          -1.8746631010459377e-23
+        ],
+        "dipoleUnit": "D",
+        "charges": [
+          -0.17552562958270368,
+          0.0585085431924216,
+          0.05850854319514154,
+          0.05850854319514043
+        ],
+        "execution": {
+          "device": "cpu",
+          "requested": "cpu",
+          "nao": 8,
+          "packedMB": 0.005328,
+          "autoRI": false,
+          "stages": [
+            {
+              "name": "CDIIS",
+              "cycles": 8,
+              "seconds": 0.048685544000022674,
+              "energyHa": -39.076701845195856,
+              "converged": true
+            }
+          ],
+          "scfCalls": 1
+        },
+        "diagnostics": {
+          "maxT1": 0.010780813843824127,
+          "maxT2": 0.06983848075453628
+        },
+        "eom": {
+          "branch": "eom-ee",
+          "sector": "spin-conserving",
+          "reference": "UCCSD",
+          "deltaMs": 0,
+          "deltaEV": [
+            10.00202421936991,
+            10.002024222377196
+          ],
+          "residualHa": [
+            3.080611432752156e-08,
+            8.374782570437528e-08
+          ]
+        },
+        "spinPopulations": [
+          1.2881960457632453,
+          -0.0960653485952415,
+          -0.09606534858400152,
+          -0.09606534858400097
+        ],
+        "effectiveSCFTolerance": 1e-10,
+        "basisDigest": "dfe467f92f94552b4d429605ab3a58994320a53924e4f16004f888e0999914d0",
+        "propertyOrigins": {
+          "energy": "UCCSD",
+          "scfEnergy": "UHF",
+          "energies": "UHF iterations, final UCCSD",
+          "dipole": "UHF",
+          "charges": "UHF / Mulliken",
+          "orbitals": "UHF",
+          "spinSquare": "UHF",
+          "correlationEnergy": "UCCSD minus UHF",
+          "spinPopulations": "UHF",
+          "diagnostics": "UCCSD",
+          "eom": "EOM-EE-UCCSD (dMs=0)"
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "CH3",
+        "method": "eom-ee",
+        "basis": "sto-3g",
+        "multiplicity": 2,
+        "charge": 0,
+        "engine": "pyscf",
+        "task": "sp",
+        "cores": 1,
+        "memoryMB": 768,
+        "pyscf": {
+          "roots": 1
+        },
+        "atoms": [
+          {
+            "el": "C",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": 1.08,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": -0.54,
+            "y": 0.935307436,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": -0.54,
+            "y": -0.935307436,
+            "z": 0.0
+          }
+        ]
+      },
+      "result": {
+        "method": "PySCF 2.14.0 \u00b7 EOM-EE-UCCSD (dMs=0) / sto-3g \u00b7 SP",
+        "task": "sp",
+        "atoms": [
+          {
+            "el": "C",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": 1.0799999999999998,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": -0.5399999999999999,
+            "y": 0.935307436,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": -0.5399999999999999,
+            "y": -0.935307436,
+            "z": 0.0
+          }
+        ],
+        "electronicSettings": {
+          "pyscfVersion": "2.14.0",
+          "basis": "sto-3g",
+          "xc": null,
+          "reference": "UHF",
+          "integrals": "conventional",
+          "hamiltonian": "nonrelativistic",
+          "alpha": 5,
+          "beta": 4
+        },
+        "ecp": "none",
+        "ecpElectrons": 0,
+        "electrons": 9,
+        "sgx": false,
+        "x2c": false,
+        "energyUnit": "Ha",
+        "energy": -39.134492595122914,
+        "energies": [
+          -39.06780705080432,
+          -39.07497351994891,
+          -39.07631492342462,
+          -39.07664487242235,
+          -39.0767018377385,
+          -39.076701845037256,
+          -39.0767018451953,
+          -39.07670184519563,
+          -39.134492595122914
+        ],
+        "converged": true,
+        "scfEnergy": -39.07670184519563,
+        "correlationEnergy": -0.05779074992728539,
+        "orbitals": [
+          {
+            "energy": -11.005393139518228,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": -10.974058139829493,
+            "occupation": 1,
+            "spin": "beta"
+          },
+          {
+            "energy": -0.9055861914752203,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": -0.7959103717270866,
+            "occupation": 1,
+            "spin": "beta"
+          },
+          {
+            "energy": -0.5381572983325377,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": -0.5381572983284535,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": -0.521312334525464,
+            "occupation": 1,
+            "spin": "beta"
+          },
+          {
+            "energy": -0.521312334524507,
+            "occupation": 1,
+            "spin": "beta"
+          },
+          {
+            "energy": -0.3565603254812242,
+            "occupation": 1,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.3345675394675882,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.6294267804064079,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.6925548950745918,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.7681523624811014,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.7681523624992962,
+            "occupation": 0,
+            "spin": "alpha"
+          },
+          {
+            "energy": 0.794933562115028,
+            "occupation": 0,
+            "spin": "beta"
+          },
+          {
+            "energy": 0.7949335621338969,
+            "occupation": 0,
+            "spin": "beta"
+          }
+        ],
+        "frozen": 0,
+        "spinSquare": 0.7652950920825847,
+        "dipole": [
+          9.730494177930344e-12,
+          -3.95066755092584e-15,
+          -1.7414645061619483e-23
+        ],
+        "dipoleUnit": "D",
+        "charges": [
+          -0.17552560380369098,
+          0.05850853459941696,
+          0.05850853460213512,
+          0.05850853460213579
+        ],
+        "execution": {
+          "device": "cpu",
+          "requested": "cpu",
+          "nao": 8,
+          "packedMB": 0.005328,
+          "autoRI": false,
+          "stages": [
+            {
+              "name": "CDIIS",
+              "cycles": 7,
+              "seconds": 0.03999372900000253,
+              "energyHa": -39.07670184519563,
+              "converged": true
+            }
+          ],
+          "scfCalls": 1
+        },
+        "diagnostics": {
+          "maxT1": 0.010781013050919991,
+          "maxT2": 0.06983847885651981
+        },
+        "eom": {
+          "branch": "eom-ee",
+          "sector": "spin-conserving",
+          "reference": "UCCSD",
+          "deltaMs": 0,
+          "deltaEV": [
+            10.00202425145302
+          ],
+          "residualHa": [
+            7.493156998466275e-07
+          ]
+        },
+        "spinPopulations": [
+          1.2881982639844303,
+          -0.09606608800223522,
+          -0.09606608799109743,
+          -0.09606608799109664
+        ],
+        "effectiveSCFTolerance": 1e-09,
+        "basisDigest": "dfe467f92f94552b4d429605ab3a58994320a53924e4f16004f888e0999914d0",
+        "propertyOrigins": {
+          "energy": "UCCSD",
+          "scfEnergy": "UHF",
+          "energies": "UHF iterations, final UCCSD",
+          "dipole": "UHF",
+          "charges": "UHF / Mulliken",
+          "orbitals": "UHF",
+          "spinSquare": "UHF",
+          "correlationEnergy": "UCCSD minus UHF",
+          "spinPopulations": "UHF",
+          "diagnostics": "UCCSD",
+          "eom": "EOM-EE-UCCSD (dMs=0)"
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "H2",
+        "method": "eom-ee",
+        "basis": "6-31g",
+        "multiplicity": 1,
+        "charge": 0,
+        "engine": "pyscf",
+        "task": "sp",
+        "cores": 1,
+        "memoryMB": 768,
+        "pyscf": {
+          "roots": 2,
+          "convTol": 1e-10
+        },
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.74
+          }
+        ]
+      },
+      "result": {
+        "method": "PySCF 2.14.0 \u00b7 EOM-EE / 6-31g \u00b7 SP",
+        "task": "sp",
+        "atoms": [
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          {
+            "el": "H",
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.74
+          }
+        ],
+        "electronicSettings": {
+          "pyscfVersion": "2.14.0",
+          "basis": "6-31g",
+          "xc": null,
+          "reference": "RHF",
+          "integrals": "conventional",
+          "hamiltonian": "nonrelativistic",
+          "alpha": 1,
+          "beta": 1
+        },
+        "ecp": "none",
+        "ecpElectrons": 0,
+        "electrons": 2,
+        "sgx": false,
+        "x2c": false,
+        "energyUnit": "Ha",
+        "energy": -1.1516725448774618,
+        "energies": [
+          -1.1260902403676698,
+          -1.1267407681378119,
+          -1.1267553171859257,
+          -1.1267553171950615,
+          -1.1267553171969316,
+          -1.1516725448774618
+        ],
+        "converged": true,
+        "scfEnergy": -1.1267553171969316,
+        "correlationEnergy": -0.024917227680530285,
+        "orbitals": [
+          {
+            "energy": -0.5958176049839922,
+            "occupation": 2
+          },
+          {
+            "energy": 0.23847259915153557,
+            "occupation": 0
+          },
+          {
+            "energy": 0.7747227774306398,
+            "occupation": 0
+          },
+          {
+            "energy": 1.4044115318771506,
+            "occupation": 0
+          }
+        ],
+        "frozen": 0,
+        "spinSquare": 0.0,
+        "dipole": [
+          0.0,
+          0.0,
+          -5.079429708333223e-15
+        ],
+        "dipoleUnit": "D",
+        "charges": [
+          4.440892098500626e-16,
+          -1.3322676295501878e-15
+        ],
+        "execution": {
+          "device": "cpu",
+          "requested": "cpu",
+          "nao": 4,
+          "packedMB": 0.00044,
+          "autoRI": false,
+          "stages": [
+            {
+              "name": "CDIIS",
+              "cycles": 4,
+              "seconds": 0.02026246799994169,
+              "energyHa": -1.1267553171969316,
+              "converged": true
+            }
+          ],
+          "scfCalls": 1
+        },
+        "diagnostics": {
+          "maxT1": 0.005716047958455157,
+          "maxT2": 0.07705341281919699,
+          "t1": 0.004041856273011162,
+          "d1": 0.005716047958455157
+        },
+        "eom": {
+          "branch": "eom-ee",
+          "deltaEV": [
+            15.308991457880142,
+            28.498649735810694
+          ]
+        },
+        "effectiveSCFTolerance": 1e-10,
+        "basisDigest": "07e15ea33b6bd4eb58c0907c80f7c5ed787eba7029af3c408308ced23a96e77b",
+        "propertyOrigins": {
+          "energy": "CCSD",
+          "scfEnergy": "RHF",
+          "energies": "RHF iterations, final CCSD",
+          "dipole": "RHF",
+          "charges": "RHF / Mulliken",
+          "orbitals": "RHF",
+          "spinSquare": "RHF",
+          "correlationEnergy": "CCSD minus RHF",
+          "diagnostics": "CCSD",
+          "eom": "EOM-EE-CCSD"
+        }
+      }
+    }
+  ],
+  "liFCI": {
+    "deltaEV": [
+      1.9385274063575038,
+      1.9385274063576245,
+      1.9385274063581805
+    ],
+    "maxErrorEV": 0.0001222221752716912
+  }
+}

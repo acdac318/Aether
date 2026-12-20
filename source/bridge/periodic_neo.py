@@ -5,7 +5,9 @@ import math
 import time
 import json
 import runpy
+import functools
 import contextlib
+from functools import lru_cache
 from pathlib import Path
 
 if __name__ == '__main__':
@@ -20,9 +22,17 @@ from scipy.special import erfc
 bands=runpy.run_path(str(Path(__file__).with_name('bands.py')))
 bloch=runpy.run_path(str(Path(__file__).with_name("bloch_grid.py")))
 require=bands['require']
+_reached=runpy.run_path(str(Path(__file__).with_name('scf_control.py')))['reached']
 MASS={'H':1836.15267343,'D':3670.48296788}
 HA_EV=bands['HA_EV']
 BOHR_A=bands['BOHR_A']
+
+
+@functools.lru_cache(maxsize=2)
+def _gamma_module(name):
+    # These two numerical libraries have no calculation-specific globals.
+    # Retain their definitions, never cell objects, numerical buffers or DLLs.
+    return runpy.run_path(str(Path(__file__).with_name(name)))
 
 
 def validate(job):
@@ -282,9 +292,9 @@ class _GammaPairs:
         if self.transform is not None:dm=self.transform@dm@self.transform.T
         d=dm[self.idx]*self.repeat
         rho=d@self.b
-        exc,vxc=xc('lda,vwn',rho,spin=0,deriv=1)[:2]
+        exc,vrho=_lda_fields(rho,xc)
         vj=self.j@d
-        potential=vj+(self.b@vxc[0])*self.dv
+        potential=vj+(self.b@vrho)*self.dv
         field=.5*(d@vj)+self.dv*(rho@exc)
         return rho,potential,field,(d@self.u if quantum else None)
 
@@ -401,8 +411,9 @@ def _gamma_density(a,occ):
     rho=np.empty(len(a))
     for i in range(0,len(a),count):
         y=a[i:i+count]@occ
-        rho[i:i+count]=np.einsum('ij,ij->i',y,y)
-    return 2*rho
+        np.einsum('ij,ij->i',y,y,out=rho[i:i+count])
+    rho*=2.
+    return rho
 
 
 def _gamma_weight(a,values,gram):
@@ -444,6 +455,46 @@ def _same_filling(op,projector,edge):
     if vals[edge]-vals[edge-1]<1e-8:return False
     occ=vec[:,:edge]
     return np.max(abs(2*(occ@occ.T)-projector))<1e-12
+
+
+def _occupied_invariant(f,vals,edge,old_dm,dm):
+    """Can the original occupied subspace represent this eigensolution?
+
+    A unitary rotation within an isolated occupied cluster does not change
+    the density. Check both the projector from a fresh diagonalization and
+    the backward error of the retained projector at roundoff scale.
+    """
+    gap=vals[edge]-vals[edge-1]
+    # The backward error must be tiny even relative to the gap.
+    eps=32*np.finfo(float).eps
+    diff=np.linalg.norm(dm-old_dm,ord='fro')
+    if not (gap>1.e-8 and diff<=eps):return None
+    product=f@old_dm
+    residual=np.linalg.norm(product-product.T,ord='fro')
+    if not residual<=eps*min(gap,1.):return None
+    return float(diff),float(residual)
+
+
+def _image_correction(s2,allowance):
+    """Reuse erfc for repeated *exact* widths and image distances.
+
+    Neither the order of the images nor any positive contribution changes.
+    Keep only a small table in the common short-basis case. Large shell sets
+    and small sparse budgets keep the original memory-bounded path.
+    """
+    if not 6<=len(s2)<=128 or allowance<4*1024**2:return None
+    widths=s2[:,None]+s2[None,:]
+    values,index=np.unique(widths.ravel(),return_inverse=True)
+    widths=np.sqrt(2*values)
+    @functools.lru_cache(maxsize=min(256,1024**2//widths.nbytes))
+    def slab(r):
+        return erfc(r/widths)/r
+    def correction(dist):
+        total=np.zeros(len(widths))
+        for r in dist:
+            total-=slab(r)
+        return total[index].reshape(len(s2),len(s2))
+    return correction
 
 
 def sparse_ions(lattice,centers,charges,ids,s2,budget,check):
@@ -500,11 +551,12 @@ def sparse_ions(lattice,centers,charges,ids,s2,budget,check):
     size=ptr[-1]*(m*m*8+8)+len(ptr)*8
     require(size<=budget,f'Sparse ion pairs need {math.ceil(size/2**20)} additional MiB. Increase memoryMB.')
     data=np.empty((ptr[-1],m,m));cols=np.empty(ptr[-1],dtype=np.int64)
+    image_term=_image_correction(s2,budget-size-images*128)
     for i in range(len(ids)):
         check()
         for k,(j,r) in enumerate(neighbors(i,False),ptr[i]):
             cols[k]=qidx[j]
-            data[k]=correction(r,combined)
+            data[k]=image_term(r) if image_term is not None else correction(r,combined)
     n=m*len(ids)
     return const,bsr_matrix((data,cols,np.asarray(ptr)),shape=(n,n)),size
 
@@ -558,6 +610,8 @@ def ion_terms(lattice,centers,charges,ids,s2):
     t=np.stack(np.meshgrid(*[np.arange(-n,n+1) for n in bounds]),axis=-1).reshape(-1,3)
     const=np.full((len(ids),len(s2)),1.)*s2*(2*np.pi*charges.sum()/vol)
     pair=np.zeros((len(ids),len(ids),len(s2),len(s2)))
+    image_term=_image_correction(s2,4<<20) if len(ids)>1 else None
+    qidx={site:i for i,site in enumerate(ids)}
     def diff(distance,var):
         x=distance[:,None]/np.sqrt(2*var.ravel()[None,:])
         return -np.sum(erfc(x)/distance[:,None],axis=0).reshape(var.shape)
@@ -569,8 +623,8 @@ def ion_terms(lattice,centers,charges,ids,s2):
             require(np.min(dist)>0.8,'Coincident or very close ions')
             dist=dist[dist<R]
             if not len(dist):continue
-            if j in ids:
-                pair[i,ids.index(j)]=diff(dist,s2[:,None]+s2[None,:])
+            if j in qidx:
+                pair[i,qidx[j]]=image_term(dist) if image_term is not None else diff(dist,s2[:,None]+s2[None,:])
             else:
                 const[i]+=q*diff(dist,s2)
     return const,pair
@@ -795,17 +849,150 @@ def calculate(job,comm=None):
         return _solve(p,b,comm=comm)
 
 
-def _gamma_xc(rho, hartree, evaluate, batch=131072):
+@lru_cache(maxsize=4)
+def _vwn_backend(evaluate, cfg):
+    path=Path(__file__).with_name('desktop_native.py')
+    if not path.is_file():
+        return None
+    loader=runpy.run_path(str(path)).get('vwn_functions')
+    return loader(evaluate,cfg) if loader else None
+
+
+def _lda_fields(rho,evaluate):
+    """Unpolarized local energy per particle and derivative on a flat grid."""
+    if (rho.size>=2048 and rho.ndim==1 and rho.dtype==np.float64
+            and os.environ.get('AETHER_RUST_XC','').lower() not in ('off','false','0')
+            and getattr(evaluate,'__module__',None)=='pyscf.dft.libxc'):
+        cfg=(os.environ.get('AETHER_RUST_LIBRARY'),os.environ.get('AETHER_RUST'))
+        funcs=_vwn_backend(evaluate,cfg)
+        if funcs is not None:
+            result=funcs(rho)
+            if result is not None:
+                return result
+    exc,vxc=evaluate('lda,vwn',rho,spin=0,deriv=1)[:2]
+    return exc,vxc[0]
+
+
+def _gamma_xc(rho, hartree, evaluate, batch=131072, lanes=1):
     """Bound LibXC scratch. Keep the original operation order and one full dot."""
     potential=np.empty_like(hartree)
-    for start in range(0,len(rho),batch):
+    def block(start):
         sl=slice(start,start+batch)
-        exc,vxc=evaluate('lda,vwn',rho[sl],spin=0,deriv=1)[:2]
-        np.add(hartree[sl],vxc[0],out=potential[sl])
+        exc,vxc=_lda_fields(rho[sl],evaluate)
+        np.add(hartree[sl],vxc,out=potential[sl])
         hartree[sl]*=.5
         hartree[sl]+=exc
-        del exc,vxc
+    # Warm up the functional once on the caller thread. Thereafter each
+    # worker writes disjoint slices, with no partial energy reductions.
+    if lanes>1 and len(rho)>3*batch:
+        from concurrent.futures import ThreadPoolExecutor
+        block(0)
+        with ThreadPoolExecutor(lanes) as pool:
+            list(pool.map(block,range(batch,len(rho),batch)))
+    else:
+        for start in range(0,len(rho),batch):
+            block(start)
     return potential,np.dot(hartree,rho)
+
+
+def _primitive_product_plan(raw, reflect):
+    """Complete Gamma quadrature, factoring each primitive pair in z, y, x order.
+
+    Two primitives must have identical factors to share a contraction. In
+    particular, neither the potential nor the density has to be symmetric.
+    A nonzero off-diagonal primitive product within one AO has multiplicity 2.
+    """
+    nx,ny,nz=raw.grid
+    n=raw.nb
+    if not reflect or not nz%2 or raw.x.shape[2]>8:
+        return None
+    x=raw.x.transpose(1,2,0).reshape(-1,nx)
+    y=raw.y.transpose(0,2,1).reshape(-1,ny)
+    z=raw.z.reshape(-1,nz)
+    # Discard only literal zero padding in the primitive factor table.
+    active=np.flatnonzero(x.any(axis=1)&y.any(axis=1)&z.any(axis=1))
+    if not len(active) or len(active)>160:
+        return None
+    i,j=np.tril_indices(len(active))
+    i,j=active[i],active[j]
+    ao=np.arange(len(x))//raw.x.shape[2]
+    out=ao[i]*n+ao[j]
+    twice=(ao[i]==ao[j])&(i!=j)
+
+    def labels(v):
+        u,key=np.unique(v,axis=0,return_inverse=True)
+        key=key.ravel()
+        keys=np.minimum(key[i],key[j])*len(u)+np.maximum(key[i],key[j])
+        pair,idx=np.unique(keys,return_inverse=True)
+        return u[pair//len(u)]*u[pair%len(u)],idx.ravel()
+
+    Z,iz=labels(z)
+    Y,iy=labels(y)
+    if len(Z)>720:
+        return None
+    yz,terms=np.unique(iz*len(Y)+iy,return_inverse=True)
+    terms=terms.ravel()
+    group=np.bincount(yz//len(Y))
+    if group.max()>32 or len(yz)>6400:
+        return None
+    X=x[i]*x[j]
+    X[twice]*=2.
+    # Only fold rows if centers lie on reflection planes and every sampled
+    # product has the predicted parity up to FP64 roundoff. Sum and difference
+    # channels retain *all* potential samples, including asymmetric components.
+    half=nz//2
+    amplitude=np.max(abs(Z),axis=1)
+    mirror=Z[:,(-np.arange(nz))%nz]
+    odd=np.einsum('ij,ij->i',Z,mirror)<0
+    defect=np.max(abs(Z-np.where(odd[:,None],-mirror,mirror)),axis=1)
+    if not np.all(defect<=128*np.finfo(float).eps*amplitude):
+        return None
+
+    # Batch compatible numbers of y children into small dense products.
+    # A global padded table would force every row to pay for the widest group.
+    packs=[]
+    for parity in (False,True):
+        low=0
+        for high in (4,8,12,16,24,32):
+            rows=np.flatnonzero((odd==parity)&(group>low)&(group<=high))
+            low=high
+            if not len(rows):
+                continue
+            take=np.flatnonzero(np.isin(yz//len(Y),rows))
+            counts=group[rows]
+            width=int(max(counts))
+            offsets=np.arange(len(rows))*width-(counts.cumsum()-counts)
+            loc=np.arange(len(take))+np.repeat(offsets,counts)
+            table=np.zeros((len(rows)*width,ny))
+            table[loc]=Y[yz[take]%len(Y)]
+            mapping=np.full(len(yz),-1)
+            mapping[take]=loc
+            dst=mapping[terms]
+            subset=np.flatnonzero(dst>=0)
+            order=subset[dst[subset].argsort(kind='stable')]
+            packs.append((parity,np.ascontiguousarray(Z[rows,int(parity):half+1]),
+                          table.reshape(len(rows),width,ny),X[order],dst[order],out[order]))
+
+    def project(values):
+        v=values.reshape(nx*ny,nz)
+        positive,negative=v[:,1:half+1],v[:,:half:-1]
+        even=np.empty((len(v),half+1))
+        even[:,0]=v[:,0]
+        np.add(positive,negative,out=even[:,1:])
+        views=(even,positive-negative)
+        mat=np.zeros(n*n)
+        for parity,ztable,ytable,xtable,index,dest in packs:
+            buf=np.empty((len(ztable),ytable.shape[1],nx))
+            for begin in range(0,len(ztable),128):
+                raw.check()
+                sl=slice(begin,begin+128)
+                mid=(ztable[sl]@views[parity].T).reshape(-1,nx,ny)
+                np.matmul(ytable[sl],mid.transpose(0,2,1),out=buf[sl])
+            dots=np.einsum('ij,ij->i',xtable,buf.reshape(-1,nx)[index])
+            mat+=np.bincount(dest,weights=dots,minlength=n*n)
+        mat=mat.reshape(n,n)
+        return mat+np.tril(mat,-1).T
+    return project,dict(primitivePairs=len(out),distinctYZ=len(yz),distinctZ=len(Z))
 
 
 def _solve(p,b,start=None,comm=None):
@@ -967,8 +1154,8 @@ def _solve(p,b,start=None,comm=None):
     use_fields=False
     prepared_mesh=None
     if separable and (nb>=32 or bounded):
-        tiled=runpy.run_path(str(Path(__file__).with_name('separable_ao.py')))
-        gf=runpy.run_path(str(Path(__file__).with_name('gamma_fields.py')))
+        tiled=_gamma_module('separable_ao.py')
+        gf=_gamma_module('gamma_fields.py')
         fused=gf['kernel']()
         can_split=(grid_comm is not None and ranks<=min(grid[:2]) and p['epc']=='none')
         if can_split:
@@ -1066,6 +1253,7 @@ def _solve(p,b,start=None,comm=None):
     axial=None
     adjoint=False
     panels=False
+    cached_blocks=None
     undamped=0
     if packed:
         t0=time.perf_counter()
@@ -1098,7 +1286,7 @@ def _solve(p,b,start=None,comm=None):
         h=(x.conj().transpose(0,2,1)@h@x).astype(complex)
         t0=time.perf_counter()
         if compact and all(cell.bas_angular(i)<=2 for i in range(cell.nbas)) and np.max(abs(axes@axes.T-np.eye(3)))<1e-13:
-            tiled=runpy.run_path(str(Path(__file__).with_name('separable_ao.py')))
+            tiled=_gamma_module('separable_ao.py')
             translated=0
         info=None if tiled or p['aoMode'] in ('direct','separable') else bloch['reciprocal_grid'](cell,k,grid,p['memoryMB'])
         require(info is not None or p['aoMode']!='reciprocal','Reciprocal evaluation exceeds its memory budget')
@@ -1131,6 +1319,26 @@ def _solve(p,b,start=None,comm=None):
             # Use one route throughout the communicator, including ranks
             # with a partial plane or an over-budget factor table.
             if worst(axial is None):axial=None
+            product=None
+            # Reserve all tables and transient batch products in addition to
+            # the original streamed route. Other geometries keep that route.
+            allowance=128<<20
+            if (axial is not None and comm is None and p['cores']==1
+                    and local_grid is None and solver=='full' and edge*2<=nb
+                    and 48<=nb<=128 and max(grid)<=96 and min(grid)>=49
+                    and axial.m<=38 and p['epc']=='none'
+                    and p['toleranceHa']>=1e-10 and not p.get('strictPanels')
+                    and required+allowance+32*ng<=budget*.8
+                    and not (os.environ.get('AETHER_RUST_XC')=='off'
+                             and os.environ.get('AETHER_STATIONARY_GAMMA')=='off')
+                    and os.environ.get('AETHER_GAMMA_PRODUCT_DAG','auto')!='off'):
+                d=centers@axes[2]/np.linalg.norm(lat[2])
+                reflect=np.array_equal(2*d,np.rint(2*d))
+                if reflect and grid[2]%2:
+                    plan=_primitive_product_plan(raw,reflect)
+                    if plan is not None:
+                        product,batch_policy['productDAG']=plan
+                        required+=allowance
             full_density=None
             if axial is not None and complement:
                 adjoint=not worst(not axial.use_adjoint(nb-edge))
@@ -1158,19 +1366,39 @@ def _solve(p,b,start=None,comm=None):
             lower=np.tril_indices(nb,-1)
             gram0[lower]=gram0[lower[::-1]]
             gram=np.asarray([transform.T@gram0@transform])
+            # Only retain unmodified small, non-axial AO tiles when there
+            # is room *after* reserving the isotope field and SCF scratch.
+            # A larger calculation keeps streaming without partial copies.
+            tile_bytes=8*ng*nb
+            if (axial is None and local_grid is None and comm is None
+                    and tile_bytes<=24<<20 and required+tile_bytes+32*ng<budget*.8):
+                cached_blocks=list(raw)
+                required+=tile_bytes
+            def sample_blocks():
+                if cached_blocks is None:
+                    yield from raw
+                else:
+                    for item in cached_blocks:
+                        check_time()
+                        yield item
             def integrate(values,prepare=False):
                 if use_local and not prepare:
                     return transform.T@local_grid.potential(values)@transform
+                if product is not None:
+                    return transform.T@product(values)@transform
                 if axial is not None:
                     return transform.T@axial.potential(values)@transform
                 lo,hi=min(0.,float(values.min())),max(0.,float(values.max()))
                 sign,c=(1.,lo) if -lo<=hi else (-1.,hi)
                 work=np.zeros((nb,nb),order='F')
-                for index,a in raw:
+                for index,a in sample_blocks():
                     if prepare and fused_density:
                         full_density[index]=_gamma_density(a,transform)
-                    # Each block is ephemeral. Weight columns of A.T in place.
-                    a*=np.sqrt(sign*(values[index]-c))[:,None]
+                    scale=np.sqrt(sign*(values[index]-c))[:,None]
+                    if cached_blocks is None:
+                        a*=scale
+                    else:
+                        a=np.multiply(a,scale,order='F')
                     work=dsyrk(sign,a,beta=1.,trans=1,c=work,overwrite_c=1)
                 lower=np.tril_indices(nb,-1)
                 work[lower]=work[lower[::-1]]
@@ -1235,8 +1463,15 @@ def _solve(p,b,start=None,comm=None):
     # Keep the requested FFT layout. PocketFFT can change its vector
     # reduction order when its worker count follows the Rust tile count.
     workers=p['cores'] if gamma else 1
+    # Parallel tile scratch is budgeted for the single-rank native route.
+    # Require single-thread OpenMP workers to avoid nested parallel teams.
+    xc_lanes=1
+    if (factored and gamma and grid_comm is None and os.environ.get('AETHER_RUST_LIBRARY')
+            and os.environ.get('OMP_NUM_THREADS')=='1'):
+        xc_lanes=min(workers,int(os.environ.get('AETHER_RUST_THREADS','1')))
+    xc_lanes=1 if ng<=3*131072 else min(xc_lanes,(ng-1)//131072)
     if compact:
-        gf=runpy.run_path(str(Path(__file__).with_name('gamma_fields.py')))
+        gf=_gamma_module('gamma_fields.py')
         radial,half_coul,local=gf['fields'](cell,grid,ids,s2,local_only,check_time,None,None,1)
     elif factored:
         radial,half_coul,local=gf['fields'](cell,grid,ids,s2,local_only,check_time,grid_comm,fused,workers,split,prepared_mesh)
@@ -1336,7 +1571,7 @@ def _solve(p,b,start=None,comm=None):
             return radial.project(rho,spectrum,consume=True)+const
         return (radial.project(rho,spectrum) if stream else (delta@rho*dv).reshape(ns,-1))+const
 
-    def nuclear(rho,iso,prev,u):
+    def nuclear(rho,iso,prev,u,*,defer=False):
         z=np.zeros_like(u) if prev is None else np.array([weights(c) for c in prev])
         if epc:epc.begin(rho,dict(ratio=MASS[iso]/MASS['H'],response=p['epcResponse'],mass_damping=p['epcMassDamping']))
         for sweep in range(60):
@@ -1371,7 +1606,8 @@ def _solve(p,b,start=None,comm=None):
             require(stationarity<1e-8,'Nuclear generalized eigenproblem residual is too large')
         energy=sum(c@T@c for c in co)/MASS[iso]+np.sum((u+.5*other)*z)
         corr=0.
-        if projected is not None:v=projected.u@z.ravel()
+        if defer:v=None
+        elif projected is not None:v=projected.u@z.ravel()
         else:v=radial.potential(z) if stream else z.ravel()@delta
         if epc:
             corr,ve,_=epc.finish(co)
@@ -1400,18 +1636,45 @@ def _solve(p,b,start=None,comm=None):
     if reuse:required+=seed_bytes
     shared=None
     reused=0
+    # For small insulating cells, symmetry can fix the occupied space for
+    # every isotope. Only one immutable electronic map can be retained.
+    # The anchor never moves with the iterates, so errors cannot accumulate.
+    anchor_bytes=8*(ng+nb*nb+ns*npair+(nb*nb if compact else ng))
+    stationary=(reuse and comm is None and (factored or compact) and nb<=16
+                and solver=='full' and not epc and not panels and local_grid is None
+                and p['toleranceHa']>=1e-10 and 'edgeMesh' not in p
+                and required+anchor_bytes<=budget*.8
+                and os.environ.get('AETHER_STATIONARY_GAMMA','auto')!='off')
+    if stationary:required+=anchor_bytes
+    # Linearity permits a single inverse transform for Hartree and isotope
+    # fields. Keep the first (shared H/D) electronic map isotope independent.
+    joint_steps=0
+    joint=(gamma and factored and stream and comm is None and not epc
+           and p['toleranceHa']>=1e-10 and not p.get('strictPanels') and not panels
+           and 'edgeMesh' not in p and not p['gradient'] and radial.table is not None
+           and required+16*half_coul.size<=budget*.8
+           and os.environ.get('AETHER_GAMMA_JOINT')=='on'
+           and os.environ.get('AETHER_RUST_XC')!='off')
+    if joint:required+=16*half_coul.size
+    invariant=None
+    invariant_stats=dict(hits=0,maxProjectorError=0.,maxCommutatorHa=0.)
     potentials={}
     def integral(r):
         value=float(r.sum())*dv
         return grid_comm.allreduce(value) if split else value
     paired_steps=0
+    # Keep the independent operator path and the derivative, device and
+    # distributed references on LibXC. Only the scalar, unpolarized LDA
+    # response is eligible for the validated local kernel.
+    local_lda=(comm is None and not p['gradient'] and p['device']=='cpu'
+               and p['gammaKernel']!='reference')
     strict_panels=p.get('strictPanels',False)
     require(not strict_panels or panels,
             'strictPanels needs eligible streamed Gamma panels and the native mapped kernel')
     require(not paired_grid or panels,
             'Paired grid reductions require screened Gamma panels')
     def solve(iso,initial):
-        nonlocal undamped,shared,reused,paired_steps,use_local
+        nonlocal undamped,shared,reused,paired_steps,use_local,invariant,joint_steps
         co=None
         corr=stationarity=0.
         f=initial.copy()
@@ -1428,6 +1691,7 @@ def _solve(p,b,start=None,comm=None):
             # Drop the old grid *before* allocating the next one. References
             # belonging to the clamped solution or isotope seed stay alive.
             rho=potential=local_rho=combined=None
+            combined_nuclei=None
             cycle=attempt-int(replayed)
             check_time()
             if panels:
@@ -1460,15 +1724,29 @@ def _solve(p,b,start=None,comm=None):
             if reuse and iso=='D' and cycle==0 and shared is not None:
                 hit=np.array_equal(dm,shared[0])
                 if distributed:hit=all(grid_comm.allgather(hit))
-            if hit:
+            capture=stationary and iso is None and cycle==0
+            certificate=None
+            if invariant is not None:
+                certificate=_occupied_invariant(f[0],vals[0],edge,invariant[0][0],dm[0])
+                if certificate is None:
+                    invariant=None
+            if certificate is not None:
+                _,rho,potential,electronic,u=invariant
+                if iso:
+                    potential=potential.copy()
+                    if iso=='D' and cycle==0:reused+=1
+                invariant_stats['hits']+=1
+                for label,metric in zip(('maxProjectorError','maxCommutatorHa'),certificate):
+                    invariant_stats[label]=max(invariant_stats[label],metric)
+            elif hit:
                 _,rho,potential,electronic,u=shared
                 shared=None
                 reused+=1
             elif compact:
-                rho,potential,energy,proj=projected.evaluate(dm[0],libxc.eval_xc,iso)
+                rho,potential,energy,proj=projected.evaluate(dm[0],libxc.eval_xc,iso or capture)
                 require(abs(integral(rho)-cell.nelectron)<.002,'Quadrature electron count mismatch')
                 electronic=np.sum(dm[0]*h[0])+energy+enuc
-                if iso:
+                if iso or capture:
                     u=proj.reshape(ns,-1)+const
                     if reuse and cycle==0 and iso=='H':
                         shared=(dm,rho,potential.copy(),electronic,u)
@@ -1487,7 +1765,7 @@ def _solve(p,b,start=None,comm=None):
                         else:
                             local_rho=np.empty(len(range(*slab.indices(ng))))
                             direct=None
-                            for index,a in raw:
+                            for index,a in sample_blocks():
                                 density=_gamma_density(a,coeff)
                                 if complement:
                                     density=full_density[index]-density
@@ -1532,7 +1810,8 @@ def _solve(p,b,start=None,comm=None):
                     electron_count=integral(rho)
                     require(abs(electron_count-cell.nelectron)<.002,'Quadrature electron count mismatch')
                 spectrum=None
-                blocked_xc=gamma and not distributed and factored and rho.size>131072
+                early_projection=False
+                blocked_xc=gamma and not distributed and factored
                 if split:
                     spectrum=split.forward(rho)
                     # The inverse FFT consumes its argument. Preserve the
@@ -1545,21 +1824,44 @@ def _solve(p,b,start=None,comm=None):
                         spectrum=None
                 elif gamma:
                     spectrum=fft.rfftn(rho.reshape(grid),workers=workers)
-                    if iso:
+                    # Preserve the unweighted coefficients in small blocks
+                    # while projecting. Then the Hartree solve owns the FFT
+                    # buffer and can consume it without a second 3D array.
+                    early_projection=bool((iso or capture) and factored and stream and not distributed)
+                    if early_projection:
+                        u=radial.project(rho,spectrum,preserve=True)+const
+                    if iso and not early_projection:
                         weighted=spectrum*half_coul
                     else:
                         spectrum*=half_coul
                         weighted=spectrum
                         spectrum=None
+                    if joint and iso and cycle and early_projection:
+                        combined_nuclei=nuclear(rho,iso,co,u,defer=True)
+                        shells=np.ascontiguousarray(combined_nuclei[2]@radial.table.T)
+                        shells/=dv
+                        delta_g=np.zeros(weighted.size,dtype=np.complex128)
+                        radial.apply(1,shells,delta_g)
+                        weighted+=delta_g.reshape(weighted.shape)
+                        del delta_g,shells
+                        joint_steps+=1
                     vj=fft.irfftn(weighted,s=grid,overwrite_x=True,workers=workers).ravel()
                     del weighted
                 else:
                     vj=back(fft.fftn(rho.reshape(grid)).ravel()*coul)
-                if iso:
+                if iso and not early_projection:
                     u=project_density(rho,spectrum)
                 del spectrum
                 if blocked_xc:
-                    potential,field_energy=_gamma_xc(rho,vj,libxc.eval_xc)
+                    potential,field_energy=_gamma_xc(rho,vj,libxc.eval_xc,lanes=xc_lanes)
+                elif local_lda:
+                    if packed:
+                        exc,vxc=_lda_fields(packed.reduce(rho),libxc.eval_xc)
+                        potential=vj+vxc[packed.group]
+                        exc=exc[packed.group]
+                    else:
+                        exc,vxc=_lda_fields(rho,libxc.eval_xc)
+                        potential=vj+vxc
                 elif packed:
                     exc,vxc=libxc.eval_xc('lda,vwn',packed.reduce(rho),spin=0,deriv=1)[:2]
                     potential=vj+vxc[0][packed.group]
@@ -1589,16 +1891,26 @@ def _solve(p,b,start=None,comm=None):
                 elif not blocked_xc:
                     field_energy=np.dot(.5*vj+exc,rho)
                 electronic=one+field_energy*dv+enuc
+                if combined_nuclei is not None:
+                    # The Hartree term is weighted by 1/2, whereas the
+                    # electron–nucleus term is already in the nuclear energy.
+                    # The adjoint projection gives exactly its grid integral.
+                    electronic-=.5*np.sum((u-const)*combined_nuclei[2])
                 if iso:
                     if reuse and cycle==0 and iso=='H':
                         shared=(dm,rho if keep_seed_density else None,potential.copy(),electronic,u)
                     if iso=='D':shared=None
                 del vj
                 if not blocked_xc:del exc,vxc
+            if capture:
+                invariant=(dm,rho,potential,electronic,u)
             total=electronic
             if iso:
-                en,v,z,co,corr,stationarity=nuclear(rho,iso,co,u)
-                potential+=v[slab] if local_xc and not split else v
+                if combined_nuclei is None:
+                    en,v,z,co,corr,stationarity=nuclear(rho,iso,co,u)
+                    potential+=v[slab] if local_xc and not split else v
+                else:
+                    en,v,z,co,corr,stationarity=combined_nuclei
                 del v
                 total+=en
                 if projection and epc:
@@ -1620,7 +1932,7 @@ def _solve(p,b,start=None,comm=None):
                     w+=_sum_grid(grid_comm,a.conj().T@(a*potential[slab,None]))*dv
             out=.5*(out+out.conj().transpose(0,2,1))
             residual=worst(float(np.max(abs(out-f))))
-            converging=(old is not None and abs(total-old)<p['toleranceHa'] and residual<10*p['toleranceHa'])
+            converging=_reached(total-old if old is not None else None,residual,p['toleranceHa'],10*p['toleranceHa'])
             if ((panels and axial.screen) or use_local) and converging:
                 replayed=True
                 co=previous_co
@@ -1788,10 +2100,14 @@ def _solve(p,b,start=None,comm=None):
                 aoEvaluation='separable' if tiled or p['aoMode']=='separable' else ('reciprocal' if info is not None else 'direct'),aoSeconds=ao_seconds,
                 acceleration=dict(mpiRanks=ranks,device=predictor.name if predictor else 'CPU',
                                   gammaKernel='projected-pairs' if compact else ('stream' if bounded else ('blocked-syrk' if gamma else 'reference')),stationaryUpdates=undamped,
-                                  isotopeSeedHits=reused,reciprocalRows=bool(factored or compact),distributedFFT=bool(split),nativeRadial=bool(fused is not None),
+                                  isotopeSeedHits=reused,stationaryMap=invariant_stats,
+                                  cachedAOBytes=tile_bytes if cached_blocks is not None else 0,
+                                  reciprocalRows=bool(factored or compact),distributedFFT=bool(split),nativeRadial=bool(fused is not None),
                                   distinctZFactors=axial.m if axial is not None else 0,
                                   nativeAxial=bool(axial is not None and axial.native is not None),
                                   rustTileCalls=getattr(axial,'rust_calls',0),
+                                  rustLCVerified=bool(getattr(axial,'_lc_checked',False) and getattr(axial,'_lc',False)),
+                                  jointInverseSteps=joint_steps,
                                   rustWorkers=getattr(axial,'rust_workers',0),
                                   axialDensityMatrix=adjoint,
                                   axialPanelFraction=axial.panels.fraction if panels else 1.,
@@ -1802,6 +2118,8 @@ def _solve(p,b,start=None,comm=None):
                                   trialPrimitiveRanges=bool(panels and axial.ranges is not None),
                                   **batch_policy,**({'localBatches':local_grid.stats()} if local_grid is not None else {}),
                                   distributedXC=local_xc,distributedDensity=distributed,
+                                  xcWorkers=xc_lanes,
+                                  streamedIsotopeFFT=bool(gamma and factored and stream and not distributed),
                                   pairedGridSteps=paired_steps,
                                   mpiPartition='gamma-grid' if grid_comm is not None else ('k-points' if ranks>1 else 'serial'),
                                   translatedGammaAOs=int(translated),

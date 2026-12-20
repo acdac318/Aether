@@ -1,0 +1,323 @@
+/* Compact instrument layout. Keep the viewport, level list and active calculation visible together. */
+:root{--gutter:20px;--rail:#edf0f4;--slate:#526074}
+header{min-height:44px;padding:0 16px;gap:21px}
+.brand{font-size:20px;letter-spacing:-.65px;gap:6px}
+.brand svg{height:27px;width:28px}
+.menustrip{gap:1px}
+.menustrip button,.narrow,header .project,#langShortcut{font-size:13px;border-radius:4px;min-height:30px}
+#menu{border-radius:5px;padding:4px;top:calc(100% - 1px)}
+#menu button{padding:7px 12px;border-radius:3px;font-size:13px}
+.distancePicks{display:inline-flex;flex-wrap:wrap;gap:4px;max-width:100%}.distancePicks button[aria-pressed=true]{background:var(--blue);color:var(--accent-text)}
+#workbar,#workbar>div{display:flex;align-items:center}
+#workbar{background:#e8ecf1;min-height:40px;padding:4px 11px;gap:18px;overflow:auto;scrollbar-width:none;flex:none}
+#workbar>div{gap:2px;white-space:nowrap;flex-shrink:0}
+#workbar .grow{flex:1}
+#workbar button,#dock nav button,.reopen button{font-size:13px;height:30px;padding:0 10px;border-radius:4px;color:#243140;font-weight:510}
+#workbar button:hover,#workbar button.on{background:#fff;color:var(--linkcolor)}
+.fieldDot{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 29%,#f4afdd 0%,#d22285 34%,#78094b 92%)}
+.fieldDot.map{background:radial-gradient(circle at 27% 26%,#fff8,transparent 58%),linear-gradient(130deg,#d9252b,#ffc118,#06a941,#076ee6,#2722aa)}
+.focus #workbar,.focus #colorScale{display:none}
+#dock{width:clamp(305px,24.3vw,384px);background:#f0f2f5}
+#dock nav,.reopen{border-radius:0;margin:0;padding:5px;gap:0;background:#dfe4eb;flex:none}
+#dock nav button{padding:0 6px;height:30px;font-size:12.5px}
+#dock nav button:last-child{padding:0}
+.reopen{border-radius:5px;background:#fffe;width:auto}
+#toolBody{padding:13px;gap:13px}
+#toolBody.spectra{padding:0;gap:0;flex:1}
+.spectra .orbTitle{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#243140;padding:10px 13px}
+.spectra .orbTitle small{color:var(--slate);font-size:11.5px}
+.spectra .ladder{background:#fff;display:flex;justify-content:center;padding-block:5px}
+#moPlot{width:94%;height:auto;max-height:120px;cursor:crosshair}
+.spectra .gapStat{padding-block:7px;background:#f8f9fb;font-size:12px}
+.gapStat b{font-variant-numeric:tabular-nums;color:var(--linkcolor)}
+#toolBody #orbList{position:relative;overflow:auto;min-height:124px;flex:1 0 124px;background:#fff;scrollbar-width:thin}
+.spectra .orbRow{width:100%;display:grid;grid-template-columns:30px minmax(0,1.08fr) minmax(0,1fr) 36px;gap:5px;align-items:center;height:26px;font-size:12px;padding:0 13px;font-variant-numeric:tabular-nums;border-radius:0;text-align:left;font-weight:450}
+.spectra .orbRow span:nth-child(n+3){text-align:right}
+.spectra .orbRow span:first-child{color:#707d8d}
+.spectra .orbRow:nth-child(even){background:#f6f8fa}
+.spectra .orbRow:hover{background:#e8eef8}
+.spectra .orbRow[aria-selected=true]{background:color-mix(in srgb,var(--blue) 16%,white);color:#112d55;font-weight:650}
+.spectra .orbRow.colNames{background:#e4e9ef;color:#536173;font-size:11.5px;flex:none;height:28px}
+.spectra .surfaceSetup,.spectra .noMO{padding:12px 13px}
+.moCAS{margin:0 12px 8px;flex:none}
+.moCAS button,.moCAS select{font-size:12px;min-height:28px;padding:4px 8px;border-radius:5px}
+#moCASToggle,.moCASLine{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+#moCASToggle{background:color-mix(in srgb,var(--blue) 8%,transparent);color:var(--linkcolor);font-weight:550}
+#moCASToggle span{font-size:11px;letter-spacing:.07em}
+#moCASToggle span:after{content:" +"}
+#moCASToggle[aria-expanded=true] span:after{content:" −"}
+#moCASForm{padding:6px 0}
+#moCASForm[hidden]{display:none}
+#moCASNote{font-size:12px;margin:4px 0 7px;line-height:1.45}
+#moCASNote.moWarn{font-weight:600}
+#moCASOpen{background:var(--blue);color:var(--accent-text)}
+#moCASOpen:disabled{opacity:.48}
+#orbList[aria-multiselectable=true] .orbRow span:first-child{display:flex;align-items:center;gap:3px}
+#orbList[aria-multiselectable=true] .orbRow span:first-child:before{content:"";flex:none;width:11px;height:11px;border:1px solid currentColor;border-radius:3px}
+#orbList[aria-multiselectable=true] .orbRow[aria-selected=true] span:first-child:before{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--accent-text)}
+#orbList[aria-multiselectable=true] .orbRow[aria-current=true]{box-shadow:inset 3px 0 var(--blue)}
+.surfaceSetup .orbTitle{padding:0 0 9px}
+.spectra .orbOpts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:6px}
+.spectra .orbOpts+.orbOpts{margin-top:7px}
+#toolBody.spectra :is(input,select){min-height:30px;height:30px;font-size:12px;border-radius:4px;width:100%;min-width:0}
+#toolBody .opacity{display:flex;flex-direction:row;align-items:center;justify-content:space-between;background:#fff;border-radius:4px;padding-inline:8px;gap:7px}
+.opacity span{font-size:11px;width:34px}
+#toolBody .opacity input{padding:0;flex:1;accent-color:var(--blue)}
+.spectra .bgModes{display:flex;align-items:center;gap:7px;margin-top:11px}
+.bgModes span{font-size:12px;flex:1;color:#384758}
+.bgModes button,#toolBody .bgModes input{border-radius:4px;min-height:0;width:22px;height:21px;padding:0;cursor:pointer}
+#toolBody .bgModes input{background:conic-gradient(#e6635e,#e4b539,#44b39e,#6285de,#e6635e);border-radius:50%;overflow:hidden}
+#stage .tabs{top:14px;right:15px;border-radius:5px;padding:3px;background:#ffffffa8}
+#stage .tabs button{border-radius:3px;padding:5px 13px;font-size:12.5px}
+#stage .tabs button.active{background:#fff;color:var(--linkcolor)}
+#stage .identity{top:16px;left:19px}
+#stage .molTitle{font-size:21px;letter-spacing:-.5px;font-weight:620;gap:10px}
+#stage .molTitle .arrow{width:9px;height:5px;margin:2px 0 0}
+#stage .summary{font-size:12px;gap:9px;margin-top:4px}
+#stage .summary strong{font-size:13px}
+#stage .playbar,#stage #legend{bottom:15px;font-size:12.5px;gap:11px}
+#stage .playbar button{font-size:12px;min-height:29px;border-radius:4px;padding:5px 10px}
+#stage #axes{bottom:43px;width:78px;height:78px}
+#stage #overlay{top:58px;right:15px}
+.popover{gap:6px;border-radius:5px;background:#fffffff0;font-size:12px;padding:7px 9px}
+.popover :is(input,select,.chip){font-size:12px;height:28px;min-height:26px;padding:3px 8px;border-radius:4px}
+#colorScale{position:absolute;z-index:1;bottom:15px;right:15px;background:#fffffff0;font:12px/1.5 "Google Sans","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;padding:6px 10px;display:flex;gap:9px;align-items:center;border-radius:4px}
+#colorScale i{background:linear-gradient(to right,#dc1a17,#ff8b11,#f4e822,#25cf5a,#0abde4,#1542eb,#1d1397);width:clamp(106px,17vw,310px);height:12px}
+#colorScale.diverging i{background:linear-gradient(to right,#d62327,#eceffa,#1248da)}
+footer{min-height:65px;gap:clamp(26px,5vw,99px);padding:7px 17px}
+footer .footUnit{gap:1px}
+footer .footUnit>span{font-size:11.5px;color:var(--slate)}
+footer .footUnit>b{font-size:14px;letter-spacing:0;font-variant-numeric:tabular-nums}
+footer button.footUnit{padding:4px 14px}
+#next{font-size:13px;min-height:34px;min-width:140px;padding:7px 15px;border-radius:5px}
+#toolBody :is(.btn,.chip),.btn,.chip,.close,dialog :is(input,textarea,select,.note,.option,.list,.metric){border-radius:5px}
+dialog#panel,dialog#inspector{border-radius:8px}
+dialog#panel{font-size:14px}
+dialog#panel .panelBody{gap:13px}
+dialog::backdrop{backdrop-filter:none;background:rgb(24 37 53/.24)}
+#reusePreview .note{font-variant-numeric:tabular-nums;background:#eef3f8;color:#243448}
+@media(min-width:986px) and (max-height:780px){
+ #moPlot{max-height:78px}.spectra .surfaceSetup{padding-block:8px}.spectra .orbTitle{padding-block:5px}.spectra .orbRow{height:23px}
+}
+@media(max-width:985px){
+ #dock nav button{font-size:12px;padding:0 4px}body.toolOpen:not(.focus) #dock{width:292px}
+ #stage .identity{max-width:calc(100% - 260px)}#workbar{gap:7px}
+ .toolOpen #stage .tabs{top:76px}.toolOpen #stage #overlay{top:120px}
+}
+@media(max-width:735px){
+ header{min-height:42px}
+ #workbar{gap:3px;min-height:36px;padding:3px 5px}
+ #workbar button{padding:0 8px;font-size:12px}
+ body.toolOpen:not(.focus) #dock{width:100%;height:min(40vh,340px)}
+ body:not(.toolOpen) #stage :is(.playbar,#legend,#colorScale){bottom:65px}
+ body:not(.toolOpen) #stage #axes{bottom:97px}
+ .reopen{width:calc(100% - 28px);bottom:12px}
+ #stage .tabs,.toolOpen #stage .tabs{top:12px;right:9px}
+ #stage .tabs button{padding:5px 8px;font-size:11px}
+ #stage .identity{left:10px;top:12px;max-width:calc(100% - 190px)}
+ #stage .molTitle{font-size:17px}
+ #stage .summary,#stage .summary strong{font-size:11px;gap:6px}
+ #stage #overlay,.toolOpen #stage #overlay{top:51px;right:9px}
+ #colorScale{font-size:10px;gap:4px;padding:4px;right:9px}
+ #colorScale i{width:18vw}
+ #stage .playbar{left:9px;gap:3px}
+ #stage .playbar button{padding:4px 6px}
+ footer{padding:7px 13px;gap:5px}
+ #next{min-height:32px}
+ #toolBody .ladder{display:none}
+}
+@media(max-width:420px){#stage .summary .bonds{display:none}#stage .tabs button{padding-inline:6px}#stage #axes{width:53px;height:53px}#stage .molTitle{font-size:16px}}
+#workbar .movieTool{background:white;color:var(--linkcolor);font-weight:620;padding:0 16px}
+#panel:has(#filmStudio){width:min(980px,calc(100vw - 22px));background:white}
+#filmStudio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr);gap:22px}
+#filmMonitor{min-width:0;background:#e8ecf1;display:grid;grid-template-rows:minmax(0,1fr) 46px;align-items:center;padding:12px 12px 0}
+#filmPreview{width:100%;height:min(60vh,568px);object-fit:contain;display:block}
+#filmControls{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+#filmControls :is(select,input){height:36px;font-size:13px;border-radius:4px;padding-block:4px}
+#filmControls label{font-size:12px;gap:4px;min-width:0}
+#filmControls .filmCheck,.filmPlayer{display:flex;flex-direction:row;align-items:center;gap:9px}
+#filmControls .filmCheck input{height:16px;min-height:0}
+#filmControls progress{width:100%;height:8px;accent-color:var(--blue)}
+.filmPlayer button{font-size:12px;min-width:54px;height:28px;background:#fff;border-radius:4px}
+.filmPlayer output{font-variant-numeric:tabular-nums;font-size:12px}
+.filmPlayer input{flex:1;min-width:0;padding:0;accent-color:var(--blue)}
+#stage .summary .rule{background-color:currentColor;opacity:.5}
+#stage.dark .tabs{background:#e8e9f4}
+#stage.dark .playbar button:not(.playing,#percent){color:#151c33}
+#stage.dark .summary,#stage.dark .summary strong,#stage.dark #percent,#stage.dark #legend{color:#fff}
+@media(max-width:735px){
+ #filmStudio{grid-template-columns:minmax(0,1fr);gap:14px}
+ #filmPreview{height:37vh}#filmControls{gap:9px}
+}
+/* Symmetric tracks keep the menus centered independently of project title length. */
+body:not(.focus)>header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;padding-inline:clamp(12px,1.4vw,36px);min-height:48px}
+header .menustrip{grid-column:2;justify-content:center;gap:clamp(1px,.45vw,12px)}
+header .brand{justify-self:start}
+.windowTools{grid-column:3;justify-self:end;display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;max-width:100%}
+.windowTools #langShortcut{flex:none;max-width:60px}
+.windowTools .project,.windowTools .project #projectName{overflow:hidden;min-width:0;text-overflow:ellipsis;white-space:nowrap}
+#dock nav,.reopen{justify-content:space-evenly}
+#dock nav button:not(:last-child),.reopen button{flex:1 1 auto}
+#dock nav button:last-child{flex:0 0 24px}
+@media(min-width:1100px){
+  body:not(.focus) #workbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);gap:clamp(8px,1.4vw,29px);padding-inline:clamp(9px,1.1vw,25px)}
+  #workbar .grow{display:none}
+  #workbar>div:last-child{justify-self:end}
+  #workbar>div{gap:clamp(2px,.35vw,9px)}
+  #stage .tabs{left:50%;right:auto;transform:translateX(-50%);width:max-content}
+  #stage .identity{max-width:calc(50% - 158px)}
+}
+@media(min-width:1400px){
+  header .menustrip button{padding-inline:clamp(12px,1.14vw,28px);font-size:14px}
+  body:not(.focus)>header{min-height:52px}
+  #workbar{min-height:44px}
+}
+@media(max-width:1120px){header .menustrip{gap:1px}.windowTools .project{display:none}}
+@media(max-width:832px){body:not(.focus)>header{grid-template-columns:auto 1fr auto}header .menustrip{display:none}header .windowTools .narrow{display:inline-flex;background:#f3f3f3;font-size:13px;min-height:30px}.windowTools{max-width:none;gap:5px}}
+@media(max-width:370px){.windowTools{gap:2px}.windowTools .narrow{padding-inline:7px}}
+#scene{object-fit:contain}
+@media(min-width:736px) and (max-width:850px){#workbar button{padding-inline:7px}#workbar .movieTool{padding-inline:10px}}
+@media(max-width:735px) and (orientation:portrait){
+  body:not(.focus) #workbar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px 0;padding:3px 5px 4px;min-height:70px}
+  #workbar>div{gap:1px;justify-content:space-evenly}
+  #workbar>div:first-child{grid-row:1;grid-column:1/5}
+  #workbar>div:last-child{grid-row:1;grid-column:5/13}
+  #workbar>div:nth-child(2){grid-row:2;grid-column:1/7}
+  #workbar>div:nth-child(3){grid-row:2;grid-column:7/13}
+  #workbar .grow{display:none}
+  #workbar button,#workbar .movieTool{padding-inline:3px;min-width:0;flex:1 1 auto}
+  #workbar .fieldDot{display:none}
+}
+@media(max-width:375px){#workbar button,#workbar .movieTool{font-size:11px;padding-inline:1px}}
+@media(min-width:736px) and (max-width:1099px){
+  #stage .tabs{left:50%;right:auto;transform:translateX(-50%);width:max-content}
+  #stage .identity{max-width:calc(50% - 142px)}
+  body:not(.focus) #workbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);gap:6px}
+  #workbar .grow{display:none}
+  #workbar>div:last-child{justify-self:end}
+  #workbar button,#workbar .movieTool{padding-inline:7px;font-size:12px}
+}
+@media(min-width:736px) and (max-width:985px){
+  .toolOpen #stage .identity{max-width:85%}
+  #workbar button,#workbar .movieTool{padding-inline:5px}
+  #workbar .fieldDot{display:none}
+}
+@media(min-width:736px) and (max-width:800px){#workbar button,#workbar .movieTool{padding-inline:4px;font-size:11.5px}}
+
+/* Main views stay on the center line. File, View and Help remain separate. */
+.windowLead{display:flex;align-items:center;gap:1px;min-width:0}
+.windowLead .brand{margin-inline-end:10px;flex:none}
+.windowLead button,.windowTools [data-id=help]{padding:5px 8px;font-size:13px;min-height:30px;border-radius:4px}
+.windowLead button.open,.windowTools button.open,.menustrip button.open{background:var(--gray);color:var(--linkcolor)}
+.windowTools{max-width:100%}
+.windowTools .project{min-width:0}
+.menustrip button{font-weight:580}
+#menu.workspaceMenu{width:min(610px,calc(100vw - 18px));padding:12px 14px 14px;box-shadow:0 10px 34px #16294625,0 2px 6px #16294612;border-radius:10px;overscroll-behavior:contain}
+.workspaceHead,.workspaceLinks,.workspaceCommands,.goalList,#goalDetails>div,.mobileScreens{display:grid;gap:4px}
+.workspaceHead{grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline;padding:3px 3px 12px}
+.workspaceHead b{font-size:17px;letter-spacing:-.4px}
+.workspaceHead span{text-align:end;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#526074;font-size:12px}
+.workspaceLinks{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.workspaceCommands{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #dce2ea;gap:1px 10px;margin-top:10px;padding-top:7px}
+#menu.workspaceMenu button,#menu .mobileScreens button{min-width:0;height:auto;white-space:normal;overflow-wrap:anywhere;text-align:start;line-height:1.4;min-height:32px;padding:6px 10px}
+#menu .workspaceCommands .item{gap:6px}
+#menu .workspaceCommands small{white-space:nowrap}
+#menu .workspaceLinks button,#menu .mobileScreens button,#goalDetails .goalRoute{background:white;border:1px solid #dae1eb;font-weight:580;border-radius:6px;justify-content:center;text-align:center}
+#menu .workspaceLinks button:first-child,#menu #goalDetails .goalRoute:first-child{background:var(--blue);color:var(--accent-text,#fff);border-color:transparent}
+#menu .workspaceLinks button:hover,#menu #goalDetails .goalRoute:hover{filter:brightness(.94)}
+#menu .goalList [aria-pressed=true]{background:var(--gray);font-weight:650;color:var(--linkcolor);box-shadow:inset 3px 0 var(--blue)}
+.objective{font-size:13px}
+.objective>strong{padding-inline-start:4px}
+.goalLayout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:10px;margin:8px 0 6px}
+.goalList{gap:0;align-content:start}
+#goalDetails{display:flex;flex-direction:column;gap:7px;padding:14px;background:white;border:1px solid #dce2eb;border-radius:8px;animation:arrive .16s var(--ease)}
+#goalDetails h3{font-size:15px;margin:0}
+#goalDetails p{font-size:13px;color:#41516a;line-height:1.52;margin:0 0 4px}
+#goalDetails>div{margin-top:auto}
+#menu .goalExpert button{color:var(--linkcolor);font-weight:600}
+.mobileScreens{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mobileScreens button:last-child{grid-column:1/-1}
+@media(min-width:833px) and (max-width:1040px){
+  .windowLead .brand{margin-inline-end:3px}
+  header .menustrip button{padding-inline:7px}
+  .windowLead button,.windowTools [data-id=help]{padding-inline:4px}
+}
+@media(max-width:832px){
+  .windowLead button,.windowTools [data-id=help]{display:none}
+}
+@media(max-width:560px){
+  #menu.workspaceMenu{padding:10px}
+  .goalLayout{grid-template-columns:1fr}
+  .goalList{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #menu .goalList button{font-size:12px}
+  .workspaceLinks,.workspaceCommands{grid-template-columns:1fr}
+}
+.windowLead a.brand{color:inherit;text-decoration:none;cursor:pointer}
+.spectra .orbRow{height:32px;gap:8px;font-size:13px;letter-spacing:.015em}
+@media(min-height:745px){#moPlot{max-height:178px}}
+@media(min-width:960px){
+ #stage .molTitle{font-size:23px;font-weight:670;letter-spacing:-.025em}
+ #stage .summary,#stage .summary strong{font-size:13.5px}
+ #condition #footerMol{font-size:16px;font-weight:650}
+}
+@media(max-height:744px){.spectra .orbRow{height:26px}}
+/* Resizable tool drawer. A folded panel occupies no canvas space. */
+#dock{position:relative;isolation:isolate;flex-shrink:0;min-width:0}
+#dockSizer{position:absolute;inset:0 auto 0 -5px;width:10px;z-index:4;touch-action:none;cursor:col-resize;display:grid;place-items:center}
+#dockSizer::before{content:"";width:4px;height:40px;border-radius:4px;background:color-mix(in srgb,currentColor 24%,transparent)}
+#dockSizer:is(:hover,:focus-visible)::before,.dockDragging #dockSizer::before{background:var(--blue)}
+#dockFoldHint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;color:var(--ink);font-weight:600;font-size:15px;opacity:0}
+#dock.foldOnRelease #dockFoldHint{opacity:1;background:color-mix(in srgb,var(--field) 94%,transparent)}
+#dock.foldOnRelease #dockSizer{z-index:6}
+#dock.foldOnRelease #dockSizer::before{height:65px}
+@media(prefers-reduced-motion:no-preference){#dockFoldHint{transition:opacity .12s ease}#dockSizer::before{transition:width .12s,height .12s}}
+.dockDragging,.dockDragging *{cursor:col-resize!important;user-select:none!important}
+#dockRestore,#dockFold{align-items:center;justify-content:center;color:inherit}
+#dock nav #dockFold{display:flex;flex:0 0 29px}
+#dockFold:hover,#dockRestore:hover{color:var(--linkcolor);background:var(--gray)}
+#dockRestore{position:absolute;display:none;right:0;top:50%;transform:translateY(-50%);border-radius:8px 0 0 8px;z-index:3;width:32px;height:52px;padding:0;background:#f0f2f5;color:#354861}
+:root[data-theme=dark] #dockRestore{background:#252b33;color:#dce7fa}
+body.closedDock:not(.focus) #dockRestore{display:flex}
+body.closedDock:not(.focus) #stage .reopen{display:none}
+@media(max-width:735px){
+  #dockSizer{inset:-5px 0 auto;width:auto;height:10px;cursor:row-resize}
+  #dockSizer::before{width:40px;height:4px}
+  #dock.foldOnRelease #dockSizer::before{width:65px;height:4px}
+  .dockDragging,.dockDragging *{cursor:row-resize!important}
+  #dockFold svg{transform:rotate(90deg)}
+  body.closedDock #stage :is(.playbar,#legend,#colorScale){bottom:15px}
+  body.closedDock #stage #axes{bottom:44px}
+}
+@media(min-width:833px) and (max-width:985px){
+  .windowLead .brand{font-size:0;gap:0}
+  .windowLead button{padding-inline:3px}
+}
+
+
+#menu .calcGroup{padding:9px 0 5px;border-top:1px solid color-mix(in srgb,currentColor 13%,transparent)}
+#menu .calcGroup h3{font-weight:600;font-size:12px;margin:0 10px 4px;letter-spacing:.04em;opacity:.72}
+#menu .calcGroup .workspaceCommands{border:0;padding:0;margin:0}
+[data-file-drop],input[type=file]{max-width:100%}
+.aetherDropTarget{outline:2px dashed #a16be3!important;outline-offset:2px;background-color:rgb(161 107 227/.1)!important}
+
+#choiceImport{color:#191a20;background:#fff;border:1px solid #868d9a44;border-radius:18px;box-shadow:0 25px 100px #12132532;padding:22px;width:min(450px,92vw);max-height:88dvh;overflow:auto}
+:root[data-theme=dark] #choiceImport{background:#21232b;color:#f8f9fd}
+#choiceImport::backdrop{background:#1215254d;backdrop-filter:blur(6px)}
+#choiceImport .choiceHeading,#choiceImport .choiceUrl{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#choiceTitle{font-size:18px;line-height:1.4;margin:0}
+#choiceClose{font-size:24px;align-self:flex-start;color:inherit}
+#choiceImport label{display:grid;gap:8px;font-weight:500;font-size:13px;margin-top:18px}
+#choiceURL{width:100%;min-width:0;padding:10px;border-radius:8px;color:inherit;background:transparent;border:1px solid #8889}
+#choiceDrop{border:1px dashed #868d9aaa;border-radius:12px;padding:24px 12px;text-align:center;justify-items:center;cursor:pointer}
+#choiceImport :is(p,pre,details,output){font-size:13px;line-height:1.5}
+#choiceImport pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#choiceImport summary{cursor:pointer}
+#choiceIssue{display:block;color:#d33e60;margin-top:12px;overflow-wrap:anywhere}
+
+:root header .windowLead #aetherHome.brand{color:#000!important;-webkit-text-fill-color:#000!important}
+:root[data-theme=dark] header .windowLead #aetherHome.brand{color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+.orbReference{padding:0 13px 12px;line-height:1.5}
+.orbReference p{font-size:13px;margin:8px 0}
+.orbReference small{display:block;font-size:11px;overflow-wrap:anywhere}
+.orbReference a{color:inherit;text-decoration:underline;text-underline-offset:2px}

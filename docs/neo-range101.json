@@ -1,0 +1,405 @@
+[
+  {
+    "case": "water",
+    "basis": "cc-pvtz",
+    "isotope": "H",
+    "nao": 58,
+    "sites": [
+      2,
+      3
+    ],
+    "verified": true,
+    "medianMs": [
+      1743.5305000035441,
+      1111.1575000031735
+    ],
+    "wallMs": [
+      [
+        1989.9255999989691,
+        1662.53969999525,
+        1743.5305000035441
+      ],
+      [
+        1111.1575000031735,
+        1297.5737000015215,
+        924.3435999960639
+      ]
+    ],
+    "deltas": [
+      7.105427357601002e-14,
+      6.676998517019667e-09,
+      2.8072849600491168e-11,
+      2.220446049250313e-16
+    ],
+    "stopped": false,
+    "trace": [
+      {
+        "iteration": 1,
+        "energyHa": -75.97382927416525,
+        "nuclearResidual": 8.314697464515729e-11,
+        "nuclearUpdate": "projected-diis",
+        "stage": "joint-predictor",
+        "jointSteps": 20,
+        "jointCommutator": 1.475062211879311e-10
+      },
+      {
+        "iteration": 2,
+        "energyHa": -75.97382927416533,
+        "nuclearResidual": 2.9061280900479667e-10,
+        "packedMixed": true,
+        "stage": "full-verification",
+        "electronicGradient": 5.505016330043873e-12,
+        "deltaDensity": 1.096694957070099e-11
+      }
+    ]
+  },
+  {
+    "case": "water",
+    "basis": "cc-pvtz",
+    "isotope": "D",
+    "nao": 58,
+    "sites": [
+      2,
+      3
+    ],
+    "verified": true,
+    "medianMs": [
+      1485.334500001045,
+      751.7268000010517
+    ],
+    "wallMs": [
+      [
+        1689.1076000028988,
+        1456.761400004325,
+        1485.334500001045
+      ],
+      [
+        751.7268000010517,
+        765.1531000010436,
+        716.1506999982521
+      ]
+    ],
+    "deltas": [
+      5.684341886080802e-14,
+      2.7106349012595565e-08,
+      5.470267294693798e-11,
+      9.992007221626409e-16
+    ],
+    "stopped": false,
+    "trace": [
+      {
+        "iteration": 1,
+        "energyHa": -75.99675209908467,
+        "nuclearResidual": 3.25548212868108e-11,
+        "nuclearUpdate": "projected-diis",
+        "stage": "joint-predictor",
+        "jointSteps": 20,
+        "jointCommutator": 5.2707792403029947e-11
+      },
+      {
+        "iteration": 2,
+        "energyHa": -75.99675209908476,
+        "nuclearResidual": 6.028152833421164e-11,
+        "packedMixed": true,
+        "stage": "full-verification",
+        "electronicGradient": 2.0902798846147514e-12,
+        "deltaDensity": 3.282707439211663e-12
+      }
+    ]
+  },
+  {
+    "case": "water dimer",
+    "basis": "cc-pvdz",
+    "isotope": "H",
+    "nao": 48,
+    "sites": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "verified": false,
+    "medianMs": [
+      1625.6678999998257,
+      1887.8265999956056
+    ],
+    "wallMs": [
+      [
+        1586.5687000041362,
+        1938.7214000016684,
+        1625.6678999998257
+      ],
+      [
+        1887.8265999956056
+      ]
+    ],
+    "deltas": [
+      5.684341886080802e-14,
+      1.8941959112339646e-11,
+      9.334200079536004e-14,
+      6.661338147750939e-16
+    ],
+    "stopped": true,
+    "trace": [
+      {
+        "iteration": 1,
+        "energyHa": -151.90242628951896,
+        "nuclearResidual": 0.14737159426859794,
+        "packedMixed": true,
+        "nuclearUpdate": "direct"
+      },
+      {
+        "iteration": 2,
+        "energyHa": -151.90273805310994,
+        "nuclearResidual": 0.057184625487044845,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 3,
+        "energyHa": -151.9027701600875,
+        "nuclearResidual": 0.007796601562127106,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 4,
+        "energyHa": -151.90277083683586,
+        "nuclearResidual": 0.0014736042769387995,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 5,
+        "energyHa": -151.90277085745873,
+        "nuclearResidual": 5.690382130648798e-05,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 6,
+        "energyHa": -151.90277085747914,
+        "nuclearResidual": 2.4081026389475707e-05,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 7,
+        "energyHa": -151.90277085748338,
+        "nuclearResidual": 1.95709480118221e-06,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 8,
+        "energyHa": -151.9027708574832,
+        "nuclearResidual": 9.536858587305072e-08,
+        "packedMixed": true
+      }
+    ]
+  },
+  {
+    "case": "water dimer",
+    "basis": "cc-pvdz",
+    "isotope": "D",
+    "nao": 48,
+    "sites": [
+      2,
+      3,
+      5,
+      6
+    ],
+    "verified": false,
+    "medianMs": [
+      1585.9931000013603,
+      1864.245499993558
+    ],
+    "wallMs": [
+      [
+        1676.6645000025164,
+        1585.9931000013603,
+        1432.271600002423
+      ],
+      [
+        1864.245499993558
+      ]
+    ],
+    "deltas": [
+      5.684341886080802e-14,
+      7.856715278364845e-12,
+      7.291389714225716e-14,
+      4.440892098500626e-16
+    ],
+    "stopped": true,
+    "trace": [
+      {
+        "iteration": 1,
+        "energyHa": -151.94699066347727,
+        "nuclearResidual": 0.12595318404720277,
+        "packedMixed": true,
+        "nuclearUpdate": "direct"
+      },
+      {
+        "iteration": 2,
+        "energyHa": -151.94713343547144,
+        "nuclearResidual": 0.048091411947869755,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 3,
+        "energyHa": -151.94714971152814,
+        "nuclearResidual": 0.0053470848411426245,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 4,
+        "energyHa": -151.94714992677666,
+        "nuclearResidual": 0.0010818606794027303,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 5,
+        "energyHa": -151.9471499348764,
+        "nuclearResidual": 4.115470118145202e-05,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 6,
+        "energyHa": -151.94714993488526,
+        "nuclearResidual": 1.2130535172081705e-05,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 7,
+        "energyHa": -151.94714993488608,
+        "nuclearResidual": 1.3254538422711356e-06,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 8,
+        "energyHa": -151.94714993488586,
+        "nuclearResidual": 2.0104520099809328e-07,
+        "packedMixed": true,
+        "nuclearUpdate": "projected-diis"
+      },
+      {
+        "iteration": 9,
+        "energyHa": -151.947149934886,
+        "nuclearResidual": 4.904556127081885e-08,
+        "packedMixed": true
+      }
+    ]
+  },
+  {
+    "case": "HF",
+    "basis": "cc-pvtz",
+    "isotope": "H",
+    "nao": 44,
+    "sites": [
+      2
+    ],
+    "verified": true,
+    "medianMs": [
+      937.98880000395,
+      421.3970999990124
+    ],
+    "wallMs": [
+      [
+        665.8648000011453,
+        937.98880000395,
+        1022.5958000009996
+      ],
+      [
+        566.605799998797,
+        394.437700000708,
+        421.3970999990124
+      ]
+    ],
+    "deltas": [
+      5.684341886080802e-14,
+      2.4850719482216732e-08,
+      6.963770671220004e-10,
+      2.220446049250313e-16
+    ],
+    "stopped": false,
+    "trace": [
+      {
+        "iteration": 1,
+        "energyHa": -100.01786348043703,
+        "nuclearResidual": 2.2627011626005318e-10,
+        "nuclearUpdate": "projected-diis",
+        "stage": "joint-predictor",
+        "jointSteps": 15,
+        "jointCommutator": 1.6534896578485832e-10
+      },
+      {
+        "iteration": 2,
+        "energyHa": -100.01786348043701,
+        "nuclearResidual": 5.102976326500643e-11,
+        "packedMixed": true,
+        "stage": "full-verification",
+        "electronicGradient": 9.40688484318846e-12,
+        "deltaDensity": 2.3746338229102548e-11
+      }
+    ]
+  },
+  {
+    "case": "HF",
+    "basis": "cc-pvtz",
+    "isotope": "D",
+    "nao": 44,
+    "sites": [
+      2
+    ],
+    "verified": true,
+    "medianMs": [
+      934.4736999992165,
+      476.1246999987634
+    ],
+    "wallMs": [
+      [
+        934.4736999992165,
+        863.9355000050273,
+        980.2663999944343
+      ],
+      [
+        471.8656999975792,
+        476.1246999987634,
+        653.7189000009676
+      ]
+    ],
+    "deltas": [
+      1.2789769243681803e-13,
+      4.3872291473345815e-08,
+      7.629792631025367e-11,
+      6.661338147750939e-16
+    ],
+    "stopped": false,
+    "trace": [
+      {
+        "iteration": 1,
+        "energyHa": -100.02889206785639,
+        "nuclearResidual": 2.412638045698376e-10,
+        "nuclearUpdate": "projected-diis",
+        "stage": "joint-predictor",
+        "jointSteps": 15,
+        "jointCommutator": 1.2088826892544007e-10
+      },
+      {
+        "iteration": 2,
+        "energyHa": -100.02889206785656,
+        "nuclearResidual": 1.8340608298652356e-10,
+        "packedMixed": true,
+        "stage": "full-verification",
+        "electronicGradient": 1.7153609603008617e-11,
+        "deltaDensity": 8.485989688722384e-12
+      }
+    ]
+  }
+]

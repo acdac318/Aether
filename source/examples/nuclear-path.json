@@ -1,0 +1,24 @@
+{
+  "kind": "nuclearPath",
+  "mode": "pimd",
+  "temperatureK": 300,
+  "beads": 32,
+  "replicas": 16,
+  "steps": 8000,
+  "burnIn": 1400,
+  "dtFs": 0.15,
+  "frictionFs": 8,
+  "seed": 919,
+  "massesU": [
+    1.007825,
+    2.014102
+  ],
+  "potentialEV": [
+    0.099225,
+    0,
+    -1.575,
+    0,
+    6.25
+  ],
+  "extentA": 1.6
+}

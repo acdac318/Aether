@@ -1,0 +1,39 @@
+.riChoices,.riChecks,.riEstimate,.riLive,.riAdvice,.riArchive,#riSetup{min-width:0;font-size:13px;line-height:1.55;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.riChoices{padding:0;margin:12px 0;border:0;display:grid;gap:5px}
+.riChoices legend{font-weight:600;padding:5px 0}
+.calcUI .riChoices label{display:flex;flex-direction:row;align-items:flex-start;gap:9px;cursor:pointer;background:#fff;border-radius:9px;padding:10px;line-height:1.5}
+.calcUI .riChoices label:has(input:checked){background:#e6efff;box-shadow:inset 0 0 0 1px #96b8f8}
+.calcUI .riChoices label:has(input:disabled){opacity:.75;cursor:default}
+.calcUI .riChoices input{width:16px;height:16px;flex:none;margin:3px 0 0;accent-color:var(--blue)}
+.riChoices small{display:block;line-height:1.5;font-size:12px}
+.riChoices small:first-of-type{color:#246451;font-weight:600}
+.riChoices label:has(input:disabled) small:first-of-type{color:#953b29}
+#planSuggested{padding-bottom:9px}
+#planChecks,#dynChecks,#jobsChecks,#riSetup{display:grid;gap:8px;min-width:0}
+#dynChecks,#jobsChecks,#riSetup:not(:empty){margin:10px 0}
+.riChecks,.riEstimate,.riAdvice,.riLive{padding:10px 13px;background:#f3f6fa;color:#283e53;border-radius:10px}
+.planSide .riChecks,.planSide .riEstimate{background:#fff}
+.calcUI .planSide{gap:10px}
+.calcUI .planSide .planStat{padding:3px 0}
+.riCheck{display:grid;grid-template-columns:14px minmax(0,1fr) minmax(0,auto);gap:4px;padding:2px 0;align-items:baseline}
+.riCheck span:first-child{color:#047858;font-weight:700}
+.riCheck small{text-align:end;font-size:12px}
+.riCheck[data-state=unknown] span:first-child,.riCheck[data-state=unknown] small{color:#5c6977}
+.riCaution,.riCheck[data-state=risk] span:first-child,.riCheck[data-state=risk] small{color:#92461e}
+.riCaution{margin-top:4px;font-size:12px}
+.riElapsed{font-weight:500;font-size:12px}
+.riTrace{margin:9px 0 0}
+.riTrace figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px}
+.riTrace svg{display:block;width:100%;max-height:126px;overflow:visible}
+.riTrace svg text{font-size:10px;font-variant-numeric:tabular-nums;fill:currentColor}
+#riFloating{position:absolute;inset-inline-end:17px;bottom:65px;width:min(300px,calc(100% - 34px));pointer-events:none;z-index:4;box-shadow:0 3px 18px #18273416;border-radius:10px}
+.riArchive summary,#riSetup summary{cursor:pointer}
+.riArchive pre,#riSetup pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 Consolas,monospace;max-height:260px;overflow:auto}
+.riAdvice p{margin:3px 0 8px!important}
+.riMeasurement{display:block;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+[data-theme=dark] :is(.riLive,.riAdvice,.riChecks,.riEstimate,.calcUI .riChoices label){background:#212d3c;color:#e3eaf5}
+[data-theme=dark] .calcUI .riChoices label:has(input:checked){background:#243e62}
+[data-theme=dark] :is(.riCheck[data-state=unknown] span:first-child,.riCheck[data-state=unknown] small){color:#c1cada}
+[data-theme=dark] :is(.riCheck span:first-child,.riChoices small:first-of-type){color:#8ce3c5}
+[data-theme=dark] :is(.riCaution,.riCheck[data-state=risk] span:first-child,.riCheck[data-state=risk] small,.riChoices label:has(input:disabled) small:first-of-type){color:#ffbd9c}
+@media(max-width:480px){.riCheck{font-size:12px}.riCheck small{font-size:11px}#riFloating{bottom:45px}}

@@ -1,0 +1,96 @@
+name: Scientific checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    name: Paper, benchmark evidence and browser solver
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Verify the benchmark evidence
+        run: python -I -B source/tools/verify_evidence.py
+      - name: Recompute reported quantities from archived outputs
+        run: python -I -B source/paper/verify.py
+      - name: Build the workspace from source
+        run: node source/build.mjs
+      - name: Validate browser NEO and H/D results against reference data
+        run: |
+          node --test source/tests/browser-neo.test.cjs
+          node --test source/tests/neo-dft-session.test.cjs
+          node source/tests/neo-coupled101.cjs
+
+  python:
+    name: Python 3.12 / ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: core
+            package: ".[test]"
+          - suite: quantum
+            package: ".[test,quantum]"
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      BLIS_NUM_THREADS: "1"
+      OMP_THREAD_LIMIT: "1"
+      RAYON_NUM_THREADS: "1"
+      QISKIT_NUM_PROCS: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install local package
+        run: |
+          python -m pip install "${{ matrix.package }}" "pyscf==2.15.1"
+          python -m pip check
+          python -m pip list
+      - name: Verify installed API and dependency boundary
+        env:
+          AETHER_TEST_SUITE: ${{ matrix.suite }}
+        run: |
+          python -I - <<'PY'
+          from importlib.metadata import version
+          from importlib.util import find_spec
+          from os import environ
+          import aether_research as ae
+          assert version("aether-research") == ae.__version__
+          if environ["AETHER_TEST_SUITE"] == "core":
+              assert find_spec("qiskit") is None
+              assert find_spec("qiskit_aer") is None
+          else:
+              import qiskit, qiskit_aer, qiskit_qasm3_import
+          PY
+      - name: Recompute the LiH and LiD example from the installed package
+        run: python -I source/tests/check_readme_periodic.py
+      - name: Check numerical results, solver behavior and input validation
+        run: python -m pytest -ra source/tests

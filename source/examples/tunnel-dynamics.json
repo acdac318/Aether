@@ -1,0 +1,58 @@
+{
+  "kind": "tunnelDynamics",
+  "name": "Synthetic two-site stress test with held-out partial D",
+  "observationSource": "Synthetic example only. Both directional rates are hypothetical intrinsic rates, not STM data.",
+  "thresholdSigma": 2,
+  "splittingScaleCandidates": [0.8, 1.0, 1.2],
+  "alternatives": [
+    {"name":"extra symmetric bath","changes":{
+      "mixed-HD":{"forwardBathPerS":5,"reverseBathPerS":4.5},
+      "mixed-DH":{"forwardBathPerS":5,"reverseBathPerS":4.5},
+      "probe-HD":{"forwardBathPerS":5,"reverseBathPerS":4.5}
+    }}
+  ],
+  "stm": {
+    "durationS": 5, "sampleHz": 2000, "bandwidthHz": 12,
+    "currentAPa": 35, "currentBPa": 55, "noisePa": 0.8, "seed": 71
+  },
+  "cases": [
+    {
+      "id": "endpoint-H", "isotope": "HH", "splittingHz": 100,
+      "dephasingPerS": 10000, "forwardBathPerS": 1, "reverseBathPerS": 0.5,
+      "observation": {
+        "forwardPerS": 20.8, "reversePerS": 20.3, "forwardSigmaLog": 0.05, "reverseSigmaLog": 0.05
+      }
+    },
+    {
+      "id": "endpoint-D", "isotope": "DD", "splittingHz": 20,
+      "dephasingPerS": 10000, "forwardBathPerS": 1, "reverseBathPerS": 0.5,
+      "observation": {
+        "forwardPerS": 1.8, "reversePerS": 1.3, "forwardSigmaLog": 0.05, "reverseSigmaLog": 0.05
+      }
+    },
+    {
+      "id": "mixed-HD", "isotope": "HD", "splittingHz": 45, "splittingErrorHz": 1,
+      "dephasingPerS": 10000, "dephasingErrorPerS": 200,
+      "biasHz": 100, "biasErrorHz": 150, "forwardBathPerS": 1, "reverseBathPerS": 0.5,
+      "observation": {
+        "forwardPerS": 9, "reversePerS": 8.5, "forwardSigmaLog": 0.05, "reverseSigmaLog": 0.05
+      }
+    },
+    {
+      "id": "mixed-DH", "isotope": "DH", "splittingHz": 45, "splittingErrorHz": 1,
+      "dephasingPerS": 10000, "dephasingErrorPerS": 200,
+      "biasHz": -100, "biasErrorHz": 150, "forwardBathPerS": 1, "reverseBathPerS": 0.5,
+      "observation": {
+        "forwardPerS": 7.5, "reversePerS": 2, "forwardSigmaLog": 0.05, "reverseSigmaLog": 0.05
+      }
+    },
+    {
+      "id": "isolated-control", "isotope": "HH", "splittingHz": 100,
+      "dephasingPerS": 0, "holdout": true
+    },
+    {
+      "id": "probe-HD", "isotope": "HD", "splittingHz": 40,
+      "biasHz": 200, "dephasingPerS": 10000, "forwardBathPerS": 1, "reverseBathPerS": 0.5
+    }
+  ]
+}
