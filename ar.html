@@ -149,7 +149,18 @@ select{font-size:15px;padding:9px 11px}
 .intro{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);gap:4%;align-items:center;padding:clamp(18px,3vw,42px) 0 clamp(28px,4vw,56px)}
 .intro h1{font-size:clamp(76px,9vw,124px);line-height:1.05;letter-spacing:-.065em;margin-inline-start:-.043em;font-weight:590}
 .intro p{font-size:clamp(19px,1.56vw,23px);color:var(--sub);line-height:1.52;max-width:22em;margin:18px 0 28px}
-#openWeb{font-size:clamp(22px,2.1vw,28px);min-height:78px;line-height:1.3;min-width:min(100%,364px);padding:18px 35px;border-radius:16px;letter-spacing:-.015em}
+.homeActions{display:grid;gap:12px;width:fit-content;min-width:min(100%,364px);max-width:100%;grid-template-columns:minmax(0,1fr)}
+#openWeb{font-size:clamp(22px,2.1vw,28px);min-height:78px;line-height:1.3;padding:18px 26px;border-radius:16px;letter-spacing:-.015em;text-align:center}
+#homeAskAI{background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 25%,var(--bg));border-radius:16px;padding:14px 20px;gap:12px;font-size:clamp(18px,1.55vw,21px);line-height:1.35;min-height:62px;transition:background .18s,border-color .18s}
+#homeAskAI:hover{background:var(--surface);border-color:var(--ink)}
+#homeAskAI svg{flex:none}
+#homeAskAI .copyMark{opacity:.72}
+#homeAskAI .copiedMark,#homeAskAI.isCopied .copyMark g{display:none}
+#homeAskAI.isCopied .copiedMark{display:inline}
+#homeAskStatus:empty{display:none}
+#homeAskStatus{font-size:15px;text-align:center}
+#homeAskAI.isCopied + #homeAskStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#homeAskManual{width:100%;min-height:9em;border:1px solid var(--muted);border-radius:12px;background:var(--surface);color:var(--ink);padding:12px;font:inherit}
 .intro figure{min-width:0;width:100%}
 #orbital{display:block;width:100%;aspect-ratio:100/73;height:auto;touch-action:manipulation}
 #orbital[role=button]{cursor:grab;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -238,7 +249,9 @@ html[data-theme=dark]{--bg:#141516;--ink:#f4f4f6;--sub:#b7bbc4;--surface:#212328
 @media(max-width:760px){
  .intro{grid-template-columns:1fr;gap:10px;padding:30px 0 14px;text-align:center}
  .intro p{margin:14px auto 21px}
- #openWeb{width:min(100%,390px);min-height:68px}
+ .homeActions{width:min(100%,390px);margin-inline:auto;min-width:0}
+ #openWeb{min-height:68px;padding-inline:16px}
+ #homeAskAI{min-height:56px;padding-inline:12px}
  .intro figure{max-width:360px;justify-self:center}
  .topbar{min-height:68px;padding:10px 0}
  .logo{font-size:22px}.logo svg{width:27px}
@@ -333,7 +346,16 @@ Aether</a><nav>
 <main><div class="front">
 <section class="intro"><div><h1 dir="ltr">Aether</h1>
 <p><span data-i="headline">برنامج مفتوح المصدر لحسابات كيمياء الكم</span></p>
-<a class="btn primary" id="openWeb" data-app href="./Aether.html?lang=ar"><span data-i="workspace">الانتقال إلى مساحة العمل</span></a></div>
+<div class="homeActions">
+<a class="btn primary" id="openWeb" data-app href="./Aether.html?lang=ar"><span data-i="workspace">الانتقال إلى مساحة العمل</span></a>
+<button type="button" id="homeAskAI" hidden>
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="aiShine" x2="1" y2="1"><stop stop-color="#ec388c"/><stop offset=".47" stop-color="#9255dd"/><stop offset="1" stop-color="#20b798"/></linearGradient></defs><path fill="url(#aiShine)" d="M10 3Q11 11 19 12Q11 13 10 22Q9 13 1 12Q9 11 10 3M19 0Q19.6 4.4 24 5Q19.6 5.6 19 10Q18.4 5.6 14 5Q18.4 4.4 19 0Z"/></svg>
+<span id="homeAskLabel"></span>
+<svg class="copyMark" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 15Q3 14.5 3 12V6Q3 3 6 3H12Q15 3 15 5"/></g><path class="copiedMark" d="m4 12 5 5L20 6"/></svg>
+</button>
+<div id="homeAskStatus" role="status"></div>
+<textarea id="homeAskManual" dir="auto" readonly hidden></textarea>
+</div></div>
 <figure><canvas id="orbital" width="800" height="584" role="img" aria-label="مدار π للإيثيلين مع تمدد وتقلص الرابطة بين ذرتي الكربون"></canvas></figure>
 </section>
 <div id="download-app">
@@ -383,4 +405,4 @@ Aether</a><nav>
 </nav></footer>
 <noscript><style>.intro figure,#download-app,#pending,#themeToggle,#lang,#copyCitation,.researchLinks{display:none}.intro{grid-template-columns:1fr}</style>
 <nav class="links"><a href="./Aether.html#tutorial=water&amp;lang=ar">كيفية استخدام Aether</a><a href="./how-to-make-aether-package.html?lang=ar">الإضافات</a></nav></noscript></div></main>
-<script src="./aether-site.js?v=e72033ae2c42"></script></body></html>
+<script src="./aether-site.js?v=2ec18763dea6"></script></body></html>

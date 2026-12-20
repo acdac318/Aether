@@ -1,6 +1,6 @@
 {
   "version": "0.5.1rc3",
-  "commit": "bc64962a60c42b10a3f0c1ad5965d8a11c2dabcd",
+  "commit": "99e199a33dd035eb3bf79110ea5e2f35716e7f72",
   "name": "Aether",
   "repository": "https://github.com/acdac318/Aether",
   "defaultBranch": "main",
@@ -8,7 +8,7 @@
   "readme": "docs/README.md",
   "cli": "source/bridge/aether.cjs",
   "engine": "source/src/chem.js",
-  "sourceZip": "https://github.com/acdac318/Aether/archive/bc64962a60c42b10a3f0c1ad5965d8a11c2dabcd.zip",
+  "sourceZip": "https://github.com/acdac318/Aether/archive/99e199a33dd035eb3bf79110ea5e2f35716e7f72.zip",
   "quickStart": {
     "workingDirectory": "source/",
     "runtime": "node",
@@ -16,7 +16,7 @@
     "checkRuntime": "node --version",
     "clone": "git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether",
     "enter": "cd Aether/source",
-    "checkout": "git checkout --detach bc64962a60c42b10a3f0c1ad5965d8a11c2dabcd",
+    "checkout": "git checkout --detach 99e199a33dd035eb3bf79110ea5e2f35716e7f72",
     "versionCommand": "node bridge/aether.cjs --version",
     "expectedVersion": "0.5.1rc3",
     "verify": "git rev-parse HEAD",
@@ -66,7 +66,7 @@
       "action": "Use the matching standalone engine. Verify SHA-256, run doctor and self-test, then calculate."
     },
     {
-      "sourceZip": "https://github.com/acdac318/Aether/archive/bc64962a60c42b10a3f0c1ad5965d8a11c2dabcd.zip",
+      "sourceZip": "https://github.com/acdac318/Aether/archive/99e199a33dd035eb3bf79110ea5e2f35716e7f72.zip",
       "action": "Extract and enter source/ inside the directory containing pyproject.toml."
     },
     {
@@ -74,7 +74,7 @@
       "action": "Run in a fresh parent folder. Check the commit before running the CLI."
     },
     {
-      "commit": "bc64962a60c42b10a3f0c1ad5965d8a11c2dabcd",
+      "commit": "99e199a33dd035eb3bf79110ea5e2f35716e7f72",
       "action": "If DNS lookup fails in the terminal, use a GitHub connector to fetch each exact path and ref from MINIMAL_RUNTIME.json. Verify every digest."
     },
     {

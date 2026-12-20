@@ -1,6 +1,6 @@
 {
   "version": "0.5.1rc3",
-  "commit": "bc64962a60c42b10a3f0c1ad5965d8a11c2dabcd",
+  "commit": "99e199a33dd035eb3bf79110ea5e2f35716e7f72",
   "node": {
     "recommended": "Node.js 22 or newer",
     "tested": [
