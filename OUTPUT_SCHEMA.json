@@ -1,0 +1,70 @@
+{
+  "version": "0.5.1rc3",
+  "tag": "v0.5.1rc3",
+  "commit": "704582b3e410b70c965fc7617c622076065a5029",
+  "energyUnit": "Ha",
+  "scope": "One successful built-in RHF or MP2 single point via node bridge/aether.cjs calculate",
+  "transport": {
+    "stdin": "One JSON object",
+    "stdout": "Result JSON",
+    "failure": "On a nonzero exit, inspect stderr for the error. A failed SCF can yield no stdout."
+  },
+  "report": "Require exit code 0, converged === true and finite energy. Report energy in Ha for the requested method. SCF convergence alone does not establish basis convergence or agreement with experiment.",
+  "missing": "Absent or null means unavailable or inapplicable. Never coerce it to zero. A numeric zero is a value.",
+  "fields": {
+    "energy": {
+      "type": "number",
+      "unit": "Ha",
+      "description": "Final total including nuclear repulsion. For RHF use scfEnergy, for MP2 use scfEnergy + correlationEnergy."
+    },
+    "scfEnergy": {
+      "type": "number",
+      "unit": "Ha",
+      "description": "Total at the SCF reference including nuclear repulsion."
+    },
+    "electronicEnergy": {
+      "type": "number",
+      "unit": "Ha",
+      "description": "Final total minus nuclearEnergy, including the MP2 correction when used."
+    },
+    "nuclearEnergy": {
+      "type": "number",
+      "unit": "Ha",
+      "description": "Nuclear repulsion already included in energy."
+    },
+    "correlationEnergy": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "unit": "Ha",
+      "description": "MP2 correlation correction, null for RHF."
+    },
+    "converged": {
+      "type": "boolean",
+      "description": "SCF convergence for this input."
+    },
+    "iterations": {
+      "type": "integer",
+      "description": "SCF iteration count."
+    },
+    "energies": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "unit": "Ha",
+        "description": "SCF total at each iteration, before any MP2 correction."
+      }
+    },
+    "diagnostics.energyResidual": {
+      "type": "number",
+      "unit": "Ha",
+      "description": "Absolute SCF energy change."
+    },
+    "diagnostics.densityResidual": {
+      "type": "number",
+      "unit": "dimensionless",
+      "description": "Largest absolute change of an AO density matrix element."
+    }
+  }
+}

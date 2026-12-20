@@ -1,0 +1,42 @@
+{
+  "version": "0.5.1rc3",
+  "tag": "v0.5.1rc3",
+  "commit": "704582b3e410b70c965fc7617c622076065a5029",
+  "command": "node bridge/aether.cjs calculate",
+  "workingDirectory": "source/",
+  "tests": [
+    {
+      "input": {
+        "xyz": "2\nH2\nH 0 0 0\nH 0 0 0.74",
+        "charge": 0,
+        "multiplicity": 1,
+        "method": "rhf",
+        "basisSet": "sto-3g"
+      },
+      "expected": {
+        "energy": -1.1167593073689408,
+        "converged": true,
+        "energyUnit": "Ha",
+        "tolerance": 1e-8
+      }
+    },
+    {
+      "input": {
+        "xyz": "2\nH2\nH 0 0 0\nH 0 0 0.74",
+        "charge": 0,
+        "multiplicity": 1,
+        "method": "mp2",
+        "basisSet": "sto-3g"
+      },
+      "expected": {
+        "energy": -1.1298973809707404,
+        "scfEnergy": -1.1167593073689408,
+        "correlationEnergy": -0.013138073601799615,
+        "converged": true,
+        "energyUnit": "Ha",
+        "tolerance": 1e-8
+      }
+    }
+  ],
+  "check": "Run each input via JSON stdin. Require exit 0 and SCF convergence. Compare each expected energy using absolute tolerance in Ha."
+}

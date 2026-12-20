@@ -2,6 +2,8 @@
 
 Free and open-source quantum chemistry software · Apache-2.0 · acdac318/Aether
 
+New installation? [Get Aether and run H2](./for-ai.html) · [Installation commands and checks](./INSTALL.json). The built-in RHF test needs only Node.js.
+
 Use periodic NEO on a workstation CPU to compare hydrogen and deuterium in crystals. In Python or Research Desktop, check how the LiH/LiD gap shift varies with the k-point mesh even after SCF convergence. The browser workspace also supports local molecular calculations, photochemistry and quantum circuits.
 
 [Reproduce the LiH/LiD study](https://github.com/acdac318/Aether/tree/main/source/paper) · [Benchmark evidence](./BENCHMARKS.json)
@@ -43,6 +45,14 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
 ## Documentation
 
+ - [INSTALL.json](./INSTALL.json) — Start in an empty folder and run the first H2 calculation.
+ - [DOWNLOADS.json](./DOWNLOADS.json) — Source archive and desktop downloads by platform, with SHA-256 for each release asset.
+ - [VERSION.json](./VERSION.json) — Identify the release, commit, engine and runtime.
+ - [FILEMAP.json](./FILEMAP.json) — Locate files in a checkout, an extracted desktop folder or a kit.
+ - [DEPENDENCIES.json](./DEPENDENCIES.json) — Check the required environment for each operation.
+ - [OUTPUT_SCHEMA.json](./OUTPUT_SCHEMA.json) — Interpret RHF and MP2 energies, units, SCF diagnostics and failures.
+ - [SMOKE_TESTS.json](./SMOKE_TESTS.json) — Test the CLI using explicit RHF and MP2 inputs and reference totals.
+ - [MINIMAL_RUNTIME.json](./MINIMAL_RUNTIME.json) — Fetch and verify only the files needed for the two CLI tests.
  - [AI_QUICKSTART.md](./AI_QUICKSTART.md) — Connect a client and save a first calculation plan.
  - [CAPABILITIES.json](./CAPABILITIES.json) — MCP input schemas, paired operations, Study dispatch and public Python signatures.
  - [METHODS.json](./METHODS.json) — Job kinds, sample inputs, observed fields, sources, method and basis choices.

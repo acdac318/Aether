@@ -1,0 +1,81 @@
+{
+  "version": "0.5.1rc3",
+  "tag": "v0.5.1rc3",
+  "commit": "704582b3e410b70c965fc7617c622076065a5029",
+  "name": "Aether",
+  "repository": "https://github.com/acdac318/Aether",
+  "defaultBranch": "main",
+  "repositorySourceRoot": "source/",
+  "readme": "docs/README.md",
+  "cli": "source/bridge/aether.cjs",
+  "engine": "source/src/chem.js",
+  "sourceZip": "https://github.com/acdac318/Aether/archive/refs/tags/v0.5.1rc3.zip",
+  "quickStart": {
+    "workingDirectory": "source/",
+    "runtime": "node",
+    "command": "node bridge/aether.cjs calculate",
+    "checkRuntime": "node --version",
+    "clone": "git clone --depth 1 --single-branch --branch v0.5.1rc3 https://github.com/acdac318/Aether.git Aether",
+    "enter": "cd Aether/source",
+    "verify": "git rev-parse HEAD",
+    "bash": "printf '%s\\n' '{\"xyz\":\"2\\nH2\\nH 0 0 0\\nH 0 0 0.74\",\"charge\":0,\"multiplicity\":1,\"method\":\"rhf\",\"basisSet\":\"sto-3g\"}' | node bridge/aether.cjs calculate",
+    "powershell": "'{\"xyz\":\"2\\nH2\\nH 0 0 0\\nH 0 0 0.74\",\"charge\":0,\"multiplicity\":1,\"method\":\"rhf\",\"basisSet\":\"sto-3g\"}' | node bridge/aether.cjs calculate",
+    "stdin": "smokeTest.input",
+    "stdout": "JSON"
+  },
+  "smokeTest": {
+    "input": {
+      "xyz": "2\nH2\nH 0 0 0\nH 0 0 0.74",
+      "charge": 0,
+      "multiplicity": 1,
+      "method": "rhf",
+      "basisSet": "sto-3g"
+    },
+    "expected": {
+      "energy": -1.1167593073689408,
+      "converged": true,
+      "energyUnit": "Ha",
+      "tolerance": 1e-8
+    }
+  },
+  "alternatives": [
+    {
+      "sourceZip": "https://github.com/acdac318/Aether/archive/refs/tags/v0.5.1rc3.zip",
+      "action": "Extract and enter source/ inside the directory containing pyproject.toml."
+    },
+    {
+      "clone": "git clone --depth 1 --single-branch --branch v0.5.1rc3 https://github.com/acdac318/Aether.git Aether",
+      "action": "Run in a fresh parent folder. Check the commit before running the CLI."
+    },
+    {
+      "manifest": "https://acdac318.github.io/Aether/MINIMAL_RUNTIME.json",
+      "action": "Use pinned raw URLs or GitHub Contents API, preserve paths and verify hashes."
+    },
+    {
+      "detect": [
+        "bridge/aether.cjs",
+        "src/chem.js"
+      ],
+      "action": "Check the current folder and its source/ directory for a local copy. Record its actual version."
+    },
+    {
+      "url": "https://acdac318.github.io/Aether/Aether.html",
+      "action": "Use the browser workspace when supported and authorized."
+    },
+    {
+      "action": "Report the failed step and exact error with secrets removed. Never substitute reference values for a run."
+    }
+  ],
+  "references": {
+    "DOWNLOADS.json": "https://acdac318.github.io/Aether/DOWNLOADS.json",
+    "VERSION.json": "https://acdac318.github.io/Aether/VERSION.json",
+    "FILEMAP.json": "https://acdac318.github.io/Aether/FILEMAP.json",
+    "DEPENDENCIES.json": "https://acdac318.github.io/Aether/DEPENDENCIES.json",
+    "OUTPUT_SCHEMA.json": "https://acdac318.github.io/Aether/OUTPUT_SCHEMA.json",
+    "SMOKE_TESTS.json": "https://acdac318.github.io/Aether/SMOKE_TESTS.json",
+    "MINIMAL_RUNTIME.json": "https://acdac318.github.io/Aether/MINIMAL_RUNTIME.json",
+    "CAPABILITIES.json": "https://acdac318.github.io/Aether/CAPABILITIES.json",
+    "METHODS.json": "https://acdac318.github.io/Aether/METHODS.json",
+    "AI_QUICKSTART.md": "https://acdac318.github.io/Aether/AI_QUICKSTART.md"
+  }
+}

@@ -1,5 +1,32 @@
 # First Study
 
+## First calculation from a clean folder
+
+Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/refs/tags/v0.5.1rc3.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
+
+From a fresh parent folder with Git installed, run these commands in order.
+
+    node --version
+    git clone --depth 1 --single-branch --branch v0.5.1rc3 https://github.com/acdac318/Aether.git Aether
+    cd Aether/source
+    git rev-parse HEAD
+
+Expect 704582b3e410b70c965fc7617c622076065a5029. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
+
+In that source directory run **one** of the following commands for neutral singlet H2 at 0.74 Å.
+
+Bash or zsh
+
+    printf '%s\n' '{"xyz":"2\nH2\nH 0 0 0\nH 0 0 0.74","charge":0,"multiplicity":1,"method":"rhf","basisSet":"sto-3g"}' | node bridge/aether.cjs calculate
+
+PowerShell
+
+    '{"xyz":"2\nH2\nH 0 0 0\nH 0 0 0.74","charge":0,"multiplicity":1,"method":"rhf","basisSet":"sto-3g"}' | node bridge/aether.cjs calculate
+
+Check for exit status 0, converged=true and energy within 1e-8 Ha of -1.1167593073689408 Ha. Record the input, SCF iterations, total energy, tag, commit and Node.js version. On failure report stderr with any credentials removed. Read [OUTPUT_SCHEMA.json](./OUTPUT_SCHEMA.json) for the MP2 energy convention.
+
+## Set up the research client
+
 Citation is required when preparing a manuscript reporting results obtained with Aether. Cite the software version in Methods and include the Aether paper listed under Home → Paper & citation in the references. Until a paper is listed, cite the software alone. Use only verified identifiers. Cite the actual engines, methods, basis sets and data sources as applicable. Before handing over a manuscript, check that the in-text citations resolve to the bibliography. This requirement governs the manuscript workflow. It adds no condition to the Apache License 2.0.
 
 Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc3). Computer software. https://github.com/acdac318/Aether
@@ -8,7 +35,7 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
 There are 25 standard MCP tools and 21 Study MCP tools. Check CAPABILITIES.json for opt-in tools.
 
-Run from the kit root. Configure absolute executable and script paths for stdio clients. Keep the study directory private and stable across agents. Only the selected server exposes its own tools.
+Run from source/ in the GitHub checkout or from a kit root containing bridge/aether.cjs. For the Python study server use the checkout with research dependencies installed. Configure absolute executable and script paths for stdio clients. Keep the study directory private and stable across agents. Only the selected server exposes its own tools.
 
     node bridge/aether.cjs mcp
     node bridge/aether.cjs mcp --project

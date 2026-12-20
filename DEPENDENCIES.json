@@ -1,0 +1,72 @@
+{
+  "version": "0.5.1rc3",
+  "tag": "v0.5.1rc3",
+  "commit": "704582b3e410b70c965fc7617c622076065a5029",
+  "node": {
+    "recommended": "Node.js 22 or newer",
+    "tested": [
+      "24.24.0",
+      "26.13.0"
+    ],
+    "install": "https://nodejs.org/en/download",
+    "check": "node --version"
+  },
+  "builtin": {
+    "methods": [
+      "rhf",
+      "mp2"
+    ],
+    "requires": [
+      "Node.js"
+    ],
+    "npmInstall": false,
+    "python": false
+  },
+  "standardMcp": {
+    "requires": [
+      "Node.js"
+    ],
+    "cwd": "sourceRoot or kitRoot",
+    "command": "node bridge/aether.cjs mcp",
+    "pyscfOption": "--pyscf requires AETHER_PYSCF set to the absolute path of a Python interpreter with PySCF."
+  },
+  "kitSdk": {
+    "cwd": "kitRoot or desktopRoot with bridge/sdk.py",
+    "requires": [
+      "Python >=3.9",
+      "Node.js"
+    ],
+    "import": "from bridge import sdk"
+  },
+  "research": {
+    "cwd": "repositoryRoot",
+    "requires": [
+      "Python >=3.10",
+      "numpy>=1.23",
+      "scipy>=1.9",
+      "pyscf>=2.14,<3"
+    ],
+    "install": "python -m pip install .",
+    "import": "import aether_research as ae",
+    "studyMcp": {
+      "cwd": "sourceRoot",
+      "command": "python -I -B bridge/study_mcp.py --root /private/studies"
+    }
+  },
+  "quantum": {
+    "cwd": "repositoryRoot",
+    "install": "python -m pip install \".[quantum]\"",
+    "extra": [
+      "qiskit>=2.2,<3",
+      "qiskit-aer>=0.17,<1",
+      "qiskit-qasm3-import>=0.6,<1"
+    ]
+  },
+  "browser": {
+    "url": "https://acdac318.github.io/Aether/Aether.html",
+    "requires": [
+      "JavaScript-enabled browser"
+    ],
+    "scope": "Browser-supported methods only."
+  }
+}

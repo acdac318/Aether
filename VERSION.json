@@ -1,0 +1,13 @@
+{
+  "version": "0.5.1rc3",
+  "tag": "v0.5.1rc3",
+  "commit": "704582b3e410b70c965fc7617c622076065a5029",
+  "software": "Aether",
+  "prerelease": true,
+  "latestStable": null,
+  "releaseUrl": "https://github.com/acdac318/Aether/releases/tag/v0.5.1rc3",
+  "cliReportedVersion": "0.5.0",
+  "engine": "Aether built-in",
+  "runtime": "Node.js",
+  "scope": "CLI smoke tests. Record node --version and git rev-parse HEAD or the verified ZIP digest separately. This release has a legacy CLI identifier and no --version command."
+}

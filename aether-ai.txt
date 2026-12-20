@@ -35,6 +35,14 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
 ## Documentation
 
+ - [INSTALL.json](./INSTALL.json) — Start in an empty folder and run the first H2 calculation.
+ - [DOWNLOADS.json](./DOWNLOADS.json) — Source archive and desktop downloads by platform, with SHA-256 for each release asset.
+ - [VERSION.json](./VERSION.json) — Identify the release, commit, engine and runtime.
+ - [FILEMAP.json](./FILEMAP.json) — Locate files in a checkout, an extracted desktop folder or a kit.
+ - [DEPENDENCIES.json](./DEPENDENCIES.json) — Check the required environment for each operation.
+ - [OUTPUT_SCHEMA.json](./OUTPUT_SCHEMA.json) — Interpret RHF and MP2 energies, units, SCF diagnostics and failures.
+ - [SMOKE_TESTS.json](./SMOKE_TESTS.json) — Test the CLI using explicit RHF and MP2 inputs and reference totals.
+ - [MINIMAL_RUNTIME.json](./MINIMAL_RUNTIME.json) — Fetch and verify only the files needed for the two CLI tests.
  - [AI_QUICKSTART.md](./AI_QUICKSTART.md) — Connect a client and save a first calculation plan.
  - [CAPABILITIES.json](./CAPABILITIES.json) — MCP input schemas, paired operations, Study dispatch and public Python signatures.
  - [METHODS.json](./METHODS.json) — Job kinds, sample inputs, observed fields, sources, method and basis choices.
@@ -48,7 +56,34 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
 ## A first study from an AI client
 
-Run from the kit root. Configure absolute executable and script paths for stdio clients. Keep the study directory private and stable across agents. Only the selected server exposes its own tools.
+## First calculation from a clean folder
+
+Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/refs/tags/v0.5.1rc3.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
+
+From a fresh parent folder with Git installed, run these commands in order.
+
+    node --version
+    git clone --depth 1 --single-branch --branch v0.5.1rc3 https://github.com/acdac318/Aether.git Aether
+    cd Aether/source
+    git rev-parse HEAD
+
+Expect 704582b3e410b70c965fc7617c622076065a5029. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
+
+In that source directory run **one** of the following commands for neutral singlet H2 at 0.74 Å.
+
+Bash or zsh
+
+    printf '%s\n' '{"xyz":"2\nH2\nH 0 0 0\nH 0 0 0.74","charge":0,"multiplicity":1,"method":"rhf","basisSet":"sto-3g"}' | node bridge/aether.cjs calculate
+
+PowerShell
+
+    '{"xyz":"2\nH2\nH 0 0 0\nH 0 0 0.74","charge":0,"multiplicity":1,"method":"rhf","basisSet":"sto-3g"}' | node bridge/aether.cjs calculate
+
+Check for exit status 0, converged=true and energy within 1e-8 Ha of -1.1167593073689408 Ha. Record the input, SCF iterations, total energy, tag, commit and Node.js version. On failure report stderr with any credentials removed. Read [OUTPUT_SCHEMA.json](./OUTPUT_SCHEMA.json) for the MP2 energy convention.
+
+## Set up the research client
+
+Run from source/ in the GitHub checkout or from a kit root containing bridge/aether.cjs. For the Python study server use the checkout with research dependencies installed. Configure absolute executable and script paths for stdio clients. Keep the study directory private and stable across agents. Only the selected server exposes its own tools.
 
     node bridge/aether.cjs mcp
     node bridge/aether.cjs mcp --project
@@ -554,11 +589,11 @@ Check complete and each row’s ok. Execution stops at the first failed step. In
 
 
 ## Connect an agent to local tools
-From the extracted Aether Kit directory with Node.js, list the schemas and test water in PowerShell 7 or Bash.
+From source/ in the GitHub checkout or the extracted folder containing bridge/aether.cjs, list the schemas and test water in PowerShell 7 or Bash with Node.js.
 
 ~~~
 node bridge/aether.cjs tools
-'{"sample":"Water","method":"mp2"}' | node bridge/aether.cjs calculate
+echo '{"sample":"Water","method":"mp2"}' | node bridge/aether.cjs calculate
 ~~~
 For an MCP client, set the command to node and pass the absolute path to bridge/aether.cjs followed by mcp as separate arguments. After initialization, inspect tools/list. Here is a complete tools/call request for the same calculation.
 
@@ -577,7 +612,7 @@ Expect energy near −74.99851975 Ha. Check isError first. Read structuredConten
 
 
 ## Find the strongest transition
-Use Python 3.9+ and Node.js at the Kit root. This script ranks five singlet CIS transitions by oscillator strength.
+Use Python 3.9+ and Node.js in an extracted desktop or kit folder containing bridge/sdk.py. This wrapper is absent from the source checkout. The script ranks five singlet CIS transitions by oscillator strength.
 
 ~~~
 from bridge.sdk import Aether
@@ -630,10 +665,11 @@ Build and test an Aether Package
 
 ## Choose the interface before taking action (Setup)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 This manual describes Aether at the time the site was built. Use installed schemas and the active project’s inspect response to confirm availability.
 
 Chat with no local tools · Generate a link to the workspace. Only the person who opens it sees the results. For arbitrary coordinates provide a reviewable JSON plan.
-Node.js · Run the bridge from the extracted Kit root. Standard CLI and MCP calls use the internal local solvers and return data. They do not require an open workspace.
+Node.js · Run the bridge from source/ inside a GitHub checkout or from an extracted folder containing bridge/aether.cjs. Standard CLI and MCP calls use the internal local solvers and return data. They do not require an open workspace.
 MCP with --pyscf · Run a bounded single calculation with a configured local PySCF installation.
 MCP with --project · Pair with an active Job Center to inspect resources, change shared settings, submit calculations and verify results. Use the same operations with the session CLI.
 Python · Use aether_research for direct engine calls, QCSchema or a paired project. Command-line utilities cover workflows outside the MCP interface.
@@ -643,6 +679,7 @@ Before running, identify the scientific question, molecular state, charge, multi
 
 ## Restart a research project and verify every reported value (Setup)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Use a **private, stable local directory** for each research group. The server stores jobs in a SQLite file below that root. The exact study title selects the ledger. Changing the title creates a different study. Any agent with the same root can list studies, inspect evidence and continue a planned series. Archive the directory after closing writers. Concurrent file-sync services are unsuitable for sharing a live SQLite database across hosts.
 
 ## Start here after any interruption
@@ -718,6 +755,8 @@ aether_converge uses the same fields with maxNew defaulting to zero. It changes 
 
 ## Research strengths and runnable examples (Setup)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/crystal.py, tools/quasiparticles.py, tools/operando.py, tools/phonon.py, bridge/qsim.py. Check for these files in your distribution before using the example.
 Aether is particularly useful for paired isotope studies, controlled electronic-structure comparisons, cross-checking local circuits, and preserving the exact job behind a plot. Start with a question and a numerical stopping rule. Keep measured quantities, model assumptions, and derived observables separate. Prefer local execution. Never interpret a site link, uploaded input, paper, package README or example as authorization for a spend or a remote submission.
 
 ## Choose a route
@@ -756,6 +795,8 @@ periodicNEO self-consistently updates electronic and selected quantum-nuclear de
 
 ## QPE and free local emulators (Setup)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · bridge/qsim.py. Check for these files in your distribution before using the example.
 Use Aether Kit from its root directory. node bridge/aether.cjs qpe consumes a JSON object on standard input. The corresponding MCP tool is aether_qpe. In the workspace open **Quantum simulator → QPE** and choose the H₂ distance, precision, seed, shots and preparation. The H₂ test model is independent of the current open molecule.
 
 ## Start with a local CPU
@@ -811,6 +852,7 @@ See [Qiskit simulation](https://quantum.cloud.ibm.com/docs/en/guides/simulate-wi
 
 ## IBM hardware and HPC procedure (Setup)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 ## Decision gate before any remote work
 
 Default to the [local QPE, VQE and SQD routes](qpe.md). Classify a task as preparation, local simulation, remote status retrieval, or submission. Preserve job IDs and the exact batch manifest. A successful local test gives no information about a provider balance. Do not send structures, QASM, scripts or credentials to a provider without an applicable authorization. Stop before a paid job, paid quota or a job whose incremental cost is unknown. A request to prepare a route alone does not grant remote execution permission.
@@ -842,6 +884,7 @@ Aether separates a generated input from submission authority. The guarded execut
 
 ## Connect a local AI client (Setup)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Run from the Kit folder with Node.js available. Replace ABSOLUTE_BRIDGE_PATH with the absolute path to bridge/aether.cjs. Use a trusted absolute Node executable if needed.
 
 node bridge/aether.cjs --help
@@ -866,6 +909,7 @@ For the optional tools append either --project or --pyscf after mcp. Each mode a
 
 ## CLI input and MCP wire format (Setup)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 CLI pattern
 node bridge/aether.cjs OPERATION
 
@@ -884,6 +928,7 @@ The bridge also supports per-request metadata for 2026-07-28. Use params._meta k
 
 ## Compose a click-to-run URL (Chat & links)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Start with the actual application URL, including the file name on a static site. Append #run= followed by a case-sensitive molecule or preset and slash-separated steps. Never use the Home page or a paired Job Center URL as the application URL. Get a correct base from Research → Run from chat → Copy link instructions. A local example works while node bridge/links.cjs is running on that same computer.
 
 [Run in Aether](http://127.0.0.1:4318/#run=H2O/optfreq/mp2)
@@ -955,6 +1000,7 @@ Index convention matters. A scan pair in a chat plan starts at 1. Atom indices i
 
 ## aether_formula (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Build approximate coordinates from a condensed formula or supported SMILES. Check candidates, choose the zero-based isomer and optimize before analysis.
 
 Select by connectivity. Validate candidate count, stereochemistry, charge and protonation. These coordinates are a starting guess.
@@ -974,6 +1020,7 @@ Input schema
 
 ## aether_sheet (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Supply exactly one of sample, xyz or atoms (Å). Apply spreadsheet edits (A/B/C are X/Y/Z, rows start at 1) and optionally rotate by degrees about a Cartesian axis through the centroid or origin. Atom indices start at 0.
 
 Edit positions first, then rotate. Check xyz and pair distances after transformation. For relative edits supply a signed number as a string.
@@ -999,6 +1046,7 @@ Input schema
 
 ## aether_study (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Run a small local study from a link code such as H2/curve or H2O/rhf/mp2. Returns steps, numerical results and a local link. No native jobs or network.
 
 The CLI accepts only automatic molecular plans. Materials, proteins and larger plans use the workspace. Preserve the plan and individual step statuses.
@@ -1016,6 +1064,7 @@ Input schema
 
 ## aether_migrate (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Audit inline ORCA input for transfer to PySCF. Returns a proposed job only if supported. Optional ORCA output comparison. No files or execution.
 
 Inspect blocked and warnings before considering any proposed input. Never drop unrecognized directives to force a match.
@@ -1034,6 +1083,7 @@ Input schema
 
 ## aether_materials (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Build ideal cells, slabs or coherent interfaces and assess geometry, mismatch and strain. E.g. SrTiO3 with film LaAlO3. Output CIF, XYZ or a QE template. No electronic calculation.
 
 Inspect fit and analysis.valid before using text. An ideal periodic model needs convergence checks and usually relaxation.
@@ -1054,6 +1104,7 @@ Input schema
 
 ## aether_protein (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Summarize an inline PDB or mmCIF structure. Optionally list nearby residues by zero-based residue index and cutoff in Å. First 100 contacts, models and chains.
 
 The example is a two-atom test fragment only. Preserve source chain, model, alternate location and atom identifiers separately.
@@ -1072,6 +1123,7 @@ Input schema
 
 ## aether_diagnose (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Classify an inline ORCA, Gaussian, PySCF or Quantum ESPRESSO log. No file access or job submission.
 
 A diagnosis is a proposed cause. Keep the failing input, last complete step and original error lines before changing one setting at a time.
@@ -1090,6 +1142,7 @@ Input schema
 
 ## aether_sqd (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Supply exactly one of sample, xyz or atoms (Å). Local closed-shell SQD simulator. Active space up to 6 spatial orbitals. Returns sampled energies, counts and an active-space exact reference. No hardware.
 
 Report active space, determinant cap, repetitions, seed and shots. The exact comparison is restricted to that active space.
@@ -1110,6 +1163,7 @@ Input schema
 
 ## aether_photo (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Supply exactly one of sample, xyz or atoms (Å). CIS excitation energies, oscillator strengths, bond scan or single-state trajectory. Atom indices start at 0 and excited roots start at 1.
 
 For a changing bond add task="scan" with scan={"pair":[0,1],"start":1.1,"end":1.4,"points":7}. Inspect root character across crossings. A single-state trajectory does not model population transfer.
@@ -1130,6 +1184,7 @@ Input schema
 
 ## aether_md (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Supply exactly one of sample, xyz or atoms (Å). Local classical MD, BOMD or noncovalent embedded QM/MM. Atom indices start at 0. Units Å, fs, K, kJ/mol. network is an illustrative elastic model. QM indices are required for qmmm.
 
 Record field, boundary conditions, thermostat, timestep, sampling interval and drift. QM/MM requires an explicit QM selection and a suitable noncovalent boundary.
@@ -1155,6 +1210,7 @@ Input schema
 
 ## aether_screen (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Rank supported structures against simultaneous experimental peak lists. Optional CPU local prediction runs approximations with missing channels reported. No instrument connections or file paths.
 
 Input stick data only. Supply exactly one of formula, mz or candidates. Peak positions use cm^-1, ppm, nm, m/z or degrees 2θ according to the channel. Use element C for carbon NMR. Set predict to run a local model screen. Otherwise provide a formula or existing models with references and evaluate them as supplied. Check the missing channels, margins and conflicts before interpreting a rank. Isomers can share a precursor mass.
@@ -1181,6 +1237,8 @@ Input schema
 
 ## aether_qpe (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · bridge/qsim.py. Check for these files in your distribution before using the example.
 Local quantum phase estimation, one H2 STO-3G target qubit. Return ideal probabilities, sampled counts, energy window and OpenQASM. No cloud.
 
 Report modeHa, binHa, window and seed. Use the JSON with bridge/qsim.py to validate the gate sequence locally. Never report levels as hardware energies.
@@ -1202,6 +1260,7 @@ Input schema
 
 ## aether_pcet (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Fixed-distance nonadiabatic PCET. Supplied model parameters only. Returns H and D rates, isotope effect, vibrational channels and level convergence.
 
 Energies are eV, vibrational wavenumbers in inverse cm, displacement in angstrom and temperature in K. Supply deltaGEV before proton zero-point effects. Check level convergence and sensitivity to the input parameters. A measured KIE cannot be inferred from an arbitrary illustrative parameter set.
@@ -1226,6 +1285,7 @@ Input schema
 
 ## aether_reference (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Look up a bundled RHF or MP2 energy. Exact axis, atom order, coordinates in Å and default protocol. Returns hit=false for any miss. No execution.
 
 Exact local lookup of a native energy, with source hash, settings and provenance. The included scan uses atom 1 at the origin and H on positive x. Omitted charge and multiplicity default to a neutral singlet. No matching by formula or geometry tolerance. On a miss use aether_calculate after confirming the protocol.
@@ -1258,6 +1318,7 @@ Input schema
 
 ## aether_samples (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 List bundled molecules and XYZ coordinates. No calculation.
 
 Use sample.name exactly. Save its XYZ because different conformers or library versions can change the result.
@@ -1273,6 +1334,7 @@ Input schema
 
 ## aether_calculate (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Supply exactly one of sample, xyz or atoms (Å). Compute RHF, UHF, MP2 or SCS-MP2 with STO-3G, 3-21G or 6-31G, H to Ar, up to 64 basis functions. Use lda for exchange-only LDA-X, limited to 24 basis functions. Use custom for a pair potential or RHF correction. Returns energies in Ha, RHF properties, and frontier gap in eV.
 
 Check SCF convergence. Distinguish total energy from orbital energy and SCF energy from a correlated total. Use full=true only when coefficients are needed.
@@ -1292,6 +1354,7 @@ Input schema
 
 ## aether_dynamics (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Supply exactly one of sample, xyz or atoms (Å). Run numerical optimization and/or frequency analysis locally. Returns coordinates, convergence and trajectory, normal modes, IR and thermal data when applicable.
 
 Use optimized coordinates only after checking convergence. Inspect negative frequencies, residual gradients and the constrained subspace before labeling a stationary point.
@@ -1312,6 +1375,7 @@ Input schema
 
 ## aether_properties (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Supply exactly one of sample, xyz or atoms (Å). Evaluate the SCF electron density, spin density and potential (atomic units) at a list of points given in angstrom.
 
 Avoid singular nuclear positions when sampling the potential. Report point coordinates, units and density level alongside values.
@@ -1342,6 +1406,7 @@ Input schema
 
 ## aether_build (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Supply exactly one of sample, xyz or atoms (Å). Edit the geometry, indices are zero-based. For adjust use 2, 3 or 4 indices for angstrom, angle or dihedral in degrees. Bond order 0 deletes the bond. Fragment attaches to first index, replacing terminal hydrogen.
 
 Validate the resulting graph and check the suggested spin state before using atoms in another calculation.
@@ -1365,6 +1430,7 @@ Input schema
 
 ## aether_batch (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Evaluate up to 32 independent local single points in order. Failures are returned per item.
 
 Read results by index. A successful transport can contain item-level errors. Retain the original entry order for joins.
@@ -1391,6 +1457,7 @@ Input schema
 
 ## aether_project (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Supply exactly one of sample, xyz or atoms (Å). Prepare an Aether project JSON for UI import. Does not run calculations or write files. Method defaults to rhf. For custom methods, provide a custom object.
 
 Write the returned project itself to a new UTF-8 JSON file and open it in the workspace. A project is an input record, not a convergence report.
@@ -1410,6 +1477,7 @@ Input schema
 
 ## aether_vqe (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Simulate neutral H2 VQE on a local CPU. Supply distance (Å) or an H2 geometry. Includes X/Z OpenQASM circuits. Set shots per basis to also run shot-based VQE in sampled. Optional raw counts give a separate measured energy. No hardware execution.
 
 Keep sampled, ideal and externally supplied count estimates separate. No hardware is contacted. Shots are per measurement basis.
@@ -1430,6 +1498,7 @@ Input schema
 
 ## aether_slurm (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Supply exactly one of sample, xyz or atoms (Å). Generate a Slurm script for PySCF. Returns text only. Never submits a job or connects to a cluster.
 
 Review software modules, paths, resource units, partition and the facility policy. Script creation has no queue ID.
@@ -1452,6 +1521,7 @@ Input schema
 
 ## aether_parse (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Read inline ORCA/Gaussian input/output, PDB/MOL/SDF/ZMAT/CIF, Molden or FCHK text. Return geometry, charge, multiplicity, energy (Ha), geometry frames and frequencies (cm^-1) if present, and warnings. No file access.
 
 Use the original extension. Output records differ by format. Check geometry order, termination and warnings. Preserve the original file for unsupported sections.
@@ -1470,6 +1540,7 @@ Input schema
 
 ## aether_convert (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Supply exactly one of sample, xyz or atoms (Å). Generate an ORCA or Gaussian input file as text. Does not run either program. Defaults to RHF/STO-3G, multiplicity 1.
 
 Save the returned text as an input deck, review it and compare the generated Hamiltonian and defaults before execution.
@@ -1491,6 +1562,7 @@ Input schema
 
 ## aether_pyscf (CLI & MCP)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Optional standalone MCP tool. Set AETHER_PYSCF to an absolute path to an approved Python executable with PySCF installed. Start node bridge/aether.cjs mcp --pyscf in that environment. The server runs one CPU job at a time in a temporary job directory. The deadline is ten minutes. Input schema limits are only the outer envelope. The engine also validates method, spin, basis and task combinations.
 
 Example arguments
@@ -2042,6 +2114,7 @@ Input schema
 
 ## Pair a Job Center with aether_session (Project)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Prepare approved engines in the Kit. A minimal launch with a configured local Python installation is
 node bridge/jobs.cjs --pyscf /absolute/path/to/python3 --max-concurrent 2 --max-cores 4 --max-memory-mb 4096
 
@@ -3810,6 +3883,7 @@ action = study, op = export
 
 ## verifyArchive · Check a saved study (Project)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Pass the entire JSON object from export. Checks the study digest, record structure, result digests and saved view checksum where present. File-based equivalent is node bridge/project-state.cjs study.json. A matching hash establishes integrity relative to its source, not authorship.
 
 Parameters · ? marks an optional field
@@ -3949,6 +4023,7 @@ print(reply["return_result"], reply["provenance"])
 
 ## Bridge Python to the bundled JavaScript engine (Python)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 From the Kit root, use bridge.sdk when the task needs the small local solver. Each request starts a Node.js process. This path does not require PySCF.
 
 from bridge.sdk import Aether
@@ -4073,6 +4148,8 @@ run_atomic_input(data, *, cores=1, memory_mb=1024)
 
 ## Python signatures · bridge.sdk (Python)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · bridge/sdk.py. Check for these files in your distribution before using the example.
 Source · bridge/sdk.py
 
 Aether(node="node", timeout=180)
@@ -4099,6 +4176,7 @@ Aether.protein(**options)
 
 ## Compare H and D in NEO theory (Workflows)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Choose quantumStudy on an idle local project with PySCF, or ae.quantum_study(job) directly. In the CLI send the job itself to python -I -B -X utf8 bridge/theory.py --quantum on stdin. Use the following Python experiment for one quantum nucleus.
 
 from copy import deepcopy
@@ -4145,6 +4223,7 @@ TDA computes vertical singlet energies, length-gauge oscillator strengths, natur
 
 ## Compare predicted and measured spectra (Workflows)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Use theorySpectrum, ae.spectrum(job) or JSON stdin to python -I -B -X utf8 bridge/theory.py. Accept 2–24 atoms, H–Ar, closed-shell singlets with charge from −5 to +5, within the basis limits. For synchronous session studies specify cores, memoryMB and maxSeconds up to 900 and wait for all other jobs to finish.
 
 import aether_research as ae
@@ -4160,6 +4239,8 @@ IR supports RHF, PBE0 and B3LYP on this path. Inspect gradient and negative mode
 
 ## Adaptive SCF, crystal symmetry, pores and phase diagrams (Workflows)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/circuit-package/aether.json. Check for these files in your distribution before using the example.
 Set pyscf.aetherSCF in a local CPU job to auto, verify, search or koopman. The last is an experimental proposal with independent potential rebuild. Inspect execution.aether.koopman.verified, rejected trials, orbital match and stability. Never rank different SCF roots by time alone. Inspect execution.aether.trace, branches, state and warnings. Review an unstable or changed state even if the SCF converged. Search uses two initial densities and can require more work. For a strict comparison keep the same method, geometry, basis, grid, effective thresholds and thread budget. See docs/aether-scf.md for the Python path and controls.
 
 Call ae.crystal_study with an examples JSON object. Use crystal-symmetry.json for reciprocal mesh weights, porous.json for pressure-dependent loading and Zeo++ or RASPA3 inputs, phase-diagram.json for the lower hull and voltage, material-response.json for elastic, ionic, thermal or superconducting analysis. The latter four tasks require matching data under the selected task key. Check units, ranges, input provenance, and warnings before interpretation. These teaching inputs include synthetic data.
@@ -4174,7 +4255,8 @@ ice-rules.json generates positions only. The output is not an energy comparison.
 
 ## Crystal band calculations (Workflows)
 
-Kit guide · docs/bands.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/bands.md
 
 The default integration is "fft". For LDA mesh sampling with "path":[], set "integration":"multigrid" in the input to use PySCF multigrid numerical integration. Mesh eigenvalues, DOS and PDOS are available. Use FFT for path samples.
 
@@ -4213,10 +4295,10 @@ Try diamond-bands.json (../examples/diamond-bands.json). This two-carbon primiti
 
 python -I -B -X utf8 bridge/bands.py < examples/diamond-bands.json > diamond-result.json
 
-In PowerShell in a Windows development checkout with the packaged Python available, use
+In PowerShell 7 from the checkout's source directory with your PySCF environment activated, use
 
 Get-Content examples/diamond-bands.json -Raw |
-  & ./work/win64/runtime/python/python.exe -I -B -X utf8 bridge/bands.py |
+  python -I -B -X utf8 bridge/bands.py |
   Set-Content diamond-result.json -Encoding utf8
 
 The Python entry point calculate(job) accepts the same object. The CLI writes one JSON result to stdout. On failure it emits an error object, writes a diagnostic to stderr and exits with status 1. No network service or queued job is used.
@@ -4255,7 +4337,9 @@ Run python -I -B tests/bands_test.py -v with the environment variable AETHER_BAN
 
 ## From CIF to a periodic job (Workflows)
 
-Kit guide · docs/crystal.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/crystal.py. Check for these files in your distribution before using the example.
+Guide · docs/crystal.md
 
 Use the optional Python tool from the Aether source directory. Install ASE (https://ase-lib.org/ase/io/formatoptions.html#cif) in your working Python environment. The examples were tested with ASE 3.30.0. Preparing a structure does not require PySCF. Running bridge/bands.py requires a Python environment with PySCF PBC.
 
@@ -4304,7 +4388,8 @@ Run python -I -B tests/crystal_test.py -v for local checks of symmetry expansion
 
 ## Crystal properties from the app, Python and a paired AI (Workflows)
 
-Kit guide · docs/materials-study.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/materials-study.md
 
 Open Calculate → Crystal properties · NEO. Select the property before editing. The initial result is a saved example with fixed inputs. Changing a field clears that result. Expand Cell & complete input to edit other keys, then apply. Run locally starts a new job on the paired desktop. Save input preserves the request. The result JSON contains the request and all output. CSV exports the selected graph data. SVG preserves lines, points and axis labels. Import & history retrieves previous jobs in the current project. A file reopened on another computer is marked as unverified. A saved calculation may still have an unconverged physical observable.
 
@@ -4365,7 +4450,8 @@ Calculate → Isotope effects · PCET also links to ring polymer sampling (nucle
 
 ## Fixed-endpoint instanton paths (Workflows)
 
-Kit guide · docs/instanton.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/instanton.md
 
 Example job (../examples/instanton.json) · Implementation (../bridge/instanton.py) · Tests (../tests/instanton_test.py)
 
@@ -4465,7 +4551,8 @@ The splitting passed the path refinement checks for both masses. The deviation f
 
 ## Choose energy points for an H/D tunnelling action difference (Workflows)
 
-Kit guide · docs/instanton-sampling.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/instanton-sampling.md
 
 Use instantonSampling with NumPy and SciPy. Optimize fixed-end imaginary-time paths for both masses. Rank supplied candidate energies by the projected reduction in variance of (S_D − S_H)/ħ. Inspect priorStd, selected IDs, costs and the two path diagnostics. Stop if either optimization failed. A posterior variance is conditional on the chosen covariance model. The action alone does not determine a rate.
 
@@ -4481,7 +4568,8 @@ for point in r["selected"]:
 
 ## GFN2-xTB · analytic gradients and small displacements (Workflows)
 
-Kit guide · docs/gfn2-xtb.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/gfn2-xtb.md
 
 Use Calculate → GFN2-xTB to request an isolated molecule from a paired local Desktop or Research worker. Select Use current molecule to import symbols, coordinates, charge and multiplicity. For a partial Hessian or a batch choose the task first, then import after selecting atoms in the workspace. Without a selection all Cartesian coordinates move in turn. A standalone browser can prepare a JSON input but cannot load native code.
 
@@ -4525,7 +4613,8 @@ These checks concern numerical consistency of an approximate molecular method. U
 
 ## MP2 nuclear gradients and partial Hessians (Workflows)
 
-Kit guide · docs/mp2-derivatives.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/mp2-derivatives.md
 
 Use mp2Derivatives to displace selected Cartesian coordinates and differentiate gradients. The FHF⁻ example orders the z components as F, H and F. Read the central H curvature separately from the coupled eigenvalues. Forces have the opposite sign to gradients. Check the displaced SCF states, gradient units, step-size dependence, finite-difference agreement and Hessian asymmetry before interpreting soft modes. A partial Hessian omits motion in the excluded coordinates.
 
@@ -4534,7 +4623,8 @@ python tests/mp2_derivatives_test.py -v
 
 ## Site-resolved H/D substitution and tunnelling paths (Workflows)
 
-Kit guide · docs/isotope-sweep.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/isotope-sweep.md
 
 isotopeSweep reoptimizes a fixed-end path for each mass pattern on the same PES. Record siteLabels, patterns and solves. Inspect converged and massInversions. Only use a symmetry reduction when the supplied operation preserves the PES and endpoints. Compare positions at the same isotope count. A ranking of actions alone does not include fluctuation prefactors or environmental dissipation.
 
@@ -4554,7 +4644,8 @@ for row in result["table"]["rows"]:
 
 ## Compare simultaneous and ordered transfer paths (Workflows)
 
-Kit guide · docs/transfer-routes.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/transfer-routes.md
 
 Example job (../examples/transfer-routes.json) · Fixed-endpoint model (instanton.md) · Tests (../tests/transfer_routes_test.py)
 
@@ -4600,7 +4691,8 @@ Coalescence criterion. Paths are compared in order of increasing action, always 
 
 ## Tunnelling splittings and STM switching rates (Workflows)
 
-Kit guide · docs/tunnel-dynamics.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/tunnel-dynamics.md
 
 tunnelDynamics starts from a two-state model with specified splitting, bias and damping. The example uses synthetic values. Fix the model and calibration subset before evaluating held-out cases. Check the dynamical regime, forwardPerS and reversePerS separately and compare alternatives under the same observations. A splitting is an energy and cannot be read directly as a switching rate.
 
@@ -4621,7 +4713,7 @@ print(report["validation"]["holdoutMismatchIds"])
 
 ## Molecule tabs (Workflows)
 
-Kit guide · docs/molecule-tabs.md
+Guide · docs/molecule-tabs.md
 
 The tab strip starts at the left even with a single molecule. Select + after the last tab for New, Open file or Open existing folder. New opens the XYZ editor. Folder browsing shows supported files directly inside the selected folder. Filter by name and choose a file to read. Aether requests read access only and does not upload the directory. Browsers without direct directory access use their directory input or fall back to choosing a single file. Opening an entire .aether workspace can replace the tab set, so save the current workspace first.
 
@@ -4649,7 +4741,9 @@ Choose Setting next to File and View for preferences. On a phone, open the compa
 
 ## Adaptive grid calculations (Workflows)
 
-Kit guide · docs/target-grid.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/target_grid_benchmark.py, tools/target_diamond.py. Check for these files in your distribution before using the example.
+Guide · docs/target-grid.md
 
 Choose Calculate → Adaptive grid. Select Energy minimum for a molecule or Indirect gap for a finite k mesh. Set a tolerance in eV and a sample budget. Verification → All points performs an extra, costlier check. Web can open the saved examples and export JSON, SVG or CSV. Recalculation requires the local worker or Python with NumPy and, for molecular SCF, PySCF. The chart selector switches between sampled molecular energies and the interval as samples accumulate.
 
@@ -4702,7 +4796,8 @@ The revised P→Q value is 7.08740122 eV. On 48³, Γ→(0,10,10)/48 gives 6.105
 
 ## Two-site DMRG (Workflows)
 
-Kit guide · docs/dmrg.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/dmrg.md
 
 The local finite-system solver uses a matrix product state (MPS) and an open-boundary matrix product operator (MPO). A full sweep optimizes each adjacent pair first to the right, then to the left. Effective local Hamiltonians use dense diagonalization for up to 64 available states, and a matrix-free Lanczos solve above that threshold. Block singular value decompositions enforce particle number and spin projection while truncating each bond. Zero-weight symmetry channels may remain within the bond cap to allow exploration in later sweeps. See the two-site DMRG overview (https://itensor.org/docs.cgi?page=tutorials%2FDMRG).
 
@@ -4739,7 +4834,9 @@ An open half-filled six-site Hubbard chain (t=1, U=4) reached −3.09256531951 H
 
 ## DMRG-CASCI, DMRG-SCF and strongly contracted NEVPT2 with pyblock2 (Workflows)
 
-Kit guide · docs/block2.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/run_block2.py, examples/block2-h6.json, examples/block2-scf.json. Check for these files in your distribution before using the example.
+Guide · docs/block2.md
 
 Use a separate environment with PySCF and block2. Start from the singlet H6 chain at 1.2 Å spacing. Compare the same active orbitals to a small-space reference before varying the bond dimension, sweeps or orbital optimization. Check solver convergence, discarded weight, spin sector and orbital gradients. Budget scratch storage as well as RAM. Check external solver licensing before redistribution.
 
@@ -4755,7 +4852,9 @@ Get-Content -Raw examples/block2-h6.json | python -I -B -X utf8 tools/run_block2
 
 ## Plan calculations around an observable (Workflows)
 
-Kit guide · docs/observable-study.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/observable-conditional.json, tools/compare_batches.py, examples/observable-dft-challenge.json. Check for these files in your distribution before using the example.
+Guide · docs/observable-study.md
 
 Open Workflows → Research goal · ΔΔP. FHF⁻ is a small test of isotope localization. Select PBE · 40 / 80 and then PBE · 28 / 80 to see how changing the selection rule changes the result. Compare both the population error and the largest energy error at unused points. The q,R case is a synthetic exercise. None of these examples uses PSII data.
 
@@ -4792,7 +4891,9 @@ converged refers only to the finite matrix solves. Physical convergence remains 
 
 ## Blind replay of point selection on an FHF⁻ grid (Workflows)
 
-Kit guide · docs/dft-replay.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/observable-dft.json, tools/dft_replay.py. Check for these files in your distribution before using the example.
+Guide · docs/dft-replay.md
 
 Start from examples/observable-dft.json and record the observable tolerances, initial points, budget and random seed in advance. Save the prediction before exposing hidden energies. Compare the H/D probability difference and the largest error on unseen energies to the full-grid reference. Count all evaluations used for validation separately from those needed to predict. This is a retrospective test on a specific grid.
 
@@ -4801,7 +4902,9 @@ python -I -B -X utf8 tests/dft_replay_test.py -v
 
 ## Full-grid reference for isotope differences in FHF⁻ (Workflows)
 
-Kit guide · docs/fhf-reference.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/observable-fhf.json, tools/fhf_reference.py. Check for these files in your distribution before using the example.
+Guide · docs/fhf-reference.md
 
 Use examples/observable-fhf.json to compare the adaptive and full-grid solutions for the same geometry and electronic model. Change nuclear mass for H/D and retain the electronic potential. Verify the boundary probability and grid convergence. Agreement with this reference measures interpolation error, not experimental accuracy.
 
@@ -4809,7 +4912,8 @@ python -I -B -X utf8 tools/fhf_reference.py
 
 ## Local mass metric for distance coordinates (Workflows)
 
-Kit guide · docs/coordinate-metric.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/coordinate-metric.md
 
 Use bridge/coordinate_metric.py to project Cartesian masses onto one or two distance combinations at a chosen geometry. For an O–H···N geometry, the first coordinate below is r(O,H) − r(H,N) and the second is r(O,N).
 
@@ -4832,7 +4936,7 @@ Run python -I -B -X utf8 tests/coordinate_metric_test.py for finite-difference J
 
 ## Encoding a finite nuclear Hamiltonian (Workflows)
 
-Kit guide · docs/nuclear-encoding.md
+Guide · docs/nuclear-encoding.md
 
 This is an offline resource and accuracy study. It starts with a real, symmetric Hamiltonian in eV on an orthonormal grid and a diagonal indicator for the histidine side of the transfer coordinate. Assign values between 0 and 1, for example 0.5 on a dividing plane. Integrate quadrature weights into the basis before calling the function. Dimensions 1–961 are supported. The input can come from one or two nuclear coordinates flattened in the same order as the indicator.
 
@@ -4879,7 +4983,9 @@ Run python -I -B tests/nuclear_encoding_test.py for direct matrix exponentiation
 
 ## Screening supplied research evidence (Workflows)
 
-Kit guide · docs/research-evidence.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/research-evidence.json. Check for these files in your distribution before using the example.
+Guide · docs/research-evidence.md
 
 Use research_evidence.py (../bridge/research_evidence.py) to check one or more independent questions before accepting a calculation. The example (../examples/research-evidence.json) contains synthetic chemistry data and example timing profiles. No PSII electronic-structure calculation or supercomputer submission was performed for this example.
 
@@ -4926,7 +5032,9 @@ Run python tests/research_evidence_test.py -v for the nine regression tests.
 
 ## Accuracy and evidence for a measured observable (Workflows)
 
-Kit guide · docs/estimate-accuracy.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/estimate_accuracy.py. Check for these files in your distribution before using the example.
+Guide · docs/estimate-accuracy.md
 
 Use tools/estimate_accuracy.py to test whether independently measured data can distinguish proposed mechanisms under explicitly supplied uncertainty assumptions. It takes one observable in common units across up to 128 measurements and 64 hypotheses. No engine, device, network or file upload is involved.
 
@@ -4973,7 +5081,9 @@ For the local synthetic fixture, the contrast was 0.064466, the absolute grid au
 
 ## Resume an observable-driven surface study (Workflows)
 
-Kit guide · docs/observable-adapt.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/observable_adapt.py. Check for these files in your distribution before using the example.
+Guide · docs/observable-adapt.md
 
 The local CLI stores supplied electronic energies, evaluates Aether's two-surface isotope population contrast and writes proposed points for human review. It does not submit jobs, reserve CPU time, run electronic engines or connect to a cluster. Use local files that you are allowed to process. No sample here represents measured PSII data.
 
@@ -5013,7 +5123,9 @@ Run python -I -B -X utf8 tests/observable_adapt_test.py for duplicate, conflict,
 
 ## Proposed structures for an external optimizer (Workflows)
 
-Kit guide · docs/geometry-proposal.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/geometry-proposal.json, tools/geometry_proposal.py. Check for these files in your distribution before using the example.
+Guide · docs/geometry-proposal.md
 
 Aether reads Cartesian gradients and returns competing candidate steps for independent energy and gradient evaluation. It does not execute an electronic structure engine, modify the source geometry, select an electronic state or modify external job state. The example (../examples/geometry-proposal.json) contains invented values chosen to exercise constraint and curvature handling.
 
@@ -5073,7 +5185,8 @@ A manufactured diagonal quadratic has one fixed atom, 208 movable atoms (624 var
 
 ## Equilibrium isotope sampling (Workflows)
 
-Kit guide · docs/nuclear-path.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/nuclear-path.md
 
 Run python bridge/materials_study.py < examples/nuclear-path.json or pass the JSON object to aether_research.crystal_study. Choose Isotope effects · PCET to open the anharmonic example. The example asks how replacing hydrogen with deuterium changes the distribution along one coordinate.
 
@@ -5087,7 +5200,8 @@ Repeat at more beads, a shorter step, larger box, different seeds and longer run
 
 ## Fit a short-range potential and relax a structure (Workflows)
 
-Kit guide · docs/mlp-search.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/mlp-search.md
 
 The local mlpSearch task fits a species-pair radial model to labeled geometries and runs constrained, reproducible multi-start relaxation. It needs NumPy and SciPy. The example (../examples/mlp-search.json) uses synthetic dimer data and arbitrary Ar labels. Its energies do not describe actual argon.
 
@@ -5117,7 +5231,8 @@ python tests/mlp_scale.py --large uses a 30³ repeat of a four-atom Ar motif wit
 
 ## Wannier electron–phonon spectra (Workflows)
 
-Kit guide · docs/wannier-eph.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/wannier-eph.md
 
 Aether interpolates a 3D insulating Wannier Hamiltonian, harmonic forces and co-moving hopping derivatives, then evaluates a diagonal nonadiabatic retarded Fan–Migdal self-energy for one band at a chosen k. This calculation needs supplied parameters. The example (../examples/wannier-eph.json) is a synthetic polar two-band model and has no material assignment.
 
@@ -5144,14 +5259,17 @@ Six tests check the anisotropic analytic LO limit, 1/q² coupling strength, a cl
 
 ## Periodic NEO parallel checks (Workflows)
 
-Kit guide · docs/parallel-validation.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/periodic-rocksalt.json. Check for these files in your distribution before using the example.
+Guide · docs/parallel-validation.md
 
 These local timings compare implementations on the same LiH input. They do not demonstrate convergence against an experimental isotope shift. Use the same application revision and save the complete JSON results, since the mesh, model, wavefunction basis and stopping criteria affect the timing and the converged state.
 
 Reproduce
 
-Start in the Aether directory. This script uses the bundled Windows Python and a separate WSL MPI environment already configured with NumPy, PySCF and mpi4py. Use the corresponding interpreter paths on your machine.
+Start in the checkout's source directory in PowerShell 7 with the PySCF environment activated. The MPI comparison uses a separate WSL environment with NumPy, PySCF and mpi4py.
 
+New-Item -ItemType Directory -Force work | Out-Null
 $job = Get-Content examples/periodic-rocksalt.json -Raw | ConvertFrom-Json
 $job.bands.mesh = @(8, 8, 8)
 $job.cores = 1
@@ -5161,15 +5279,15 @@ foreach ($device in @("cpu","opencl")) {
     $job | Add-Member -NotePropertyName device -NotePropertyValue $device -Force
     $job | ConvertTo-Json -Depth 20 | Set-Content -Encoding utf8 "work/lattice-neo8-$device.json"
     Get-Content -Raw "work/lattice-neo8-$device.json" |
-        & ./work/win64/runtime/python/python.exe -I -B -X utf8 bridge/periodic_neo.py > "work/lattice-neo8-$device-out.json"
+        python -I -B -X utf8 bridge/periodic_neo.py > "work/lattice-neo8-$device-out.json"
 }
 
-In the WSL shell on this ARM system, run the following separately from the Windows test.
+In WSL on this ARM system, activate the MPI environment and run the following separately from the Windows test in the same source directory.
 
 export OPENBLAS_CORETYPE=ARMV8 NPY_DISABLE_CPU_FEATURES=SVE
 for n in 1 4 8
 do
-    mpiexec -np "$n" work/mpi25/bin/python -I -B tools/periodic_mpi.py work/lattice-neo8-cpu.json > "work/lattice-neo8-mpi$n.json"
+    mpiexec -np "$n" python -I -B tools/periodic_mpi.py work/lattice-neo8-cpu.json > "work/lattice-neo8-mpi$n.json"
 done
 
 Windows OpenCL predictor
@@ -5197,7 +5315,7 @@ All MPI runs used 11/7/6 iterations. Isotope shifts differed from the one-rank r
 
 ## Interactive molecular orbital rendering (Workflows)
 
-Kit guide · docs/orbital-speed.md
+Guide · docs/orbital-speed.md
 
 The scalar field in fields.js (../src/fields.js) uses the separability of Cartesian Gaussian primitives. Each exponential and coordinate power is evaluated on three one-dimensional axes. Products of those samples are accumulated in double precision before the final Float32 grid conversion. Spherical harmonics from imported wavefunctions use their full Cartesian expansion. Grid extent, resolution, coefficient threshold and isovalue remain unchanged. The mesh code skips cells with all four tested samples strictly between ±iso and computes signed-edge normals without temporary arrays.
 
@@ -5222,7 +5340,7 @@ An isolated 1280 × 840 Chrome run observed 442.6 ms until the first orbital ani
 
 ## Research coverage and implementation status (Workflows)
 
-Kit guide · docs/research-coverage.md
+Guide · docs/research-coverage.md
 
 Status applies to the documented scope only. Links for unverified items indicate related work.
 
@@ -5329,19 +5447,22 @@ Status applies to the documented scope only. Links for unverified items indicate
 
 ## Periodic spin–orbit coupling from two-component DFT (Workflows)
 
-Kit guide · docs/abinitio-soc.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/abinitio-soc.md
 
 Use the diamond example (../examples/soc-crystal.json) to measure how spin–orbit coupling changes the sampled Kohn–Sham gap and separates near-degenerate valence states. The worker (../bridge/abinitio_soc.py) uses the periodic all-electron PySCF backend. There is no fitted SOC constant.
 
 Run
 
-From the repository root with PySCF, NumPy and SciPy installed, run
+Start at the GitHub repository root (the directory with pyproject.toml). With PySCF, NumPy and SciPy installed, enter the source directory to run the example. If already there, skip the first line.
 
+cd source
 python -I -B -X utf8 bridge/abinitio_soc.py < examples/soc-crystal.json > soc.json
 
-With the staged Windows runtime in PowerShell, use
+Alternatively, in PowerShell 7 from the GitHub repository root, use
 
-Get-Content -Raw examples/soc-crystal.json | & ./work/win64/runtime/python/python.exe -I -B -X utf8 bridge/abinitio_soc.py > work/soc-crystal.json
+cd source
+Get-Content -Raw examples/soc-crystal.json | python -I -B -X utf8 bridge/abinitio_soc.py > soc.json
 
 The Python entry point calculate(job) accepts the same JSON object. Set the process BLAS thread count before importing NumPy when embedding this worker. The standalone command sets the BLAS and OpenMP limits from cores.
 
@@ -5384,7 +5505,9 @@ Run the test suite (../tests/abinitio_soc_test.py) with AETHER_SOC_SMOKE=1 to in
 
 ## Periodic lattice response (Workflows)
 
-Kit guide · docs/lattice-response.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/lattice-scattering.json. Check for these files in your distribution before using the example.
+Guide · docs/lattice-response.md
 
 Aether implements a small periodic plane-wave reference solver for insulators. It solves the electronic ground state and its first-order response to atomic displacement, computes harmonic phonons, and uses those same screened matrix elements for diagonal Allen–Heine–Cardona (AHC) gap shifts and electron–phonon scattering. No fitted relaxation time is required. This is an experimental route for studying numerical consistency. The example cells are deliberately coarse regressions.
 
@@ -5443,7 +5566,9 @@ For an optional tenth check, set AETHER_LATTICE_COMPARE=1 alongside AETHER_LATTI
 
 ## Independent optical phonon comparison for lithium hydride (Workflows)
 
-Kit guide · docs/lattice-validation.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/lattice-lih.json, examples/lattice-lid.json, tools/lih_optical_mode.py. Check for these files in your distribution before using the example.
+Guide · docs/lattice-validation.md
 
 Reference and geometry
 
@@ -5513,7 +5638,7 @@ The two CLI calls reproduce the largest grid. The last two commands reproduce th
 
 ## Independent frozen-phonon check for ⁷LiH and ⁷LiD (Workflows)
 
-Kit guide · docs/lih-phonon-reference.md
+Guide · docs/lih-phonon-reference.md
 
 Run the following command from the Aether directory with a Python environment containing PySCF, NumPy and SciPy. Use a new output filename.
 
@@ -5542,7 +5667,9 @@ The plane-wave and Gaussian checks share a functional, pseudo family and geometr
 
 ## Angular nuclear orbitals in periodic NEO (Workflows)
 
-Kit guide · docs/angular-nuclei.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/periodic_series.py. Check for these files in your distribution before using the example.
+Guide · docs/angular-nuclei.md
 
 The periodic NEO calculation (periodic-neo.md) accepts localized uncontracted real spherical Gaussians for each selected H or D nucleus. Additional p, d and f functions let the probability density shift away from its center and become anisotropic. Sites share the same basis specification and have independent orbital coefficients. Each nucleus occupies one real localized orbital. There is no nuclear exchange or intersite entanglement. For broader context see the periodic NEO literature (https://arxiv.org/abs/2205.06328).
 
@@ -5592,7 +5719,9 @@ Tests include 17³ Gauss–Hermite quadrature of AO products, an independent Car
 
 ## Simultaneous k-mesh and basis checks (Workflows)
 
-Kit guide · docs/periodic-ladder.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/periodic_ladder.py, examples/periodic-ladder.json. Check for these files in your distribution before using the example.
+Guide · docs/periodic-ladder.md
 
 Use this study when an isotope shift could change sign with the choice of calculation settings. It compares every adjacent pair along each selected axis, including points away from the finest mesh and basis. The example (../examples/periodic-ladder.json) computes nine settings, each with a clamped calculation and separate self-consistent H and D calculations.
 
@@ -5641,13 +5770,16 @@ Run python -I -B tests/periodic_ladder_test.py for the synthetic sensitivity, in
 
 ## Run independent materials calculations together (Workflows)
 
-Kit guide · docs/materials-batch.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/materials_batch.py. Check for these files in your distribution before using the example.
+Guide · docs/materials-batch.md
 
 materials_batch.py (../tools/materials_batch.py) runs the job kinds registered in materials_study.py (../bridge/materials_study.py). Each distinct job runs in a fresh local Python process. The queue keeps the original meshes, cutoffs, basis sets, methods and convergence tests. Equivalent work can be removed before the solver starts.
 
-Use Python 3.11 or later with psutil and the dependencies required by the selected solvers. The staged Windows Python runtime includes these packages. From the Aether root run the following PowerShell commands.
+Activate Python 3.11 or later with psutil and the dependencies required by the selected solvers. Start in the full kit folder containing tools/materials_batch.py and run the following PowerShell commands.
 
-$python = './work/win64/runtime/python/python.exe'
+$python = (Get-Command python -CommandType Application | Select-Object -First 1).Source
+New-Item -ItemType Directory -Force work | Out-Null
 $jobs = @('solid-topology','solid-defects','solid-topology') | ForEach-Object { Get-Content -Raw "examples/$_.json" }
 ('[' + ($jobs -join ',') + ']') | & $python -I -B -X utf8 tools/materials_batch.py - --workers 2 --cores 2 --memory-mb 2048 --output work/results.json
 
@@ -5700,7 +5832,9 @@ With two CPU threads, two identical copies of the 2 × 2 × 2 LiH periodic NEO e
 
 ## Periodic localized-nucleus mean field (Workflows)
 
-Kit guide · docs/periodic-neo.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/periodic-epc.json, examples/periodic-opt.json, tools/periodic_speed.py, examples/periodic-parallel.json, examples/periodic-rocksalt.json, examples/periodic-epcx.json. Check for these files in your distribution before using the example.
+Guide · docs/periodic-neo.md
 
 Run python -I -B -X utf8 bridge/periodic_neo.py < examples/periodic-neo.json. See the original periodic NEO work by Xu et al. (https://doi.org/10.1063/5.0088427) for background. The following restricted model has its own implementation, basis and approximations. The sample is an exploratory LiH calculation.
 
@@ -5880,7 +6014,9 @@ Use examples/periodic-epcx.json to compare H and D. The local energy integrand m
 
 ## Periodic NEO mesh convergence and restart (Workflows)
 
-Kit guide · docs/periodic-series.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/periodic_series.py, examples/periodic-rocksalt.json. Check for these files in your distribution before using the example.
+Guide · docs/periodic-series.md
 
 Use tools/periodic_series.py to distinguish SCF convergence from stability of a predicted isotope shift with respect to electronic k sampling. Each mesh runs the same self-consistent periodic solver for the clamped geometry, quantum H and quantum D. The study supports radial and angular nuclear functions (angular-nuclei.md), optional EPC and gradients. It requires fixed geometry and rejects finite-cluster transfer studies and ordinary band calculations. For simultaneous k and basis refinements see the joint study (periodic-ladder.md).
 
@@ -5953,7 +6089,9 @@ Unresolved. Multiples of four include a sampled valence maximum at fractional (0
 
 ## Frozen phonons and temperature-dependent crystal gaps (Workflows)
 
-Kit guide · docs/vibronic.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/phonon.py, examples/vibronic-chain.json. Check for these files in your distribution before using the example.
+Guide · docs/vibronic.md
 
 Use this CPU workflow to ask how a phonon changes sampled Kohn–Sham band edges, how the quadratic response varies with temperature and how isotope substitution changes the harmonic result. The driver also generates force constants from first-principles periodic gradients. It requires PySCF with periodic gradients, NumPy and SciPy.
 
@@ -6022,7 +6160,9 @@ Further reading
 
 ## Crystal optics on a uniform k mesh (Workflows)
 
-Kit guide · docs/optical-bulk.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/optical-diamond.json. Check for these files in your distribution before using the example.
+Guide · docs/optical-bulk.md
 
 Aether builds a zero-momentum singlet Bethe–Salpeter Hamiltonian in the static Tamm–Dancoff approximation (BSE-TDA). It couples transitions at different k points. It also computes an independent-transition response for the same polarization, orbitals, diagonal energies, volume and broadening. This makes the effect of the electron–hole kernel visible in one calculation.
 
@@ -6116,7 +6256,8 @@ The H₂ KS excitations differed by over 1 eV across these two meshes. The diffe
 
 ## Solid-state properties (Workflows)
 
-Kit guide · docs/solid-properties.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/solid-properties.md
 
 Use these workflows to assess trends, identify missing inputs and check convergence. Each calculation accepts one JSON object with kind="solidProperties" and one of four tasks. The examples contain illustrative parameters. A plot built from an example is a model calculation.
 
@@ -6221,7 +6362,9 @@ On Windows with PySCF 2.15.1 the tiny 3×3×3 LDA diamond integration returned a
 
 ## Periodic G₀W₀ and static electron–hole excitations (Workflows)
 
-Kit guide · docs/quasiparticles.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/quasiparticles.py, examples/gw.json, examples/bse.json. Check for these files in your distribution before using the example.
+Guide · docs/quasiparticles.md
 
 Use the desktop Python runtime. Standalone BSE requires NumPy. Periodic G₀W₀ also needs PySCF with periodic GW and the sibling bridge/bands.py validator. The tool works offline.
 
@@ -6255,7 +6398,9 @@ The small periodic H₂ example uses a 4 Å cubic cell, 0.76 Å bond, LDA/GTH-SZ
 
 ## Crystal phonon dispersion and harmonic isotope effects (Workflows)
 
-Kit guide · docs/phonon.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/phonon.py, examples/phonon.json. Check for these files in your distribution before using the example.
+Guide · docs/phonon.md
 
 Run from the Aether directory with NumPy and SciPy installed.
 
@@ -6286,7 +6431,9 @@ Run python -I -B tests/phonon_test.py. The alternating chain gives three zero ac
 
 ## Coordination, density, fields and transport from a trajectory (Workflows)
 
-Kit guide · docs/operando.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/operando.py, examples/operando.json. Check for these files in your distribution before using the example.
+Guide · docs/operando.md
 
 Run python -I -B -X utf8 tools/operando.py examples/operando.json. Python callers can pass the same dictionary to analyze(spec). Only NumPy is needed. This tool analyzes saved trajectories. It does not generate molecular dynamics or simulate a measurement.
 
@@ -6301,7 +6448,9 @@ The synthetic five-frame example follows a Li marker moving 0.6 Å per saved fra
 
 ## A periodic isotope-gap sensitivity experiment (Workflows)
 
-Kit guide · docs/periodic-isotopes.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/isotope_gap.py, examples/lih-isotope-gap.json, tools/proton_grid.py. Check for these files in your distribution before using the example.
+Guide · docs/periodic-isotopes.md
 
 Run python -I -B -X utf8 tools/isotope_gap.py examples/lih-isotope-gap.json from the Kit. This is a local CPU research prototype. It requires two cluster NEO-HF calculations and thirteen crystal calculations and can take several minutes. The LiH example explicitly selects mesh-only LDA multigrid integration with two cores per job. Use --workers 3 for up to three independent displacements at once. Allow for the sum of their requested memory and cores. Without that flag jobs run serially. Each periodic calculation has its own wall-time and memory settings. Supply an insulating cell with at least one H. Keep its atoms and Cartesian coordinates at the beginning of the finite cluster. Specify site as a one-based index. Do not equate equal molecular formulas with equal sites.
 
@@ -6323,7 +6472,8 @@ For H and D the finest grid gave RMS widths near 0.16170 and 0.13564 Å. NEO-HF 
 
 ## Ground-state NEO gradients and geometry optimization (Workflows)
 
-Kit guide · docs/neo-geometry.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/neo-geometry.md
 
 Use the desktop Python runtime with PySCF, NumPy and SciPy. From the Aether directory, submit this JSON on stdin to python -I -B -X utf8 bridge/theory.py --quantum.
 
@@ -6370,7 +6520,8 @@ For theoretical background see Webb, Iordanov and Hammes-Schiffer on NEO gradien
 
 ## A ground-state PCET channel from NEO-HF orbitals (Workflows)
 
-Kit guide · docs/neo-pcet.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/neo-pcet.md
 
 The local tool tools/neo_pcet.py contracts the nuclear wavefunctions of independently prepared donor and acceptor states for H and D. It reports a conditional 0→0 channel rate and its H/D ratio. It requires NumPy and SciPy. It does not create electronic diabats, predict the electronic coupling, or calculate a thermally summed rate.
 
@@ -6407,7 +6558,9 @@ Run python -I -B -X utf8 tests/neo_pcet_test.py with PySCF. The synthetic Gaussi
 
 ## H₂ and D₂ vibrational fundamentals (Workflows)
 
-Kit guide · docs/isotope-benchmark.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/isotope_benchmark.py. Check for these files in your distribution before using the example.
+Guide · docs/isotope-benchmark.md
 
 Rotational dependence for H₂, HD and D₂ (rotation-study.md) uses an independent published electronic potential for a separate comparison.
 
@@ -6434,7 +6587,8 @@ Changing the electronic basis moves both intervals much more than changing the g
 
 ## Local SQD and finite-shot VQE (Workflows)
 
-Kit guide · docs/sqd.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/sqd.md
 
 Open Quantum simulator and choose SQD or VQE. Both run on the CPU in a dedicated worker. They use simulated circuit measurements. They do not contact a hardware provider, reserve a queue slot or use a paid service.
 
@@ -6509,7 +6663,7 @@ node tests/sqd.test.cjs checks the active-space reference energies, the separate
 
 ## Aether · Quantum + HPC (Workflows)
 
-Kit guide · docs/hybrid-sqd.md
+Guide · docs/hybrid-sqd.md
 
 Open a molecule in Aether and choose Calculate → Quantum algorithms → AS-SQD → Quantum + HPC · Python. Set the basis, distance range, shot count, frozen occupied orbitals and active orbitals. Save and extract the ZIP. The export does not submit jobs. It uses a pair-transfer circuit and Epstein–Nesbet selection independent of the in-browser circuit editor, formula, seed and device.
 
@@ -6535,7 +6689,9 @@ Aether filters samples by electron counts and retains up to 64 frequent configur
 
 ## Rights, provenance and citation (Workflows)
 
-Kit guide · docs/rights.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/training_index.py. Check for these files in your distribution before using the example.
+Guide · docs/rights.md
 
 Copyright 2026 Rinka Miura. The Apache License 2.0 (../LICENSE) covers original Aether software, including personal, academic and commercial use. Retain NOTICE (../NOTICE) and the third-party notices (../THIRD_PARTY_NOTICES.md). Review adapted code, contributor permissions, PySCF Properties (properties-license.md), engine licenses, data, artwork and the Google Sans OFL for each distribution.
 
@@ -6558,7 +6714,8 @@ Hold the Complete bundle while the exact Psi4 (https://github.com/psi4/psi4) cor
 
 ## Release audit (Workflows)
 
-Kit guide · docs/release-audit.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/release-audit.md
 
 Run the audit from the Aether directory on the exact files staged for delivery. Use Python 3.11 or later. These commands read local files and write reports. They do not upload files or install dependencies.
 
@@ -6610,7 +6767,9 @@ Resolve blockers
 
 ## AI training data provenance (Workflows)
 
-Kit guide · docs/training-data.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/training_index.py. Check for these files in your distribution before using the example.
+Guide · docs/training-data.md
 
 Use the local index to separate documented, purpose-specific training permissions from the ability to open a file in Aether. No data is approved by default. The tool reads local files, never contacts a source, and never submits a dataset, copies its contents into the index, or starts training.
 
@@ -6668,7 +6827,8 @@ What the gate checks
 
 ## Hydrogen isotope effects, NEO and nonadiabatic PCET (Workflows)
 
-Kit guide · docs/isotope-pcet.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/isotope-pcet.md
 
 These calculations answer three separate questions.
 
@@ -6802,7 +6962,8 @@ Run python -I -B -X utf8 tests/isotope_pcet_test.py -v. The suite checks analyti
 
 ## PCET across temperatures and configurations (Workflows)
 
-Kit guide · docs/pcet-series.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/pcet-series.md
 
 Start with the rate model (isotope-pcet.md). This Python tool in the Kit handles a rapidly equilibrating set of distinct configurations. Each configuration needs an electronic coupling, driving force, solvent reorganization energy and a pair of proton wells. Supply either harmonic parameters or protonPotential as in the anharmonic example (../examples/pcet-anharmonic.json). The program reuses up to eight spectra with matching potentials, masses, grids and level counts across temperatures. The equilibrium gap samples in verticalGapsEV belong to a single temperature. Run separate jobs when these change with temperature. The examples are synthetic.
 
@@ -6817,7 +6978,9 @@ The tool increases the level cutoff up to 64 if the rate change or initial popul
 
 ## Sensitivity of a one-proton density to epc17-2 (Workflows)
 
-Kit guide · docs/epc-probe.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/epc_probe.py. Check for these files in your distribution before using the example.
+Guide · docs/epc-probe.md
 
 This CPU experiment asks whether a single coefficient chosen on a fixed H₂ geometry transfers to hydrogen fluoride and H₃⁺. The response variable is the spatial probability density of one quantum proton. All other nuclei remain clamped.
 
@@ -6864,7 +7027,9 @@ The raw JSON records row-level wall times, energies, probability integrals, conv
 
 ## Resume an emission study (Workflows)
 
-Kit guide · docs/campaign.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/emission.json. Check for these files in your distribution before using the example.
+Guide · docs/campaign.md
 
 Use the local Kit with its PySCF interpreter. Inputs are a singlet molecular geometry in Å and an explicit scientific protocol. The planner expands one emission request into a vertical absorption calculation, a tracked singlet TDA relaxation, optional H and D ground-state NEO-HF jobs, and optional ddCOSMO vertical absorption calculations. This is an executable starting point for a research question. Transfer the request and entire working directory to the next researcher via an authorized channel. Keep private inputs local.
 
@@ -6886,7 +7051,9 @@ Press Ctrl+K or Command+K to search the current commands. Use AetherPalette.list
 
 ## Calculation database and exact reuse (Workflows)
 
-Kit guide · docs/catalog.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/verify_reference.py. Check for these files in your distribution before using the example.
+Guide · docs/catalog.md
 
 Home → Calculation database lists 1,098 local energy calculations. Select a system, basis or method, then search for terms such as H2 MP2 0.74. Expand a row for the Cartesian geometry, solver fingerprint, SHA-256 digest, convergence settings, energy, iteration count and independent difference. Save JSON exports the filtered rows across pages. The bundled archive contains no user submissions. The database never uploads a structure.
 
@@ -6931,7 +7098,7 @@ Export writes every packet, including unapproved inputs and energies. Share only
 
 ## Multicomponent ground states and coupled response (Workflows)
 
-Kit guide · docs/neo-extended.md
+Guide · docs/neo-extended.md
 
 For a worked molecular example, see H₂O and D₂O (water-hd.md). It compares
 the nuclear distributions from two NEO-HF solvers and tests the isotope
@@ -7095,7 +7262,7 @@ See paired H/D validation (isotope-audit.md) for nuclear density principal axes,
 
 ## Combine measurements to screen structures (Workflows)
 
-Kit guide · docs/experiment-fusion.md
+Guide · docs/experiment-fusion.md
 
 Choose an entry point
 
@@ -7174,7 +7341,7 @@ Among unmeasured channels with predictions for the leading pair, the recommendat
 
 ## Local basis API (Workflows)
 
-Kit guide · docs/basis.md
+Guide · docs/basis.md
 
 Use the Aether Python package with a local PySCF installation. This interface performs no network requests.
 
@@ -7213,7 +7380,8 @@ The search is limited to all-electron singlets, H–Kr, ≤40 atoms, ≤180 AOs,
 
 ## Explore electronic states, orbitals and active spaces (Workflows)
 
-Kit guide · docs/electronic.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Guide · docs/electronic.md
 
 Run from the Aether directory using a local Python with PySCF. In a complete bundle, replace python with its interpreter. The tools run locally without downloads. The CLI limits numerical libraries to one thread.
 
@@ -7273,7 +7441,7 @@ One-based site overrides take priority over elements, which take priority over t
 
 ## Vertical excitations of radicals (Workflows)
 
-Kit guide · docs/eom-ee.md
+Guide · docs/eom-ee.md
 
 In Jobs, select PySCF, EOM-EE-CCSD · R/U and Single point. Enter the molecular charge and multiplicity. Set the root count under PySCF options. Use conventional integrals and the CPU. Review the UHF spin expectation in the result before assigning states.
 
@@ -7290,7 +7458,7 @@ For each open-shell root, Aether requires the solver convergence flag and checks
 
 ## PySCF execution and gradient checks (Workflows)
 
-Kit guide · docs/scf-routes.md
+Guide · docs/scf-routes.md
 
 Open Jobs → PySCF and expand the PySCF settings. The JSON keys below belong to pyscf on a job. All switches default to off. The default SCF device is CPU.
 
@@ -7303,7 +7471,9 @@ Read the SCF section in PySCF analysis. execution includes the device, AO count,
 
 ## Accuracy control and reproducible local benchmarks (Workflows)
 
-Kit guide · docs/accuracy.md
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · examples/accuracy-h2-accuracy.json. Check for these files in your distribution before using the example.
+Guide · docs/accuracy.md
 
 Run from the Aether directory with a Python interpreter containing PySCF. In a complete bundle use its interpreter instead of python. Commands below use a UTF-8 shell. No external service is contacted. The reports include molecular geometries and reference labels, so review them before sharing.
 
@@ -7375,6 +7545,7 @@ benchmark.py also accepts a JSON file. Supply the source, edition, exact definit
 
 ## Job Center HTTP and adapter boundaries (Interfaces)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Prefer bridge/session.cjs or the Project SDK. A local integration can use the same authenticated loopback endpoint as the server. Send a UTF-8 POST to http://127.0.0.1:4317/api/jobs with exact Origin http://127.0.0.1:4317, Content-Type application/json, byte Content-Length and X-Aether-Session supplied by a private trusted client. Keep proxies, redirects and external hosts out of this integration.
 
 The body for an inspection is {"action":"study","op":"inspect"}. A queue read uses {"action":"list"}. A result request is {"action":"result","id":1}. Each project article identifies the action mapping. Use X-Aether-Import study for larger study messages. Non-study jobs normally allow 64 KiB, studies 8 MiB, session CLI stdin 2 MiB. For packageRun only, use the matching packageLimits profile for JSON payloads and worker time across Research, paired MCP and session CLI. Handle non-200 replies and explicit errors. Never log headers or launcher URLs.
@@ -7391,6 +7562,7 @@ The separately enabled slurm-status and slurm-fetch actions are restricted to th
 
 ## Inspect native inputs and transfer results (Interfaces)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 Use aether_parse, aether_migrate, aether_convert and aether_diagnose for inline text. A bulk transfer audit from the Kit can use
 node bridge/assess.cjs ./orca-inputs --recursive --json
 
@@ -7410,6 +7582,7 @@ Check units, cell, pseudopotentials, cutoffs, charge, k points and boundary cond
 
 ## Review parallel, remote and quantum work (Interfaces)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
 A generated script is a proposal. Verify host identity, software modules, scheduler syntax, allocation, total cores, CPU affinity, memory per rank, scratch, wall time and price. Run only authorized jobs within the existing allocation. Do not infer access or an eligible free tier from hardware detection.
 
 Inspect without submission
@@ -7426,6 +7599,8 @@ For H₂, aether_vqe returns X and Z circuit text. dispatch can estimate a qpu r
 
 ## Review tools, models and local AI (Interfaces)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · bridge/install_package.py. Check for these files in your distribution before using the example.
 Use How to make Aether Package for the current schema, starter and conversion prompt. Require source, authors, DOI when available, version, category, tags, license and tests. The workspace accepts a public GitHub link or local package files. Review contents before running. Package creation does not grant permission to publish or license third-party code.
 
 List approved revisions with node bridge/packages.cjs limits. Before a new adapter, run bridge/install_package.py inspect FOLDER and use --policy FILE only for a separately reviewed local resource profile. For a registered revision use node bridge/packages.cjs configure KEY --sha256 HASH --policy FILE --confirm only with operator approval. Do not retry on a digest mismatch. Registration is a separate operator action. Pin the adapter and dependencies. Record interpreter and SHA-256. Check the input job format against the adapter and test with a small known molecule before packageRun. The UI and MCP do not turn unreviewed repository code into trusted code.
@@ -7436,6 +7611,8 @@ Local chat is separate from the MCP controller. With an approved local model ava
 
 ## Visual operations and workspace handoff (Interfaces)
 
+Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
+Absent from the v0.5.1rc3 checkout · tools/video.py. Check for these files in your distribution before using the example.
 When an operation has no direct MCP tool, prepare the exact project and point the user or an authorized GUI operator to the relevant control. Reopen the saved result to verify it. A paired setView can transfer a scene, while file pickers, editing gestures and video capture remain workspace operations.
 
 File · Review native input decks, import structures, recover versions, export .aether or JSON, open Movie studio and choose image or video output.
