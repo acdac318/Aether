@@ -44,8 +44,9 @@ async function staticChecks(){
     assert.ok(initial.includes('data-i="headline">'+messages[code].headline));
     const intro=initial.match(/<section class="intro">([\s\S]*?)<\/section>/)[1];
     assert.match(intro, /id="orbital"/);
-    assert.deepEqual([...intro.matchAll(/<(?:a|button)\b[^>]*\bid="([^"]+)"/g)].map(m=>m[1]),['openWeb']);
-    assert.doesNotMatch(intro, /<button\b|NEO|LiH|LiD|source\/paper/);
+    assert.deepEqual([...intro.matchAll(/<(?:a|button)\b[^>]*\bid="([^"]+)"/g)].map(m=>m[1]),['openWeb','homeAskAI']);
+    assert.equal(intro.match(/<button\b/g)?.length,1);
+    assert.doesNotMatch(intro, /NEO|LiH|LiD|source\/paper/);
     assert.doesNotMatch(initial, /pairEvidence|reproducePair|tree\/main\/source\/paper/);
     assert.doesNotMatch(initial,/id="shareOpen"|class="siteSummary"|data-i="overviewLead"|data-i="overviewTitle"/);
     assert.match(initial,/<footer class="siteFooter"><bdi>Aether [^<]+<\/bdi>/);
@@ -138,6 +139,12 @@ async function browserChecks(){
           await p.selectOption('#lang',code);
           await p.locator('#watch-ai [data-action=prompt]').click();
           assert.equal(await p.evaluate(()=>window.copied),prompt);
+          await p.evaluate(()=>{window.copied=null;location.hash='home'});
+          const quick=p.locator('#homeAskAI');
+          await quick.click();
+          assert.equal(await p.evaluate(()=>window.copied),prompt);
+          assert.equal(await p.locator('#homeAskLabel').innerText(),locales[code].promptDone);
+          await p.evaluate(()=>{location.hash='start'});
           for(const tag of [base,base+'for-ai.html','HOMO','SCF','PNG','SVG'])assert.ok(prompt.includes(tag),code+' '+tag);
           assert.equal(await p.title(),'Aether');
         }

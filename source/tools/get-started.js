@@ -38,12 +38,48 @@ function oneCell(){
     'display(tabs)'
   ].join('\n');
 }
+async function copyStarterText(content,manual){
+  try{await navigator.clipboard.writeText(content)}
+  catch{
+    manual.value=content;
+    manual.hidden=false;
+    manual.select();
+    try{if(!document.execCommand('copy'))return false}
+    catch{return false}
+  }
+  manual.hidden=true;
+  return true;
+}
+let homeCopyTimer;
 function renderGettingStarted(code){
   const el=by('start'),t=startLocales[code]||startLocales.en;
   const old=el.querySelector('video[data-clip="'+startPanel+'"]');
   const playhead=old?.currentTime||0,resume=old&&!old.paused;
   for(const v of el.querySelectorAll('video'))v.pause();
   const prompt=t.prompt;
+  const ask=by('homeAskAI'),label=by('homeAskLabel'),status=by('homeAskStatus'),manual=by('homeAskManual');
+  function resetAsk(){
+    ask.classList.remove('isCopied');
+    label.textContent=t.askAI;
+    status.textContent='';
+  }
+  clearTimeout(homeCopyTimer);
+  resetAsk();
+  ask.hidden=false;
+  ask.title=t.copyPrompt;
+  manual.setAttribute('aria-label',t.copyManually);
+  manual.hidden=true;
+  ask.onclick=async()=>{
+    clearTimeout(homeCopyTimer);
+    const ok=await copyStarterText(prompt,manual);
+    if(lang.value!==code)return;
+    resetAsk();
+    if(!ok){status.textContent=t.copiedSelection;return}
+    ask.classList.add('isCopied');
+    label.textContent=t.promptDone;
+    status.textContent=t.copiedPrompt;
+    homeCopyTimer=setTimeout(resetAsk,2800);
+  };
   const action=(id,label)=>'<button class="btn primary" data-action="'+id+'">'+label+'</button>';
   const water='<a class="btn primary" data-app href="./Aether.html#tutorial=water">'+t.water+'</a>';
   const web=[
@@ -95,15 +131,8 @@ function renderGettingStarted(code){
     }
     if(kind!=='prompt'&&kind!=='cell')return;
     const content=kind==='prompt'?prompt:oneCell(),manual=by('ovManual'),msg=by('ovFeedback');
-    try{await navigator.clipboard.writeText(content);manual.hidden=true}
-    catch{
-      manual.value=content;manual.hidden=false;manual.select();
-      let copied=false;
-      try{copied=document.execCommand('copy')}catch{}
-      if(!copied){msg.textContent=t.copiedSelection;return}
-      manual.hidden=true;
-    }
-    msg.textContent=kind==='cell'?t.copiedCell:t.copiedPrompt;
+    const ok=await copyStarterText(content,manual);
+    msg.textContent=ok?(kind==='cell'?t.copiedCell:t.copiedPrompt):t.copiedSelection;
   };
   showStart(startPanel);
   if(playhead && location.hash==='#start'){

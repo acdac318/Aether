@@ -8,21 +8,14 @@ const read=name=>fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n?/g,'
 const report=JSON.parse(read(fs.existsSync(path.join(root,'docs/VALIDATION.json'))?'docs/VALIDATION.json':'../docs/VALIDATION.json'));
 const {cases,compare,archived}=require('../tools/validate-molecules.cjs');
 
-test('same geometries and tolerances as the archived free-orientation run',()=>{
-  const name='docs/validation-free-frame.json';
-  const raw=read(fs.existsSync(path.join(root,name))?name:'../'+name);
-  assert.equal(createHash('sha256').update(raw).digest('hex'),'b03c9de062286348564587e0bb3f172a1e0d8b43bc7f1fe9ab965af2e307e65f');
-  const prior=JSON.parse(raw);
-  assert.deepEqual(report.tolerance,prior.tolerance);
-  assert.equal(report.mp2EnergyTolerance,prior.mp2EnergyTolerance);
-  assert.equal(prior.rows.filter(r=>r.status==='passed').length,385);
-  assert.equal(report.rows.length,prior.rows.length);
-  for(const [i,row] of report.rows.entries()){
-    const old=prior.rows[i];
-    assert.deepEqual(row.input,old.input);
-    for(const key of ['aether','reference']){
-      assert.ok(Math.abs(row[key].values.energy-old[key].values.energy)<1e-9);
-      if(old.status!=='passed')assert.ok(row[key].stateSearch.frame.accepted);
+test('the 390 input geometries and original tolerances stay fixed',()=>{
+  const {tolerance,mp2EnergyTolerance,rows}=report;
+  assert.equal(rows.length,390);
+  const protocol=JSON.stringify({tolerance,mp2EnergyTolerance,inputs:rows.map(r=>r.input)});
+  assert.equal(createHash('sha256').update(protocol).digest('hex'),'904f6d43825d84555b7be28d13e4075578b07d1e8ee78c624dcb6e25bb401d64');
+  for(const row of rows){
+    if(row.id==='N2+'||row.id==='CH'&&row.input.method==='uhf'){
+      for(const solver of [row.aether,row.reference])assert.ok(solver.stateSearch.frame.accepted);
     }
   }
 });

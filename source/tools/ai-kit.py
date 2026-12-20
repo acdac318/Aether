@@ -9,7 +9,7 @@ def sha(blob):
 def main():
     files={k:(ROOT/k).read_bytes() for k in ('LICENSE','NOTICE','CITATION.cff')}
     for k in ('aether-core.cjs','validation.html','VALIDATION.json','INSTALL.json','VERSION.json',
-              'CAPABILITIES.json','METHODS.json','OUTPUT_SCHEMA.json','SMOKE_TESTS.json','REPRODUCTIONS.json','water-replay.json','no2-before.json','validation-free-frame.json','validation-protocol.md'):
+              'CAPABILITIES.json','METHODS.json','OUTPUT_SCHEMA.json','SMOKE_TESTS.json','REPRODUCTIONS.json','water-replay.json','validation-protocol.md'):
         files[k]=(OUT/k).read_bytes()
     install=json.loads(files['INSTALL.json'])
     if sha(files['aether-core.cjs'])!=install['singleFile']['sha256']:
@@ -45,7 +45,7 @@ def main():
             if (Path(directory)/'Aether 検証/aether-core.cjs').read_bytes()!=files['aether-core.cjs']:
                 raise ValueError('Standalone install mismatch')
     for folder in (ROOT/'docs',ROOT/'dist/web'):
-        for name in ('Aether-AI.zip','aether-core.cjs','validation.html','VALIDATION.json','REPRODUCTIONS.json','water-replay.json','no2-before.json','validation-free-frame.json','validation-protocol.md'):
+        for name in ('Aether-AI.zip','aether-core.cjs','validation.html','VALIDATION.json','REPRODUCTIONS.json','water-replay.json','validation-protocol.md'):
             src,dest=OUT/name,folder/name
             if not dest.exists() or dest.read_bytes()!=src.read_bytes():
                 shutil.copyfile(src,dest)

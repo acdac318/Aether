@@ -161,7 +161,16 @@ ${read('src/option-picker.css')}
 <main><div class="front">
 <section class="intro"><div><h1 dir="ltr">Aether</h1>
 <p>${t('headline')}</p>
-<a class="btn primary" id="openWeb" data-app href="./Aether.html">${t('workspace')}</a></div>
+<div class="homeActions">
+<a class="btn primary" id="openWeb" data-app href="./Aether.html">${t('workspace')}</a>
+<button type="button" id="homeAskAI" hidden>
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="aiShine" x2="1" y2="1"><stop stop-color="#ec388c"/><stop offset=".47" stop-color="#9255dd"/><stop offset="1" stop-color="#20b798"/></linearGradient></defs><path fill="url(#aiShine)" d="M10 3Q11 11 19 12Q11 13 10 22Q9 13 1 12Q9 11 10 3M19 0Q19.6 4.4 24 5Q19.6 5.6 19 10Q18.4 5.6 14 5Q18.4 4.4 19 0Z"/></svg>
+<span id="homeAskLabel"></span>
+<svg class="copyMark" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 15Q3 14.5 3 12V6Q3 3 6 3H12Q15 3 15 5"/></g><path class="copiedMark" d="m4 12 5 5L20 6"/></svg>
+</button>
+<div id="homeAskStatus" role="status"></div>
+<textarea id="homeAskManual" dir="auto" readonly hidden></textarea>
+</div></div>
 <figure><canvas id="orbital" width="800" height="584" role="img" aria-label="${messages.en.orbital}"></canvas></figure>
 </section>
 <div id="download-app">

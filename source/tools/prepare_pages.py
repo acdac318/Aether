@@ -71,7 +71,7 @@ def site(root):
     for name in ("index.html", "home.html", "en.html","ja.html","ko.html","zh.html","zh-TW.html","ar.html","hi.html","de.html","fr.html","es.html","aether-site.js","sitemap.xml", "aether-share.png", "site.webmanifest", "aether-180.png", "aether-192.png", "aether-512.png", "for-ai.html", ".nojekyll","CITATION.bib","CITATION.ris","CITATION.cff"):
         files[name] = (root/"dist/pages"/name).read_bytes()
     files["Aether.html"] = (root/"dist/index.html").read_bytes()
-    for name in ("validation.html","VALIDATION.json","REPRODUCTIONS.json","validation-protocol.md","water-replay.json","no2-before.json","validation-free-frame.json","aether-core.cjs","Aether-AI.zip"):
+    for name in ("validation.html","VALIDATION.json","REPRODUCTIONS.json","validation-protocol.md","water-replay.json","aether-core.cjs","Aether-AI.zip"):
         files[name]=(root/"dist/pages"/name).read_bytes()
     require(hashlib.sha256(files["aether-core.cjs"]).hexdigest()==json.loads(files["INSTALL.json"])["singleFile"]["sha256"],
             "Standalone CLI checksum mismatch")

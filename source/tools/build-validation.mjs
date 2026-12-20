@@ -131,7 +131,7 @@ function render(report,methods,commit,g){
 <p>Largest absolute differences over all comparable runs, including outliers. Total energy uses separate HF and MP2 tolerances, in that order. For vectors we use the largest component error. Fully occupied spaces have no LUMO.</p>
 <div class="scroll"><table><thead><tr><th>Property</th><th>In tolerance</th><th>Tolerance</th><th>Maximum</th></tr></thead><tbody>${properties(report)}</tbody></table></div></details>
 <article><h3>Why inspect multiple solutions?</h3><p>We checked real internal orbital rotations in ${count(rows,r=>r.stateCheck)} open-shell cases. In ${count(rows,r=>r.stateCheck?.lowerFound)} of them, following a downhill direction led to a lower energy.</p>${failed.map(exception).join('')}<a href="#cases" id="inspect">${failed.length?'Show review cases':'Inspect oriented solutions'} ↓</a></article>
-${stateTable(rows)}<p>For an isolated diatomic, an electron can localize on either equivalent end or select any angle around the bond. Both programs use their own spin density to orient a new starting guess, then solve the unmodified equations again. The comparison uses the resulting Cartesian dipoles and atom-by-atom charges directly. <a href="./validation-free-frame.json">Earlier run without an orientation convention (385/390)</a> · <a href="./validation-protocol.md">Protocol</a></p><p><a href="./no2-before.json">Original NO₂ comparison</a></p>
+${stateTable(rows)}<p>For an isolated diatomic, an electron can localize on either equivalent end or select any angle around the bond. Both programs use their own spin density to orient a new starting guess, then solve the unmodified equations again. The comparison uses the resulting Cartesian dipoles and atom-by-atom charges directly. <a href="./validation-protocol.md">Comparison protocol</a></p>
 ${gallery(g)}
 <h2>Energy differences</h2><p class="sub">Absolute differences in hartree, including the outliers.</p>
 ${[[0,1e-10,'Below 10⁻¹⁰'],[1e-10,1e-8,'10⁻¹⁰ to below 10⁻⁸'],[1e-8,1e-6,'10⁻⁸ to below 10⁻⁶'],[1e-6,Infinity,'10⁻⁶ or more']].map(([lo,hi,label])=>{
@@ -225,7 +225,7 @@ export function generateValidation(dir,commit=null){
   }
   const dest=resolve(dir);
   fs.mkdirSync(dest,{recursive:true});
-  for(const name of ['REPRODUCTIONS.json','water-replay.json','no2-before.json','validation-free-frame.json','validation-protocol.md'])
+  for(const name of ['REPRODUCTIONS.json','water-replay.json','validation-protocol.md'])
     fs.writeFileSync(resolve(dest,name),read(dataRoot+name));
   fs.writeFileSync(resolve(dest,'VALIDATION.json'),body);
   fs.writeFileSync(resolve(dest,'validation.html'),render(r,m,actual?commit:null,g));
