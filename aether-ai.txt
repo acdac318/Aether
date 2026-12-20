@@ -1,10 +1,10 @@
-# Aether 0.5.1rc2 · AI operations manual
+# Aether 0.5.1rc3 · AI operations manual
 
 Use the web app address for [AETHER_WEB_URL]. The web app is Aether.html next to this guide in Pages, or index.html in the Web archive.
 
 ## Research capabilities and measured limits
 
-Aether 0.5.1rc2 compares H/D isotope effects in solids with periodic nuclear–electronic orbital (NEO) calculations on workstation CPUs. The research tools keep a record of calculations, decisions, failures and numerical evidence.
+Aether 0.5.1rc3 compares H/D isotope effects in solids with periodic nuclear–electronic orbital (NEO) calculations on workstation CPUs. The research tools keep a record of calculations, decisions, failures and numerical evidence.
 
 - Follow isotope substitutions from molecular NEO and proton transfer to periodic electronic structure. Restricted periodic NEO updates electronic and nuclear densities self-consistently. Test the specific approximations against the observable.
 - Compare electronic states, active spaces and independent reference data. Select expensive energy points by their impact on a target. Check withheld points before trusting a prediction.
@@ -23,7 +23,7 @@ Aether 0.5.1rc2 compares H/D isotope effects in solids with periodic nuclear–e
 
 Citation is required when preparing a manuscript reporting results obtained with Aether. Cite the software version in Methods and include the Aether paper listed under Home → Paper & citation in the references. Until a paper is listed, cite the software alone. Use only verified identifiers. Cite the actual engines, methods, basis sets and data sources as applicable. Before handing over a manuscript, check that the in-text citations resolve to the bibliography. This requirement governs the manuscript workflow. It adds no condition to the Apache License 2.0.
 
-Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc2). Computer software. https://github.com/acdac318/Aether
+Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc3). Computer software. https://github.com/acdac318/Aether
 
 BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
@@ -339,7 +339,7 @@ Standard MCP tools
 aether_formula, aether_sheet, aether_study, aether_migrate, aether_materials, aether_protein, aether_diagnose, aether_sqd, aether_photo, aether_md, aether_screen, aether_qpe, aether_pcet, aether_reference, aether_samples, aether_calculate, aether_dynamics, aether_properties, aether_build, aether_batch, aether_project, aether_vqe, aether_slurm, aether_parse, aether_convert
 
 Paired project operations
-searchJobs, planIteration, startIteration, iteration, stopIteration, interpret, getPlan, setPlan, basisSearch, basisFetch, quantumStudy, quantumReports, theorySpectrum, spectrumReports, accuracy, accuracyReports, getView, setView, verifyArchive, packageList, packageLimits, packageMethods, packageCalculate, packageRun, inspect, preflight, submit, snapshot, note, search, validate, compare, workflow, resume, retryFailed, revise, export, budget, blindCase, review, reviews, propose, sketch, dispatch, adaptive, figure, list, result, log, tail, stop, retry, recover, restart-gbw, restart-checkpoint, enqueue
+searchJobs, planIteration, startIteration, iteration, stopIteration, interpret, getPlan, setPlan, basisSearch, basisFetch, quantumStudy, cancelNeoScan, quantumReports, theorySpectrum, spectrumReports, accuracy, accuracyReports, getView, setView, verifyArchive, packageList, packageLimits, packageMethods, packageCalculate, packageRun, inspect, preflight, submit, snapshot, note, search, validate, compare, workflow, resume, retryFailed, revise, export, budget, blindCase, review, reviews, propose, sketch, dispatch, adaptive, figure, list, result, log, tail, stop, retry, recover, restart-gbw, restart-checkpoint, enqueue
 
 Study MCP tools
 aether_capabilities, aether_studies, aether_crystal, aether_plan, aether_note, aether_estimate, aether_run, aether_sweep, aether_monitor, aether_record, aether_resume, aether_recover, aether_validate, aether_converge, aether_compare, aether_figure, aether_cite, aether_manuscript, aether_supporting_info, aether_audit, aether_reproduce
@@ -429,7 +429,7 @@ For a new Study, store the hypothesis, competing explanations, independent compa
 
 Citation is required when preparing a manuscript reporting results obtained with Aether. Cite the software version in Methods and include the Aether paper listed under Home → Paper & citation in the references. Until a paper is listed, cite the software alone. Use only verified identifiers. Cite the actual engines, methods, basis sets and data sources as applicable. Before handing over a manuscript, check that the in-text citations resolve to the bibliography. This requirement governs the manuscript workflow. It adds no condition to the Apache License 2.0.
 
-Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc2). Computer software. https://github.com/acdac318/Aether
+Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc3). Computer software. https://github.com/acdac318/Aether
 
 BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
@@ -437,8 +437,8 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
   title = {{Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids}},
   author = {Miura, Rinka},
   year = {2026},
-  howpublished = {Computer software, version 0.5.1rc2},
-  version = {0.5.1rc2},
+  howpublished = {Computer software, version 0.5.1rc3},
+  version = {0.5.1rc3},
   url = {https://github.com/acdac318/Aether}
 }
 
@@ -2070,6 +2070,7 @@ Names are case-sensitive. Each article below describes one op, with a complete J
         "basisSearch",
         "basisFetch",
         "quantumStudy",
+        "cancelNeoScan",
         "quantumReports",
         "theorySpectrum",
         "spectrumReports",
@@ -2155,6 +2156,9 @@ Names are case-sensitive. Each article below describes one op, with a complete J
     },
     "job": {
       "type": "object"
+    },
+    "scanId": {
+      "type": "string"
     },
     "offset": {
       "type": "integer"
@@ -2285,6 +2289,12 @@ PySCF · Place controls under pyscf. Defaults, recognized names, limits and task
 Psi4 · Set engine="psi4", task="sp". Use a singlet H–Ar system and cc-pvdz, cc-pvtz, def2-svp or def2-tzvp. The typed path lists rhf, pbe0, b3lyp, dlpno-ccsd, dlpno-ccsd(t0) and dlpno-ccsd(t). For local correlation inspect psi4.pno, freezeCore and cosx. At least four electrons are required for local pairs.
 
 ORCA and Gaussian · Use engine="orca" or "gaussian" only if enabled. Standard typed methods are rhf, uhf, mp2, pbe0, b3lyp with sto-3g, 6-31g, cc-pvdz and sp, opt, freq, optfreq subject to validation. The advanced field is engine-specific. ORCA Lab accepts a separate validated orcaLab specification. Raw deck execution has a separate local CLI and approval process.
+
+## cancelNeoScan (Project)
+
+New paired operation. Read aether_session inputSchema before use.
+Fields (? marks optional)
+["scanId"]
 
 ## inspect · Read capabilities (Project)
 
@@ -3874,7 +3884,7 @@ action = study, op = packageCalculate
 ## Run Python calculations without a paired server (Python)
 
 Use a Python 3.10+ environment compatible with the selected engine. The supplied wheel is a local artifact. For a prepared environment with all dependencies already installed, from the Kit root run
-python -m pip install --no-index --no-deps ./colab/aether_research-0.5.1rc2-py3-none-any.whl
+python -m pip install --no-index --no-deps ./colab/aether_research-0.5.1rc3-py3-none-any.whl
 
 The bundled colab/Aether_Research.ipynb also carries the wheel. Inspect cells, source and dependency requirements first. Hosted runtimes process tasks and molecular data on a different computer. Keep unpublished inputs local without explicit approval.
 

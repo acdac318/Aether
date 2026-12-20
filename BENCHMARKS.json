@@ -1,6 +1,6 @@
 {
   "format": "aether.ai.evidence.v1",
-  "version": "0.5.1rc2",
+  "version": "0.5.1rc3",
   "evidenceRoot": "https://github.com/acdac318/Aether/blob/main/",
   "evidenceLayout": "Paths beginning with docs/ are relative to the repository root. Resolve paths beginning with bridge/, examples/ or tools/ under source/. Archived studies may use an earlier software version. Check each file digest.",
   "reproduction": "https://github.com/acdac318/Aether/tree/main/source/paper",

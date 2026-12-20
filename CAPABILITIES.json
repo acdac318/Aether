@@ -1,6 +1,6 @@
 {
   "format": "aether.ai.capabilities.v1",
-  "version": "0.5.1rc2",
+  "version": "0.5.1rc3",
   "scope": "Available interfaces in this source tree. Before running, inspect tools/list, installed versions, hardware, local policy and operator approval on the target host.",
   "standard": [
     {
@@ -5423,6 +5423,7 @@
             "basisSearch",
             "basisFetch",
             "quantumStudy",
+            "cancelNeoScan",
             "quantumReports",
             "theorySpectrum",
             "spectrumReports",
@@ -5508,6 +5509,9 @@
         },
         "job": {
           "type": "object"
+        },
+        "scanId": {
+          "type": "string"
         },
         "offset": {
           "type": "integer"
@@ -5640,6 +5644,9 @@
       ],
       "quantumStudy": [
         "job"
+      ],
+      "cancelNeoScan": [
+        "scanId"
       ],
       "quantumReports": [
         "offset?",
@@ -7101,7 +7108,7 @@
     "workflow": "manuscript",
     "required": true,
     "records": [
-      "Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc2). Computer software. https://github.com/acdac318/Aether"
+      "Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc3). Computer software. https://github.com/acdac318/Aether"
     ],
     "keys": [
       "AetherSoftware"
