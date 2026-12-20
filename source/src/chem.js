@@ -1492,7 +1492,7 @@
     let totalCycles=0;
     function iterate(ro,seed,label,start=0){
       const guess=label;
-      const diisStart=Math.max(start,unrestricted&&!previous?4:1,tuning.diisStart);
+      let diisStart=Math.max(start,unrestricted&&!previous?4:1,tuning.diisStart);
       const diagnostics={...data.diagnostics,symmetryOperations:[...data.diagnostics.symmetryOperations],integralCacheHit:cacheHit,integralMs:scfStart-integralStart,guess,
         effectiveDiisStart:tuning.diis?diisStart:null,diisSteps:0,shiftedSteps:0,dampedSteps:0};
       const history=[],energies=[];
@@ -1518,6 +1518,12 @@
         const mix=!previous&&unrestricted&&multiplicity===1?(k===0 ? .15 : -.15):0;
         return diagonalize(F0[k]||F0[0],k,mix).P;
       });
+      // Only intervene in an automatic, stalled open-shell search. Keep the
+      // original budget and guess. DIIS needs a fresh history *after* damping.
+      const canRecover=checkState&&!ro&&!previous&&label==='atomic'&&!rules&&
+        tuning.diis&&tuning.diisStart===1&&tuning.diisHistory===8&&!tuning.damping&&!tuning.levelShift&&maxIterations>=80;
+      const original=canRecover?matrices:null;
+      let recoveryEnd=0;
       for(let iteration=1;iteration<=maxIterations;iteration++) {
         totalCycles++;
         const xc=exchange?.(matrices[0]);
@@ -1582,6 +1588,22 @@
         }
         // Give the unrestricted density a few physical Fock steps before
         // extrapolation; early DIIS can collapse an emerging broken symmetry.
+        if(canRecover&&iteration===32){
+          const window=energies.slice(-8);
+          const spread=Math.max(...window)-Math.min(...window);
+          const rises=window.slice(1).filter((v,i)=>v>window[i]).length;
+          if(rises>0&&rises<7&&spread>Math.max(1e-6,100*tuning.energyTolerance)){
+            history.length=0;
+            matrices=original;
+            oldF=F0;
+            shift=.5;
+            recoveryEnd=iteration+24;
+            diisStart=recoveryEnd+1;
+            diagnostics.effectiveDiisStart=diisStart;
+            diagnostics.recovery={iteration,spread,levelShift:shift,damping:.55,diisStart};
+            continue;
+          }
+        }
         const rule=rules&&AetherSCFRules.match(rules,iteration,energies,tuning.energyTolerance);
         if(rule)diagnostics.ruleMatches++;
         if(rule?.clear)history.length=0;
@@ -1591,7 +1613,8 @@
           next=extrapolate(history,effective,density,S,X,tuning.diisHistory,native);
         }
         if(next!==effective)diagnostics.diisSteps++;
-        const damping=rule?.damping??(iteration<=tuning.dampingSteps?tuning.damping:0);
+        const damping=rule?.damping??(iteration<=recoveryEnd ? diagnostics.recovery.damping :
+          iteration<=tuning.dampingSteps ? tuning.damping : 0);
         if(damping){
           const w=damping;
           next=next.map((f,k)=>{

@@ -70,6 +70,18 @@ test('replay all archived points against saved energies',()=>{
   }
   assert.equal(count,1098);
 });
+test('oscillating UHF converges within the original budget across coordinate rounding',()=>{
+  const row=report.rows.find(r=>r.id==='CN'&&r.input.method==='uhf'&&r.input.basisSet==='sto-3g');
+  const {evaluate}=require('../bridge/validation.cjs');
+  for(let k=-4;k<=4;k++){
+    const atoms=row.input.atoms.map((a,i)=>i?{...a,z:a.z+k*Number.EPSILON}:a);
+    const result=evaluate({...row.input,atoms});
+    assert.ok(result.iterations<=Chem.tuningDefaults.maxIterations);
+    assert.ok(result.validation.passed);
+    assert.equal(result.stateSearch.status,'no_negative_mode_found');
+    assert.deepEqual(compare(row.input,result,row.reference.values).failed,[]);
+  }
+});
 test('single-file replay keeps the full molecular protocol',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'Aether 試験 '));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
@@ -81,7 +93,9 @@ test('single-file replay keeps the full molecular protocol',async t=>{
   for(const row of report.rows){
     const {id,input,reference,aether}=row;
     const label=[id,input.method,input.basisSet].join(' ');
-    const replay=api.validate({...input,...(aether.retry?{tuning:aether.retry}:{})});
+    let replay;
+    try{replay=api.validate({...input,...(aether.retry?{tuning:aether.retry}:{})})}
+    catch(error){throw new Error(label+' — '+error.message,{cause:error})}
     assert.ok(replay.validation.passed,label);
     assert.ok(Math.abs(replay.values.energy-aether.values.energy)<1e-9,label);
     const result=compare(input,replay,reference.values);

@@ -88,6 +88,7 @@ function evaluate(input){
   return {values,validation,iterations:result.iterations,converged:result.converged,
     energyUnit:'Ha',dipoleUnit:'D',propertyMethod:['uhf','rohf'].includes(input.method)?input.method:'rhf',
     ...(result.stateSearch?{stateSearch:result.stateSearch,totalCycles:result.diagnostics.totalCycles}:{}),
+    ...(result.diagnostics.recovery?{recovery:result.diagnostics.recovery}:{}),
     ...(result.spinPureReference?{spinPureReference:result.spinPureReference}:{})};
 }
 // Return both stationary points for diagnostics. Selection uses no reference values.

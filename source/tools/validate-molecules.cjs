@@ -34,7 +34,8 @@ function runNative(){
     try{result=evaluate(input)}catch(e){
       result={error:e.message};
       if(e.message.startsWith('SCF did not converge')){
-        const tuning={maxIterations:320,dampingSteps:65,levelShift:.7,damping:.55,diis:true,diisHistory:12};
+        const dampingSteps=65;
+        const tuning={maxIterations:320,dampingSteps,levelShift:.7,damping:.55,diis:true,diisStart:dampingSteps+1,diisHistory:12};
         try{result={...evaluate({...input,tuning}),initialFailure:e.message,retry:tuning}}
         catch(retry){result={initialFailure:e.message,retry:tuning,error:retry.message}}
       }
