@@ -51,6 +51,27 @@ The experimental Linux code shares the initial fixed block by forking and stops 
 
 On Windows the Rust permutation step alone took 8.73 ms for 90 orbitals and 1.89 ms for the 85-fixed-orbital suffix, compared to 171.48 ms and 30.50 ms in NumPy. Both transformations were elementwise identical for all six tested sizes and offsets. These are isolated transformation timings on random double-precision arrays, separate from the Linux workflow timings.
 
+## Shared fixed block, forked workers and energy acceptance
+
+Three options of `neo_scan` are off by default. A call without them behaves as before.
+
+- `share_fixed=True` computes the integrals among the atoms that stay fixed over the whole scan once in the calling process, as the raw and the packed array, and gives both to every worker read-only. Each worker then adds the moving-centre rows of its own first frame. Without the option every worker builds and packs the complete arrays for its first point. It applies to energy-only scans with integral reuse and more than one worker. Spawned workers attach to shared memory. The calling process holds the two prefix arrays for the duration of the scan.
+- `start_method="fork"` forks the workers instead of spawning them. It needs a POSIX system and `cores=1`. A spawned worker starts a new interpreter and imports the package again. A forked child inherits the caller as it was at the fork, and Python 3.12 warns when the caller owns other threads. Call it from a process that has not started threads of its own. Spawn remains the default.
+- `energy_options=dict(accept="energy")` changes what the verification pass must show when only the energy is used. The predictor hands over once its residual is below 10⁻⁶. The pass still contracts the original integrals and diagonalizes afresh. It requires an energy change below 10⁻¹¹ Ha from the last predictor step, a residual below 10⁻⁵, and the gap and occupied-space overlap as before. If the energy has not settled, the pass counts as an ordinary step and the hand-over residual is tightened, at most three times. The energy error is second order in the residual. The density is converged to about 10⁻⁶ only. Keep the default for nuclear profiles and anything else derived from the density. Each result records `acceptance` and `verificationRetries`. `neo_energy` takes the same argument.
+
+The [driver](../source/tests/neo_scan104.py) alternates the default call with every option inside each trial, on the eight malonaldehyde frames above. The table gives median seconds of five complete scans with four workers and the ratio to the default of the same run. The host was Linux x86-64 with four virtual CPUs, Python 3.12.3 and PySCF 2.15.1, one thread and 3072 MB per worker. Its speed drifted between trials, so the ratios describe these runs only.
+
+| Basis | Default (s) | Shared block | Fork | Shared block and fork | With energy acceptance |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 6-31G | 2.074 | 1.475 (1.41×) | 0.991 (2.09×) | 0.627 (3.31×) | 0.550 (3.77×) |
+| cc-pVDZ | 3.386 | 3.149 (1.08×) | 2.921 (1.16×) | 2.398 (1.41×) | 1.911 (1.77×) |
+
+With one worker only the acceptance applies. It changed the median from 1.463 s to 1.295 s for 6-31G (1.13×) and from 5.788 s to 5.018 s for cc-pVDZ (1.15×). Fock builds fell from 324 to 207 for cc-pVDZ with four workers and from 284 to 172 with one. At 6-31G the counts were 285 to 183 and 249 to 143.
+
+Every H and D energy passed its verification pass without a retry. The largest deviation from the supplied reference was 2.67 × 10⁻¹² Ha for an energy and 1.02 × 10⁻¹² Ha for a D minus H difference. Against the default call of the same trial the largest deviations were 5.12 × 10⁻¹³ Ha and 6.82 × 10⁻¹³ Ha.
+
+[Timings, Fock builds and energy comparisons](neo104.json)
+
 ## Reproduction
 
 Run in the directory containing `tests` after installing the candidate. BASE points to the trusted public revision 9dbc17c561e10800f65b5dbd4a827dfd099e3a97. The reference script executes that revision. On the ARM64 host the benchmark used `OPENBLAS_CORETYPE=ARMV8`.
@@ -64,6 +85,18 @@ for b in 6-31g cc-pvdz; do
     python tests/neo_scan103.py --reference "ref-$b.json" --basis "$b" --output "joint-$i-$b.json" --predictor joint
     python tests/neo_scan103.py --reference "ref-$b.json" --basis "$b" --output "one-$i-$b.json" --predictor auto
     python tests/neo_scan103.py --reference "ref-$b.json" --basis "$b" --output "four-$i-$b.json" --predictor auto --workers 4
+  done
+done
+```
+
+For the scan options run the checks and the paired timing on one host. The archived record lists the four reports under `runs`.
+
+```sh
+python tests/neo_scan_options_test.py
+python tests/neo104_record_test.py
+for b in 6-31g cc-pvdz; do
+  for w in 4 1; do
+    python tests/neo_scan104.py --basis "$b" --workers "$w" --trials 5 --output "options-$b-$w.json"
   done
 done
 ```

@@ -1,0 +1,465 @@
+{
+  "description": "Opt-in neo_scan options against the default energy-only scan of the same version. One report per run of source/tests/neo_scan104.py, each trial alternating the default call with every option.",
+  "driver": "source/tests/neo_scan104.py",
+  "revisionBase": "7755415 (v0.5.1rc1) plus the options of this record",
+  "runs": [
+    {
+      "basis": "cc-pvdz",
+      "workers": 4,
+      "host": "Linux",
+      "machine": "x86_64",
+      "cpus": 4,
+      "python": "3.12.3",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pyscf": "2.15.1",
+      "settings": {
+        "cores": 1,
+        "maxCycle": 150,
+        "memoryMB": 3072
+      },
+      "fixtureSha256": "e6eb47f9cef57f0622de73f2cde9933a0ac4d13424d04adcf97380f2227e5fc7",
+      "startedUtc": "2026-12-20T08:35:25.379907+00:00",
+      "load": [
+        0.1435546875,
+        0.068359375,
+        0.39990234375
+      ],
+      "options": {
+        "default": {},
+        "share": {
+          "share_fixed": true
+        },
+        "fork": {
+          "start_method": "fork"
+        },
+        "share+fork": {
+          "share_fixed": true,
+          "start_method": "fork"
+        },
+        "energy+share+fork": {
+          "share_fixed": true,
+          "start_method": "fork",
+          "energy_options": {
+            "accept": "energy"
+          }
+        }
+      },
+      "results": {
+        "default": {
+          "seconds": [
+            3.378247566000937,
+            3.3863549519992375,
+            3.3857216670003254,
+            3.5885423209983855,
+            4.541262356000516
+          ],
+          "fockBuilds": 324,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 2.5011104298755527e-12,
+            "maxShiftErrorHa": 9.094947017729282e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 0.0,
+            "maxShiftErrorHa": 0.0
+          },
+          "medianSeconds": 3.3863549519992375,
+          "ratioToDefault": 1.0
+        },
+        "share": {
+          "seconds": [
+            3.1492793769975833,
+            3.0596557240023685,
+            3.082643443998677,
+            3.252345365999645,
+            3.250174227003299
+          ],
+          "fockBuilds": 324,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 2.5579538487363607e-12,
+            "maxShiftErrorHa": 7.389644451905042e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 2.8421709430404007e-13,
+            "maxShiftErrorHa": 4.547473508864641e-13
+          },
+          "medianSeconds": 3.1492793769975833,
+          "ratioToDefault": 1.0752793088899195
+        },
+        "fork": {
+          "seconds": [
+            4.017599229999178,
+            2.7514191729969752,
+            2.914644438002142,
+            2.921083463999821,
+            3.0298360800006776
+          ],
+          "fockBuilds": 324,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 2.5011104298755527e-12,
+            "maxShiftErrorHa": 9.094947017729282e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 0.0,
+            "maxShiftErrorHa": 0.0
+          },
+          "medianSeconds": 2.921083463999821,
+          "ratioToDefault": 1.1592804497829456
+        },
+        "share+fork": {
+          "seconds": [
+            3.16367837800135,
+            2.3040477340000507,
+            2.3983282879999024,
+            2.47485890200187,
+            2.388248568997369
+          ],
+          "fockBuilds": 324,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 2.5579538487363607e-12,
+            "maxShiftErrorHa": 7.389644451905042e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 2.8421709430404007e-13,
+            "maxShiftErrorHa": 4.547473508864641e-13
+          },
+          "medianSeconds": 2.3983282879999024,
+          "ratioToDefault": 1.4119647293254023
+        },
+        "energy+share+fork": {
+          "seconds": [
+            1.876997895000386,
+            1.800024748998112,
+            2.022314183002891,
+            2.345039398998779,
+            1.910802516998956
+          ],
+          "fockBuilds": 207,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 2.6716406864579767e-12,
+            "maxShiftErrorHa": 7.958078640513122e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 5.115907697472721e-13,
+            "maxShiftErrorHa": 6.821210263296962e-13
+          },
+          "medianSeconds": 1.910802516998956,
+          "ratioToDefault": 1.7722160829669285
+        }
+      },
+      "version": "0.5.1rc1",
+      "rejected": []
+    },
+    {
+      "basis": "cc-pvdz",
+      "workers": 1,
+      "host": "Linux",
+      "machine": "x86_64",
+      "cpus": 4,
+      "python": "3.12.3",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pyscf": "2.15.1",
+      "settings": {
+        "cores": 1,
+        "maxCycle": 150,
+        "memoryMB": 3072
+      },
+      "fixtureSha256": "e6eb47f9cef57f0622de73f2cde9933a0ac4d13424d04adcf97380f2227e5fc7",
+      "startedUtc": "2026-12-20T08:36:40.212915+00:00",
+      "load": [
+        2.84033203125,
+        0.91748046875,
+        0.6728515625
+      ],
+      "options": {
+        "default": {},
+        "energy": {
+          "energy_options": {
+            "accept": "energy"
+          }
+        }
+      },
+      "results": {
+        "default": {
+          "seconds": [
+            5.573558527001296,
+            5.788118983000459,
+            5.631073018997995,
+            8.186885546001577,
+            6.788128936001158
+          ],
+          "fockBuilds": 284,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 2.6147972675971687e-12,
+            "maxShiftErrorHa": 5.115907697472721e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 0.0,
+            "maxShiftErrorHa": 0.0
+          },
+          "medianSeconds": 5.788118983000459,
+          "ratioToDefault": 1.0
+        },
+        "energy": {
+          "seconds": [
+            4.775861332000204,
+            5.018422580000333,
+            4.832792096000048,
+            5.533978711999225,
+            8.47783365000214
+          ],
+          "fockBuilds": 172,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 2.3305801732931286e-12,
+            "maxShiftErrorHa": 8.526512829121202e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 3.979039320256561e-13,
+            "maxShiftErrorHa": 4.547473508864641e-13
+          },
+          "medianSeconds": 5.018422580000333,
+          "ratioToDefault": 1.153374171012931
+        }
+      },
+      "version": "0.5.1rc1",
+      "rejected": []
+    },
+    {
+      "basis": "6-31g",
+      "workers": 4,
+      "host": "Linux",
+      "machine": "x86_64",
+      "cpus": 4,
+      "python": "3.12.3",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pyscf": "2.15.1",
+      "settings": {
+        "cores": 1,
+        "maxCycle": 150,
+        "memoryMB": 3072
+      },
+      "fixtureSha256": "9cf9850c18e361076ee875e1d9af9ba2337a9344d8c0a7589fda1b20b24c5fc3",
+      "startedUtc": "2026-12-20T08:37:43.374460+00:00",
+      "load": [
+        1.673828125,
+        0.93505859375,
+        0.6962890625
+      ],
+      "options": {
+        "default": {},
+        "share": {
+          "share_fixed": true
+        },
+        "fork": {
+          "start_method": "fork"
+        },
+        "share+fork": {
+          "share_fixed": true,
+          "start_method": "fork"
+        },
+        "energy+share+fork": {
+          "share_fixed": true,
+          "start_method": "fork",
+          "energy_options": {
+            "accept": "energy"
+          }
+        }
+      },
+      "results": {
+        "default": {
+          "seconds": [
+            2.3009944840014214,
+            2.0742875469986757,
+            2.2133209120001993,
+            1.9924435170032666,
+            1.5416220249971957
+          ],
+          "fockBuilds": 285,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 6.252776074688882e-13,
+            "maxShiftErrorHa": 5.115907697472721e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 0.0,
+            "maxShiftErrorHa": 0.0
+          },
+          "medianSeconds": 2.0742875469986757,
+          "ratioToDefault": 1.0
+        },
+        "share": {
+          "seconds": [
+            2.175684417001321,
+            1.5700299810014258,
+            1.4747197510005208,
+            1.3099489289998019,
+            1.1798663279987522
+          ],
+          "fockBuilds": 287,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 6.252776074688882e-13,
+            "maxShiftErrorHa": 1.0231815394945443e-12
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 4.547473508864641e-13,
+            "maxShiftErrorHa": 5.115907697472721e-13
+          },
+          "medianSeconds": 1.4747197510005208,
+          "ratioToDefault": 1.4065638882176625
+        },
+        "fork": {
+          "seconds": [
+            1.763188318000175,
+            0.9218340849984088,
+            1.429734837001888,
+            0.991222682998341,
+            0.8138344079998205
+          ],
+          "fockBuilds": 285,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 6.252776074688882e-13,
+            "maxShiftErrorHa": 5.115907697472721e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 0.0,
+            "maxShiftErrorHa": 0.0
+          },
+          "medianSeconds": 0.991222682998341,
+          "ratioToDefault": 2.0926554472342995
+        },
+        "share+fork": {
+          "seconds": [
+            0.5780391080006666,
+            0.646852227000636,
+            0.7606128609986627,
+            0.6190564490025281,
+            0.6269503440016706
+          ],
+          "fockBuilds": 287,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 6.252776074688882e-13,
+            "maxShiftErrorHa": 1.0231815394945443e-12
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 4.547473508864641e-13,
+            "maxShiftErrorHa": 5.115907697472721e-13
+          },
+          "medianSeconds": 0.6269503440016706,
+          "ratioToDefault": 3.308535623027186
+        },
+        "energy+share+fork": {
+          "seconds": [
+            0.5711611879996781,
+            0.5220897330000298,
+            0.5818281889987702,
+            0.5141220389996306,
+            0.5503550950015779
+          ],
+          "fockBuilds": 183,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 5.684341886080801e-13,
+            "maxShiftErrorHa": 6.252776074688882e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 4.547473508864641e-13,
+            "maxShiftErrorHa": 3.410605131648481e-13
+          },
+          "medianSeconds": 0.5503550950015779,
+          "ratioToDefault": 3.768998535377834
+        }
+      },
+      "version": "0.5.1rc1",
+      "rejected": []
+    },
+    {
+      "basis": "6-31g",
+      "workers": 1,
+      "host": "Linux",
+      "machine": "x86_64",
+      "cpus": 4,
+      "python": "3.12.3",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pyscf": "2.15.1",
+      "settings": {
+        "cores": 1,
+        "maxCycle": 150,
+        "memoryMB": 3072
+      },
+      "fixtureSha256": "9cf9850c18e361076ee875e1d9af9ba2337a9344d8c0a7589fda1b20b24c5fc3",
+      "startedUtc": "2026-12-20T08:38:14.424381+00:00",
+      "load": [
+        2.67431640625,
+        1.26220703125,
+        0.8154296875
+      ],
+      "options": {
+        "default": {},
+        "energy": {
+          "energy_options": {
+            "accept": "energy"
+          }
+        }
+      },
+      "results": {
+        "default": {
+          "seconds": [
+            2.3421984540000267,
+            1.5512060209985066,
+            1.3537666789998184,
+            1.3209729970003536,
+            1.4631931719995919
+          ],
+          "fockBuilds": 249,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 5.115907697472721e-13,
+            "maxShiftErrorHa": 4.547473508864641e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 0.0,
+            "maxShiftErrorHa": 0.0
+          },
+          "medianSeconds": 1.4631931719995919,
+          "ratioToDefault": 1.0
+        },
+        "energy": {
+          "seconds": [
+            1.84503977300119,
+            1.357904797001538,
+            1.1687938180002675,
+            1.1321091520003392,
+            1.295355975998973
+          ],
+          "fockBuilds": 143,
+          "verificationRetries": 0,
+          "fixture": {
+            "maxEnergyErrorHa": 5.684341886080801e-13,
+            "maxShiftErrorHa": 6.252776074688882e-13
+          },
+          "vsDefault": {
+            "maxEnergyErrorHa": 2.8421709430404007e-13,
+            "maxShiftErrorHa": 3.979039320256561e-13
+          },
+          "medianSeconds": 1.295355975998973,
+          "ratioToDefault": 1.1295683959547749
+        }
+      },
+      "version": "0.5.1rc1",
+      "rejected": []
+    }
+  ]
+}

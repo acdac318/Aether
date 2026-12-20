@@ -498,7 +498,7 @@ def _molecular(spec, warnings, deadline, scan=None):
         nf = int(mol.aoslice_by_atom()[fixed,2])
         if n >= 14 and nf >= .70*n:
             if 'integrals' not in scan:
-                scan['integrals'] = _engine('multicomponent')['ScanIntegrals'](mol,fixed)
+                scan['integrals'] = _engine('multicomponent')['ScanIntegrals'](mol,fixed,scan.get('shared'))
             integrals = scan['integrals']
             scan['counts'] = integrals.update(mol)
     if scan is not None and spec.get('energy_only'):
@@ -507,7 +507,8 @@ def _molecular(spec, warnings, deadline, scan=None):
         try:
             mode = spec.get('predictor', 'auto')
             trial = engine['energy_path'](mol, sites, symbols, cycles, scan.get('product'), deadline,
-                      integrals=integrals, relax=mode=='relaxed' or (mode=='auto' and integrals is not None and n>=36))
+                      integrals=integrals, relax=mode=='relaxed' or (mode=='auto' and integrals is not None and n>=36),
+                      **spec.get('energy_options', {}))
         except (np.linalg.LinAlgError, FloatingPointError):
             trial = None
         if trial is None:
@@ -604,9 +605,22 @@ def _molecular(spec, warnings, deadline, scan=None):
 def _scan_chunk(chunk):
     """Keep the geometry, operator and predictors private to one worker."""
     from pyscf import lib
-    indices,settings,geometries,reuse=chunk
+    indices,settings,geometries,reuse=chunk[:4]
+    block=chunk[4] if len(chunk)>4 else None
     cache={'reuse':reuse}
-    if settings.get('integral_reuse', False) and len(geometries)>1:
+    if block is not None:
+        # The driver fixed the atom order for every worker and prepared the invariant block once.
+        import numpy as np
+        order,count,names,size=block
+        cache.update(order=list(order), fixed=count)
+        if names is None:
+            cache['shared']=_FORKED
+        else:
+            from multiprocessing import shared_memory
+            handles=[shared_memory.SharedMemory(name=n) for n in names]
+            cache['shared']=tuple(np.ndarray((size,),dtype=np.float64,buffer=h.buf) for h in handles)
+            cache['handles']=handles
+    elif settings.get('integral_reuse', False) and len(geometries)>1:
         fixed, moving = [], []
         for i, atom in enumerate(geometries[0]):
             (fixed if all(f[i]==atom for f in geometries[1:]) else moving).append(i)
@@ -630,14 +644,47 @@ def _scan_chunk(chunk):
                 result['integrals'] = cache['counts']
             result.update(index=index,warnings=warnings,elapsedSeconds=time.perf_counter()-start)
             pairs.append(result)
+    if 'handles' in cache:
+        cache.pop('shared',None);cache.pop('integrals',None)
+        for h in cache['handles']:
+            try:h.close()
+            except BufferError:pass
     return pairs
+
+
+_FORKED=None
+
+
+def _prepare_shared(frames,settings,threads):
+    """Atoms fixed over the whole scan first; their raw and packed integrals computed once."""
+    import numpy as np
+    from pyscf import gto
+    fixed,moving=[],[]
+    for i,atom in enumerate(frames[0]):
+        (fixed if all(f[i]==atom for f in frames[1:]) else moving).append(i)
+    if not fixed or not moving:
+        return None
+    order=fixed+moving
+    atoms=[frames[0][k] for k in order]
+    mol=gto.M(atom=[(a['el'],[a[k] for k in 'xyz']) for a in atoms],charge=settings['charge'],spin=0,
+              basis=settings['basis'].lower(),unit='Angstrom',verbose=0)
+    n=mol.nao
+    nf=int(mol.aoslice_by_atom()[len(fixed),2])
+    if n<14 or nf<.70*n:
+        return None
+    return order,len(fixed),_engine('multicomponent')['fixed_block'](mol,len(fixed),threads)
 
 
 def neo_scan(geometries, sites, *, basis='6-31g', charge=0, workers=1, cores=1,
              memoryMB=1024, maxCycle=100, maxSeconds=600, reuse=True, energy_only=False,
-             integral_reuse=None, predictor='auto'):
+             integral_reuse=None, predictor='auto', energy_options=None, share_fixed=False, start_method=None):
     """NEO-HF H/D pairs. Memory and cores are per worker. Integral reuse
     defaults to reuse. 'relaxed' minimizes one nucleus at every electronic step.
+
+    share_fixed=True (energy-only scans with several workers) computes the integrals among the atoms
+    that never move once in the driver, raw and packed, and hands them to every worker read-only.
+    start_method='fork' starts the workers by forking on POSIX with cores=1 instead of spawning.
+    energy_options=dict(accept='energy') selects the energy-only acceptance of energy_path.
     """
     from concurrent.futures import ProcessPoolExecutor
     import multiprocessing as mp
@@ -657,7 +704,7 @@ def neo_scan(geometries, sites, *, basis='6-31g', charge=0, workers=1, cores=1,
     elements=[a.get('el') for a in frames[0]]
     check(all([a.get('el') for a in f]==elements for f in frames),'Keep atom identities and order fixed')
     settings=dict(sites=sites,basis=basis,charge=charge,neo=True,optimize=False,harmonic=False,energy_only=energy_only,
-                  integral_reuse=integral_reuse,predictor=predictor,
+                  integral_reuse=integral_reuse,predictor=predictor,energy_options=dict(energy_options or {}),
                   maxCycle=maxCycle,memoryMB=memoryMB,cores=number(cores,1,64,'cores',True),
                   maxSeconds=number(maxSeconds,1,2**53-1,'maxSeconds',True))
     count=min(len(frames),workers)
@@ -666,21 +713,52 @@ def neo_scan(geometries, sites, *, basis='6-31g', charge=0, workers=1, cores=1,
         i,j=k*len(frames)//count,(k+1)*len(frames)//count
         chunks.append((range(i,j),settings,frames[i:j],reuse))
     start=time.perf_counter()
-    if count==1:
-        rows=_scan_chunk(chunks[0])
-    else:
-        with ProcessPoolExecutor(max_workers=count,mp_context=mp.get_context('spawn')) as pool:
-            rows=[r for group in pool.map(_scan_chunk,chunks) for r in group]
+    check(start_method in (None,'spawn','fork'),'start_method must be spawn or fork')
+    method=start_method or 'spawn'
+    if method=='fork':
+        # Forked workers inherit the interpreter. Only safe here for single-threaded workers on POSIX.
+        check('fork' in mp.get_all_start_methods() and settings['cores']==1,
+              'fork needs a POSIX system and cores=1 per worker')
+    global _FORKED
+    handles=[]
+    try:
+        if count>1 and share_fixed and integral_reuse and energy_only and len(frames)>1:
+            prepared=_prepare_shared(frames,settings,count*settings['cores'])
+            if prepared is not None:
+                order,nfixed,(raw,packed)=prepared
+                if method=='fork':
+                    _FORKED=(raw,packed)
+                    names=None
+                else:
+                    from multiprocessing import shared_memory
+                    import numpy as np
+                    for a in (raw,packed):
+                        h=shared_memory.SharedMemory(create=True,size=a.nbytes)
+                        np.ndarray(a.shape,dtype=np.float64,buffer=h.buf)[:]=a
+                        handles.append(h)
+                    names=[h.name for h in handles]
+                chunks=[c+((order,nfixed,names,raw.size),) for c in chunks]
+                del prepared,raw,packed
+        if count==1:
+            rows=_scan_chunk(chunks[0])
+        else:
+            with ProcessPoolExecutor(max_workers=count,mp_context=mp.get_context(method)) as pool:
+                rows=[r for group in pool.map(_scan_chunk,chunks) for r in group]
+    finally:
+        _FORKED=None
+        for h in handles:
+            h.close();h.unlink()
     return dict(format='aether.neo-scan.v1',settings=settings,workers=count,reuse=reuse,points=rows,
                 physicalConvergence='unresolved',elapsedSeconds=time.perf_counter()-start)
 
 
 def neo_energy(atoms, sites, *, isotope='H', basis='6-31g', charge=0, cores=1,
-               memoryMB=1024, maxCycle=100, maxSeconds=600):
+               memoryMB=1024, maxCycle=100, maxSeconds=600, energy_options=None):
     """One verified molecular NEO-HF energy, without clamped observables."""
     check(isotope in ('H', 'D'), 'Select H or D')
     settings = dict(sites=list(sites), basis=basis, charge=charge, neo=True, optimize=False,
                     harmonic=False, energy_only=True, isotopes=(isotope,), maxCycle=maxCycle,
+                    energy_options=dict(energy_options or {}),
                     memoryMB=memoryMB, cores=number(cores,1,64,'cores',True),
                     maxSeconds=number(maxSeconds,1,2**53-1,'maxSeconds',True))
     result = _scan_chunk(([0],settings,[atoms],False))[0]

@@ -592,6 +592,18 @@ def _pack_rhf(eri,n,mirror=None,*,first_ao=0):
     return get_veff
 
 
+def fixed_block(mol, fixed, threads=1):
+    """Raw and RHF-packed s8 integrals among the first `fixed` atoms: the scan-invariant prefix."""
+    from pyscf import lib
+    part = gto.M(atom=[(mol.atom_symbol(i), mol.atom_coord(i)) for i in range(fixed)], unit='Bohr',
+                 basis=mol.basis, cart=mol.cart, verbose=0, spin=None)
+    with lib.with_omp_threads(threads):
+        raw = part.intor('int2e', aosym='s8')
+    packed = raw.copy()
+    _pack_rhf(packed, part.nao)
+    return raw, packed
+
+
 class ScanIntegrals:
     """Worker-local raw and RHF s8 buffers, valid only during a single scan.
 
@@ -599,7 +611,10 @@ class ScanIntegrals:
     Refresh complete triangular rows, without a second O(n^4) index table.
     Buffers are borrowed by the current solve, never stored in a result.
     """
-    def __init__(self, mol, fixed):
+    def __init__(self, mol, fixed, shared=None):
+        # shared: (raw, packed) prefixes of the fixed-centre block prepared once by the scan driver,
+        # read-only here. Each worker still owns its full buffers and every moving-centre entry.
+        self.shared = shared
         self.fixed = fixed
         self.anchor = mol.atom_coords()[:fixed].copy()
         self.basis = mol._bas.copy()
@@ -622,8 +637,16 @@ class ScanIntegrals:
               np.array_equal(self.params, mol._env[self.basis_start:]),
               'Scan basis or fixed centres changed')
         first = self.eri is None
-        start = 0 if first else self.prefix
-        if first:
+        preloaded = first and self.shared is not None
+        start = 0 if first and not preloaded else self.prefix
+        if preloaded:
+            raw, packed = self.shared
+            check(raw.shape == packed.shape == (self.prefix,), 'Shared fixed-centre block has the wrong size')
+            self.eri = np.empty(self.p*(self.p+1)//2)
+            self.rhf = np.empty_like(self.eri)
+            self.eri[:self.prefix] = raw
+            self.rhf[:self.prefix] = packed
+        if first and not preloaded:
             self.eri = mol.intor('int2e', aosym='s8')
             self.rhf = np.empty_like(self.eri)
         else:
@@ -647,7 +670,7 @@ class ScanIntegrals:
                 lo = hi
             check(pos == self.eri.size, 'Incomplete moving-centre integral block')
         self.rhf[start:] = self.eri[start:]
-        self.operator = _pack_rhf(self.rhf, self.n, first_ao=0 if first else self.nf)
+        self.operator = _pack_rhf(self.rhf, self.n, first_ao=0 if first and not preloaded else self.nf)
         return dict(total=int(self.eri.size), reused=int(start), updated=int(self.eri.size-start),
                     packingBackend=self.operator.packing_backend,
                     fixedAtoms=self.fixed, fixedOrbitals=self.nf)
@@ -834,8 +857,19 @@ def _joint_seed(mf,ref,core,e0,ps,repulsion,de,dp,limit=34,*,packed=True):
     return None
 
 
-def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=None, relax=False):
-    """Fixed-geometry PB4-D energies only. A four-step guess is never a reference result."""
+def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=None, relax=False,
+                accept='state'):
+    """Fixed-geometry PB4-D energies only. A four-step guess is never a reference result.
+
+    accept='state' (default) keeps the published acceptance: energy change below 1e-11 Ha and
+    residual, nuclear residual and density change below 1e-8 in the verification pass.
+    accept='energy' is for requests that use the energy alone. The predictor hands over once its
+    residual is below 1e-6 and the verification pass, still on the original integrals with a fresh
+    diagonalization, requires an energy change below 1e-11 Ha and a residual below 1e-5. The energy
+    error is second order in the residual, the density is converged to about 1e-6 only, and the
+    result records acceptance='energy'. If the energy has not settled, the pass counts as an
+    ordinary iteration and the hand-over residual is tightened (at most three times).
+    """
     import time
     if any(os.environ.get(key,'').strip().lower() in ('0','off','false')
            for key in ('AETHER_JOINT_NEO','AETHER_PACKED_MIXED')):
@@ -876,6 +910,8 @@ def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=N
         packed = _pack_rhf(eri.copy(), n) if n >= 14 else None
     else:
         eri, packed = integrals.eri, integrals.operator
+    if accept not in ('state', 'energy'):
+        raise ValueError("accept must be 'state' or 'energy'")
     builds = 0
 
     def interaction(density, verify=False):
@@ -966,6 +1002,8 @@ def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=N
         model = _ResponseHistory(secants) if relax else None
         last_energy = None
         verify = False
+        handover = 2.e-10 if accept == 'state' else 1.e-6
+        failed = 0
         for step in range(min(cycles, 52)):
             if time.perf_counter() >= deadline:
                 raise TimeoutError("Time budget exhausted in coupled NEO verification")
@@ -997,14 +1035,35 @@ def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=N
                          for p,a,b in zip(ps,dp,new_dp))
                 change = float(np.max(np.abs(2*final @ final.T-de)))
                 overlap = float(np.linalg.svd(anchor.T @ s @ final, compute_uv=False)[-1])
-                if not (norm < 1.e-8 and gap > .01 and dr < 1.e-8 and change < 1.e-8
-                        and overlap >= .98 and abs(energy-last_energy) < 1.e-11):
+                sound = gap > .01 and overlap >= .98
+                settled = abs(energy-last_energy) < 1.e-11 and (
+                    norm < 1.e-8 and dr < 1.e-8 and change < 1.e-8 if accept == 'state' else norm < 1.e-5)
+                if not sound or (not settled and (accept == 'state' or failed >= 3
+                                                  or step+2 >= min(cycles, 52))):
                     return None
+                if not settled:
+                    # Energy acceptance only: the energy had not settled at this residual. Keep the
+                    # exact fields of this pass as an ordinary iteration and hand over again later.
+                    failed += 1
+                    handover = max(2.e-10, .1*min(handover, norm))
+                    verify = False
+                    last_energy = energy
+                    if relax:
+                        eig, vec = np.linalg.eigh(model.step(x.T @ fields[0] @ x,errors[0].reshape(n,n)[triangle]))
+                        u, gap = x @ vec[:,:occupied], float(eig[occupied]-eig[occupied-1])
+                    else:
+                        fields = mix(history, fields, r)
+                        u, gap = orbitals(fields[0])
+                        dp = nuclear(fields[1:])
+                    if gap < .01:
+                        return None
+                    de = 2*u @ u.T
+                    continue
                 output[symbol] = dict(energyHa=energy, converged=True, iterations=step+1,
                     jointResidual=norm, nuclearResidual=dr, deltaDensity=change,
                     verificationDeltaHa=abs(energy-last_energy), occupiedOverlap=overlap,
                     fockBuilds=builds, predictor='relaxed' if relax else 'joint',
-                    inheritedPairs=len(secants))
+                    inheritedPairs=len(secants), acceptance=accept, verificationRetries=failed)
                 builds = 0
                 if relax and model.local:
                     secants=model.differences()[:16]
@@ -1015,7 +1074,7 @@ def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=N
                     carry += (secants, 2*final @ final.T - first_density)
                 u, old_nuclear = final, None
                 break
-            verify = last_energy is not None and norm < 2.e-10
+            verify = last_energy is not None and norm < handover
             last_energy = energy
             if relax and not verify:
                 eig, vec = np.linalg.eigh(model.step(x.T @ fields[0] @ x,errors[0].reshape(n,n)[triangle]))
