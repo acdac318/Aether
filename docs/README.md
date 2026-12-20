@@ -66,6 +66,34 @@ Browse the [manuscript with supporting information](Aether-manuscript.pdf), [ben
 - [Methods and dependencies](methods.md) · Choose a solver and check where external programs are required.
 - [Build the browser workspace](architecture.md#build-the-browser-workspace) · Inspect the [interface and calculation source](../source/src) and rebuild the offline application locally.
 
+### Molecular dipoles on Windows ARM64
+
+All three programs agreed within 0.000003 D on three fixed-geometry RHF/6-31G calculations. Aether 0.5.1rc1 finished each job in under one second on average.
+
+**Runtime context.** Aether ran natively on ARM64. ORCA and PySCF ran under x64 emulation. Times include startup and imports on a shared PC, so the ratios describe this setup only. These tests cover single-point dipoles, not NEO or H/D scans.
+
+| Molecule | Program | Mean time | Speedup | Agreement with experiment | File size relative to largest |
+|---|---|---:|---:|---:|---:|
+| Malonaldehyde | **Aether** | **0.981 s** | **8.52×** | 67.66% | 0.000149% |
+| | ORCA | 8.356 s | 1.00× | 67.66% | 100% |
+| | PySCF | 5.507 s | 1.52× | 67.66% | 0.374% |
+| Water | **Aether** | **0.258 s** | **16.83×** | 58.34% | 0.000470% |
+| | ORCA | 2.623 s | 1.66× | 58.34% | 100% |
+| | PySCF | 4.349 s | 1.00× | 58.34% | 0.330% |
+| Formaldehyde | **Aether** | **0.340 s** | **16.81×** | 71.47% | 0.000339% |
+| | ORCA | 3.036 s | 1.88× | 71.47% | 100% |
+| | PySCF | 5.711 s | 1.00× | 71.47% | 0.413% |
+
+<details>
+<summary>Versions, measurements and experimental references</summary>
+
+- Aether 0.5.1rc1 ([fa8d4de](https://github.com/acdac318/Aether/commit/fa8d4de2c021f8185e794c4a7861ec8b14a96a74), Node.js 26.13.0), [ORCA](https://doi.org/10.1002/wcms.70019) 7.0.0 and [PySCF](https://pyscf.org/) 2.15.1 (Python 3.13.12).
+- Each program used the same coordinates per molecule, with one numerical thread requested. We rotated execution order and averaged ten fresh processes after one warm-up per combination. Speedup divides the slowest mean time per molecule by each mean time.
+- Agreement is 100% minus absolute percentage error. It reflects the model and geometry. The static calculations omit vibrational averaging and tunnelling. References are the magnitude of the b component for [malonaldehyde](https://doi.org/10.1021/ja00411a005) (2.59 D, Table IV) and total dipoles for [water and formaldehyde](https://cccbdb.nist.gov/diplistx.asp) (1.857 and 2.332 D).
+- We summed the largest observed size of each generated file, including temporary files and a shared 15-byte result format. We excluded inputs and console logs. Polling every ~10 ms can miss short-lived files. Aether returned results in memory with no observed scratch files. Programs save different restart data. Percentages use the largest mean per molecule as 100%.
+
+</details>
+
 ## Connect an AI agent
 
 The [AI guide](https://acdac318.github.io/Aether/for-ai.html) includes prompts for starting a study. Point a Model Context Protocol (MCP) client at the installed environment’s Python interpreter and start the server from the repository root. Use a private study directory outside the checkout.
