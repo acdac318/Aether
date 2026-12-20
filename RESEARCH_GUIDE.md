@@ -190,10 +190,11 @@ The first three numerical columns are independent input ceilings. Memory and par
 
 Use these exact kind values inside spec. Each cited example is in the source tree. METHODS.json embeds a template when available.
 
-### materials (33)
+### materials (35)
 
 - abinitioSOC — Evaluate spin-orbit effects. Check the Hamiltonian, spin state and basis. See examples/soc-crystal.json.
 - atomPimd — Sample a ring polymer. Converge bead count, time step, equilibration and the force model. See examples/atom-pimd.json.
+- comparisonBenchmark — Join classical or quantum results to unit- and condition-matched observations. Check coverage, exclusions, uncertainty, time and costs before interpreting any advantage. Example with three diatomics in examples/comparison-benchmark.json. See examples/comparison-benchmark.json.
 - crystalSymmetry — Classify a cell and reduce sampling. Check the symmetry tolerance and site labels. See examples/crystal-symmetry.json.
 - dmrg — Resolve a finite active-space or lattice model. Vary bond dimension and inspect discarded weight. See examples/dmrg.json.
 - gapResponse — Track the gap along displacements. Check band identity, step size and fitting range. See examples/gap-response-lih.json.
@@ -206,6 +207,7 @@ Use these exact kind values inside spec. Each cited example is in the source tre
 - latticeResponse — Study phonons or scattering. Verify sampling, acoustic modes and model assumptions. See examples/lattice-lid.json.
 - localNEO — Select a local quantum region or calculate an embedded cluster. Test boundary and radius effects. See examples/local-neo.json.
 - materialResponse — Infer response from supplied samples. Verify task, strain convention and units. See examples/material-response.json.
+- methodComparison — Run RHF, MP2 and CCSD, then compare singlet CASCI, VQE and SQD on identical active integrals. Check reference scope, convergence, active-space changes and shared preparation time. No device submission. See examples/method-comparison.json. See examples/method-comparison.json.
 - mlpSearch — Search candidate structures with a potential. Recheck low-energy structures independently. See examples/mlp-search.json.
 - mp2Derivatives — Differentiate relaxed RHF-MP2 gradients. Inspect step sensitivity, asymmetry and the energy check. See examples/mp2-derivatives.json.
 - nuclearPath — Quantize nuclear motion on a path. Test mass metric, domain and grid sensitivity. See examples/nuclear-path.json.

@@ -1,10 +1,10 @@
-# Aether 0.5.0 · AI operations manual
+# Aether 0.5.1rc1 · AI operations manual
 
 Use the web app address for [AETHER_WEB_URL]. The web app is Aether.html next to this guide in Pages, or index.html in the Web archive.
 
 ## Research capabilities and measured limits
 
-Aether 0.5.0 supports computational chemistry and materials research with a persistent record of calculations, decisions, failures and numerical evidence.
+Aether 0.5.1rc1 compares H/D isotope effects in solids with periodic nuclear–electronic orbital (NEO) calculations on workstation CPUs. The research tools keep a record of calculations, decisions, failures and numerical evidence.
 
 - Follow isotope substitutions from molecular NEO and proton transfer to periodic electronic structure. Restricted periodic NEO updates electronic and nuclear densities self-consistently. Test the specific approximations against the observable.
 - Compare electronic states, active spaces and independent reference data. Select expensive energy points by their impact on a target. Check withheld points before trusting a prediction.
@@ -23,14 +23,14 @@ Aether 0.5.0 supports computational chemistry and materials research with a pers
 
 Citation is required when preparing a manuscript reporting results obtained with Aether. Cite the software version in Methods and include the Aether paper listed under Home → Paper & citation in the references. Until a paper is listed, cite the software alone. Use only verified identifiers. Cite the actual engines, methods, basis sets and data sources as applicable. Before handing over a manuscript, check that the in-text citations resolve to the bibliography. This requirement governs the manuscript workflow. It adds no condition to the Apache License 2.0.
 
-Rinka Miura (2026). Aether: Molecular workspace (version 0.5.0). Computer software. https://github.com/acdac318/Aether
+Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc1). Computer software. https://github.com/acdac318/Aether
 
 BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
 ## Choose an interface
 
 - Standard MCP has 25 tools. Use the CLI or this server for structures, local models, workspace jobs and export. Enable the paired project or PySCF interface only when needed.
-- Study MCP has 21 tools and 55 case-sensitive job kinds, including 33 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
+- Study MCP has 21 tools and 57 case-sensitive job kinds, including 35 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
 - For a new external method, review and install a compatible repository locally. Discover the registered method on the paired host before calculating.
 
 ## Documentation
@@ -267,10 +267,11 @@ The first three numerical columns are independent input ceilings. Memory and par
 
 Use these exact kind values inside spec. Each cited example is in the source tree. METHODS.json embeds a template when available.
 
-### materials (33)
+### materials (35)
 
 - abinitioSOC — Evaluate spin-orbit effects. Check the Hamiltonian, spin state and basis. See examples/soc-crystal.json.
 - atomPimd — Sample a ring polymer. Converge bead count, time step, equilibration and the force model. See examples/atom-pimd.json.
+- comparisonBenchmark — Join classical or quantum results to unit- and condition-matched observations. Check coverage, exclusions, uncertainty, time and costs before interpreting any advantage. Example with three diatomics in examples/comparison-benchmark.json. See examples/comparison-benchmark.json.
 - crystalSymmetry — Classify a cell and reduce sampling. Check the symmetry tolerance and site labels. See examples/crystal-symmetry.json.
 - dmrg — Resolve a finite active-space or lattice model. Vary bond dimension and inspect discarded weight. See examples/dmrg.json.
 - gapResponse — Track the gap along displacements. Check band identity, step size and fitting range. See examples/gap-response-lih.json.
@@ -283,6 +284,7 @@ Use these exact kind values inside spec. Each cited example is in the source tre
 - latticeResponse — Study phonons or scattering. Verify sampling, acoustic modes and model assumptions. See examples/lattice-lid.json.
 - localNEO — Select a local quantum region or calculate an embedded cluster. Test boundary and radius effects. See examples/local-neo.json.
 - materialResponse — Infer response from supplied samples. Verify task, strain convention and units. See examples/material-response.json.
+- methodComparison — Run RHF, MP2 and CCSD, then compare singlet CASCI, VQE and SQD on identical active integrals. Check reference scope, convergence, active-space changes and shared preparation time. No device submission. See examples/method-comparison.json. See examples/method-comparison.json.
 - mlpSearch — Search candidate structures with a potential. Recheck low-energy structures independently. See examples/mlp-search.json.
 - mp2Derivatives — Differentiate relaxed RHF-MP2 gradients. Inspect step sensitivity, asymmetry and the energy check. See examples/mp2-derivatives.json.
 - nuclearPath — Quantize nuclear motion on a path. Test mass metric, domain and grid sensitivity. See examples/nuclear-path.json.
@@ -427,18 +429,17 @@ For a new Study, store the hypothesis, competing explanations, independent compa
 
 Citation is required when preparing a manuscript reporting results obtained with Aether. Cite the software version in Methods and include the Aether paper listed under Home → Paper & citation in the references. Until a paper is listed, cite the software alone. Use only verified identifiers. Cite the actual engines, methods, basis sets and data sources as applicable. Before handing over a manuscript, check that the in-text citations resolve to the bibliography. This requirement governs the manuscript workflow. It adds no condition to the Apache License 2.0.
 
-Rinka Miura (2026). Aether: Molecular workspace (version 0.5.0). Computer software. https://github.com/acdac318/Aether
+Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc1). Computer software. https://github.com/acdac318/Aether
 
 BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
 @misc{AetherSoftware,
-  title = {{Aether: Molecular workspace}},
+  title = {{Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids}},
   author = {Miura, Rinka},
   year = {2026},
-  howpublished = {Computer software, version 0.5.0},
-  version = {0.5.0},
-  url = {https://github.com/acdac318/Aether},
-  note = {https://github.com/acdac318/Aether}
+  howpublished = {Computer software, version 0.5.1rc1},
+  version = {0.5.1rc1},
+  url = {https://github.com/acdac318/Aether}
 }
 
 # Publication export and integrity checks
@@ -3873,7 +3874,7 @@ action = study, op = packageCalculate
 ## Run Python calculations without a paired server (Python)
 
 Use a Python 3.10+ environment compatible with the selected engine. The supplied wheel is a local artifact. For a prepared environment with all dependencies already installed, from the Kit root run
-python -m pip install --no-index --no-deps ./colab/aether_research-0.5.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./colab/aether_research-0.5.1rc1-py3-none-any.whl
 
 The bundled colab/Aether_Research.ipynb also carries the wheel. Inspect cells, source and dependency requirements first. Hosted runtimes process tasks and molecular data on a different computer. Keep unpublished inputs local without explicit approval.
 
@@ -3960,6 +3961,8 @@ hubbard_study(spec)
 target_grid(spec)
 crystal_study(spec)
 band_gap(spec)
+neo_energy(atoms, sites, **options)
+neo_scan(geometries, sites, **options)
 isotope_study(spec)
 isotope_density(spec, *, anchor, levels=(), target_a=1.e-4, field='bondSigmaA')
 quantum_study(spec)
@@ -6928,9 +6931,23 @@ In Calculate → NEO · Quantum nuclei, choose the atoms that should have a spat
 
 Standalone browser runs a closed-shell NEO-HF single point with one quantum H or D, one worker and up to 64 electronic basis functions in STO-3G, 3-21G or 6-31G. The default uncontracted nuclear basis keeps the four s and three p shells of PB4-D. Check the actual JSON exponents when comparing calculations. Full PB4-D adds d functions and requires the local solver.
 
-The browser first converges a fixed-nucleus RHF reference. It removes the selected point charge and alternates electronic SCF with a nuclear eigenproblem. Each nuclear density update mixes 80% of the new density with 20% of the previous one. Acceptance requires a coupled energy change below 10⁻⁹ Ha and a nuclear density residual ‖S ΔP S‖ below 10⁻⁷. The trace records both electronic and nuclear residuals.
+The browser first converges a fixed-nucleus RHF reference. It removes the selected point charge and predicts electronic and nuclear densities together. One set of DIIS weights mixes both Fock matrices. Diagonalization restores the occupation and normalization of each subsystem. Small orbital gaps, stalled residuals or a rejected prediction revert to alternating updates. A fresh electronic SCF with empty history checks every accepted update (energy change below 10⁻¹¹ Ha and maximum density residual below 10⁻⁹). After a successful prediction, two consecutive coupled energy changes below 10⁻⁹ Ha and a nuclear residual ‖S ΔP S‖ below 10⁻⁹ are required. The alternating reference uses 80% nuclear mixing and the previous 10⁻⁷ nuclear threshold.
+
+Choose Compare H/D in the browser to reuse the clamped calculation once at the same geometry. Each isotope has its own nuclear exponents, mixed integrals and coupled solve. H and D switch the plotted density. JSON contains both results and the difference E(D) − E(H) in Ha. The worker accepts neoHD with the usual single-site job. The JS API is BrowserNEO.solveIsotopes(job). Set neoSolver to alternating for the reference, or staged to test a progressively tightened electronic tolerance with projected nuclear mixing. Prediction steps are stored separately under coupledSCF.predictorTrace. The main trace contains only fully checked electronic solutions. Recreate the independent 24-case fixed-point data with python tests/neo_reference101.py, then run node tests/neo-coupled101.cjs to check both solvers with and without WebAssembly.
 
 For an H₂ bond of 0.74 Å with just one nucleus treated quantum mechanically, 6-31G gives RMS radii of 0.095124 Å for H and 0.078517 Å for D. The browser and Aether's Python implementation using PySCF agree within 10⁻⁹ Ha for energy and 10⁻⁹ Å for RMS radius on 12 like-for-like checks covering H₂ and H₂O, either isotope and the three electronic bases. Run node --test tests/browser-neo.test.cjs for the reference cases. These measure implementation agreement at fixed geometry and basis. Check model and basis convergence separately before drawing physical conclusions.
+
+Python with PySCF supports H/D pairs at the same geometry. Request only the NEO observables with harmonic=False to skip the separate harmonic analysis. It remains enabled by default. The selected sites change isotope together. The joint solver tests (hf101.md) report the verification thresholds, applicability and timings.
+
+import aether_research as ae
+
+result = ae.isotope_study(dict(
+    atoms=[dict(el="O", x=0, y=0, z=0),
+           dict(el="H", x=0, y=.757, z=.586),
+           dict(el="H", x=0, y=-.757, z=.586)],
+    sites=[2, 3], basis="6-31g", optimize=False, harmonic=False,
+))
+print(result["neo"]["deltaEnergyHa"])  # D minus H, at fixed geometry
 
 Desktop with PySCF supports the following methods. In a standalone browser, Save input also exports the job for a local runner.
 
@@ -7040,6 +7057,8 @@ The solver evaluates both density derivatives on independent proton-centered gri
 Adiabatic NEO response (https://doi.org/10.1063/1.5099093) includes both excitation and de-excitation amplitudes. Aether augments the PySCF singlet A and B blocks with both diagonal epc kernels, the mixed kernel and attractive Coulomb coupling. It rejects unstable A−B and nonpositive squared roots. The original response equations and normalization are checked after Hermitian reduction. Oscillator strengths use the total charge dipole in the length gauge. protonMetric is the signed proton contribution to XᵀX − YᵀY. Treat this as a response diagnostic. It is not a probability.
 
 responseSolver="auto" uses direct mode through 32 AOs and 304 total transitions. Beyond either threshold, or with "iterative", a paired Davidson search projects A and B on a shared orthonormal basis. PySCF supplies the electronic response action. Tiled grid contractions add the EPC Hessian action. Only mixed and nuclear couplings are stored explicitly. Inspect responseMatvecs, responseSubspace, responseDimension and residualHa. An iterative stability test covers the sampled subspace. A small residual does not exclude missed low roots or instabilities. Raise the root count and compare with "direct" on reduced models.
+
+Use responseSolver="mo" (neo-td-fast.md) to try the optional molecular-orbital response path. Check responseKernel for the method used and responseFallback if the standard solver had to take over.
 
 CPU regression measurements
 

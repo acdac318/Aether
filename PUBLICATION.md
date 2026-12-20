@@ -2,18 +2,17 @@
 
 Citation is required when preparing a manuscript reporting results obtained with Aether. Cite the software version in Methods and include the Aether paper listed under Home → Paper & citation in the references. Until a paper is listed, cite the software alone. Use only verified identifiers. Cite the actual engines, methods, basis sets and data sources as applicable. Before handing over a manuscript, check that the in-text citations resolve to the bibliography. This requirement governs the manuscript workflow. It adds no condition to the Apache License 2.0.
 
-Rinka Miura (2026). Aether: Molecular workspace (version 0.5.0). Computer software. https://github.com/acdac318/Aether
+Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc1). Computer software. https://github.com/acdac318/Aether
 
 BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
 @misc{AetherSoftware,
-  title = {{Aether: Molecular workspace}},
+  title = {{Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids}},
   author = {Miura, Rinka},
   year = {2026},
-  howpublished = {Computer software, version 0.5.0},
-  version = {0.5.0},
-  url = {https://github.com/acdac318/Aether},
-  note = {https://github.com/acdac318/Aether}
+  howpublished = {Computer software, version 0.5.1rc1},
+  version = {0.5.1rc1},
+  url = {https://github.com/acdac318/Aether}
 }
 
 # Publication export and integrity checks

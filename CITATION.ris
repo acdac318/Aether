@@ -1,9 +1,7 @@
 TY  - COMP
 AU  - Miura, Rinka
-TI  - Aether
+TI  - Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids
 PY  - 2026
-ET  - 0.5.0
-DO  - 10.5281/zenodo.25379264
-UR  - https://doi.org/10.5281/zenodo.25379264
-N1  - Zenodo DOI reserved. Record pending publication.
+ET  - 0.5.1rc1
+UR  - https://github.com/acdac318/Aether
 ER  - 

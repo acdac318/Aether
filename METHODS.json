@@ -1,6 +1,6 @@
 {
   "format": "aether.ai.methods.v1",
-  "version": "0.5.0",
+  "version": "0.5.1rc1",
   "interpretation": "Study jobs use kind. Example fields are observed, not a complete validation schema. Templates are examples, not preapproved runs. Solver checks still apply. Imports are observed in the route source, not a complete dependency list.",
   "jobs": [
     {
@@ -283,6 +283,615 @@
         "seed": 142
       },
       "templateSource": "examples/atom-pimd.json"
+    },
+    {
+      "kind": "comparisonBenchmark",
+      "family": "materials",
+      "description": "Join classical or quantum results to unit- and condition-matched observations. Check coverage, exclusions, uncertainty, time and costs before interpreting any advantage. Example with three diatomics in examples/comparison-benchmark.json.",
+      "execution": "local",
+      "supportsCpuBudget": false,
+      "observedImports": [
+        "numpy",
+        "pyscf",
+        "scipy"
+      ],
+      "sha256": "3089e47e553420f0b905f4c8f9c66b5c1f404d06693ab62ad28360b2a836699a",
+      "source": "bridge/comparison_benchmark.py",
+      "examples": [
+        "examples/comparison-benchmark-result.json",
+        "examples/comparison-benchmark.json"
+      ],
+      "exampleFields": {
+        "format": [
+          "string"
+        ],
+        "kind": [
+          "string"
+        ],
+        "references": [
+          "array"
+        ],
+        "methods": [
+          "array"
+        ],
+        "environment": [
+          "object"
+        ],
+        "rows": [
+          "array"
+        ],
+        "summary": [
+          "array"
+        ],
+        "comparisons": [
+          "array"
+        ],
+        "quantumAdvantage": [
+          "object"
+        ],
+        "converged": [
+          "boolean"
+        ],
+        "missingCount": [
+          "number"
+        ],
+        "excludedCount": [
+          "number"
+        ],
+        "baselineId": [
+          "string"
+        ],
+        "results": [
+          "array"
+        ]
+      },
+      "template": {
+        "format": "aether.comparison-benchmark.v1",
+        "kind": "comparisonBenchmark",
+        "baselineId": "RHF",
+        "methods": [
+          {
+            "id": "RHF",
+            "label": "RHF/cc-pVDZ",
+            "engine": "classical"
+          },
+          {
+            "id": "MP2",
+            "label": "MP2/cc-pVDZ",
+            "engine": "classical"
+          }
+        ],
+        "references": [
+          {
+            "id": "N2-re",
+            "molecule": "N2",
+            "property": "re",
+            "unit": "Å",
+            "value": 1.097685,
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "14N2",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "sourceType": "experiment",
+            "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=1000",
+            "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+            "sigma": null
+          },
+          {
+            "id": "N2-omega_e",
+            "molecule": "N2",
+            "property": "omega_e",
+            "unit": "cm⁻¹",
+            "value": 2358.57,
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "14N2",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "sourceType": "experiment",
+            "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=1000",
+            "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+            "sigma": null
+          },
+          {
+            "id": "CO-re",
+            "molecule": "CO",
+            "property": "re",
+            "unit": "Å",
+            "value": 1.128323,
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "12C16O",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "sourceType": "experiment",
+            "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C630080&Mask=1000",
+            "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+            "sigma": null
+          },
+          {
+            "id": "CO-omega_e",
+            "molecule": "CO",
+            "property": "omega_e",
+            "unit": "cm⁻¹",
+            "value": 2169.81358,
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "12C16O",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "sourceType": "experiment",
+            "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C630080&Mask=1000",
+            "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+            "sigma": null
+          },
+          {
+            "id": "HF-re",
+            "molecule": "HF",
+            "property": "re",
+            "unit": "Å",
+            "value": 0.916808,
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "1H19F",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "sourceType": "experiment",
+            "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7664393&Mask=1000",
+            "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+            "sigma": null
+          },
+          {
+            "id": "HF-omega_e",
+            "molecule": "HF",
+            "property": "omega_e",
+            "unit": "cm⁻¹",
+            "value": 4138.32,
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "1H19F",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "sourceType": "experiment",
+            "source": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7664393&Mask=1000",
+            "citation": "NIST Chemistry WebBook, Huber and Herzberg, constants of diatomic molecules, X-state row",
+            "sigma": null
+          }
+        ],
+        "results": [
+          {
+            "referenceId": "N2-re",
+            "methodId": "RHF",
+            "molecule": "N2",
+            "property": "re",
+            "unit": "Å",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "14N2",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 1.0773009061776226,
+            "converged": true,
+            "wallSeconds": [
+              3.618620599998394,
+              3.34411249999539,
+              3.7556162999972003
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "N2-RHF",
+            "diagnostics": {
+              "scfCycles": 146,
+              "gradientEvaluations": 16,
+              "massesU": [
+                14.003074,
+                14.003074
+              ],
+              "forceResidualHaBohr": 1.256687198747386e-9,
+              "refinementCm1": 0.000001196497123601148
+            }
+          },
+          {
+            "referenceId": "N2-omega_e",
+            "methodId": "RHF",
+            "molecule": "N2",
+            "property": "omega_e",
+            "unit": "cm⁻¹",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "14N2",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 2758.2843814510757,
+            "converged": true,
+            "wallSeconds": [
+              3.618620599998394,
+              3.34411249999539,
+              3.7556162999972003
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "N2-RHF",
+            "diagnostics": {
+              "scfCycles": 146,
+              "gradientEvaluations": 16,
+              "massesU": [
+                14.003074,
+                14.003074
+              ],
+              "forceResidualHaBohr": 1.256687198747386e-9,
+              "refinementCm1": 0.000001196497123601148
+            }
+          },
+          {
+            "referenceId": "N2-re",
+            "methodId": "MP2",
+            "molecule": "N2",
+            "property": "re",
+            "unit": "Å",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "14N2",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 1.1293001713896977,
+            "converged": true,
+            "wallSeconds": [
+              4.6201657000056,
+              4.887971399999515,
+              6.954840799997328
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "N2-MP2",
+            "diagnostics": {
+              "scfCycles": 156,
+              "seededSCF": 0,
+              "maxResponseResidual": 6.9510061070167325e-12,
+              "gradientEvaluations": 16,
+              "massesU": [
+                14.003074,
+                14.003074
+              ],
+              "forceResidualHaBohr": 6.414726527737002e-10,
+              "refinementCm1": 0.000013810973541694693
+            }
+          },
+          {
+            "referenceId": "N2-omega_e",
+            "methodId": "MP2",
+            "molecule": "N2",
+            "property": "omega_e",
+            "unit": "cm⁻¹",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "14N2",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 2176.232242897538,
+            "converged": true,
+            "wallSeconds": [
+              4.6201657000056,
+              4.887971399999515,
+              6.954840799997328
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "N2-MP2",
+            "diagnostics": {
+              "scfCycles": 156,
+              "seededSCF": 0,
+              "maxResponseResidual": 6.9510061070167325e-12,
+              "gradientEvaluations": 16,
+              "massesU": [
+                14.003074,
+                14.003074
+              ],
+              "forceResidualHaBohr": 6.414726527737002e-10,
+              "refinementCm1": 0.000013810973541694693
+            }
+          },
+          {
+            "referenceId": "CO-re",
+            "methodId": "RHF",
+            "molecule": "CO",
+            "property": "re",
+            "unit": "Å",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "12C16O",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 1.1101433817574489,
+            "converged": true,
+            "wallSeconds": [
+              3.554306000005454,
+              3.6094186999980593,
+              4.0114953000011155
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "CO-RHF",
+            "diagnostics": {
+              "scfCycles": 215,
+              "gradientEvaluations": 17,
+              "massesU": [
+                12,
+                15.994915
+              ],
+              "forceResidualHaBohr": 3.0535574069290305e-12,
+              "refinementCm1": 0.000017266802842641482
+            }
+          },
+          {
+            "referenceId": "CO-omega_e",
+            "methodId": "RHF",
+            "molecule": "CO",
+            "property": "omega_e",
+            "unit": "cm⁻¹",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "12C16O",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 2431.5777775234515,
+            "converged": true,
+            "wallSeconds": [
+              3.554306000005454,
+              3.6094186999980593,
+              4.0114953000011155
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "CO-RHF",
+            "diagnostics": {
+              "scfCycles": 215,
+              "gradientEvaluations": 17,
+              "massesU": [
+                12,
+                15.994915
+              ],
+              "forceResidualHaBohr": 3.0535574069290305e-12,
+              "refinementCm1": 0.000017266802842641482
+            }
+          },
+          {
+            "referenceId": "CO-re",
+            "methodId": "MP2",
+            "molecule": "CO",
+            "property": "re",
+            "unit": "Å",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "12C16O",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 1.1466744367609856,
+            "converged": true,
+            "wallSeconds": [
+              6.152671800002281,
+              5.84524319999764,
+              5.86220129999856
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "CO-MP2",
+            "diagnostics": {
+              "scfCycles": 217,
+              "seededSCF": 0,
+              "maxResponseResidual": 9.24548675225982e-12,
+              "gradientEvaluations": 17,
+              "massesU": [
+                12,
+                15.994915
+              ],
+              "forceResidualHaBohr": 1.4576038154245907e-9,
+              "refinementCm1": 0.000006776138434361201
+            }
+          },
+          {
+            "referenceId": "CO-omega_e",
+            "methodId": "MP2",
+            "molecule": "CO",
+            "property": "omega_e",
+            "unit": "cm⁻¹",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "12C16O",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 2116.747166456432,
+            "converged": true,
+            "wallSeconds": [
+              6.152671800002281,
+              5.84524319999764,
+              5.86220129999856
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "CO-MP2",
+            "diagnostics": {
+              "scfCycles": 217,
+              "seededSCF": 0,
+              "maxResponseResidual": 9.24548675225982e-12,
+              "gradientEvaluations": 17,
+              "massesU": [
+                12,
+                15.994915
+              ],
+              "forceResidualHaBohr": 1.4576038154245907e-9,
+              "refinementCm1": 0.000006776138434361201
+            }
+          },
+          {
+            "referenceId": "HF-re",
+            "methodId": "RHF",
+            "molecule": "HF",
+            "property": "re",
+            "unit": "Å",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "1H19F",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 0.9014858498444653,
+            "converged": true,
+            "wallSeconds": [
+              1.581878000004508,
+              2.15791889999673,
+              1.5760843000025488
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "HF-RHF",
+            "diagnostics": {
+              "scfCycles": 173,
+              "gradientEvaluations": 16,
+              "massesU": [
+                1.007825,
+                18.998403
+              ],
+              "forceResidualHaBohr": 1.7180359357382713e-9,
+              "refinementCm1": 0.00001555989820190007
+            }
+          },
+          {
+            "referenceId": "HF-omega_e",
+            "methodId": "RHF",
+            "molecule": "HF",
+            "property": "omega_e",
+            "unit": "cm⁻¹",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "1H19F",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 4440.827387621466,
+            "converged": true,
+            "wallSeconds": [
+              1.581878000004508,
+              2.15791889999673,
+              1.5760843000025488
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "HF-RHF",
+            "diagnostics": {
+              "scfCycles": 173,
+              "gradientEvaluations": 16,
+              "massesU": [
+                1.007825,
+                18.998403
+              ],
+              "forceResidualHaBohr": 1.7180359357382713e-9,
+              "refinementCm1": 0.00001555989820190007
+            }
+          },
+          {
+            "referenceId": "HF-re",
+            "methodId": "MP2",
+            "molecule": "HF",
+            "property": "re",
+            "unit": "Å",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "1H19F",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 0.9193467096539226,
+            "converged": true,
+            "wallSeconds": [
+              2.269384400002309,
+              2.678267600000254,
+              2.8007397999972454
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "HF-MP2",
+            "diagnostics": {
+              "scfCycles": 187,
+              "seededSCF": 0,
+              "maxResponseResidual": 4.48980473634327e-12,
+              "gradientEvaluations": 17,
+              "massesU": [
+                1.007825,
+                18.998403
+              ],
+              "forceResidualHaBohr": 2.5757174171303632e-14,
+              "refinementCm1": 0.000014351810932566877
+            }
+          },
+          {
+            "referenceId": "HF-omega_e",
+            "methodId": "MP2",
+            "molecule": "HF",
+            "property": "omega_e",
+            "unit": "cm⁻¹",
+            "conditions": {
+              "phase": "gas",
+              "isotopologue": "1H19F",
+              "state": "X",
+              "charge": 0,
+              "multiplicity": 1
+            },
+            "value": 4171.631165086073,
+            "converged": true,
+            "wallSeconds": [
+              2.269384400002309,
+              2.678267600000254,
+              2.8007397999972454
+            ],
+            "timingScope": "joint distance and harmonic frequency, warm process",
+            "runId": "HF-MP2",
+            "diagnostics": {
+              "scfCycles": 187,
+              "seededSCF": 0,
+              "maxResponseResidual": 4.48980473634327e-12,
+              "gradientEvaluations": 17,
+              "massesU": [
+                1.007825,
+                18.998403
+              ],
+              "forceResidualHaBohr": 2.5757174171303632e-14,
+              "refinementCm1": 0.000014351810932566877
+            }
+          }
+        ],
+        "environment": {
+          "pyscf": "2.15.1",
+          "numpy": "2.4.4",
+          "scipy": "1.17.1",
+          "threads": 1,
+          "basis": "cc-pVDZ",
+          "correlation": "all-electron",
+          "repeats": 3
+        }
+      },
+      "templateSource": "examples/comparison-benchmark.json"
     },
     {
       "kind": "crystalSymmetry",
@@ -727,7 +1336,7 @@
       "observedImports": [
         "numpy"
       ],
-      "sha256": "3f1b299a72d77899f692bded829a0921f194c0c0e16ddb782a5c2e14756b7693",
+      "sha256": "54fa868177dab5004974c7891927da6e7dae3b42640bc5408446a8d6810522d2",
       "source": "bridge/ice_rules.py",
       "examples": [
         "examples/ice-rules.json"
@@ -1062,7 +1671,7 @@
       "observedImports": [
         "numpy"
       ],
-      "sha256": "cdfab957484912165ddc6d4ed41b74ef672b0e54d98b5140e4f7d06486c9931d",
+      "sha256": "891e0dba8f95bb0d1b92713c7ccff12596ee057e48de6acd18312602267dec2a",
       "source": "bridge/isotope_sweep.py",
       "examples": [
         "examples/isotope-sweep.json"
@@ -1967,6 +2576,122 @@
         }
       },
       "templateSource": "examples/material-response.json"
+    },
+    {
+      "kind": "methodComparison",
+      "family": "materials",
+      "description": "Run RHF, MP2 and CCSD, then compare singlet CASCI, VQE and SQD on identical active integrals. Check reference scope, convergence, active-space changes and shared preparation time. No device submission. See examples/method-comparison.json.",
+      "execution": "local",
+      "supportsCpuBudget": false,
+      "observedImports": [
+        "numpy",
+        "pyscf",
+        "qiskit",
+        "scipy"
+      ],
+      "sha256": "19be4d83cfbe08f0ef5680d4c470511545d9564a40678b64cee7489b68e2388b",
+      "source": "bridge/method_comparison.py",
+      "examples": [
+        "examples/method-comparison.json"
+      ],
+      "exampleFields": {
+        "kind": [
+          "string"
+        ],
+        "atoms": [
+          "array"
+        ],
+        "basis": [
+          "string"
+        ],
+        "charge": [
+          "number"
+        ],
+        "multiplicity": [
+          "number"
+        ],
+        "activeElectrons": [
+          "number"
+        ],
+        "activeOrbitals": [
+          "number"
+        ],
+        "activeSweep": [
+          "array"
+        ],
+        "methods": [
+          "array"
+        ],
+        "shots": [
+          "number"
+        ],
+        "seed": [
+          "number"
+        ],
+        "vqeLayers": [
+          "number"
+        ],
+        "memoryMB": [
+          "number"
+        ],
+        "cores": [
+          "number"
+        ],
+        "maxSeconds": [
+          "number"
+        ]
+      },
+      "template": {
+        "kind": "methodComparison",
+        "atoms": [
+          {
+            "el": "Li",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0,
+            "z": 1.6
+          }
+        ],
+        "basis": "sto-3g",
+        "charge": 0,
+        "multiplicity": 1,
+        "activeElectrons": 2,
+        "activeOrbitals": 2,
+        "activeSweep": [
+          {
+            "activeElectrons": 2,
+            "activeOrbitals": 4
+          },
+          {
+            "activeElectrons": 2,
+            "activeOrbitals": 5
+          },
+          {
+            "activeElectrons": 4,
+            "activeOrbitals": 6
+          }
+        ],
+        "methods": [
+          "RHF",
+          "MP2",
+          "CCSD",
+          "CASCI",
+          "VQE",
+          "SQD"
+        ],
+        "shots": 4096,
+        "seed": 27,
+        "vqeLayers": 1,
+        "memoryMB": 512,
+        "cores": 1,
+        "maxSeconds": 120
+      },
+      "templateSource": "examples/method-comparison.json"
     },
     {
       "kind": "mlpSearch",
@@ -4226,7 +4951,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "4facf92eaee15acf80e556186a2fe83745e47c5b00ffd6468bf9136b8454bb09",
+      "sha256": "2a3ae0410c4b851b74df4525a19addaea63808e51f324718d65edfd48380868e",
       "source": "bridge/mp2_derivatives.py",
       "examples": [
         "examples/mp2-derivatives.json",
@@ -5828,7 +6553,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "0f487f14f650b6bb08d81452321aa0de041044430c900798e00b4dabf3a7f487",
+      "sha256": "4bc5a4a1beb61210fd772ac553a5581ce28454bd1962a1957ae81260fb63b426",
       "source": "bridge/periodic_neo.py",
       "examples": [
         "examples/lih-convergence.json",
@@ -8171,7 +8896,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "805352334b01aaa3ea22bbe13e72efb22d841db5eb96e6915c0c504bafa5bc70",
+      "sha256": "7553f44cb9409bac8dda75d4e028031ed8d2d937e2773dc95c00948cc0cfd68a",
       "source": "bridge/jobs.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -8236,7 +8961,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -8305,7 +9030,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -8393,14 +9118,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1d50236e466b0e421c56d09dfbd2fbaee6e41aa1dcc8541ea0c8023b396a91db",
+        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -8509,14 +9234,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1d50236e466b0e421c56d09dfbd2fbaee6e41aa1dcc8541ea0c8023b396a91db",
+        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -8631,14 +9356,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1d50236e466b0e421c56d09dfbd2fbaee6e41aa1dcc8541ea0c8023b396a91db",
+        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -8757,14 +9482,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1d50236e466b0e421c56d09dfbd2fbaee6e41aa1dcc8541ea0c8023b396a91db",
+        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -8878,14 +9603,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1d50236e466b0e421c56d09dfbd2fbaee6e41aa1dcc8541ea0c8023b396a91db",
+        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9008,14 +9733,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1d50236e466b0e421c56d09dfbd2fbaee6e41aa1dcc8541ea0c8023b396a91db",
+        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9132,14 +9857,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1d50236e466b0e421c56d09dfbd2fbaee6e41aa1dcc8541ea0c8023b396a91db",
+        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9250,14 +9975,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1d50236e466b0e421c56d09dfbd2fbaee6e41aa1dcc8541ea0c8023b396a91db",
+        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9367,14 +10092,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1d50236e466b0e421c56d09dfbd2fbaee6e41aa1dcc8541ea0c8023b396a91db",
+        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9460,7 +10185,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -9541,7 +10266,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "5e8641383fc8e9dad683358d6b5d7c3431fb16ff210bfa2547d3f66027222c99",
+      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -9823,7 +10548,7 @@
         "numpy",
         "pyscf"
       ],
-      "sha256": "3464072cbe522de9b0f68376874e7d26c65fb444b311e5a8c47a93c790401fe0",
+      "sha256": "2bc99b3e7dd6e3b6af355d3a1cfe16906eb2134626b47517aa70b039a2b1f128",
       "source": "bridge/active_design.py",
       "examples": [
         "examples/active-space.json"
@@ -9900,7 +10625,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "2579c3eed0fa0a346a7178ad83da2cbfbb861c89ff5205026c63b293e4c0db44",
+      "sha256": "d375890732948b67d69113fda87d6cb2137d59b19fef81f189445503d786c958",
       "source": "bridge/isotope_pcet.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -9975,7 +10700,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "2579c3eed0fa0a346a7178ad83da2cbfbb861c89ff5205026c63b293e4c0db44",
+      "sha256": "d375890732948b67d69113fda87d6cb2137d59b19fef81f189445503d786c958",
       "source": "bridge/isotope_pcet.py",
       "examples": [
         "examples/pcet-anharmonic.json"

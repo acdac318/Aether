@@ -1,6 +1,6 @@
 {
   "format": "aether.ai.capabilities.v1",
-  "version": "0.5.0",
+  "version": "0.5.1rc1",
   "scope": "Available interfaces in this source tree. Before running, inspect tools/list, installed versions, hardware, local policy and operator approval on the target host.",
   "standard": [
     {
@@ -5116,6 +5116,7 @@
     "materials": [
       "abinitioSOC",
       "atomPimd",
+      "comparisonBenchmark",
       "crystalSymmetry",
       "dmrg",
       "gapResponse",
@@ -5128,6 +5129,7 @@
       "latticeResponse",
       "localNEO",
       "materialResponse",
+      "methodComparison",
       "mlpSearch",
       "mp2Derivatives",
       "nuclearPath",
@@ -5310,6 +5312,14 @@
       "isotope_study": {
         "description": "Calculate a paired H/D study or a parameterized nonadiabatic PCET model.",
         "signature": "isotope_study(spec)"
+      },
+      "neo_energy": {
+        "description": "A fixed-geometry NEO-HF energy and verification diagnostics for H or D.",
+        "signature": "neo_energy(atoms, sites, **options)"
+      },
+      "neo_scan": {
+        "description": "Run ordered fixed-geometry H/D NEO-HF pairs with per-worker memory limits.",
+        "signature": "neo_scan(geometries, sites, **options)"
       },
       "quantum_study": {
         "description": "Run a validated local NEO, singlet TDA or MOM-DeltaSCF study.",
@@ -7091,7 +7101,7 @@
     "workflow": "manuscript",
     "required": true,
     "records": [
-      "Rinka Miura (2026). Aether: Molecular workspace (version 0.5.0). Computer software. https://github.com/acdac318/Aether"
+      "Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc1). Computer software. https://github.com/acdac318/Aether"
     ],
     "keys": [
       "AetherSoftware"

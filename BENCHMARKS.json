@@ -1,6 +1,9 @@
 {
   "format": "aether.ai.evidence.v1",
-  "version": "0.5.0",
+  "version": "0.5.1rc1",
+  "evidenceRoot": "https://github.com/acdac318/Aether/blob/main/",
+  "evidenceLayout": "Paths beginning with docs/ are relative to the repository root. Resolve paths beginning with bridge/, examples/ or tools/ under source/. Archived studies may use an earlier software version. Check each file digest.",
+  "reproduction": "https://github.com/acdac318/Aether/tree/main/source/paper",
   "scope": "Archived local runs. Timings vary by machine. An inventory entry alone establishes no accuracy or convergence.",
   "rotationStudy": {
     "format": "aether.rotation.study.v1",
@@ -1094,10 +1097,10 @@
   "independentImplementation": {
     "source": "docs/reference-check.json",
     "database": "docs/reference-db.json",
-    "databaseSHA256": "c066e597b1ace12ccb74707a2213a66739aa70969488100aea78007f1d98278b",
+    "databaseSHA256": "3e19915ab24c0126e9b8c767d5103a7da286eb95cb2fc1350ef55209bf106b02",
     "driver": {
       "engine": "Aether Chem",
-      "source": "e7b57d187a3e258f0c827b402c23e8f4de058ccfeb5e6c87d3c7fd5f18956d71",
+      "source": "4111bfd779ce5e5ec829e092e4bbb6059c8a25cad502fc59183f123bf0a16d95",
       "task": "sp",
       "positionUnit": "Å",
       "energyUnit": "Ha"
@@ -1138,167 +1141,208 @@
   "records": [
     {
       "file": "docs/crystal-validation.json",
-      "sha256": "901f2620a5920bfafc920a5e0db38973014b1709ea392168f549d3c80e5de5ca"
+      "sha256": "901f2620a5920bfafc920a5e0db38973014b1709ea392168f549d3c80e5de5ca",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/crystal-validation.json"
     },
     {
       "file": "docs/gap-benchmark.json",
-      "sha256": "d7d7ab4726d7ef5b4dc2282c389da4c2b3db143671d9c534a41c4b28072dfca7"
+      "sha256": "d7d7ab4726d7ef5b4dc2282c389da4c2b3db143671d9c534a41c4b28072dfca7",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/gap-benchmark.json"
     },
     {
       "file": "docs/hubbard-ring-benchmark.json",
-      "sha256": "1d716df1a2dbeae7f70437537df578d6fbdf18ff95a1e961f644bd0df9add681"
+      "sha256": "1d716df1a2dbeae7f70437537df578d6fbdf18ff95a1e961f644bd0df9add681",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/hubbard-ring-benchmark.json"
     },
     {
       "file": "docs/ice-benchmark.json",
-      "sha256": "94616afc360da1583fdeddda0fc96d177cbded4883134d78c558a838d347e031"
+      "sha256": "94616afc360da1583fdeddda0fc96d177cbded4883134d78c558a838d347e031",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/ice-benchmark.json"
     },
     {
       "file": "docs/neo-guide-validation.json",
-      "sha256": "e3a47ad004e709fbd6a8ab3c3d8fffd0e9c4a61d0c38d94491feafcca4927d10"
+      "sha256": "e3a47ad004e709fbd6a8ab3c3d8fffd0e9c4a61d0c38d94491feafcca4927d10",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/neo-guide-validation.json"
     },
     {
       "file": "docs/periodic-gamma-validation.json",
-      "sha256": "450cdb497f835e93bb0713deb1c0e5c5930f23001628963913c00e922345fd1e"
+      "sha256": "450cdb497f835e93bb0713deb1c0e5c5930f23001628963913c00e922345fd1e",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-gamma-validation.json"
     },
     {
       "file": "docs/periodic-lih-study.json",
-      "sha256": "4d456d38644398bd19659bc097ceeda116f2804477187c2a90121d75436594ff"
+      "sha256": "4d456d38644398bd19659bc097ceeda116f2804477187c2a90121d75436594ff",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-lih-study.json"
     },
     {
       "file": "docs/periodic-speed-66.json",
-      "sha256": "5d16c9bf16bb1cd2ee6aecafc3a23c81f0834c1505a7d79993debbc8f62660dc"
+      "sha256": "5d16c9bf16bb1cd2ee6aecafc3a23c81f0834c1505a7d79993debbc8f62660dc",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-66.json"
     },
     {
       "file": "docs/periodic-speed-67.json",
-      "sha256": "62e0170c10b042c0cad63f26cfc4a83d130c6d73c7cfc496117fea50bb5433dd"
+      "sha256": "62e0170c10b042c0cad63f26cfc4a83d130c6d73c7cfc496117fea50bb5433dd",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-67.json"
     },
     {
       "file": "docs/periodic-speed-68.json",
-      "sha256": "b66363effb185588b5764b5bae2337b40c41fe3f91f09e592a73e7b82becd16f"
+      "sha256": "b66363effb185588b5764b5bae2337b40c41fe3f91f09e592a73e7b82becd16f",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-68.json"
     },
     {
       "file": "docs/periodic-speed-69.json",
-      "sha256": "7b7b8bc92172d5926b0f2d3a07c0413a71b9e52f5db588dfaef6005b3948f161"
+      "sha256": "7b7b8bc92172d5926b0f2d3a07c0413a71b9e52f5db588dfaef6005b3948f161",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-69.json"
     },
     {
       "file": "docs/periodic-speed-70.json",
-      "sha256": "53d443a47c24bf64c435ef52490236049c6e10a891753362220c22c372f45f49"
+      "sha256": "53d443a47c24bf64c435ef52490236049c6e10a891753362220c22c372f45f49",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-70.json"
     },
     {
       "file": "docs/periodic-speed-71.json",
-      "sha256": "d5520fb66d4c4deffd9a804a5a94771e419f35d4d6cac9dfe72fbb472a72ad5d"
+      "sha256": "d5520fb66d4c4deffd9a804a5a94771e419f35d4d6cac9dfe72fbb472a72ad5d",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-71.json"
     },
     {
       "file": "docs/periodic-speed-72.json",
-      "sha256": "22868078501aac770e4f6e951bcb94b59cfea23e78cea50c44e5c1cb9cc94997"
+      "sha256": "22868078501aac770e4f6e951bcb94b59cfea23e78cea50c44e5c1cb9cc94997",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-72.json"
     },
     {
       "file": "docs/periodic-speed-73.json",
-      "sha256": "01982c99039eba89a2cdec20a31b91bb262227f841b3fe7d1fd11247362b6fe1"
+      "sha256": "01982c99039eba89a2cdec20a31b91bb262227f841b3fe7d1fd11247362b6fe1",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-73.json"
     },
     {
       "file": "docs/periodic-speed-74.json",
-      "sha256": "6012dee0a49668fc04d705d3be34e1d813f2867706fa55934611f5a319f67ec6"
+      "sha256": "6012dee0a49668fc04d705d3be34e1d813f2867706fa55934611f5a319f67ec6",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-74.json"
     },
     {
       "file": "docs/periodic-speed-75.json",
-      "sha256": "4d05649c0c8a9a5e39aa56f34ebd52a04f32d4a8109c650de65111a5d1200a8e"
+      "sha256": "4d05649c0c8a9a5e39aa56f34ebd52a04f32d4a8109c650de65111a5d1200a8e",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-75.json"
     },
     {
       "file": "docs/periodic-speed-76.json",
-      "sha256": "be0ec987de6a6ac8c6472e82dd0bc8695063fd59f02b7580b67028e53c1e72a3"
+      "sha256": "be0ec987de6a6ac8c6472e82dd0bc8695063fd59f02b7580b67028e53c1e72a3",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-76.json"
     },
     {
       "file": "docs/periodic-speed-77.json",
-      "sha256": "a0bf108179d2b431b0b52e3fddafe33109c4a1fedc341102d92abe319e1ca189"
+      "sha256": "a0bf108179d2b431b0b52e3fddafe33109c4a1fedc341102d92abe319e1ca189",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-77.json"
     },
     {
       "file": "docs/periodic-speed-78.json",
-      "sha256": "bbee3f8576ebf565a0b85d77e87948283c101c059fdd7a87f0e291bacfc2affa"
+      "sha256": "bbee3f8576ebf565a0b85d77e87948283c101c059fdd7a87f0e291bacfc2affa",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-78.json"
     },
     {
       "file": "docs/periodic-speed-79.json",
-      "sha256": "4c2c9bd7e765f91248805cba0e1bf4768bef710fa784866d1c4fdb5e4a2b86f9"
+      "sha256": "4c2c9bd7e765f91248805cba0e1bf4768bef710fa784866d1c4fdb5e4a2b86f9",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-79.json"
     },
     {
       "file": "docs/periodic-speed-80.json",
-      "sha256": "3896b5999e29d282b258b5662695bf08ab016beafdebcb2c9d1fffedee6a3312"
+      "sha256": "3896b5999e29d282b258b5662695bf08ab016beafdebcb2c9d1fffedee6a3312",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-80.json"
     },
     {
       "file": "docs/periodic-speed-81.json",
-      "sha256": "13814c28160ec25cbaeaa86d66a535e8baae06d326914097aa99bb3b43e6fc87"
+      "sha256": "13814c28160ec25cbaeaa86d66a535e8baae06d326914097aa99bb3b43e6fc87",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-81.json"
     },
     {
       "file": "docs/periodic-speed-82.json",
-      "sha256": "2913160d3f00ed0e44f08c03a045f1ee233528cdb55636e42e8b8dfe2c9e059d"
+      "sha256": "2913160d3f00ed0e44f08c03a045f1ee233528cdb55636e42e8b8dfe2c9e059d",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-82.json"
     },
     {
       "file": "docs/periodic-speed-83.json",
-      "sha256": "14a03440e581974f9fa003b7ee39f55dc2f298da02a498fd96d610cb2174c15e"
+      "sha256": "14a03440e581974f9fa003b7ee39f55dc2f298da02a498fd96d610cb2174c15e",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-83.json"
     },
     {
       "file": "docs/periodic-speed-84.json",
-      "sha256": "705ee671fb30e09fc65b17cc4f66abacee712b58a3ca2c71a479a32853d90c8b"
+      "sha256": "705ee671fb30e09fc65b17cc4f66abacee712b58a3ca2c71a479a32853d90c8b",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-84.json"
     },
     {
       "file": "docs/periodic-speed-85.json",
-      "sha256": "8419985c9ab0f76bd248cee662268e138e65f6a6ce073faad7fbaf3f2afa020f"
+      "sha256": "8419985c9ab0f76bd248cee662268e138e65f6a6ce073faad7fbaf3f2afa020f",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-85.json"
     },
     {
       "file": "docs/periodic-speed-86.json",
-      "sha256": "3646c4670f4d1241a2da87a1c0738f0f42db6c8f5267fe5393c8801f4a33ba74"
+      "sha256": "3646c4670f4d1241a2da87a1c0738f0f42db6c8f5267fe5393c8801f4a33ba74",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-86.json"
     },
     {
       "file": "docs/periodic-speed-87.json",
-      "sha256": "203a9abc92f094f02aaee1da94024fff51d26e369ab244ddfe3919747782c802"
+      "sha256": "203a9abc92f094f02aaee1da94024fff51d26e369ab244ddfe3919747782c802",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-87.json"
     },
     {
       "file": "docs/periodic-speed-88.json",
-      "sha256": "3712f89034b7bcf3ef5dcb550310183ef56a5cbd788e61d20308c9cbcf86b36b"
+      "sha256": "3712f89034b7bcf3ef5dcb550310183ef56a5cbd788e61d20308c9cbcf86b36b",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-88.json"
     },
     {
       "file": "docs/periodic-speed-89.json",
-      "sha256": "a35152285615b70b8180d2f43a6416656930bed17952389d5eb84535cb1a3fa3"
+      "sha256": "a35152285615b70b8180d2f43a6416656930bed17952389d5eb84535cb1a3fa3",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-89.json"
     },
     {
       "file": "docs/periodic-speed-90.json",
-      "sha256": "0701f06e8682c7a0d549c78914465353d79dae33513e2faf048d4a324b4eb185"
+      "sha256": "0701f06e8682c7a0d549c78914465353d79dae33513e2faf048d4a324b4eb185",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-90.json"
     },
     {
       "file": "docs/periodic-speed-91.json",
-      "sha256": "99f6090e9198bd1498bcc62f73e21a3d46842292690d3d4aad5130ae3482f607"
+      "sha256": "99f6090e9198bd1498bcc62f73e21a3d46842292690d3d4aad5130ae3482f607",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-91.json"
     },
     {
       "file": "docs/periodic-speed-92.json",
-      "sha256": "7d52bdd50506cc73759b2f7129a1441bc406c7125ef0330980c29986d716059e"
+      "sha256": "7d52bdd50506cc73759b2f7129a1441bc406c7125ef0330980c29986d716059e",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-92.json"
     },
     {
       "file": "docs/periodic-speed-93.json",
-      "sha256": "3f9466ba2ac7ab6cf7088db4b9909f8279a28b721b6335aa619bcc7ac0f7545e"
+      "sha256": "3f9466ba2ac7ab6cf7088db4b9909f8279a28b721b6335aa619bcc7ac0f7545e",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-93.json"
     },
     {
       "file": "docs/periodic-speed-94.json",
-      "sha256": "7ccb905eb8959ff954f75ccd8f6dd87306464c827a99670f0da37edfa9681a28"
+      "sha256": "7ccb905eb8959ff954f75ccd8f6dd87306464c827a99670f0da37edfa9681a28",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/periodic-speed-94.json"
     },
     {
       "file": "docs/reference-check.json",
-      "sha256": "71e5705fba49b03d8e458302f1b203745746be121598e6d586037e13756883e4"
+      "sha256": "0361931d00432eded0a81e640be63a4654594f55a3d3746f194a7ed687c61585",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/reference-check.json"
     },
     {
       "file": "docs/reference-scf-io-crosschecks.json",
-      "sha256": "69e3bc81627b2dfef214cfa3dde126ff7a87de30a516f569b288120aa57d73cb"
+      "sha256": "69e3bc81627b2dfef214cfa3dde126ff7a87de30a516f569b288120aa57d73cb",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/reference-scf-io-crosschecks.json"
     },
     {
       "file": "docs/rotation-validation.json",
-      "sha256": "dfe4329bc103699f64eb73b1b880d967118519dc0aecf96a051138117d2399b7"
+      "sha256": "dfe4329bc103699f64eb73b1b880d967118519dc0aecf96a051138117d2399b7",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/rotation-validation.json"
     },
     {
       "file": "docs/rust-benchmark.json",
-      "sha256": "19e0db5dacd8d5e1d65b724f94cefb3418433d3b73c23e772302f84a3fafbf6c"
+      "sha256": "19e0db5dacd8d5e1d65b724f94cefb3418433d3b73c23e772302f84a3fafbf6c",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/rust-benchmark.json"
     },
     {
       "file": "docs/study-grid-cache-crosschecks.json",
-      "sha256": "c88aa8599a34e4af0226c3587b89ad6a57aa52367b885482a28c0806d0142dce"
+      "sha256": "c88aa8599a34e4af0226c3587b89ad6a57aa52367b885482a28c0806d0142dce",
+      "url": "https://github.com/acdac318/Aether/blob/main/docs/study-grid-cache-crosschecks.json"
     }
   ]
 }
