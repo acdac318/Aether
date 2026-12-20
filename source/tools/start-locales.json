@@ -2,7 +2,7 @@
   "en": {
     "askAI": "Ask AI to calculate",
     "promptDone": "Prompt copied",
-    "prompt": "Aether is quantum chemistry software available at https://acdac318.github.io/Aether/ (For AI https://acdac318.github.io/Aether/for-ai.html). Download and set it up here. Run RHF/STO-3G for neutral singlet H₂ (0.74 Å). Report inputs, SCF convergence and total energy (Ha). Save a transparent 3D molecular image with the HOMO (PNG) and an SCF energy plot (SVG). Explain any failure.",
+    "prompt": "Aether is quantum chemistry software available at https://acdac318.github.io/Aether/ (For AI https://acdac318.github.io/Aether/for-ai.html). Download and set it up here. If blocked, use the guide’s browser link. Run RHF/STO-3G for neutral singlet H₂ (0.74 Å). Report inputs, SCF convergence and total energy (Ha). Save a transparent 3D molecular image with the HOMO (PNG) and an SCF energy plot (SVG). Explain any failure.",
     "water": "Open the water tutorial",
     "build": "Follow the hints to build a water molecule.",
     "run": "Run the calculation and inspect the electron orbitals.",
@@ -44,7 +44,7 @@
   "ja": {
     "askAI": "AIに計算させる",
     "promptDone": "コピーしました",
-    "prompt": "量子化学ソフトAetherは https://acdac318.github.io/Aether/ で公開中です（AI向けガイド https://acdac318.github.io/Aether/for-ai.html ）。 ここにダウンロード・設定し、中性一重項のH₂（0.74 Å）をRHF/STO-3Gで計算。入力、SCF収束、全エネルギー（Ha）を示し、HOMOを重ねた背景透過の3D分子図（PNG）とSCF収束グラフ（SVG）を保存。失敗時は理由を説明して。",
+    "prompt": "量子化学ソフトAetherは https://acdac318.github.io/Aether/ で公開中です（AI向けガイド https://acdac318.github.io/Aether/for-ai.html ）。 ここにダウンロード・設定。取得できなければガイドのWeb版を使用。中性一重項のH₂（0.74 Å）をRHF/STO-3Gで計算。入力、SCF収束、全エネルギー（Ha）を示し、HOMOを重ねた背景透過の3D分子図（PNG）とSCF収束グラフ（SVG）を保存。失敗時は理由を説明して。",
     "water": "水のチュートリアルを開く",
     "build": "画面の吹き出しに沿って、水分子を作ります。",
     "run": "計算を実行し、電子が広がる場所を見ます。",
@@ -86,7 +86,7 @@
   "ko": {
     "askAI": "AI에 계산 요청",
     "promptDone": "복사했습니다",
-    "prompt": "양자화학 소프트웨어 Aether는 https://acdac318.github.io/Aether/ 에 공개되어 있습니다(AI 가이드 https://acdac318.github.io/Aether/for-ai.html ). 여기에 다운로드해 설정하세요. 중성 단일항 H₂(0.74 Å)를 RHF/STO-3G로 계산하고 입력, SCF 수렴 여부와 총에너지(Ha)를 알려 주세요. HOMO를 겹친 투명 배경 3D 분자 그림(PNG)과 SCF 수렴 그래프(SVG)를 저장하세요. 실패하면 이유를 설명하세요.",
+    "prompt": "양자화학 소프트웨어 Aether는 https://acdac318.github.io/Aether/ 에 공개되어 있습니다(AI 가이드 https://acdac318.github.io/Aether/for-ai.html ). 여기에 다운로드해 설정하세요. 막히면 가이드의 웹 버전을 사용하세요. 중성 단일항 H₂(0.74 Å)를 RHF/STO-3G로 계산하고 입력, SCF 수렴 여부와 총에너지(Ha)를 알려 주세요. HOMO를 겹친 투명 배경 3D 분자 그림(PNG)과 SCF 수렴 그래프(SVG)를 저장하세요. 실패하면 이유를 설명하세요.",
     "water": "물 분자 튜토리얼 열기",
     "build": "말풍선을 따라 물 분자를 만듭니다.",
     "run": "계산을 실행하고 전자가 어디에 퍼져 있는지 살펴봅니다.",
@@ -128,7 +128,7 @@
   "zh": {
     "askAI": "让 AI 计算",
     "promptDone": "已复制提示词",
-    "prompt": "量子化学软件 Aether 已在 https://acdac318.github.io/Aether/ 公开（AI 指南 https://acdac318.github.io/Aether/for-ai.html ）。 下载到此文件夹并配置。用 RHF/STO-3G 计算中性单重态 H₂（0.74 Å）。报告输入、SCF 收敛情况和总能量（Ha），保存叠加 HOMO 的透明背景 3D 分子图（PNG）和 SCF 收敛图（SVG）。若失败请说明原因。",
+    "prompt": "量子化学软件 Aether 已在 https://acdac318.github.io/Aether/ 公开（AI 指南 https://acdac318.github.io/Aether/for-ai.html ）。 下载到此文件夹并配置。若受限，请用指南中的网页版。用 RHF/STO-3G 计算中性单重态 H₂（0.74 Å）。报告输入、SCF 收敛情况和总能量（Ha），保存叠加 HOMO 的透明背景 3D 分子图（PNG）和 SCF 收敛图（SVG）。若失败请说明原因。",
     "water": "打开水分子教程",
     "build": "按照气泡提示搭建水分子。",
     "run": "运行计算，查看电子在分子中的分布。",
@@ -170,7 +170,7 @@
   "zh-TW": {
     "askAI": "讓 AI 計算",
     "promptDone": "已複製提示詞",
-    "prompt": "量子化學軟體 Aether 已在 https://acdac318.github.io/Aether/ 公開（AI 指南 https://acdac318.github.io/Aether/for-ai.html ）。 下載到這個資料夾並設定。用 RHF/STO-3G 計算中性單重態 H₂（0.74 Å）。列出輸入、SCF 收斂情形與總能量（Ha），儲存疊加 HOMO 的透明背景 3D 分子圖（PNG）及 SCF 收斂圖（SVG）。失敗時請說明原因。",
+    "prompt": "量子化學軟體 Aether 已在 https://acdac318.github.io/Aether/ 公開（AI 指南 https://acdac318.github.io/Aether/for-ai.html ）。 下載到這個資料夾並設定。若受限，請用指南中的網頁版。用 RHF/STO-3G 計算中性單重態 H₂（0.74 Å）。列出輸入、SCF 收斂情形與總能量（Ha），儲存疊加 HOMO 的透明背景 3D 分子圖（PNG）及 SCF 收斂圖（SVG）。失敗時請說明原因。",
     "water": "開啟水分子教學",
     "build": "跟著對話框的提示建立水分子。",
     "run": "執行計算，觀察電子在分子中的分布。",
@@ -212,7 +212,7 @@
   "fr": {
     "askAI": "Demander le calcul à l’IA",
     "promptDone": "Consigne copiée",
-    "prompt": "Le logiciel de chimie quantique Aether est disponible sur https://acdac318.github.io/Aether/ (guide IA https://acdac318.github.io/Aether/for-ai.html). Téléchargez et configurez Aether ici. Calculez H₂ neutre singulet (0,74 Å) en RHF/STO-3G. Donnez les paramètres, la convergence SCF et l’énergie totale (Ha). Enregistrez la molécule 3D avec la HOMO sur fond transparent (PNG) et la courbe SCF (SVG). Expliquez tout échec.",
+    "prompt": "Le logiciel de chimie quantique Aether est disponible sur https://acdac318.github.io/Aether/ (guide IA https://acdac318.github.io/Aether/for-ai.html). Téléchargez et configurez Aether ici. Si bloqué, utilisez la version web du guide. Calculez H₂ neutre singulet (0,74 Å) en RHF/STO-3G. Donnez les paramètres, la convergence SCF et l’énergie totale (Ha). Enregistrez la molécule 3D avec la HOMO sur fond transparent (PNG) et la courbe SCF (SVG). Expliquez tout échec.",
     "water": "Ouvrir le tutoriel sur l’eau",
     "build": "Suivez les bulles pour construire une molécule d’eau.",
     "run": "Lancez le calcul et observez où se répartissent les électrons.",
@@ -254,7 +254,7 @@
   "de": {
     "askAI": "Von KI berechnen lassen",
     "promptDone": "Anweisung kopiert",
-    "prompt": "Die Quantenchemie-Software Aether ist unter https://acdac318.github.io/Aether/ verfügbar (KI-Anleitung https://acdac318.github.io/Aether/for-ai.html). Hier herunterladen und einrichten. Berechne neutrales Singulett-H₂ (0,74 Å) mit RHF/STO-3G. Nenne Eingaben, SCF-Konvergenz und Gesamtenergie (Ha). Speichere das 3D-Molekül mit HOMO auf transparentem Grund (PNG) und die SCF-Kurve (SVG). Erkläre Fehler.",
+    "prompt": "Die Quantenchemie-Software Aether ist unter https://acdac318.github.io/Aether/ verfügbar (KI-Anleitung https://acdac318.github.io/Aether/for-ai.html). Hier herunterladen und einrichten. Falls gesperrt, den Weblink im Leitfaden nutzen. Berechne neutrales Singulett-H₂ (0,74 Å) mit RHF/STO-3G. Nenne Eingaben, SCF-Konvergenz und Gesamtenergie (Ha). Speichere das 3D-Molekül mit HOMO auf transparentem Grund (PNG) und die SCF-Kurve (SVG). Erkläre Fehler.",
     "water": "Wasser-Tutorial öffnen",
     "build": "Folgen Sie den Sprechblasen und bauen Sie ein Wassermolekül.",
     "run": "Starten Sie die Rechnung und sehen Sie sich die Orbitale an.",
@@ -296,7 +296,7 @@
   "es": {
     "askAI": "Pedir el cálculo a la IA",
     "promptDone": "Texto copiado",
-    "prompt": "Aether, un programa de química cuántica, está disponible en https://acdac318.github.io/Aether/ (guía para IA https://acdac318.github.io/Aether/for-ai.html). Descárgalo y configúralo aquí. Calcula H₂ neutro singlete (0,74 Å) con RHF/STO-3G. Indica parámetros, convergencia SCF y energía total (Ha). Guarda la molécula 3D con el HOMO y fondo transparente (PNG) y la curva SCF (SVG). Explica cualquier fallo.",
+    "prompt": "Aether, un programa de química cuántica, está disponible en https://acdac318.github.io/Aether/ (guía para IA https://acdac318.github.io/Aether/for-ai.html). Descárgalo y configúralo aquí. Si falla, usa la versión web de la guía. Calcula H₂ neutro singlete (0,74 Å) con RHF/STO-3G. Indica parámetros, convergencia SCF y energía total (Ha). Guarda la molécula 3D con el HOMO y fondo transparente (PNG) y la curva SCF (SVG). Explica cualquier fallo.",
     "water": "Abrir el tutorial del agua",
     "build": "Sigue las indicaciones para construir una molécula de agua.",
     "run": "Ejecuta el cálculo y observa cómo se distribuyen los electrones.",
@@ -338,7 +338,7 @@
   "ar": {
     "askAI": "اطلب من الذكاء الاصطناعي الحساب",
     "promptDone": "تم نسخ الطلب",
-    "prompt": "برنامج الكيمياء الكمومية Aether متاح على https://acdac318.github.io/Aether/ (دليل الذكاء الاصطناعي https://acdac318.github.io/Aether/for-ai.html). نزّله واضبطه هنا. احسب H₂ المتعادل في الحالة الأحادية (0.74 Å) بطريقة RHF/STO-3G. اذكر المدخلات وتقارب SCF والطاقة الكلية (Ha). احفظ صورة الجزيء ثلاثية الأبعاد مع المدار HOMO بخلفية شفافة (PNG) ومنحنى تقارب SCF (SVG). اشرح أي إخفاق.",
+    "prompt": "برنامج الكيمياء الكمومية Aether متاح على https://acdac318.github.io/Aether/ (دليل الذكاء الاصطناعي https://acdac318.github.io/Aether/for-ai.html). نزّله واضبطه هنا. إن تعذّر ذلك، استخدم رابط الويب في الدليل. احسب H₂ المتعادل في الحالة الأحادية (0.74 Å) بطريقة RHF/STO-3G. اذكر المدخلات وتقارب SCF والطاقة الكلية (Ha). احفظ صورة الجزيء ثلاثية الأبعاد مع المدار HOMO بخلفية شفافة (PNG) ومنحنى تقارب SCF (SVG). اشرح أي إخفاق.",
     "water": "فتح درس جزيء الماء",
     "build": "اتبع الإرشادات في الفقاعات لبناء جزيء ماء.",
     "run": "ابدأ الحساب واستكشف توزّع الإلكترونات.",
@@ -380,7 +380,7 @@
   "hi": {
     "askAI": "AI से गणना करवाएँ",
     "promptDone": "निर्देश कॉपी हुआ",
-    "prompt": "क्वांटम रसायन सॉफ़्टवेयर Aether https://acdac318.github.io/Aether/ पर उपलब्ध है (AI गाइड https://acdac318.github.io/Aether/for-ai.html)। इसे यहाँ डाउनलोड और सेटअप करें। उदासीन सिंगलेट H₂ (0.74 Å) के लिए RHF/STO-3G चलाएँ। इनपुट, SCF अभिसरण और कुल ऊर्जा (Ha) बताएँ। HOMO सहित 3D अणु का पारदर्शी चित्र (PNG) और SCF अभिसरण ग्राफ़ (SVG) सहेजें। विफलता का कारण बताएँ।",
+    "prompt": "क्वांटम रसायन सॉफ़्टवेयर Aether https://acdac318.github.io/Aether/ पर उपलब्ध है (AI गाइड https://acdac318.github.io/Aether/for-ai.html)। इसे यहाँ डाउनलोड और सेटअप करें। रोक होने पर गाइड का वेब लिंक इस्तेमाल करें। उदासीन सिंगलेट H₂ (0.74 Å) के लिए RHF/STO-3G चलाएँ। इनपुट, SCF अभिसरण और कुल ऊर्जा (Ha) बताएँ। HOMO सहित 3D अणु का पारदर्शी चित्र (PNG) और SCF अभिसरण ग्राफ़ (SVG) सहेजें। विफलता का कारण बताएँ।",
     "water": "पानी का ट्यूटोरियल खोलें",
     "build": "स्क्रीन पर दिए गए संकेतों की मदद से पानी का एक अणु बनाएँ।",
     "run": "गणना चलाएँ और देखें कि इलेक्ट्रॉन कहाँ फैले हैं।",

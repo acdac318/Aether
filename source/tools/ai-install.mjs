@@ -5,6 +5,30 @@ import {generate} from './build-core.mjs';
 const release = JSON.parse(readFileSync(new URL('./agent-release.json', import.meta.url), 'utf8'));
 const repository = 'https://github.com/acdac318/Aether';
 const web = 'https://acdac318.github.io/Aether/';
+const browserRun = web+'Aether.html?lang=en#run=H2/rhf:sto-3g';
+const offlineKit = web+'Aether-AI.zip';
+const networkError = 'Could not resolve host, ENOTFOUND, EAI_AGAIN or a blocked desktop download';
+const browserRoute = {
+  url:browserRun, tool:'Interactive browser with JavaScript', triggers:networkError,
+  input:'Neutral singlet H2, 0.74 angstrom, RHF/STO-3G. Only use this link for that input.',
+  action:'Open the entire URL including #run= in a fresh browser tab. Wait for Research record. If needed, use Tasks → Calculation plan → Open result.',
+  save:'Individual files → JSON → Aether-study.json',
+  require:['complete === true','rows[0].ok === true','rows[0].converged === true','Number.isFinite(rows[0].energyHa)'],
+  report:['software','plan.xyz','plan.charge','plan.multiplicity','plan.steps[0]','rows[0].iterations','rows[0].energyHa','rows[0].scfHa']
+};
+const browserFirst = `**No desktop download or terminal DNS?** [Run H₂ in a browser](${browserRun}) with JavaScript. Keep the entire #run= fragment. This starts a real neutral singlet H₂ calculation at 0.74 Å with RHF/STO-3G. Open a new tab. For other inputs use [the workspace](${web}Aether.html) with the requested geometry and method.
+
+1. If Git or the terminal reports ${networkError}, switch tools. Browser access is independent of terminal DNS. Do not retry the same blocked network through raw GitHub, the API or curl.
+2. Read **Research record**. ${browserRoute.save}. Check complete, rows[0].ok and rows[0].converged, then report rows[0].iterations and rows[0].energyHa with the actual input. An interactive browser can run the solver. Reading a search result alone cannot.
+3. If you also need the starter images, use your browser to download the [offline AI kit](${offlineKit}) to a folder shared with the terminal. Extract the full ZIP. From the directory containing check-kit.cjs, use Node.js 22+ with no network or package install:
+
+    node check-kit.cjs
+    node aether-core.cjs calculate < input.json
+    node aether-core.cjs export --figures figures < input.json
+
+In PowerShell use \`Get-Content -Raw input.json | node aether-core.cjs calculate\` and \`Get-Content -Raw input.json | node aether-core.cjs export --figures figures\`. Use a new output directory. Return homo.png, scf.svg and result.json from it. The bundled input.json is the H₂ example only.
+
+4. If fully offline, use an existing kit or source checkout. If only a read-only search tool works, give the runnable link and request Aether-study.json. Identify any missing outputs. Never report a reference energy as a new calculation or silently replace a method.`;
 const command = 'node bridge/aether.cjs calculate';
 const input = {xyz:'2\nH2\nH 0 0 0\nH 0 0 0.74',charge:0,multiplicity:1,method:'rhf',basisSet:'sto-3g'};
 const run = JSON.stringify(input) + "' | " + command;
@@ -124,9 +148,13 @@ export function installGuide(version){
   const quickStart={workingDirectory:'source/',runtime:'node',command,checkRuntime:deps.node.check,clone:verified?clone:null,enter:'cd Aether/source',
     checkout:commit?'git checkout --detach '+commit:null,versionCommand:'node bridge/aether.cjs --version',expectedVersion:version,
     verify:'git rev-parse HEAD',bash,powershell,stdin:'smokeTest.input',stdout:'JSON'};
-  const install={name:'Aether',repository,defaultBranch:'main',repositorySourceRoot:'source/',readme:paths.repositoryRoot.readme,
+  const install={name:'Aether',browserFallback:browserRoute,offlineKit:{url:offlineKit,verify:singleFile.verifyKit,figures:singleFile.figures},
+    repository,defaultBranch:'main',repositorySourceRoot:'source/',readme:paths.repositoryRoot.readme,
     cli:paths.fromCheckout.cli,engine:paths.fromCheckout.engine,sourceZip,quickStart,smokeTest:tests[0],singleFile,
     alternatives:[
+      browserRoute,
+      {url:offlineKit,action:'Use a browser download if terminal DNS fails. Extract into a shared folder and run node check-kit.cjs with Node.js 22+.'},
+      {detect:paths.kitRoot.detect,action:'Check the current folder and its source/ directory for a local copy. Record its actual version.'},
       {path:singleFile.path,action:'Use the matching standalone engine. Verify SHA-256, run doctor and self-test, then calculate.'},
       ...(commit?[
       {sourceZip,action:'Extract and enter source/ inside the directory containing pyproject.toml.'},
@@ -134,7 +162,6 @@ export function installGuide(version){
       {commit,action:'If DNS lookup fails in the terminal, use a GitHub connector to fetch each exact path and ref from MINIMAL_RUNTIME.json. Verify every digest.'},
       {manifest:web+'MINIMAL_RUNTIME.json',action:'Use pinned raw URLs or GitHub Contents API, preserve paths and verify hashes.'},
       ]:[]),
-      {detect:paths.kitRoot.detect,action:'Check the current folder and its source/ directory for a local copy. Record its actual version.'},
       {url:deps.browser.url,action:'Use the browser workspace when supported and authorized.'},
       {action:'Report the failed step and exact error with secrets removed. Never substitute reference values for a run.'}
     ],references:Object.fromEntries([...Object.keys(index).slice(1),'CAPABILITIES.json','METHODS.json','AI_QUICKSTART.md'].map(name=>[name,web+name]))};
@@ -151,11 +178,15 @@ export function installGuide(version){
   };
   const docs=Object.fromEntries(Object.entries(records).map(([name,value])=>[name,{...snapshot,...value}]));
   const status=prerelease?'pre-release':'stable release';
-  const quick=`## First calculation from a clean folder
+  const quick=`## Choose the available route
+
+${browserFirst}
+
+## First calculation from a clean folder
 
 Aether ${version} (${status}). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. ${sourceZip?'[Source ZIP]('+sourceZip+')':'Local build'} · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
 
-**Restricted AI environments** · A “Could not resolve host” error may reflect the terminal network policy. Record the route and error. Verify access independently before reporting an outage. If you have the single-file build, compare its SHA-256 with INSTALL.json. Run ${singleFile.check.join(', then ')}. Use node aether-core.cjs calculate with the same JSON input. ${commit?'A GitHub connector can retrieve the exact paths at the commit in MINIMAL_RUNTIME.json. Verify all hashes.':'This is a local preview. No published source revision is claimed.'}
+If you have the single-file build, compare its SHA-256 with INSTALL.json. Run ${singleFile.check.join(', then ')}. Use node aether-core.cjs calculate with the same JSON input. ${commit?'A GitHub connector can retrieve the exact paths at the commit in MINIMAL_RUNTIME.json. Verify all hashes.':'This is a local preview. No published source revision is claimed.'}
 
 ${commit?'From a fresh parent folder with Git installed, run these commands in order.':'For a source checkout, start in the directory containing bridge/.'}
 
@@ -178,7 +209,7 @@ PowerShell
 Check for exit status 0, converged=true and energy within 1e-8 Ha of ${tests[0].expected.energy} Ha. Record the input, SCF iterations, total energy, Aether version, commit and Node.js version. On failure report stderr with any credentials removed. Read [OUTPUT_SCHEMA.json](./OUTPUT_SCHEMA.json) for the MP2 energy convention.
 
 ## Set up the research client`;
-  return {docs,index,quick,status};
+  return {docs,index,quick,status,browserFirst,browserRoute,offlineKit};
 }
 
 export function installHTML(setup,esc){
@@ -190,9 +221,19 @@ export function installHTML(setup,esc){
   const pre=(name,s)=>`<pre data-command="${name}"><code>${esc(s)}</code></pre>`;
   const zip=a=>`<a href="${a.url}">${a.edition} ZIP</a><br><code>${a.entry}</code>`;
   return `<section class="setup">
-<p>Aether is open-source quantum chemistry software for molecules and materials. Calculate energies and spectra, model light-driven reactions or compare hydrogen and deuterium in a crystal. Start with one local calculation to verify your installation.</p>
+<p>Aether is open-source quantum chemistry software for molecules and materials. You can run the starter calculation without installing a desktop app.</p>
+<h2 id="browser">Desktop download blocked or terminal DNS failed?</h2>
+<p><strong><a id="run-browser-h2" href="${browserRun}" target="_blank" rel="noopener">Run H₂ in the browser · RHF/STO-3G · 0.74 Å</a></strong></p>
+<p>Open the full URL in a JavaScript browser, including <code>#run=H2/rhf:sto-3g</code>. The solver starts automatically. This example uses a neutral singlet. For a different request, open <a href="${web}Aether.html">the workspace</a> and use the requested settings.</p>
+<ol>
+<li><strong>Switch tools.</strong> If Git reports <code>Could not resolve host</code>, <code>ENOTFOUND</code> or <code>EAI_AGAIN</code>, the terminal may lack DNS even when the browser works. Stop retrying Git, raw URLs and the GitHub API from that terminal. Use an interactive browser in a fresh tab.</li>
+<li><strong>Read the calculation.</strong> Wait for <b>Research record</b>. If the panel closed, use <b>Tasks → Calculation plan → Open result</b>. Check the method, geometry, SCF status, iterations and total energy in Ha. For the raw record select <b>${browserRoute.save}</b>.</li>
+<li><strong>Verify the result.</strong> Check <code>complete</code>, <code>rows[0].ok</code> and <code>rows[0].converged</code>. Report <code>rows[0].energyHa</code> and <code>rows[0].iterations</code>. Keep <code>plan</code> and <code>rows[0].scfHa</code>. Browser H₂ lies along x. The CLI example lies along z at the same separation.</li>
+</ol>
+<p><strong>Need the PNG and SVG?</strong> <a href="#offline">Use the offline kit</a> with Node.js 22+ even if the terminal has no network. If the browser and terminal have separate filesystems, use an approved file transfer or request the ZIP as an attachment.</p>
+<p><strong>Only search or page text available?</strong> A readable guide cannot run JavaScript. Check for an existing local copy first. If you have no execution tool, give the user the runnable link above and request the downloaded JSON. State which outputs are still missing. Never present an example value as a measurement or substitute a simpler method.</p>
 <nav aria-label="Setup"><a href="./INSTALL.json">INSTALL.json</a><a href="#downloads">Downloads</a><a href="#paths">Working directories</a><a href="#output">Results</a><a href="#files">Agent files</a><a href="#reference">Reference</a></nav>
-<h2>Run your first calculation</h2>
+<h2>Run your first calculation from source</h2>
 <p>Use the built-in engine with <a href="${node.install}">Node.js 22 or newer</a>. No npm install, Python, quantum hardware or desktop kit is required for this test.</p>
 <p><a href="${repository}">GitHub</a> · ${sourceZip?'<a href="'+sourceZip+'">Source ZIP</a>':'Local build'} · ${version} (${status}). ${latestStable?'Stable release '+esc(latestStable)+'.':'No stable release is listed for this snapshot.'}</p>
 <h3>1. Get Aether</h3>
@@ -212,8 +253,13 @@ ${pre('clone',[q.checkRuntime,...(commit?[q.clone,q.enter,q.checkout,q.verify]:[
 ${desktop.map(([os])=>`<tr><th scope="row">${os}</th>${assets.filter(a=>a.os===os).map(a=>`<td>${zip(a)}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table>
 <p>Before opening an archive, compare its SHA-256 with <a href="${checksums.url}">SHA256SUMS</a>. See <a href="./DOWNLOADS.json">desktop requirements and digests</a> for CPU and OS details.</p>
-<h2 id="offline">Restricted AI environments</h2>
-<p>A <code>Could not resolve host</code> error can come from the execution environment. Check access from another available route before reporting an outage. Record which route worked and distinguish network errors from calculation failures.</p>
+<h2 id="offline">Offline calculation and image export</h2>
+<p>Download <a download href="${offlineKit}">Aether-AI.zip</a> with the browser, or use a trusted copy already on disk. Extract the entire ZIP into a new folder. Enter the folder containing <code>check-kit.cjs</code>. Use Node.js 22 or newer. No Git, npm, Python or desktop runtime is required.</p>
+<p>Run <code>node check-kit.cjs</code> first. Stop if verification fails. The supplied <code>input.json</code> is the H₂ example. For a different supported molecular single point supply your own input JSON. Choose a new output folder for each run.</p>
+<strong>Bash or zsh</strong>${pre('kit-bash','node aether-core.cjs calculate < input.json\n'+singleFile.figures)}
+<strong>PowerShell</strong>${pre('kit-powershell','Get-Content -Raw input.json | node aether-core.cjs calculate\nGet-Content -Raw input.json | node aether-core.cjs export --figures figures')}
+<p>Return <code>figures/homo.png</code> (transparent molecular orbital), <code>figures/scf.svg</code> and <code>figures/result.json</code>. Identical SCF energies give a flat trace. Keep the actual data.</p>
+<h3>Single-file engine</h3>
 <p><a download href="./aether-core.cjs">Standalone engine</a> · <a download href="./Aether-AI.zip">Offline AI kit</a> · <a href="./validation.html">Validation Center</a> · <a href="./VALIDATION.json">Case data</a></p>
 <p>Use Node.js 22 or later. Compare the standalone file against the SHA-256 in <a href="./INSTALL.json">INSTALL.json</a> before execution. In a trusted, extracted kit, <code>node check-kit.cjs --install AetherLocal</code> installs the solver in a new folder and runs diagnostics and four calculations on that copy.</p>
 <pre>${singleFile.sha256}
@@ -222,9 +268,9 @@ node aether-core.cjs capabilities
 node aether-core.cjs calculate &lt; input.json
 node aether-core.cjs validate &lt; input.json
 node aether-core.cjs benchmark</pre>
-<p>For the starter orbital image and convergence plot, run <code>node aether-core.cjs export --figures figures &lt; input.json</code> from the kit directory. Choose a new folder. Return <code>figures/homo.png</code> (transparent, signed orbital isosurface) and <code>figures/scf.svg</code> with the input and energy in <code>figures/result.json</code>. H₂ may converge with two identical energies. Keep the flat trace.</p>
 <p>In PowerShell use <code>Get-Content -Raw input.json | node aether-core.cjs calculate</code>. Only built-in molecular single points run in this file. For a reproducible bundle pipe the input to <code>node aether-core.cjs export --publication</code>, then run <code>node aether-core.cjs verify publication</code> and <code>node aether-core.cjs reproduce publication</code>.</p>
-<ol>${commit?`<li>Try the source ZIP, then the pinned Git clone above.</li>
+<h3>When the full source is needed</h3>
+<ol>${commit?`<li>If GitHub works in a browser, download the source ZIP there. Use Git only when available in your terminal.</li>
 <li>With a GitHub connector, request the files in <a href="./MINIMAL_RUNTIME.json">the minimal file manifest</a> from <code>acdac318/Aether</code> at commit <code>${commit}</code>. Preserve the exact paths and verify each SHA-256. Listing tools alone cannot verify a calculation.</li>`:''}
 <li>Look for an existing local copy using the paths below. Verify its version and run the test.</li>
 <li>If local execution is unavailable, try the <a href="${web}Aether.html">web workspace</a> for supported methods. State which environment ran the calculation. If none works, explain the blocker.</li></ol>

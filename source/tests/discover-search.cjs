@@ -22,6 +22,16 @@ async function staticChecks(){
   const listed=[...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
   assert.deepEqual(listed.sort(),[...Object.values(variants),base+'for-ai.html',base+'how-to-make-aether-package.html'].sort());
   assert.ok(read('for-ai.html').includes('<link rel="canonical" href="'+base+'for-ai.html">'));
+  const run=base+'Aether.html?lang=en#run=H2/rhf:sto-3g';
+  const install=JSON.parse(read('INSTALL.json'));
+  assert.equal(install.browserFallback.url,run);
+  assert.equal(install.offlineKit.url,base+'Aether-AI.zip');
+  assert.ok(read('for-ai.html').includes('id="run-browser-h2" href="'+run+'"'));
+  for(const name of ['for-ai.html','llms.txt','AI_QUICKSTART.md','aether-ai.txt','TROUBLESHOOTING.json']){
+    const guide=read(name);
+    assert.ok(guide.includes(run)&&guide.includes('EAI_AGAIN')&&guide.includes(install.offlineKit.url),name);
+    if(guide.includes('git clone'))assert.ok(guide.indexOf(run)<guide.indexOf('git clone'),name);
+  }
   for(const entry of ['',...codes]){
     const name=entry?entry+'.html':'index.html',url=entry?base+name:base;
     const source=read(name),code=entry||'en';

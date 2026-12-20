@@ -354,11 +354,11 @@ Only ASE allows task, device, steps and fmax in addition to parameters. Keep the
     '[Official site](https://acdac318.github.io/Aether/) · [Workspace](https://acdac318.github.io/Aether/Aether.html) · [Repository](https://github.com/acdac318/Aether) · [Raw README](https://raw.githubusercontent.com/acdac318/Aether/main/docs/README.md)',
     'For matched calculations use methodComparison. Compare CASCI, VQE and SQD within one active Hamiltonian. For measurements use comparisonBenchmark. Treat active-space accuracy, physical accuracy and hardware advantage separately.'
   ].join('\n\n');
-  const docs={'llms.txt':'# Aether\n\n'+identity+'\n\n[For AI · English reference and executable prompts](./for-ai.html) · [Complete text](./aether-ai.txt)\n\n'+scope+'\n\n## Documentation\n\n'+links,
+  const docs={'llms.txt':'# Aether\n\n'+identity+'\n\n[For AI · English reference and executable prompts](./for-ai.html) · [Complete text](./aether-ai.txt)\n\n'+setup.browserFirst+'\n\n'+scope+'\n\n## Documentation\n\n'+links,
     ...Object.fromEntries(Object.entries(setup.docs).map(([name,value])=>[name,json(value)])),
     'AI_QUICKSTART.md':'# First Study\n\n'+setup.quick+'\n\n'+citeGuidance+'\n\nThere are '+tools.length+' standard MCP tools and '+study.tools.length+' Study MCP tools. Check CAPABILITIES.json for opt-in tools.\n\n'+quick,'CAPABILITIES.json':json(capabilities),
     'RESEARCH_GUIDE.md':'# Choosing a method\n\n'+guide,'BENCHMARKS.json':json(benchmarks),'METHODS.json':json(methods),
-    'AUTONOMOUS_RESEARCH.md':'# Autonomous research\n\n'+citeGuidance+'\n\n'+autonomous,'TROUBLESHOOTING.json':json({version,failures}),
+    'AUTONOMOUS_RESEARCH.md':'# Autonomous research\n\n'+citeGuidance+'\n\n'+autonomous,'TROUBLESHOOTING.json':json({version,failures:[{symptom:setup.browserRoute.triggers,action:setup.browserRoute.action,url:setup.browserRoute.url,kit:setup.offlineKit},...failures]}),
     'EXTENSIONS.md':'# Install and call external methods\n\n'+extensions,'PUBLICATION.md':publication};
   const articles=[
     ['overview','Research capabilities and measured limits',scope+'\n\n## Documentation\n\n'+links,'start'],

@@ -131,6 +131,14 @@
   actions.chatResults=()=>{
     const r=last;
     const graph=r.rows.find(x=>x.ok&&(x.points||x.series));
+    const one=r.rows.length===1&&r.rows[0];
+    const summary=[];
+    if(one?.ok&&one.task==='sp'&&typeof one.converged==='boolean'){
+      summary.push(one.converged?t('SCF converged','SCF収束'):t('SCF did not converge','SCF未収束'));
+      if(Number.isInteger(one.iterations))summary.push(t('Iterations','反復回数')+' '+one.iterations);
+      summary.push(t('Charge','電荷')+' '+r.plan.charge,t('Multiplicity','多重度')+' '+r.plan.multiplicity);
+      if(one.inputAtoms?.length===2)summary.push(Molecule.distance(...one.inputAtoms).toFixed(3)+' Å');
+    }
     const main=r.rows.map(row=>{
       const s=r.plan.steps[row.step-1];
       if(row.ok&&row.points){
@@ -146,6 +154,7 @@
     });
     show(t('Research record','研究記録'),'',bar('<b>'+esc(r.formula)+' · '+r.rows.length+' / '+r.plan.steps.length+'</b><span>'+t(r.complete?'Complete':'Incomplete',r.complete?'完了':'未完了')+'</span>')+
       (r.linkSource?'<small>'+esc(r.linkSource.source)+'</small>':'')+
+      (summary.length?'<p>'+esc(summary.join(' · '))+'</p>':'')+
       (graph?figure(graph).replace('<svg ','<svg style="width:100%;height:auto" '):'')+
       '<div class="tableWrap"><table>'+main.map(([k,x])=>'<tr><td style="text-align:left">'+esc(k)+'</td><td>'+esc(x)+'</td></tr>').join('')+'</table></div>'+
       '<details><summary>'+t('All measurements','すべての計算値')+'</summary><div class="tableWrap"><table><thead><tr><th>#</th><th>Method</th><th>Quantity</th><th>Value</th><th>Unit</th></tr></thead><tbody>'+observations(r).map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>'+
