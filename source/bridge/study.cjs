@@ -11,7 +11,7 @@ const reportArgs=['offset?','limit?','summary?'];
 const ops={
   ...iterations.ops,
   interpret:['molecule','options','line?'],getPlan:[],setPlan:['actor','expectedRevision','options','molecule','line?'],basisSearch:['query'],basisFetch:['name','elements'],
-  quantumStudy:['job'],quantumReports:reportArgs,theorySpectrum:['job'],spectrumReports:reportArgs,accuracy:['job'],accuracyReports:reportArgs,getView:[],setView:['actor','expectedRevision','view'],verifyArchive:['archive'],
+  quantumStudy:['job'],cancelNeoScan:['scanId'],quantumReports:reportArgs,theorySpectrum:['job'],spectrumReports:reportArgs,accuracy:['job'],accuracyReports:reportArgs,getView:[],setView:['actor','expectedRevision','view'],verifyArchive:['archive'],
   packageList:[],packageLimits:[],packageMethods:[],packageCalculate:['key','sha256','molecule','options?'],packageRun:['key','job','sha256'],
   inspect:[],preflight:['spec'],submit:['spec','reason?'],snapshot:[],note:['title','text','kind?'],search:['query'],
   validate:['id'],compare:['ids','reference?','toleranceHa?'],workflow:['name','nodes'],resume:['id'],retryFailed:['id'],
@@ -233,6 +233,12 @@ function open({localLaunch,limits,packageSlots=Infinity,pendingCap=12,root,jobs,
       case 'accuracyReports':
       case 'spectrumReports':
       case 'quantumReports':return reports(d.op,d);
+      case 'cancelNeoScan':{
+        check(typeof d.scanId==='string'&&/^[A-Za-z0-9_-]{8,80}$/.test(d.scanId),'Check the scan ID');
+        if(packageSession?.scanId!==d.scanId||packageSession.controller.signal.aborted)return {cancelled:false};
+        packageSession.controller.abort();
+        return {cancelled:true};
+      }
       case 'quantumStudy':
       case 'theorySpectrum':
       case 'accuracy':{
@@ -245,7 +251,7 @@ function open({localLaunch,limits,packageSlots=Infinity,pendingCap=12,root,jobs,
         check(s.maxSeconds*1000<=budget.maxHours*3600000-spent(),'Insufficient remaining project time');
         allowed(s);
         const controller=new AbortController(),start=Date.now();
-        packageSession={controller,start};
+        packageSession={controller,start,scanId:quantum&&s.kind==='NEO-SCAN'?s.scanId:undefined};
         try{
           const result=await require('./accuracy.cjs').run({s,python,root,localLaunch,controller,spectrum,quantum});
           const key=quantum?'quantumReports':spectrum?'spectrumReports':'accuracyReports';
@@ -288,6 +294,7 @@ function open({localLaunch,limits,packageSlots=Infinity,pendingCap=12,root,jobs,
         }
       }
       case 'inspect':return {format:data.format,orcaVersion:engines.orca?require('./orca-lab.cjs').version?.(engines.orca)??null:null,engines:Object.keys(engines),machine:machine(),budget,operations:ops,iterations:iterations.info,
+        usedSeconds:spent()/1000,neoScan:{available:typeof engines.pyscf==='string'&&path.isAbsolute(engines.pyscf)&&!!localLaunch,fork:process.platform==='linux'},
         methods:{pyscf:Object.keys(PySCFOptions.methods),psi4:['rhf','pbe0','b3lyp','dlpno-ccsd','dlpno-ccsd(t0)','dlpno-ccsd(t)'],
           gaussian:['rhf','uhf','b3lyp','pbe0','mp2'],orca:['rhf','uhf','b3lyp','pbe0','mp2','orcaLab']},
         pyscf:{limits:PySCFOptions.limits,bases:Object.keys(PySCFOptions.bases),defaults:PySCFOptions.defaults},persistent};

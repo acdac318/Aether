@@ -16,12 +16,58 @@ function deadline(expire,ms){
   arm(ms);
   return ()=>clearTimeout(timer);
 }
+function checkScan(s,r){
+  const {fixed,moving,start,stop,points}=s.distance;
+  const valid=condition=>{if(!condition)throw Error('Invalid or incomplete NEO-HF scan result')};
+  valid(r?.kind==='NEO-SCAN'&&r.format==='aether.neo-scan.v1'&&r.converged===true&&
+    Array.isArray(r.points)&&r.points.length===points&&r.physicalConvergence==='unresolved'&&
+    r.requestedWorkers===s.workers&&Number.isInteger(r.workers)&&r.workers>0&&r.workers<=s.workers&&
+    (r.workers===1?r.startMethod==='serial':['spawn','fork'].includes(r.startMethod))&&
+    r.settings?.basis===s.basis&&r.settings.charge===(s.charge??0)&&r.settings.energy_only===true&&
+    r.settings.energy_options?.accept===(s.acceptance??'state')&&
+    r.execution?.acceptance===(s.acceptance??'state')&&typeof r.sharedFixed==='boolean'&&
+    Number.isFinite(r.elapsedSeconds)&&r.elapsedSeconds>=0);
+  for(const [i,p] of r.points.entries()){
+    const d=start+(stop-start)*i/(points-1);
+    valid(p?.index===i&&Number.isFinite(p.distanceAngstrom)&&Math.abs(p.distanceAngstrom-d)<1e-9&&
+      p.atoms?.length===s.atoms.length&&p.basis===s.basis&&p.charge===(s.charge??0)&&
+      Array.isArray(p.sites)&&p.sites.length===s.sites.length&&p.sites.every((site,j)=>site===s.sites[j])&&
+      p.atoms.every((a,j)=>a.el===s.atoms[j].el&&['x','y','z'].every(k=>Number.isFinite(a[k])&&
+        (j===moving-1||a[k]===s.atoms[j][k])))&&
+      (p.solver==='joint-verified'||p.solver==='full-restart'));
+    const a=p.atoms[fixed-1],b=p.atoms[moving-1];
+    valid(Math.abs(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)-d)<1e-9);
+    for(const iso of ['H','D']){
+      const e=p.neo?.[iso];
+      valid(e?.converged===true&&Number.isFinite(e.energyHa));
+      if(p.solver==='joint-verified'){
+        const below=(value,limit)=>Number.isFinite(value)&&value>=0&&value<limit;
+        valid(e.acceptance===r.execution.acceptance&&below(e.verificationDeltaHa,1e-11)&&
+          Number.isFinite(e.occupiedOverlap)&&e.occupiedOverlap>=.98&&
+          (e.acceptance==='state'?below(e.jointResidual,1e-8)&&below(e.nuclearResidual,1e-8)&&
+            below(e.deltaDensity,1e-8):below(e.jointResidual,1e-5)));
+      }
+    }
+    valid(Number.isFinite(p.neo.deltaEnergyHa)&&Math.abs(p.neo.D.energyHa-p.neo.H.energyHa-p.neo.deltaEnergyHa)<1e-12);
+  }
+  return r;
+}
 async function run({s,python,root,localLaunch,controller,spectrum=false,quantum=false}){
   const job={spec:s};
   const aer=quantum&&s.kind==='n2Aer';
   const bands=quantum&&s.kind==='bands';
   const crystal=quantum&&s.kind==='crystalStudy';
   const isotope=quantum&&s.kind==='ISOTOPE';
+  const scan=quantum&&s.kind==='NEO-SCAN';
+  if(scan){
+    // The project budget applies to the entire pool. A worker inherits only its own share.
+    if(!Number.isSafeInteger(s.workers)||s.workers<1||s.workers>s.cores||s.workers>s.memoryMB/256||
+       !Number.isSafeInteger(s.distance?.points)||s.distance.points<Math.max(2,s.workers))
+      throw Error('Each scan worker needs one point, one CPU core and 256 MiB or more');
+    if(s.scanId!==undefined&&(typeof s.scanId!=='string'||!/^[-\w]{8,80}$/.test(s.scanId)))
+      throw Error('Check the scan ID');
+    job.spec={...s,cores:Math.floor(s.cores/s.workers)};
+  }
   const comparisons={methodComparison:'aether.method-comparison.v1',comparisonBenchmark:'aether.comparison-benchmark.v1'};
   const comparison=crystal&&Object.hasOwn(comparisons,s.request?.kind);
   if(comparison&&(s.runSalmon!==undefined||s.request.backend||s.request.token||s.request.hardwareSubmission))
@@ -34,21 +80,30 @@ async function run({s,python,root,localLaunch,controller,spectrum=false,quantum=
     if(engine==='local-quantum'&&(!request||request.mode!==undefined&&request.mode!=='local'||request.backend!==undefined))
       throw Error('Research sessions allow only local Aer simulations');
   }
-  const proc=localLaunch(job,python,['-I','-B','-X','utf8',path.join(__dirname,aer?'nitrogen_aer.py':crystal?'materials_study.py':bands?'bands.py':isotope?'isotope_pcet.py':(spectrum||quantum)?'theory.py':'accuracy.py'),...(quantum&&!aer&&!crystal&&!isotope&&!bands?['--quantum']:[])],{cwd:root,stdio:['pipe','pipe','pipe']});
+  const worker=scan?'neo_scan_job.py':aer?'nitrogen_aer.py':crystal?'materials_study.py':bands?'bands.py':isotope?'isotope_pcet.py':(spectrum||quantum)?'theory.py':'accuracy.py';
+  const proc=localLaunch(job,python,['-I','-B','-X','utf8',path.join(__dirname,worker),...(quantum&&worker==='theory.py'?['--quantum']:[])],{cwd:root,stdio:['pipe','pipe','pipe']});
   const chunks=[],errors=[];
-  const maxBytes=crystal||bands?Math.min(64*1024**2,s.memoryMB*1024**2/16):2*1024**2;
+  const maxBytes=crystal||bands||scan?Math.min(64*1024**2,s.memoryMB*1024**2/16):2*1024**2;
   let bytes=0;
   const capture=dest=>x=>{if((bytes+=x.length)>maxBytes)job.terminate();else dest.push(x)};
   proc.stdout.on('data',capture(chunks));
   proc.stderr.on('data',capture(errors));
   proc.stdin.on('error',()=>{});
   controller.signal.addEventListener('abort',job.terminate,{once:true});
-  const cancelDeadline=deadline(job.terminate,(s.maxSeconds+6)*1000);
+  let timedOut=false;
+  const cancelDeadline=deadline(()=>{timedOut=true;job.terminate()},(s.maxSeconds+(scan?0:6))*1000);
   try{
     proc.stdin.end(JSON.stringify(s));
     const [code]=await once(proc,'close');
+    if(scan){
+      if(controller.signal.aborted)throw Error('NEO-HF scan cancelled');
+      if(timedOut)throw Error('NEO-HF scan exceeded the overall time limit');
+      if(bytes>maxBytes)throw Error('Scan report exceeds the local response buffer. Split the distance range.');
+      if(code!==0&&!errors.length)throw Error('NEO-HF worker exited with status '+(code??proc.signalCode));
+    }
     if(controller.signal.aborted||bytes>maxBytes||code!==0)throw Error((quantum?'Quantum':spectrum?'Spectra':'Accuracy')+' worker failed · '+Buffer.concat(errors).toString().trim().split('\n').at(-1).slice(0,180));
     const r=JSON.parse(Buffer.concat(chunks));
+    if(scan)return checkScan(s,r);
     if(aer){
       if(r.format!=='aether.nitrogen-aer.v1'||r.backend!=='Qiskit Aer'||r.seed!==s.seed||r.shots!==s.shots||
          r.qubits!==6||r.measurements?.length!==20||!r.measurements.every(x=>typeof x==='string'&&x.length===s.shots&&/^[A-Za-z0-3]+$/.test(x)))
@@ -93,6 +148,6 @@ async function run({s,python,root,localLaunch,controller,spectrum=false,quantum=
     }
     if(r.format!=='aether.accuracy-result.v1'||!Array.isArray(r.measurements)||r.converged&&!Number.isFinite(r.energyHa))throw Error('Invalid accuracy report');
     return r;
-  }finally{cancelDeadline()}
+  }finally{cancelDeadline();controller.signal.removeEventListener('abort',job.terminate)}
 }
 module.exports={run,deadline};

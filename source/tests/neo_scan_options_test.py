@@ -1,6 +1,6 @@
-"""Opt-in scan options: shared fixed-centre block, forked workers and energy acceptance.
+"""Scan options: shared fixed-centre block, forked workers and energy acceptance.
 
-Every option must reproduce the default scan energies. The defaults themselves are unchanged."""
+Every option must reproduce the default scan energies."""
 from pathlib import Path
 import json
 import multiprocessing as mp
@@ -52,7 +52,7 @@ class ScanOptionsTest(unittest.TestCase):
         np.testing.assert_allclose(given.rhf, own.rhf, rtol=0, atol=1e-13)
 
     def test_shared_block_with_spawned_workers(self):
-        out = ae.neo_scan(FRAMES, workers=2, share_fixed=True, **BASE)
+        out = ae.neo_scan(FRAMES, workers=2, share_fixed=True, start_method="spawn", **BASE)
         np.testing.assert_allclose(energies(out), self.reference, rtol=0, atol=2e-11)
         self.assertTrue(all(p["solver"] == "joint-verified" for p in out["points"]))
 

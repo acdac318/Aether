@@ -30,9 +30,11 @@ def variants(workers):
     energy = dict(energy_options=dict(accept="energy"))
     if workers == 1:
         return {"default": {}, "energy": energy}
-    table = {"default": {}, "share": dict(share_fixed=True)}
+    # Pin the pre-automatic baseline used for this recorded comparison.
+    table = {"default": dict(share_fixed=False, start_method="spawn"),
+             "share": dict(share_fixed=True, start_method="spawn")}
     if "fork" in mp.get_all_start_methods():
-        table.update({"fork": dict(start_method="fork"),
+        table.update({"fork": dict(share_fixed=False, start_method="fork"),
                       "share+fork": dict(share_fixed=True, start_method="fork"),
                       "energy+share+fork": dict(share_fixed=True, start_method="fork", **energy)})
     else:

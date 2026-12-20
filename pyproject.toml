@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aether-research"
-version = "0.5.1rc2"
+version = "0.5.1rc3"
 license = "Apache-2.0"
 license-files = ["LICENSE", "docs/LICENSE-pyscf-properties.txt", "docs/NOTICE", "docs/THIRD_PARTY_NOTICES.md"]
 description = "Periodic nuclear-electronic orbital calculations for hydrogen and deuterium isotope effects on workstation CPUs"

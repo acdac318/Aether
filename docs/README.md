@@ -78,7 +78,7 @@ Ask the client to list `aether_capabilities`. The [Study API](../source/bridge/s
 
 ## Cite Aether
 
-This tree identifies the **0.5.1rc2 release candidate**. For a new calculation record the exact revision with `git rev-parse HEAD`. The manuscript reports results for the earlier **0.5.0** study. Its archived inputs and outputs are in [source/paper](../source/paper/README.md). Cite the relevant methods, data and external engines alongside the software.
+This tree identifies the **0.5.1rc3 release candidate**. For a new calculation record the exact revision with `git rev-parse HEAD`. The manuscript reports results for the earlier **0.5.0** study. Its archived inputs and outputs are in [source/paper](../source/paper/README.md). Cite the relevant methods, data and external engines alongside the software.
 
 [Citation (CFF)](CITATION.cff) · [BibTeX](CITATION.bib) · [RIS](CITATION.ris) · [Change log](changes.md)
 

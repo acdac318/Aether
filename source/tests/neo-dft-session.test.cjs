@@ -30,12 +30,26 @@ function openStudy(call,language='en'){
     if(typeof value==='boolean')el.checked=value;else el.value=value;
     (el.onchange||el.oninput)?.();
   };
-  return {control,change,run(){
+  return {control,change,scan(){
+    let request;
+    ctx.actions.isotopeStudy=input=>{request=input;};
+    control('DistanceScan').onclick();
+    return request;
+  },run(){
     task=null;control('Run').onclick();
     assert.ok(task,control('Status').textContent);
     return task.compute();
   }};
 }
+
+test('NEO-HF scan shortcut carries the selected basis and one-based hydrogen sites',()=>{
+  const {control,change,scan}=openStudy(()=>{throw Error('The shortcut should open the H/D setup before submission');});
+  assert.equal(control('DistanceScan').hidden,false);
+  change('Basis','cc-pvdz');
+  assert.deepEqual(structuredClone(scan()),{mode:'neoScan',basis:'cc-pvdz',sites:[2,3]});
+  change('Kind','NEO-DFT');
+  assert.equal(control('DistanceScan').hidden,true);
+});
 
 test('study settings send the predictor only for supported jobs',()=>{
   const {control,change,run}=openStudy((op,{job})=>{

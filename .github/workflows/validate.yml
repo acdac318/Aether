@@ -36,7 +36,7 @@ jobs:
       - name: Validate browser NEO and H/D results against reference data
         run: |
           node --test source/tests/browser-neo.test.cjs
-          node --test source/tests/neo-dft-session.test.cjs
+          node --test source/tests/neo-dft-session.test.cjs source/tests/neo-scan-ui.test.cjs source/tests/neo-scan-session.test.cjs
           node source/tests/neo-coupled101.cjs
 
   python:

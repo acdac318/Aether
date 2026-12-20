@@ -54,6 +54,7 @@ function nuclearCube(result,index=0){
 }
 globalThis.QuantumStudy=Object.freeze({ready,jobFor,run,nuclearCube,reports:(page={})=>studyAPI.call('quantumReports',page)});
 function screen(initial='NEO-HF',saved){
+  const scanLabel=t('NEO-HF · H/D distance scan','NEO-HF · H/D 距離スキャン');
   const mol=JSON.parse(JSON.stringify(state.m)), hydrogens=mol.atoms.flatMap((a,i)=>a.el==='H'?[i+1]:[]);
   const get=id=>document.getElementById('qs'+id);
   const sel=(id,title,items)=>select(title,'qs'+id,items);
@@ -87,7 +88,7 @@ function screen(initial='NEO-HF',saved){
     <details><summary>${t('Local resources','ローカル資源')}</summary>
     <div class="qsPair">${input('Cores','CPU',1,1,64)}${input('Memory','MB',768,256,65536)}</div>
     ${input('Time',t('Seconds','制限時間（秒）'),600,1,Number.MAX_SAFE_INTEGER)}</details></fieldset>
-    <div class="qsBar">${btn('Run',t('Run locally','ローカル計算'),'primary')}${btn('Pair',t('Compare H/D','H/D を比較'))}${btn('Save',t('Save input','入力を保存'))}</div>
+    <div class="qsBar">${btn('Run',t('Run locally','ローカル計算'),'primary')}${btn('Pair',t('Compare H/D','H/D を比較'))}${btn('Save',t('Save input','入力を保存'))}${btn('DistanceScan',esc(globalThis.localLabel?.(scanLabel)??scanLabel))}</div>
     <p id="qsStatus" role="status"></p>
     </div><div class="qsResult" id="qsResult"></div>
   </section>`,true);
@@ -108,6 +109,7 @@ function screen(initial='NEO-HF',saved){
   function sync(){
     const k=get('Kind').value,tda=k==='TDA',neo=k.startsWith('NEO'),ks=epc(k);
     get('Pair').hidden=!(browser&&k==='NEO-HF');
+    get('DistanceScan').hidden=!ready()||k!=='NEO-HF';
     get('Method').disabled=!tda&&!ks;
     get('Method').querySelector('option[value="rhf"]').disabled=ks;
     if(ks&&get('Method').value==='rhf')get('Method').value='pbe0';
@@ -268,6 +270,8 @@ function screen(initial='NEO-HF',saved){
   get('Save').onclick=()=>{try{download('quantum-input.json',JSON.stringify(spec(),null,2),'application/json')}catch(e){get('Status').textContent=e.message}};
   get('Run').onclick=()=>launch(false);
   get('Pair').onclick=()=>launch(true);
+  get('DistanceScan').onclick=()=>actions.isotopeStudy({mode:'neoScan',basis:get('Basis').value,
+    sites:Array.from(get('Nuc').querySelectorAll('[data-qh]:checked'),b=>Number(b.dataset.qh))});
   function launch(pair){
     try{
       const job=spec(),restore=TaskDesk.options('qs'),mol=structuredClone(state.m),method=state.method;

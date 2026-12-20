@@ -810,7 +810,7 @@ function create({mol,hd,update,parameters,origin}){
     const active=Object.hasOwn(labModes,mode);
     controls().hidden=!active;
     if(active)guard(()=>labModes[mode](data,session))();
-    if(mode==='molecule')picker.draw();
+    if(mode==='molecule'||mode==='neoScan')picker.draw();
     return active;
   }
   function remember(job,result){

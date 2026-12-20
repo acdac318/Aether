@@ -448,12 +448,19 @@ def _neo(mol, mf, sites, cycles, warnings, deadline):
     return out
 
 
-def _molecular(spec, warnings, deadline, scan=None):
+def _memory_check(mol,q,memory,scanning):
     import numpy as np
-    from pyscf import __version__, gto, scf
-    from scipy.constants import Avogadro, physical_constants
-    atoms, sites = spec.get('atoms'), spec.get('sites')
-    basis = spec.get('basis','sto-3g')
+    n = mol.nao
+    pairs = n*(n+1)//2
+    # A scan uses two s8 arrays and temporary shell blocks, not two dense
+    # four-index tensors. Include verification, DIIS and the fallback solve.
+    electron_words = (pairs*(pairs+1) + 128*n*n + max(1024**2, int(np.diff(mol.ao_loc_nr()).max())*n*pairs)
+                      if scanning else 2*n**4)
+    check(8*(electron_words+2*q*n*n*23**2+q*(q-1)//2*23**4)<.8*memory*1024**2,'Insufficient selected memory')
+
+
+def _molecular_inputs(spec,atoms,sites,basis):
+    from pyscf import gto
     import re
     check(isinstance(basis,str) and re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9+*,()_-]{0,62}',basis)
           and re.sub('[-_]', '',basis.lower()) in gto.basis.ALIAS,
@@ -475,6 +482,16 @@ def _molecular(spec, warnings, deadline, scan=None):
     check(not neorun or len(sites)<=min(8,len(atoms)-1),
           'NEO-HF permits up to eight selected sites. Leave a clamped anchor or disable neo.')
     memory = number(spec.get('memoryMB',1024),256,65536,'memoryMB',True)
+    return charge, cycles, neorun, optimize, memory
+
+
+def _molecular(spec, warnings, deadline, scan=None):
+    import numpy as np
+    from pyscf import __version__, gto, scf
+    from scipy.constants import Avogadro, physical_constants
+    atoms, sites = spec.get('atoms'), spec.get('sites')
+    basis = spec.get('basis','sto-3g')
+    charge, cycles, neorun, optimize, memory = _molecular_inputs(spec,atoms,sites,basis)
     order = scan.get('order') if scan is not None else None
     if order:
         atoms = [atoms[k] for k in order]
@@ -486,12 +503,7 @@ def _molecular(spec, warnings, deadline, scan=None):
     check(np.min(gto.inter_distance(mol)+np.eye(mol.natm)*100)>.45,'Check overlapping atoms')
     q = len(sites) if neorun else 0
     n = mol.nao
-    pairs = n*(n+1)//2
-    # A scan uses two s8 arrays and temporary shell blocks, not two dense
-    # four-index tensors. Include verification, DIIS and the fallback solve.
-    electron_words = (pairs*(pairs+1) + 128*n*n + max(1024**2, int(np.diff(mol.ao_loc_nr()).max())*n*pairs)
-                      if scan is not None else 2*n**4)
-    check(8*(electron_words+2*q*n*n*23**2+q*(q-1)//2*23**4)<.8*memory*1024**2,'Insufficient selected memory')
+    _memory_check(mol,q,memory,scan is not None)
     integrals = None
     if order:
         fixed = scan['fixed']
@@ -602,7 +614,7 @@ def _molecular(spec, warnings, deadline, scan=None):
     return out
 
 
-def _scan_chunk(chunk):
+def _scan_chunk(chunk, stage=None):
     """Keep the geometry, operator and predictors private to one worker."""
     from pyscf import lib
     indices,settings,geometries,reuse=chunk[:4]
@@ -615,22 +627,39 @@ def _scan_chunk(chunk):
         cache.update(order=list(order), fixed=count)
         if names is None:
             cache['shared']=_FORKED
-        else:
+        elif names:
+            # Copy into worker-owned arrays on first use. No borrowed views
+            # may survive the lifetime of a segment, including on exceptions.
             from multiprocessing import shared_memory
-            handles=[shared_memory.SharedMemory(name=n) for n in names]
-            cache['shared']=tuple(np.ndarray((size,),dtype=np.float64,buffer=h.buf) for h in handles)
-            cache['handles']=handles
-    elif settings.get('integral_reuse', False) and len(geometries)>1:
-        fixed, moving = [], []
-        for i, atom in enumerate(geometries[0]):
-            (fixed if all(f[i]==atom for f in geometries[1:]) else moving).append(i)
-        if moving and fixed:
-            cache.update(order=fixed+moving, fixed=len(fixed))
+            with contextlib.ExitStack() as stack:
+                arrays=[]
+                for name in names:
+                    h=shared_memory.SharedMemory(name=name)
+                    stack.callback(h.close)
+                    arr=np.ndarray((size,),dtype=np.float64,buffer=h.buf)
+                    arr.flags.writeable=False
+                    arrays.append(arr)
+                cache['shared']=tuple(arrays)
+                try:
+                    return _solve_chunk(indices,settings,geometries,cache,stage)
+                finally:
+                    cache.clear()
+                    arrays.clear()
+                    del arr
+    elif settings.get('integral_reuse',False) and len(geometries)>1:
+        plan=_fixed_order(geometries)
+        if plan: cache.update(order=plan[0],fixed=plan[1])
+    return _solve_chunk(indices,settings,geometries,cache,stage)
+
+
+def _solve_chunk(indices,settings,geometries,cache,stage):
+    from pyscf import lib
     pairs=[]
     with lib.with_omp_threads(settings['cores']):
         for index,atoms in zip(indices,geometries):
             warnings=[]
             start=time.perf_counter()
+            if stage: stage(f"frame {index}")
             result=_molecular(dict(settings,atoms=atoms),warnings,start+settings['maxSeconds'],cache)
             if 'order' in cache:
                 # Expose only the input numbering, including the nuclear profiles.
@@ -644,44 +673,221 @@ def _scan_chunk(chunk):
                 result['integrals'] = cache['counts']
             result.update(index=index,warnings=warnings,elapsedSeconds=time.perf_counter()-start)
             pairs.append(result)
-    if 'handles' in cache:
-        cache.pop('shared',None);cache.pop('integrals',None)
-        for h in cache['handles']:
-            try:h.close()
-            except BufferError:pass
     return pairs
 
 
 _FORKED=None
 
 
-def _prepare_shared(frames,settings,threads):
-    """Atoms fixed over the whole scan first; their raw and packed integrals computed once."""
-    import numpy as np
+def _fixed_order(frames):
+    fixed, moving = [], []
+    for i, atom in enumerate(frames[0]):
+        (fixed if all(f[i] == atom for f in frames[1:]) else moving).append(i)
+    if fixed and moving:
+        return fixed + moving, len(fixed)
+
+
+def _share_capacity(nbytes, method, memory_mb):
+    # The driver temporarily holds the source and the shared copy during spawn.
+    if nbytes * (1 if method == 'fork' else 2) > memory_mb * 1024**2 * .8:
+        return False
+    if method == 'spawn' and sys.platform.startswith('linux'):
+        try:
+            fs = os.statvfs('/dev/shm')
+            if fs.f_bavail * fs.f_frsize < nbytes + 2 * 1024**2:
+                return False
+        except OSError:
+            return False
+    if sys.platform == 'win32':
+        import ctypes
+        # MEMORYSTATUSEX has two DWORDs followed by seven DWORDLONGs.
+        status = (ctypes.c_uint64 * 8)()
+        status[0] = ctypes.sizeof(status)
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+            return False
+        if status[4] < 2 * nbytes + 128 * 1024**2:
+            return False
+    return True
+
+
+def _share_plan(frames, chunks, settings, method, requested):
+    if requested is False:
+        return None, 'disabled'
+    if len(chunks) < 2 or not settings['integral_reuse'] or not settings['energy_only']:
+        return None, 'requires parallel energy scans with integral reuse'
+    plan = _fixed_order(frames)
+    if not plan:
+        return None, 'no common fixed and moving atoms'
+    # Never let automatic sharing reorder centres or switch the predictor
+    # compared with the unshared run, including one-point chunks.
+    if requested is None and any(_fixed_order(c[2]) != plan for c in chunks):
+        return None, 'worker atom orders differ'
+    order, fixed = plan
     from pyscf import gto
-    fixed,moving=[],[]
-    for i,atom in enumerate(frames[0]):
-        (fixed if all(f[i]==atom for f in frames[1:]) else moving).append(i)
-    if not fixed or not moving:
-        return None
-    order=fixed+moving
-    atoms=[frames[0][k] for k in order]
-    mol=gto.M(atom=[(a['el'],[a[k] for k in 'xyz']) for a in atoms],charge=settings['charge'],spin=0,
-              basis=settings['basis'].lower(),unit='Angstrom',verbose=0)
-    n=mol.nao
-    nf=int(mol.aoslice_by_atom()[len(fixed),2])
-    if n<14 or nf<.70*n:
-        return None
-    return order,len(fixed),_engine('multicomponent')['fixed_block'](mol,len(fixed),threads)
+    atoms = [frames[0][k] for k in order]
+    mol = gto.M(atom=[(a['el'],[a[k] for k in 'xyz']) for a in atoms], charge=settings['charge'],
+                spin=0, basis=settings['basis'].lower(), unit='Angstrom', verbose=0)
+    n = mol.nao
+    nf = int(mol.aoslice_by_atom()[fixed,2])
+    if n < 14 or nf < .70*n:
+        return None, 'insufficient fixed orbitals'
+    pairs = nf*(nf+1)//2
+    size = pairs*(pairs+1)//2
+    _memory_check(mol, len(settings['sites']), settings['memoryMB'], True)
+    if not _share_capacity(16*size, method, settings['memoryMB']):
+        return None, 'insufficient shared memory'
+    return (order, fixed, mol, size), 'fixed-centre integrals shared'
+
+
+def _fork_init(block):
+    global _FORKED
+    _FORKED = block
+
+
+def _can_fork(cores):
+    if cores != 1 or not sys.platform.startswith('linux'):
+        return False
+    import threading
+    if threading.current_thread() is not threading.main_thread():
+        return False
+    try:
+        # Python's active_count() cannot see BLAS or OpenMP threads.
+        return len(os.listdir('/proc/self/task')) == 1
+    except OSError:
+        return False
+
+
+def _dispose_segment(segment):
+    try:
+        segment.close()
+    finally:
+        try:
+            segment.unlink()
+        except FileNotFoundError:
+            pass
+
+
+def _shared_arrays(stack, plan, method):
+    from multiprocessing import shared_memory
+    import numpy as np
+    order, fixed, mol, size = plan
+    # Do not start an OpenMP team in the process that will fork.
+    if method == 'fork':
+        raw, packed = _engine('multicomponent')['fixed_block'](mol, fixed, 1)
+        return (order, fixed, None, size), (raw, packed)
+    names = []
+    arrays = []
+    for _ in range(2):
+        segment = shared_memory.SharedMemory(create=True, size=size*8)
+        stack.callback(_dispose_segment, segment)
+        if sys.platform.startswith('linux') and hasattr(os,'posix_fallocate'):
+            # Reserve the pages before the first write. tmpfs can accept
+            # ftruncate even when writing the mapped block would SIGBUS.
+            fd = os.open('/dev/shm/'+segment.name, os.O_RDWR | os.O_NOFOLLOW)
+            try:
+                os.posix_fallocate(fd, 0, size*8)
+            finally:
+                os.close(fd)
+        names.append(segment.name)
+        arrays.append(np.ndarray((size,), dtype=np.float64, buffer=segment.buf))
+    raw, packed = _engine('multicomponent')['fixed_block'](mol, fixed, 1)
+    arrays[0][:] = raw
+    arrays[1][:] = packed
+    return (order, fixed, names, size), None
+
+
+class _ScanExit(RuntimeError):
+    def __init__(self, code, stage):
+        self.code = code
+        self.stage = stage
+        super().__init__(f'NEO worker exited at {stage} with status {code}')
+
+
+def _win_entry():
+    """One chunk per fresh interpreter. Never re-execute a GUI or notebook."""
+    def stage(name):
+        print('neo-stage '+name, file=sys.stderr, flush=True)
+    stage('input')
+    try:
+        chunk = json.load(sys.stdin.buffer)
+        with contextlib.redirect_stdout(sys.stderr):
+            stage('preparation')
+            result = _scan_chunk(chunk, stage)
+        stage('return')
+        reply = dict(rows=result)
+    except Exception as exc:
+        reply = dict(error=str(exc), kind=type(exc).__name__)
+    sys.stdout.buffer.write(json.dumps(reply, allow_nan=False, separators=(',',':')).encode())
+
+
+def _win_chunk(chunk, retry=False):
+    import subprocess
+    # The original pool inherited __main__ and every native thread setting,
+    # and discarded the first failed worker's exit code. Use the installed
+    # module directly with a private JSON pipe and a per-process environment.
+    command = ('import sys; sys.path.insert(0,sys.argv[1]); '
+               'from isotope_pcet import _win_entry; _win_entry()')
+    args = [sys.executable,'-I','-B','-X','faulthandler','-c',command,str(Path(__file__).resolve().parent)]
+    env = os.environ.copy()
+    for key in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','BLIS_NUM_THREADS','OMP_NUM_THREADS'):
+        env[key] = str(chunk[1]['cores'])
+    if retry:
+        env['AETHER_RUST'] = 'off'
+    payload = json.dumps([list(chunk[0]), *chunk[1:]], allow_nan=False).encode()
+    worker = subprocess.run(args, input=payload, capture_output=True, env=env,
+                            creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    if worker.returncode:
+        stages = [s[10:80].decode('ascii','replace') for s in worker.stderr.splitlines()
+                  if s.startswith(b'neo-stage ')]
+        raise _ScanExit(worker.returncode, stages[-1] if stages else 'startup')
+    reply = json.loads(worker.stdout)
+    if 'error' in reply:
+        # Input, SCF and time-budget errors must not become successful retries.
+        cls = {'ValueError': ValueError, 'TimeoutError': TimeoutError,
+               'MemoryError': MemoryError}.get(reply['kind'], RuntimeError)
+        raise cls(reply['error'])
+    return reply['rows']
+
+
+def _windows_scan(chunks):
+    from concurrent.futures import ThreadPoolExecutor
+    # Supervisor threads only wait on private pipes. All numerical work is
+    # isolated in children. Preserve the exact index boundaries on recovery.
+    groups, failures = {}, {}
+    with ThreadPoolExecutor(max_workers=len(chunks)) as pool:
+        jobs = [pool.submit(_win_chunk, c) for c in chunks]
+        for i, job in enumerate(jobs):
+            try:
+                groups[i] = job.result()
+            except _ScanExit as exc:
+                failures[i] = exc
+    recovery = None
+    if failures:
+        recovery = dict(reason='worker exit', method='isolated retry',
+                        exitCodes=[e.code for e in failures.values()],
+                        stages=[e.stage for e in failures.values()],
+                        chunks=list(failures))
+        for i, failure in failures.items():
+            # One retry, in a new child with private integrals. No output from
+            # the failed chunk is used, and acceptance thresholds are unchanged.
+            c = chunks[i]
+            fallback = (c[0],dict(c[1],cores=1),c[2],c[3])
+            if len(c)>4:
+                fallback += ((c[4][0],c[4][1],[],0),)
+            try:
+                groups[i] = _win_chunk(fallback, retry=True)
+            except _ScanExit as exc:
+                raise RuntimeError(f'{failure}. Isolated retry failed: {exc}') from exc
+    return [r for i in range(len(chunks)) for r in groups[i]], recovery
 
 
 def neo_scan(geometries, sites, *, basis='6-31g', charge=0, workers=1, cores=1,
              memoryMB=1024, maxCycle=100, maxSeconds=600, reuse=True, energy_only=False,
-             integral_reuse=None, predictor='auto', energy_options=None, share_fixed=False, start_method=None):
+             integral_reuse=None, predictor='auto', energy_options=None, share_fixed=None, start_method=None):
     """NEO-HF H/D pairs. Memory and cores are per worker. Integral reuse
     defaults to reuse. 'relaxed' minimizes one nucleus at every electronic step.
 
-    share_fixed=True (energy-only scans with several workers) computes the integrals among the atoms
+    share_fixed=None automatically shares compatible blocks. True (energy-only scans with several workers) computes the integrals among the atoms
     that never move once in the driver, raw and packed, and hands them to every worker read-only.
     start_method='fork' starts the workers by forking on POSIX with cores=1 instead of spawning.
     energy_options=dict(accept='energy') selects the energy-only acceptance of energy_path.
@@ -707,49 +913,65 @@ def neo_scan(geometries, sites, *, basis='6-31g', charge=0, workers=1, cores=1,
                   integral_reuse=integral_reuse,predictor=predictor,energy_options=dict(energy_options or {}),
                   maxCycle=maxCycle,memoryMB=memoryMB,cores=number(cores,1,64,'cores',True),
                   maxSeconds=number(maxSeconds,1,2**53-1,'maxSeconds',True))
+    for frame in frames:
+        _molecular_inputs(settings,frame,sites,basis)
     count=min(len(frames),workers)
     chunks=[]
     for k in range(count):
         i,j=k*len(frames)//count,(k+1)*len(frames)//count
         chunks.append((range(i,j),settings,frames[i:j],reuse))
-    start=time.perf_counter()
-    check(start_method in (None,'spawn','fork'),'start_method must be spawn or fork')
-    method=start_method or 'spawn'
-    if method=='fork':
-        # Forked workers inherit the interpreter. Only safe here for single-threaded workers on POSIX.
+    start = time.perf_counter()
+    check(start_method in (None,'spawn','fork'), 'start_method must be spawn or fork')
+    check(share_fixed is None or type(share_fixed) is bool, 'share_fixed must be boolean or None')
+    check(isinstance(energy_options, (dict, type(None))) and
+          set(settings['energy_options']) <= {'accept'} and
+          settings['energy_options'].get('accept','state') in ('energy','state'),
+          'Select state or energy acceptance')
+    check(energy_only or not energy_options, 'Explicit acceptance requires energy_only=True')
+    if start_method == 'fork':
         check('fork' in mp.get_all_start_methods() and settings['cores']==1,
               'fork needs a POSIX system and cores=1 per worker')
-    global _FORKED
-    handles=[]
-    try:
-        if count>1 and share_fixed and integral_reuse and energy_only and len(frames)>1:
-            prepared=_prepare_shared(frames,settings,count*settings['cores'])
-            if prepared is not None:
-                order,nfixed,(raw,packed)=prepared
-                if method=='fork':
-                    _FORKED=(raw,packed)
-                    names=None
+    method = start_method or 'spawn'
+    if count > 1 and start_method is None and energy_only and _can_fork(settings['cores']):
+        method = 'fork'
+    shared, reason, recovery = False, 'serial', None
+    if count == 1:
+        method = 'serial'
+        rows = _scan_chunk(chunks[0])
+    else:
+        plan, reason = _share_plan(frames,chunks,settings,method,share_fixed)
+        if method=='fork' and not _can_fork(settings['cores']):
+            if start_method=='fork':
+                raise ValueError('Use spawn outside a single-threaded Linux process')
+            method='spawn'
+        inherited = None
+        with contextlib.ExitStack() as stack:
+            if plan is not None:
+                try:
+                    spec, inherited = _shared_arrays(stack,plan,method)
+                except (OSError,MemoryError):
+                    stack.close()
+                    reason = 'shared memory unavailable'
                 else:
-                    from multiprocessing import shared_memory
-                    import numpy as np
-                    for a in (raw,packed):
-                        h=shared_memory.SharedMemory(create=True,size=a.nbytes)
-                        np.ndarray(a.shape,dtype=np.float64,buffer=h.buf)[:]=a
-                        handles.append(h)
-                    names=[h.name for h in handles]
-                chunks=[c+((order,nfixed,names,raw.size),) for c in chunks]
-                del prepared,raw,packed
-        if count==1:
-            rows=_scan_chunk(chunks[0])
-        else:
-            with ProcessPoolExecutor(max_workers=count,mp_context=mp.get_context(method)) as pool:
-                rows=[r for group in pool.map(_scan_chunk,chunks) for r in group]
-    finally:
-        _FORKED=None
-        for h in handles:
-            h.close();h.unlink()
-    return dict(format='aether.neo-scan.v1',settings=settings,workers=count,reuse=reuse,points=rows,
-                physicalConvergence='unresolved',elapsedSeconds=time.perf_counter()-start)
+                    shared = True
+                    chunks = [c+(spec,) for c in chunks]
+            if sys.platform=='win32':
+                rows, recovery = _windows_scan(chunks)
+            else:
+                # A native library may have started threads during preparation.
+                if method=='fork' and not _can_fork(settings['cores']):
+                    if start_method=='fork':
+                        raise ValueError('Native threads active. Use spawn')
+                    method, shared, inherited = 'spawn', False, None
+                    reason = 'native threads active'
+                    chunks = [c[:4] for c in chunks]
+                with ProcessPoolExecutor(max_workers=count,mp_context=mp.get_context(method),
+                        initializer=_fork_init,initargs=(inherited,)) as pool:
+                    rows = [r for group in pool.map(_scan_chunk,chunks) for r in group]
+    check([r['index'] for r in rows]==list(range(len(frames))), 'Incomplete NEO scan')
+    return dict(format='aether.neo-scan.v1',settings=settings,workers=count,requestedWorkers=workers,
+                startMethod=method,sharedFixed=shared,shareReason=reason,recovery=recovery,
+                reuse=reuse,points=rows,physicalConvergence='unresolved',elapsedSeconds=time.perf_counter()-start)
 
 
 def neo_energy(atoms, sites, *, isotope='H', basis='6-31g', charge=0, cores=1,

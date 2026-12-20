@@ -1,5 +1,11 @@
 # Aether releases
 
+## 0.5.1rc3 · desktop H/D scans
+
+- Run [NEO-HF distance scans](neo-moving.md#run-a-scan-from-the-desktop) from the Research desktop workspace. Compare H and D for each distance, save the calculation and reopen the task.
+- Automatically reuse common fixed-centre integrals on eligible parallel energy scans. State verification remains the default. The less stringent energy acceptance criterion is opt-in.
+- Isolate Windows workers from the calling script, report abnormal exits and retry an affected chunk once. Linux checks for native threads before using fork.
+
 ## 0.5.1rc2 · molecular isotope scans
 
 - Adds three optional [NEO-HF scan settings](neo-moving.md#shared-fixed-block-forked-workers-and-energy-acceptance). Workers can share fixed-centre integrals. Single-threaded POSIX callers can also choose forked workers. The default still uses spawn and checks the converged state.
