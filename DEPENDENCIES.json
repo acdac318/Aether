@@ -1,7 +1,6 @@
 {
   "version": "0.5.1rc3",
-  "tag": "v0.5.1rc3",
-  "commit": "704582b3e410b70c965fc7617c622076065a5029",
+  "commit": "c9a7523f43d8d20e8e93dfbdba538b8fe872ae01",
   "node": {
     "recommended": "Node.js 22 or newer",
     "tested": [

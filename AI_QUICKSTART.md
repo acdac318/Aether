@@ -2,16 +2,18 @@
 
 ## First calculation from a clean folder
 
-Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/refs/tags/v0.5.1rc3.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
+Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/c9a7523f43d8d20e8e93dfbdba538b8fe872ae01.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
 
 From a fresh parent folder with Git installed, run these commands in order.
 
     node --version
-    git clone --depth 1 --single-branch --branch v0.5.1rc3 https://github.com/acdac318/Aether.git Aether
+    git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether
     cd Aether/source
+    git checkout --detach c9a7523f43d8d20e8e93dfbdba538b8fe872ae01
     git rev-parse HEAD
+    node bridge/aether.cjs --version
 
-Expect 704582b3e410b70c965fc7617c622076065a5029. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
+Expect Aether 0.5.1rc3 at commit c9a7523f43d8d20e8e93dfbdba538b8fe872ae01. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
 
 In that source directory run **one** of the following commands for neutral singlet H2 at 0.74 Å.
 
@@ -23,7 +25,7 @@ PowerShell
 
     '{"xyz":"2\nH2\nH 0 0 0\nH 0 0 0.74","charge":0,"multiplicity":1,"method":"rhf","basisSet":"sto-3g"}' | node bridge/aether.cjs calculate
 
-Check for exit status 0, converged=true and energy within 1e-8 Ha of -1.1167593073689408 Ha. Record the input, SCF iterations, total energy, tag, commit and Node.js version. On failure report stderr with any credentials removed. Read [OUTPUT_SCHEMA.json](./OUTPUT_SCHEMA.json) for the MP2 energy convention.
+Check for exit status 0, converged=true and energy within 1e-8 Ha of -1.1167593073689408 Ha. Record the input, SCF iterations, total energy, Aether version, commit and Node.js version. On failure report stderr with any credentials removed. Read [OUTPUT_SCHEMA.json](./OUTPUT_SCHEMA.json) for the MP2 energy convention.
 
 ## Set up the research client
 

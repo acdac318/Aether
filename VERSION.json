@@ -1,13 +1,14 @@
 {
   "version": "0.5.1rc3",
-  "tag": "v0.5.1rc3",
-  "commit": "704582b3e410b70c965fc7617c622076065a5029",
+  "commit": "c9a7523f43d8d20e8e93dfbdba538b8fe872ae01",
   "software": "Aether",
   "prerelease": true,
   "latestStable": null,
-  "releaseUrl": "https://github.com/acdac318/Aether/releases/tag/v0.5.1rc3",
-  "cliReportedVersion": "0.5.0",
+  "cliReportedVersion": "0.5.1rc3",
   "engine": "Aether built-in",
   "runtime": "Node.js",
-  "scope": "CLI smoke tests. Record node --version and git rev-parse HEAD or the verified ZIP digest separately. This release has a legacy CLI identifier and no --version command."
+  "versionCommand": "node bridge/aether.cjs --version",
+  "workingDirectory": "source/",
+  "versionFile": "source/bridge/VERSION",
+  "scope": "Source CLI. Record the Aether version, git rev-parse HEAD and node --version separately. See DOWNLOADS.json for desktop release provenance."
 }

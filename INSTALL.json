@@ -1,7 +1,6 @@
 {
   "version": "0.5.1rc3",
-  "tag": "v0.5.1rc3",
-  "commit": "704582b3e410b70c965fc7617c622076065a5029",
+  "commit": "c9a7523f43d8d20e8e93dfbdba538b8fe872ae01",
   "name": "Aether",
   "repository": "https://github.com/acdac318/Aether",
   "defaultBranch": "main",
@@ -9,14 +8,17 @@
   "readme": "docs/README.md",
   "cli": "source/bridge/aether.cjs",
   "engine": "source/src/chem.js",
-  "sourceZip": "https://github.com/acdac318/Aether/archive/refs/tags/v0.5.1rc3.zip",
+  "sourceZip": "https://github.com/acdac318/Aether/archive/c9a7523f43d8d20e8e93dfbdba538b8fe872ae01.zip",
   "quickStart": {
     "workingDirectory": "source/",
     "runtime": "node",
     "command": "node bridge/aether.cjs calculate",
     "checkRuntime": "node --version",
-    "clone": "git clone --depth 1 --single-branch --branch v0.5.1rc3 https://github.com/acdac318/Aether.git Aether",
+    "clone": "git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether",
     "enter": "cd Aether/source",
+    "checkout": "git checkout --detach c9a7523f43d8d20e8e93dfbdba538b8fe872ae01",
+    "versionCommand": "node bridge/aether.cjs --version",
+    "expectedVersion": "0.5.1rc3",
     "verify": "git rev-parse HEAD",
     "bash": "printf '%s\\n' '{\"xyz\":\"2\\nH2\\nH 0 0 0\\nH 0 0 0.74\",\"charge\":0,\"multiplicity\":1,\"method\":\"rhf\",\"basisSet\":\"sto-3g\"}' | node bridge/aether.cjs calculate",
     "powershell": "'{\"xyz\":\"2\\nH2\\nH 0 0 0\\nH 0 0 0.74\",\"charge\":0,\"multiplicity\":1,\"method\":\"rhf\",\"basisSet\":\"sto-3g\"}' | node bridge/aether.cjs calculate",
@@ -40,11 +42,11 @@
   },
   "alternatives": [
     {
-      "sourceZip": "https://github.com/acdac318/Aether/archive/refs/tags/v0.5.1rc3.zip",
+      "sourceZip": "https://github.com/acdac318/Aether/archive/c9a7523f43d8d20e8e93dfbdba538b8fe872ae01.zip",
       "action": "Extract and enter source/ inside the directory containing pyproject.toml."
     },
     {
-      "clone": "git clone --depth 1 --single-branch --branch v0.5.1rc3 https://github.com/acdac318/Aether.git Aether",
+      "clone": "git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether",
       "action": "Run in a fresh parent folder. Check the commit before running the CLI."
     },
     {

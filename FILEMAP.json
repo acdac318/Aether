@@ -1,11 +1,11 @@
 {
   "version": "0.5.1rc3",
-  "tag": "v0.5.1rc3",
-  "commit": "704582b3e410b70c965fc7617c622076065a5029",
+  "commit": "c9a7523f43d8d20e8e93dfbdba538b8fe872ae01",
   "checkoutInventory": {
     "relativeTo": "source/",
-    "scope": "JS, CJS, JSON and Python files under bridge, src, tools and examples for this tag.",
+    "scope": "VERSION, JS, CJS, JSON and Python files under bridge, src, tools and examples for the reviewed source commit.",
     "files": [
+      "bridge/VERSION",
       "bridge/__init__.py",
       "bridge/abinitio_soc.py",
       "bridge/accuracy.cjs",
@@ -411,6 +411,7 @@
       "src/worker.js",
       "tools/build_desktop_native.py",
       "tools/build_rust.py",
+      "tools/citation.json",
       "tools/field_response_bench.py",
       "tools/field_scf_bench.py",
       "tools/gfn2_check.py",
@@ -429,6 +430,7 @@
       "tools/scf_pair_bench.py",
       "tools/share-locales.json",
       "tools/share.js",
+      "tools/site.json",
       "tools/state_grid_bench.py",
       "tools/state_integral_bench.py",
       "tools/tutorial-papers.json",
@@ -439,6 +441,7 @@
       "tools/water_variational.py"
     ]
   },
+  "versionFile": "source/bridge/VERSION",
   "fromCheckout": {
     "cli": "source/bridge/aether.cjs",
     "engine": "source/src/chem.js",

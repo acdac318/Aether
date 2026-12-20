@@ -1,9 +1,11 @@
 {
   "version": "0.5.1rc3",
+  "commit": "c9a7523f43d8d20e8e93dfbdba538b8fe872ae01",
   "tag": "v0.5.1rc3",
-  "commit": "704582b3e410b70c965fc7617c622076065a5029",
+  "desktopCommit": "704582b3e410b70c965fc7617c622076065a5029",
+  "desktopVersion": "0.5.1rc3",
   "releaseUrl": "https://github.com/acdac318/Aether/releases/tag/v0.5.1rc3",
-  "sourceZip": "https://github.com/acdac318/Aether/archive/refs/tags/v0.5.1rc3.zip",
+  "sourceZip": "https://github.com/acdac318/Aether/archive/c9a7523f43d8d20e8e93dfbdba538b8fe872ae01.zip",
   "repository": "https://github.com/acdac318/Aether",
   "checksums": {
     "name": "SHA256SUMS",
