@@ -1,6 +1,6 @@
 {
   "format": "aether.ai.methods.v1",
-  "version": "0.5.1rc1",
+  "version": "0.5.1rc2",
   "interpretation": "Study jobs use kind. Example fields are observed, not a complete validation schema. Templates are examples, not preapproved runs. Solver checks still apply. Imports are observed in the route source, not a complete dependency list.",
   "jobs": [
     {
@@ -9125,7 +9125,7 @@
           "pyscf",
           "scipy"
         ],
-        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
+        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9241,7 +9241,7 @@
           "pyscf",
           "scipy"
         ],
-        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
+        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9363,7 +9363,7 @@
           "pyscf",
           "scipy"
         ],
-        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
+        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9489,7 +9489,7 @@
           "pyscf",
           "scipy"
         ],
-        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
+        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9610,7 +9610,7 @@
           "pyscf",
           "scipy"
         ],
-        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
+        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9740,7 +9740,7 @@
           "pyscf",
           "scipy"
         ],
-        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
+        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9864,7 +9864,7 @@
           "pyscf",
           "scipy"
         ],
-        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
+        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9982,7 +9982,7 @@
           "pyscf",
           "scipy"
         ],
-        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
+        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -10099,7 +10099,7 @@
           "pyscf",
           "scipy"
         ],
-        "sha256": "6ce360ad467a6fd2cdefc9a59f6c09964a88cc5905e49eae09cff999b911deb2",
+        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -10625,7 +10625,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "d375890732948b67d69113fda87d6cb2137d59b19fef81f189445503d786c958",
+      "sha256": "557ee41776e34189fd05d988145323a865518b196a1b5b487aa203a3d925b7cc",
       "source": "bridge/isotope_pcet.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -10700,7 +10700,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "d375890732948b67d69113fda87d6cb2137d59b19fef81f189445503d786c958",
+      "sha256": "557ee41776e34189fd05d988145323a865518b196a1b5b487aa203a3d925b7cc",
       "source": "bridge/isotope_pcet.py",
       "examples": [
         "examples/pcet-anharmonic.json"

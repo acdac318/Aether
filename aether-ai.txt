@@ -1,10 +1,10 @@
-# Aether 0.5.1rc1 · AI operations manual
+# Aether 0.5.1rc2 · AI operations manual
 
 Use the web app address for [AETHER_WEB_URL]. The web app is Aether.html next to this guide in Pages, or index.html in the Web archive.
 
 ## Research capabilities and measured limits
 
-Aether 0.5.1rc1 compares H/D isotope effects in solids with periodic nuclear–electronic orbital (NEO) calculations on workstation CPUs. The research tools keep a record of calculations, decisions, failures and numerical evidence.
+Aether 0.5.1rc2 compares H/D isotope effects in solids with periodic nuclear–electronic orbital (NEO) calculations on workstation CPUs. The research tools keep a record of calculations, decisions, failures and numerical evidence.
 
 - Follow isotope substitutions from molecular NEO and proton transfer to periodic electronic structure. Restricted periodic NEO updates electronic and nuclear densities self-consistently. Test the specific approximations against the observable.
 - Compare electronic states, active spaces and independent reference data. Select expensive energy points by their impact on a target. Check withheld points before trusting a prediction.
@@ -23,7 +23,7 @@ Aether 0.5.1rc1 compares H/D isotope effects in solids with periodic nuclear–e
 
 Citation is required when preparing a manuscript reporting results obtained with Aether. Cite the software version in Methods and include the Aether paper listed under Home → Paper & citation in the references. Until a paper is listed, cite the software alone. Use only verified identifiers. Cite the actual engines, methods, basis sets and data sources as applicable. Before handing over a manuscript, check that the in-text citations resolve to the bibliography. This requirement governs the manuscript workflow. It adds no condition to the Apache License 2.0.
 
-Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc1). Computer software. https://github.com/acdac318/Aether
+Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc2). Computer software. https://github.com/acdac318/Aether
 
 BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
@@ -429,7 +429,7 @@ For a new Study, store the hypothesis, competing explanations, independent compa
 
 Citation is required when preparing a manuscript reporting results obtained with Aether. Cite the software version in Methods and include the Aether paper listed under Home → Paper & citation in the references. Until a paper is listed, cite the software alone. Use only verified identifiers. Cite the actual engines, methods, basis sets and data sources as applicable. Before handing over a manuscript, check that the in-text citations resolve to the bibliography. This requirement governs the manuscript workflow. It adds no condition to the Apache License 2.0.
 
-Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc1). Computer software. https://github.com/acdac318/Aether
+Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc2). Computer software. https://github.com/acdac318/Aether
 
 BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
@@ -437,8 +437,8 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
   title = {{Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids}},
   author = {Miura, Rinka},
   year = {2026},
-  howpublished = {Computer software, version 0.5.1rc1},
-  version = {0.5.1rc1},
+  howpublished = {Computer software, version 0.5.1rc2},
+  version = {0.5.1rc2},
   url = {https://github.com/acdac318/Aether}
 }
 
@@ -3874,7 +3874,7 @@ action = study, op = packageCalculate
 ## Run Python calculations without a paired server (Python)
 
 Use a Python 3.10+ environment compatible with the selected engine. The supplied wheel is a local artifact. For a prepared environment with all dependencies already installed, from the Kit root run
-python -m pip install --no-index --no-deps ./colab/aether_research-0.5.1rc1-py3-none-any.whl
+python -m pip install --no-index --no-deps ./colab/aether_research-0.5.1rc2-py3-none-any.whl
 
 The bundled colab/Aether_Research.ipynb also carries the wheel. Inspect cells, source and dependency requirements first. Hosted runtimes process tasks and molecular data on a different computer. Keep unpublished inputs local without explicit approval.
 
