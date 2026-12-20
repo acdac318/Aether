@@ -24,6 +24,7 @@ async function staticChecks(){
   assert.ok(read('for-ai.html').includes('<link rel="canonical" href="'+base+'for-ai.html">'));
   const run=base+'Aether.html?lang=en#run=H2/rhf:sto-3g';
   const install=JSON.parse(read('INSTALL.json'));
+  assert.ok(read('aether-ai.txt').includes('## Start a calculation from chat'));
   assert.equal(install.browserFallback.url,run);
   assert.equal(install.offlineKit.url,base+'Aether-AI.zip');
   assert.ok(read('for-ai.html').includes('id="run-browser-h2" href="'+run+'"'));
