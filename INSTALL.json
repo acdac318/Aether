@@ -1,6 +1,6 @@
 {
   "version": "0.5.1rc3",
-  "commit": "4997a39b27f4f104bdafc09a08d7cb9c9b5695ef",
+  "commit": "bc64962a60c42b10a3f0c1ad5965d8a11c2dabcd",
   "name": "Aether",
   "repository": "https://github.com/acdac318/Aether",
   "defaultBranch": "main",
@@ -8,7 +8,7 @@
   "readme": "docs/README.md",
   "cli": "source/bridge/aether.cjs",
   "engine": "source/src/chem.js",
-  "sourceZip": "https://github.com/acdac318/Aether/archive/4997a39b27f4f104bdafc09a08d7cb9c9b5695ef.zip",
+  "sourceZip": "https://github.com/acdac318/Aether/archive/bc64962a60c42b10a3f0c1ad5965d8a11c2dabcd.zip",
   "quickStart": {
     "workingDirectory": "source/",
     "runtime": "node",
@@ -16,7 +16,7 @@
     "checkRuntime": "node --version",
     "clone": "git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether",
     "enter": "cd Aether/source",
-    "checkout": "git checkout --detach 4997a39b27f4f104bdafc09a08d7cb9c9b5695ef",
+    "checkout": "git checkout --detach bc64962a60c42b10a3f0c1ad5965d8a11c2dabcd",
     "versionCommand": "node bridge/aether.cjs --version",
     "expectedVersion": "0.5.1rc3",
     "verify": "git rev-parse HEAD",
@@ -42,8 +42,8 @@
   },
   "singleFile": {
     "path": "aether-core.cjs",
-    "bytes": 159208,
-    "sha256": "f737f9f25dc87e28bd0ef0cd3287ebaea3c58c62c47f962d8818ee0bf8ef7a97",
+    "bytes": 160457,
+    "sha256": "a293b3cdaacb74547ce57f136bb37f8db4e984677499c45ce0e024c6ff41f041",
     "scope": "Built-in molecular single points. No external engines, Python jobs or remote submission.",
     "check": [
       "node aether-core.cjs --version",
@@ -66,7 +66,7 @@
       "action": "Use the matching standalone engine. Verify SHA-256, run doctor and self-test, then calculate."
     },
     {
-      "sourceZip": "https://github.com/acdac318/Aether/archive/4997a39b27f4f104bdafc09a08d7cb9c9b5695ef.zip",
+      "sourceZip": "https://github.com/acdac318/Aether/archive/bc64962a60c42b10a3f0c1ad5965d8a11c2dabcd.zip",
       "action": "Extract and enter source/ inside the directory containing pyproject.toml."
     },
     {
@@ -74,7 +74,7 @@
       "action": "Run in a fresh parent folder. Check the commit before running the CLI."
     },
     {
-      "commit": "4997a39b27f4f104bdafc09a08d7cb9c9b5695ef",
+      "commit": "bc64962a60c42b10a3f0c1ad5965d8a11c2dabcd",
       "action": "If DNS lookup fails in the terminal, use a GitHub connector to fetch each exact path and ref from MINIMAL_RUNTIME.json. Verify every digest."
     },
     {

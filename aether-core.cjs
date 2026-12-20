@@ -1837,7 +1837,7 @@ globalThis.MolecularSymmetry=Object.freeze({analyze,index,label,transform});
     let totalCycles=0;
     function iterate(ro,seed,label,start=0){
       const guess=label;
-      const diisStart=Math.max(start,unrestricted&&!previous?4:1,tuning.diisStart);
+      let diisStart=Math.max(start,unrestricted&&!previous?4:1,tuning.diisStart);
       const diagnostics={...data.diagnostics,symmetryOperations:[...data.diagnostics.symmetryOperations],integralCacheHit:cacheHit,integralMs:scfStart-integralStart,guess,
         effectiveDiisStart:tuning.diis?diisStart:null,diisSteps:0,shiftedSteps:0,dampedSteps:0};
       const history=[],energies=[];
@@ -1863,6 +1863,12 @@ globalThis.MolecularSymmetry=Object.freeze({analyze,index,label,transform});
         const mix=!previous&&unrestricted&&multiplicity===1?(k===0 ? .15 : -.15):0;
         return diagonalize(F0[k]||F0[0],k,mix).P;
       });
+      // Only intervene in an automatic, stalled open-shell search. Keep the
+      // original budget and guess. DIIS needs a fresh history *after* damping.
+      const canRecover=checkState&&!ro&&!previous&&label==='atomic'&&!rules&&
+        tuning.diis&&tuning.diisStart===1&&tuning.diisHistory===8&&!tuning.damping&&!tuning.levelShift&&maxIterations>=80;
+      const original=canRecover?matrices:null;
+      let recoveryEnd=0;
       for(let iteration=1;iteration<=maxIterations;iteration++) {
         totalCycles++;
         const xc=exchange?.(matrices[0]);
@@ -1927,6 +1933,22 @@ globalThis.MolecularSymmetry=Object.freeze({analyze,index,label,transform});
         }
         // Give the unrestricted density a few physical Fock steps before
         // extrapolation; early DIIS can collapse an emerging broken symmetry.
+        if(canRecover&&iteration===32){
+          const window=energies.slice(-8);
+          const spread=Math.max(...window)-Math.min(...window);
+          const rises=window.slice(1).filter((v,i)=>v>window[i]).length;
+          if(rises>0&&rises<7&&spread>Math.max(1e-6,100*tuning.energyTolerance)){
+            history.length=0;
+            matrices=original;
+            oldF=F0;
+            shift=.5;
+            recoveryEnd=iteration+24;
+            diisStart=recoveryEnd+1;
+            diagnostics.effectiveDiisStart=diisStart;
+            diagnostics.recovery={iteration,spread,levelShift:shift,damping:.55,diisStart};
+            continue;
+          }
+        }
         const rule=rules&&AetherSCFRules.match(rules,iteration,energies,tuning.energyTolerance);
         if(rule)diagnostics.ruleMatches++;
         if(rule?.clear)history.length=0;
@@ -1936,7 +1958,8 @@ globalThis.MolecularSymmetry=Object.freeze({analyze,index,label,transform});
           next=extrapolate(history,effective,density,S,X,tuning.diisHistory,native);
         }
         if(next!==effective)diagnostics.diisSteps++;
-        const damping=rule?.damping??(iteration<=tuning.dampingSteps?tuning.damping:0);
+        const damping=rule?.damping??(iteration<=recoveryEnd ? diagnostics.recovery.damping :
+          iteration<=tuning.dampingSteps ? tuning.damping : 0);
         if(damping){
           const w=damping;
           next=next.map((f,k)=>{
@@ -2287,6 +2310,7 @@ function evaluate(input){
   return {values,validation,iterations:result.iterations,converged:result.converged,
     energyUnit:'Ha',dipoleUnit:'D',propertyMethod:['uhf','rohf'].includes(input.method)?input.method:'rhf',
     ...(result.stateSearch?{stateSearch:result.stateSearch,totalCycles:result.diagnostics.totalCycles}:{}),
+    ...(result.diagnostics.recovery?{recovery:result.diagnostics.recovery}:{}),
     ...(result.spinPureReference?{spinPureReference:result.spinPureReference}:{})};
 }
 // Return both stationary points for diagnostics. Selection uses no reference values.
@@ -2767,7 +2791,7 @@ function localOperations(validation,version,engineSHA256,citation,standalone){
 }
 
 
-const context=localOperations(validation,version,"e1d946f2826ccefb1aac77ed5208deb9fe92ce6751b517182520932ba817b219","cff-version: 1.2.0\ntype: software\nmessage: \"Please cite the Aether version used and the associated publication when available. Cite the methods, engines and datasets used.\"\ntitle: \"Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids\"\nauthors:\n  - family-names: \"Miura\"\n    given-names: \"Rinka\"\n    orcid: \"https://orcid.org/0009-0003-6502-2243\"\nversion: \"0.5.1rc3\"\nlicense: Apache-2.0\nrepository-code: \"https://github.com/acdac318/Aether\"\nurl: \"https://acdac318.github.io/Aether/\"\nkeywords: [computational chemistry, electronic structure, isotope effects, reproducibility, nuclear-electronic orbital]\n",true);
+const context=localOperations(validation,version,"b91fa58b2b6a823ce17caa8f44b8072465ee9ce3354900d467735633b1c7be83","cff-version: 1.2.0\ntype: software\nmessage: \"Please cite the Aether version used and the associated publication when available. Cite the methods, engines and datasets used.\"\ntitle: \"Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids\"\nauthors:\n  - family-names: \"Miura\"\n    given-names: \"Rinka\"\n    orcid: \"https://orcid.org/0009-0003-6502-2243\"\nversion: \"0.5.1rc3\"\nlicense: Apache-2.0\nrepository-code: \"https://github.com/acdac318/Aether\"\nurl: \"https://acdac318.github.io/Aether/\"\nkeywords: [computational chemistry, electronic structure, isotope effects, reproducibility, nuclear-electronic orbital]\n",true);
 const args=process.argv.slice(2);
 async function main(){
   if(args.length===1&&args[0]==='--version'){console.log(version);return}
