@@ -260,6 +260,7 @@ ${citeGuidance}
   const index={
     ...setup.index,
     'AI_QUICKSTART.md':'Connect a client and save a first calculation plan.',
+    'SKILLS.json':'Search the Study skill index by research goal, then load a single procedure with aether_skills.',
     'CAPABILITIES.json':'MCP input schemas, paired operations, Study dispatch and public Python signatures.',
     'METHODS.json':'Job kinds, sample inputs, observed fields, sources, method and basis choices.',
     'RESEARCH_GUIDE.md':'Choose a method by observable, read molecular NEO costs and exclusions, then plan the next accuracy check.',
