@@ -21,6 +21,7 @@ import {join} from 'node:path';
 import {generateValidation} from './build-validation.mjs';
 import {aiReference as details} from './ai-reference.mjs';
 import {aiCatalog} from './ai-catalog.mjs';
+import {linkGuide} from './plan-guide.mjs';
 import {installHTML,sourceNote} from './ai-install.mjs';
 import {citation,homeCitation,reservedDOI,sync,verify as verifyCitations} from './citations.mjs';
 if(!process.argv.includes('--check-ai'))sync();
@@ -272,6 +273,7 @@ ${read('src/option-picker.js')}
 ${read('tools/site-ui.js')}
 ${read('tools/human-citations.js')}
 ${publicVisitorJS}
+const visitorPreview=null;
 ${read('tools/visitors.js')}
 installVisitors(${js(viewReceiver??visitorEndpoint??null)},${js('https://'+owner.toLowerCase()+'.github.io')},${Boolean(viewReceiver)});
 ${read('tools/discover.js')}
@@ -308,7 +310,7 @@ dl{display:grid;grid-template-columns:max-content auto;gap:.7em 1.8em}dd{margin:
 </style></head>
 <body><main><a href="./home.html">Aether</a> · <a href="./home.html#for-ai">Search interactive reference</a>
 <h1>Aether ${v} · For AI</h1>
-${installHTML(setup,esc)}
+${installHTML(setup,esc).replace('<nav aria-label="Setup">',linkGuide(app,esc,JSON.parse(artifacts['SKILLS.json']).skills)+'<nav aria-label="Setup">')}
 <p>Use periodic NEO to study H/D isotope effects in solids. <a href="${repository}/tree/main/source/paper">Reproduce the LiH/LiD study</a> or check the <a href="./BENCHMARKS.json">benchmark evidence</a> before citing a result.</p>
 <p>Replace [AETHER_WEB_URL] with the address of <a href="./${app}">the workspace</a>. Keep credentials out of prompts and shared files.</p>
 <p>${esc(messages.en.citeRule)}</p>${englishWalk.replaceAll('./Aether.html','./'+app)}<h2 id="reference">Reference</h2>
@@ -325,6 +327,15 @@ for(const mode of ['web','pages']){
     writeFileSync('dist/'+mode+'/'+name,readFileSync('docs/'+name));
   let page=main.replace("format='release'","format='"+mode+"'");
   if(mode==='pages'){
+    // Optional read-only aggregate, generated separately. No network during the build.
+    if(viewReceiver && existsSync('work/visitor-preview.json')){
+      const {endpoint,hour,total,countries}=JSON.parse(read('work/visitor-preview.json'));
+      const age=Math.floor(Date.now()/3600000)-hour;
+      if(endpoint===viewReceiver && age>=0 && age<24 && Array.isArray(countries)){
+        const snapshot={endpoint,hour,total,countries:countries.map(({country,count})=>({country,count}))};
+        page=page.replace('const visitorPreview=null;',()=> 'const visitorPreview='+js(snapshot)+';');
+      }
+    }
     const icons=[192,512].map(size=>({src:'./aether-'+size+'.png',sizes:size+'x'+size,type:'image/png'}));
     for(const n of [180,192,512]){
       const asset='aether-'+n+'.png';

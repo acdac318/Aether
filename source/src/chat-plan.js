@@ -96,7 +96,7 @@
     const xyz=Molecule.toXYZ({name:Molecule.formula(m.atoms),atoms:m.atoms});
     return {format,xyz,charge,multiplicity,steps};
   }
-  function run(input,emit=()=>{}){
+  function run(input,emit=()=>{},keepOrbitals){
     const plan=prepare(input),{charge,multiplicity}=plan;
     const molecule=Molecule.parseXYZ(plan.xyz),rows=[],started=new Date().toISOString();
     let atoms=molecule.atoms;
@@ -109,6 +109,7 @@
         const args={...s,atoms,charge,multiplicity};
         if(task==='sp'){
           const r=single(args,p=>send('SCF '+p.iteration));
+          keepOrbitals?.(step,r);
           Object.assign(row,{energyHa:r.energy,iterations:r.iterations,converged:r.converged,dipoleDebye:r.dipoleDebye,diagnostics:r.diagnostics,scfHa:r.energies});
         }else if(task==='scan'){
           const [i,j]=s.pair.map(k=>k-1),d=Molecule.distance(atoms[i],atoms[j]);

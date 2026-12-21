@@ -1,0 +1,16 @@
+{
+  "format": "aether.plan.v1",
+  "xyz": "O 0 0 0\nH .757 0 .586\nH -.757 0 .586",
+  "charge": 0,
+  "multiplicity": 1,
+  "steps": [
+    {
+      "task": "sp",
+      "method": "rhf",
+      "basisSet": "3-21g",
+      "tuning": {
+        "maxIterations": 90
+      }
+    }
+  ]
+}

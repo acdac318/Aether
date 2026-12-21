@@ -33,7 +33,7 @@ if not re.fullmatch(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:rc[1-9]\d
     raise ValueError("Invalid Aether VERSION")
 
 _BUSY=object()
-_CPU_JOBS=('pyscf','bands','periodicNEO','localNEO','activeSpace','selectedCI','gfn2Xtb',
+_CPU_JOBS=('PCET','instanton','pyscf','orca','psi4','isolatedSkill','bands','periodicNEO','localNEO','activeSpace','selectedCI','gfn2Xtb',
            'IR','NMR','TDA','DeltaSCF','NEO-HF','NEO-DFT','NEO-TDDFT','NEO-FCI',
            'NEO-CASCI','NEO-CASSCF','NEO-MP2','NEO-CCSD','NEO-CCSD(T)')
 
@@ -95,7 +95,8 @@ def _capacity(operator):
 def _reservation(q):
     """Mirror CPU solver defaults without mutating the input or its hash."""
     k=q['kind']
-    if k not in _CPU_JOBS:raise ValueError(f'{k} has no CPU reservation model. Use sequential mode.')
+    observation=k=='quantumObservation' and q.get('engine') in ('esipt','isotope-pulse','open')
+    if k not in _CPU_JOBS and not observation:raise ValueError(f'{k} has no CPU reservation model. Use sequential mode.')
     opts=q.get('pyscf',{}) if k=='pyscf' else {}
     if not isinstance(opts,dict) or q.get('device','cpu')!='cpu' or opts.get('device','cpu')!='cpu':
         raise ValueError('Budgeted Study scheduling is local CPU only. Use sequential mode for GPU.')
@@ -103,6 +104,8 @@ def _reservation(q):
         raise ValueError('Nested schedulers require a separate resource plan')
     cores=_positive(q.get('cores',2 if k in ('periodicNEO','bands') else 1),'cores')
     ram=_positive(q.get('memoryMB',512 if k.startswith('NEO-') or k in ('IR','NMR','TDA','DeltaSCF') else 1024),'memoryMB')
+    if observation and (cores!=1 or ram<1024):
+        raise ValueError('Use one CPU and reserve at least 1024 MB for this observation')
     if cores>1 and opts.get('aetherSCF')=='search':
         raise ValueError('Use one core per point for a parallel sweep with nested SCF search')
     return cores,ram
@@ -171,6 +174,10 @@ def versions():
     out['code']=digest({p.name:hashlib.sha256(p.read_bytes()).hexdigest()
                         for p in sorted(HERE.glob('*.py')) if p.name!='__init__.py'})
     out['quantum']=module('study_quantum')['capabilities']()
+    for engine,key in (('orca','AETHER_ORCA_BIN'),('psi4','AETHER_PSI4')):
+        if os.environ.get(key) or engine=='orca' and os.name=='nt' and os.environ.get('AETHER_ORCA_WSL'):
+            try:out[engine]=module('local_engines')['identity'](engine)
+            except (ValueError,OSError,subprocess.TimeoutExpired):out[engine]='unavailable'
     if os.environ.get('AETHER_XTB_LIBRARY') or (HERE/'gfn2_xtb.py').is_file():
         try:
             native=module('gfn2_xtb')['identity']()
@@ -218,6 +225,13 @@ def _expand(b,limit):
     b.update(atoms=out,cell=(np.diag(rep)@cell).tolist())
 
 
+# Immutable route names only. Never cache user data, workers or mutable solver state.
+from functools import lru_cache as _lru_cache
+
+@_lru_cache(maxsize=1)
+def _route_names():
+    return tuple(module('materials_study')['ROUTES'])
+
 def _request(spec=None,*,method=None,structure=None,isotopes=None,**settings):
     q=json.loads(encode(spec or {}))
     if settings.keys()&q.keys():raise ValueError('Duplicate setting')
@@ -225,7 +239,7 @@ def _request(spec=None,*,method=None,structure=None,isotopes=None,**settings):
     label=method or q.pop('kind',None)
     if not isinstance(label,str):raise ValueError('Specify a method or kind')
     key=re.sub('[-_ ]','',label.lower())
-    aliases={k.lower():k for k in module('materials_study')['ROUTES']}
+    aliases={k.lower():k for k in _route_names()}
     aliases.update(bands='bands',pyscf='pyscf',isotopepcet='isotopePCET',predictivescf='predictiveSCF',
                    activespace='activeSpace',selectedci='selectedCI')
     if key in ('casci','casscf','rhf','uhf','mp2','ccsd','ccsd(t)','nevpt2'):
@@ -270,6 +284,8 @@ def _request(spec=None,*,method=None,structure=None,isotopes=None,**settings):
         if 'convergence' in q:
             if 'toleranceHa' in q:raise ValueError('Specify tolerance once')
             q['toleranceHa']=q.pop('convergence')
+    if kind=='isolatedSkill':module('isolated_skills')['validate'](q)
+    if kind in ('orca','psi4'):module('local_engines')['coordinates'](q)
     return q
 
 
@@ -285,6 +301,8 @@ def prepared(spec):
 def execute(spec):
     q=prepared(spec)
     k=q['kind']
+    if k=='isolatedSkill':return module('isolated_skills')['calculate'](q)
+    if k in ('orca','psi4'):return module('local_engines')['calculate'](q)
     if k in ('vqe','sqd'):return module('study_quantum')['calculate'](q)
     if k in ('ISOTOPE','PCET'):return module('isotope_pcet')['calculate'](q)
     if k=='isotopePCET':
@@ -317,6 +335,9 @@ def extract(r):
     for name in ('energyHa','gapEV','deltaGapMeV','deltaEnergyMeV','hEnergyHa','dEnergyHa',
                  'correlationHa','totalEnergyEV','idealEnergyHa','residualHa','spinSquare','exactEnergyHa','variationalEnergyHa','correctedEnergyHa','pt2StdErrHa','pt2Ha','nuclearResidual'):
         add(name,r.get(name))
+    if r.get('kind')=='isolatedSkill':add('voltageV',r.get('voltageV'))
+    if r.get('kind') in ('orca','psi4'):
+        for name in ('orbitalGapEV','homoEV','lumoEV'):add(name,r.get(name))
     for k in ('H','D','clamped'):
         for name in ('energyHa','gapEV'):
             add(k+'.'+name,(r.get(k) or {}).get(name) if isinstance(r.get(k),dict) else None)
@@ -332,6 +353,8 @@ def extract(r):
             section=r[isotope]
             best=next((x for x in section.get('routes',[]) if x['id']==section.get('bestRoute')),section)
             add(isotope+'.actionOverHbar',best.get('actionOverHbar'))
+            if (section.get('spectralCheck') or {}).get('converged'):
+                add(isotope+'.referenceSplittingEV',section['spectralCheck']['splittingEV'])
             fluctuation=section.get('fluctuations') or {}
             if fluctuation.get('converged'):
                 for key in ('splittingEV','splittingHz','prefactorEV'):
@@ -361,6 +384,17 @@ def extract(r):
     if r.get('kind')=='quantumObservation':
         for name in ('survival','maxAbsDelta','balanceError'):
             add(name,r.get(name))
+        if r.get('observationEngine')=='esipt':
+            for k in ('H','D'):
+                for key in ('transfer63Fs','enolDecayFs','maxPopulation','finalPopulation',
+                            'maxEdgeProbability','energyDriftEV','memory0PerFs2','windowDragPerFs'):
+                    add(k+'.'+key,r[k][key])
+            add('transferTimeRatioDoverH',r.get('transferTimeRatioDoverH'))
+        if r.get('observationEngine')=='isotope-pulse':
+            for k in ('H','D'):
+                for key in ('fundamentalCm','excitedFraction','dark','closed'):
+                    add(k+'.'+key,r[k][key])
+            add('deltaDminusH',r['deltaDminusH'])
         if r.get('observationEngine')=='reduced':
             for row in r['rows']:
                 add('yield.'+r['observe']+'.'+str(row['nm'])+'nm',row['yield'])
@@ -549,6 +583,73 @@ class Study:
                 if not detail:
                     for key in ('input','result','versions'):row.pop(key)
                 yield row
+
+    _workflow_input=staticmethod(_request)
+    _workflow_digest=staticmethod(digest)
+
+    def _workflow_limits(self,jobs,workers,cores,memory):
+        limits=self._limits(workers,cores,memory)
+        for step in jobs:
+            q=step['input']
+            if limits:_fits(q,limits)
+            sec=q.get('maxSeconds',self.timeout)
+            if type(sec)!=int or not 0<sec<=self.timeout:
+                raise ValueError('Adjust operator timeout for step '+step['id'])
+
+    @staticmethod
+    def skills(query='',*,key=None,limit=8):
+        lib=module('research_skills')
+        return lib['skill'](key) if key else lib['search'](query,limit)
+
+    def solve(self,spec,*,max_new=0,workers=1,max_cores=None,max_memory_mb=None):
+        """Compile one observable into a local workflow, execute within budget and return recorded values."""
+        return module('research_goals')['solve'](self,spec,max_new=max_new,workers=workers,max_cores=max_cores,max_memory_mb=max_memory_mb)
+
+    def observable(self,job_id,spec):
+        """Read or check one scalar against the recorded observable, unit and calculation status."""
+        row=self.get(job_id)
+        outcome=module('local_engines')['observable'](row,spec)
+        outcome.update(id=job_id,digest=row['digest'])
+        self.note('observable-check',dict(request=spec,outcome=outcome))
+        return outcome
+
+    def reparse(self,job_id,*,max_new=0):
+        """Compare two readers of one completed ORCA record without repeating electronic structure."""
+        if type(max_new)!=int or max_new not in (0,1):raise ValueError('Choose max_new 0 or 1')
+        original=self.get(job_id)
+        if original['method']!='orca' or original['status']!='complete':raise ValueError('Use a completed ORCA job id')
+        data=original['result']
+        text=data['outputText']
+        if hashlib.sha256(text.encode()).hexdigest()!=data['outputSHA256']:raise ValueError('Output digest mismatch')
+        q=dict(kind='isolatedSkill',skill='orca-output',input=dict(text=text))
+        module('isolated_skills')['validate'](q)
+        answer=dict(state='preview',sourceId=job_id,sourceDigest=original['digest'],outputSHA256=data['outputSHA256'],
+                    scope='Two readers of a single calculation. No independent physical prediction.')
+        if not max_new:return answer
+        parsed=self.run(q)
+        answer.update(parserId=parsed['id'],parserDigest=parsed['digest'],state=parsed['status'],error=parsed['error'])
+        if parsed['status']=='complete':
+            out=parsed['result']['output']
+            checks=dict(energy=parsed['metrics']['energyHa']==data['energyHa'])
+            if 'frequenciesCm' in data:checks['frequencies']=data['frequenciesCm']==out['frequencies']['frequencies_cm1']
+            if 'orbitalGapEV' in data:
+                gap=out['orbital_energies'].get('homo_lumo_gap_eV')
+                checks['orbitalGap']=gap is not None and abs(gap-data['orbitalGapEV'])<1e-10
+            answer.update(checks=checks,consistent=all(checks.values()))
+        self.note('parser-comparison',answer)
+        return answer
+
+    def crosscheck(self,spec,*,max_new=0,workers=1,max_cores=None,max_memory_mb=None):
+        """Matched ground-state calculations. Default is a preview with no jobs."""
+        return module('local_engines')['crosscheck'](self,spec,max_new,workers,max_cores,max_memory_mb)
+
+    def reference(self,spec):
+        """Check a declared external value against a calculation and log exclusions."""
+        return module('study_reference')['assess'](self,spec)
+
+    def workflow(self,spec,*,max_new=0,workers=1,max_cores=None,max_memory_mb=None):
+        """Preview by default. A positive budget runs released local jobs only."""
+        return module('research_skills')['execute'](self,spec,max_new,workers,max_cores,max_memory_mb)
 
     def plan(self,requests,*,force=False):
         ids=[]

@@ -1,0 +1,33 @@
+{
+  "goal": "H/D proton tunnelling splitting",
+  "job": {
+    "kind": "instanton",
+    "durationFs": 160,
+    "beadCounts": [
+      129,
+      257,
+      513
+    ],
+    "coordinates": [
+      {
+        "label": "transfer",
+        "massU": 1.007825,
+        "startA": -0.42,
+        "endA": 0.42,
+        "barrierEV": 0.36,
+        "deuterate": true
+      },
+      {
+        "label": "heavy",
+        "massU": 12,
+        "startA": 0,
+        "endA": 0,
+        "forceEVPerA2": 12,
+        "shiftsA": {
+          "transfer": -0.08
+        }
+      }
+    ],
+    "spectralCheck": true
+  }
+}

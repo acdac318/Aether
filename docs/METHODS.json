@@ -1376,12 +1376,12 @@
       "family": "materials",
       "description": "Minimize imaginary-time action. Check path, discretization and prefactor assumptions before interpreting a splitting.",
       "execution": "local",
-      "supportsCpuBudget": false,
+      "supportsCpuBudget": true,
       "observedImports": [
         "numpy",
         "scipy"
       ],
-      "sha256": "fa5bcbd772a878f9085a57b20a2ca4ceb6f62927b42094ee583a8b27881e00fe",
+      "sha256": "ac9f7265118c8aa766b89df04ac8096103384bb8090cba9b318d1cadef908c21",
       "source": "bridge/instanton.py",
       "examples": [
         "examples/instanton-splitting.json",
@@ -7170,22 +7170,29 @@
         "numpy",
         "scipy"
       ],
-      "sha256": "836601e4297dcd286d4037c6bedb409aa97cfcc9c7bd15491e8e79fe42c228dd",
+      "sha256": "2fba2957686500aa6e5f5d7962931fb210ad583c46e12b7e643f29d9e77bfa05",
       "source": "bridge/quantum_observation.py",
       "examples": [
+        "examples/hbq-transfer.json",
         "examples/quantum-observation.json"
       ],
       "exampleFields": {
         "kind": [
           "string"
         ],
+        "engine": [
+          "string"
+        ],
+        "settings": [
+          "object"
+        ],
+        "model": [
+          "object"
+        ],
         "sample": [
           "object"
         ],
         "light": [
-          "object"
-        ],
-        "model": [
           "object"
         ],
         "observe": [
@@ -8951,6 +8958,144 @@
       "templateSource": "tools/ai-catalog.mjs"
     },
     {
+      "kind": "orca",
+      "family": "molecular",
+      "description": "Operator-installed ORCA with an explicit local binary. Single points or RHF harmonic frequencies.",
+      "execution": "local",
+      "supportsCpuBudget": true,
+      "observedImports": [],
+      "sha256": "399ba319a6f0252a1e0708aa54f6ac2aa3e1f5c9bd31c708a9c11fb8a2330bcd",
+      "source": "bridge/local_engines.py",
+      "examples": [
+        "tools/ai-catalog.mjs"
+      ],
+      "exampleFields": {
+        "kind": [
+          "string"
+        ],
+        "atoms": [
+          "array"
+        ],
+        "basis": [
+          "string"
+        ],
+        "method": [
+          "string"
+        ],
+        "memoryMB": [
+          "number"
+        ],
+        "cores": [
+          "number"
+        ],
+        "charge": [
+          "number"
+        ],
+        "multiplicity": [
+          "number"
+        ]
+      },
+      "template": {
+        "kind": "orca",
+        "atoms": [
+          {
+            "el": "O",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0.757,
+            "z": 0.586
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": -0.757,
+            "z": 0.586
+          }
+        ],
+        "basis": "sto-3g",
+        "method": "rhf",
+        "memoryMB": 1024,
+        "cores": 1,
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "templateSource": "tools/ai-catalog.mjs"
+    },
+    {
+      "kind": "psi4",
+      "family": "molecular",
+      "description": "Operator-configured Psi4 interpreter. Single points or RHF frequencies from differences of gradients.",
+      "execution": "local",
+      "supportsCpuBudget": true,
+      "observedImports": [],
+      "sha256": "399ba319a6f0252a1e0708aa54f6ac2aa3e1f5c9bd31c708a9c11fb8a2330bcd",
+      "source": "bridge/local_engines.py",
+      "examples": [
+        "tools/ai-catalog.mjs"
+      ],
+      "exampleFields": {
+        "kind": [
+          "string"
+        ],
+        "atoms": [
+          "array"
+        ],
+        "basis": [
+          "string"
+        ],
+        "method": [
+          "string"
+        ],
+        "memoryMB": [
+          "number"
+        ],
+        "cores": [
+          "number"
+        ],
+        "charge": [
+          "number"
+        ],
+        "multiplicity": [
+          "number"
+        ]
+      },
+      "template": {
+        "kind": "psi4",
+        "atoms": [
+          {
+            "el": "O",
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": 0.757,
+            "z": 0.586
+          },
+          {
+            "el": "H",
+            "x": 0,
+            "y": -0.757,
+            "z": 0.586
+          }
+        ],
+        "basis": "sto-3g",
+        "method": "rhf",
+        "memoryMB": 1024,
+        "cores": 1,
+        "charge": 0,
+        "multiplicity": 1
+      },
+      "templateSource": "tools/ai-catalog.mjs"
+    },
+    {
       "kind": "IR",
       "family": "molecular",
       "description": "Predict harmonic vibrations. Check the stationary point and imaginary frequencies.",
@@ -10615,6 +10760,43 @@
       "templateSource": "examples/active-space.json"
     },
     {
+      "kind": "isolatedSkill",
+      "family": "other",
+      "description": "Reviewed script in Linux namespaces. Supply a pinned archive and typed voltage inputs or completed ORCA output.",
+      "execution": "local",
+      "supportsCpuBudget": true,
+      "observedImports": [],
+      "sha256": "9d19723b5f41b2c91595c6dd3aab50d0921a72d7fc2969914e6217304578da3e",
+      "source": "bridge/isolated_skills.py",
+      "examples": [
+        "examples/voltage.json"
+      ],
+      "exampleFields": {
+        "kind": [
+          "string"
+        ],
+        "skill": [
+          "string"
+        ],
+        "input": [
+          "object"
+        ]
+      },
+      "template": {
+        "kind": "isolatedSkill",
+        "skill": "voltage",
+        "input": {
+          "e_empty": -239.33166201427946,
+          "e_full": -261.89665720909494,
+          "e_metal": -7.142421829876479,
+          "electrons_per_ion": 1,
+          "n_ions": 4,
+          "n_metal": 3
+        }
+      },
+      "templateSource": "examples/voltage.json"
+    },
+    {
       "kind": "ISOTOPE",
       "family": "other",
       "description": "Compare harmonic isotope shifts. Verify mode assignments and geometry.",
@@ -10694,7 +10876,7 @@
       "family": "other",
       "description": "Estimate rates and isotope effects. Document coupling, reorganization energy, driving force and level convergence.",
       "execution": "local",
-      "supportsCpuBudget": false,
+      "supportsCpuBudget": true,
       "observedImports": [
         "numpy",
         "pyscf",

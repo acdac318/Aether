@@ -1,11 +1,45 @@
 // Rendering only. No request, storage, identifying information or fabricated
 // fallback totals. A bad refresh leaves the last valid snapshot on screen.
+const visitorLabels={
+    en:['Visitors worldwide','Since ','Total views','Other'],
+    ja:['世界からのアクセス','計測開始日：','総アクセス数','その他'],
+    ko:['전 세계 방문 현황','집계 시작일 ','총 조회수','기타'],
+    zh:['全球访问情况','统计开始日期：','总访问量','其他'],
+    'zh-TW':['全球瀏覽情況','統計起始日：','總瀏覽次數','其他'],
+    ar:['الزيارات حول العالم','منذ ','إجمالي المشاهدات','أخرى'],
+    hi:['दुनिया भर से विज़िट','गणना शुरू ','कुल व्यू','अन्य'],
+    de:['Besuche weltweit','Seit ','Aufrufe gesamt','Sonstige'],
+    fr:['Visites dans le monde','Depuis le ','Vues totales','Autres'],
+    es:['Visitas de todo el mundo','Desde ','Vistas totales','Otros']
+  };
+
+// Reserve the real map and summary while a cold connection is pending.
+// No fabricated zero, proportions or placeholder geography.
+function preparePublicVisitors(){
+  const root=document.getElementById('publicVisitors');
+  if(!root||!root.hidden)return;
+  const map=root.querySelector('.pvMap');
+  if(!map.querySelector('svg'))map.insertAdjacentHTML('afterbegin',visitorMapSVG);
+  function heading(){
+    const words=visitorLabels[lang.value]||visitorLabels.en;
+    root.querySelector('#pvHeading').textContent=words[0];
+    root.querySelector('.pvSince').textContent=words[1];
+    root.querySelector('.pvDonut span').textContent=words[2];
+  }
+  heading();
+  root.pvRefresh=heading;
+  lang.addEventListener('change',heading);
+  window.addEventListener('popstate',heading);
+  root.setAttribute('aria-busy','true');
+  root.hidden=false;
+}
+
 function showPublicVisitors(snapshot){
   const root=document.getElementById('publicVisitors');
   if(!root||!snapshot||!Number.isSafeInteger(snapshot.total)||snapshot.total<0||!Array.isArray(snapshot.countries))return false;
   const map=root.querySelector('.pvMap'),tip=root.querySelector('.pvTip');
   if(!map.querySelector('svg'))map.insertAdjacentHTML('afterbegin',visitorMapSVG);
-  const regions=new Map(Array.from(map.querySelectorAll('[data-country]'),g=>[g.dataset.country,g]));
+  const regions=map.pvRegions??=new Map(Array.from(map.querySelectorAll('[data-country]'),g=>[g.dataset.country,g]));
   const codes=new Set(),counts=new Map(),total=snapshot.total;
   let summed=0;
   for(const record of snapshot.countries){
@@ -22,18 +56,7 @@ function showPublicVisitors(snapshot){
   const remainder=total-top.reduce((sum,[,count])=>sum+count,0);
   const ranked=new Set(top.map(([code])=>code));
   if(remainder)top.push(['other',remainder]);
-  const locale={
-    en:['Visitors worldwide','Since ','Total views','Other'],
-    ja:['世界からのアクセス','計測開始日：','総アクセス数','その他'],
-    ko:['전 세계 방문 현황','집계 시작일 ','총 조회수','기타'],
-    zh:['全球访问情况','统计开始日期：','总访问量','其他'],
-    'zh-TW':['全球瀏覽情況','統計起始日：','總瀏覽次數','其他'],
-    ar:['الزيارات حول العالم','منذ ','إجمالي المشاهدات','أخرى'],
-    hi:['दुनिया भर से विज़िट','गणना शुरू ','कुल व्यू','अन्य'],
-    de:['Besuche weltweit','Seit ','Aufrufe gesamt','Sonstige'],
-    fr:['Visites dans le monde','Depuis le ','Vues totales','Autres'],
-    es:['Visitas de todo el mundo','Desde ','Vistas totales','Otros']
-  };
+  const locale=visitorLabels;
   const palette=['#8c5ce5','#3ebfba','#ef519e','#436ace','#c48af2','#119a86','#c63877','#579ee6','#f390bc'];
   const scale=root.querySelector('.pvScale'),donut=root.querySelector('.pvDonut'),list=root.querySelector('.pvList');
   const buttons=new Map();
@@ -107,6 +130,7 @@ function showPublicVisitors(snapshot){
     }
     donut.style.background=parts.length===1?(top[0][0]==='other'?'var(--pv-other)':palette[0]):
       parts.length?'conic-gradient('+parts.join(',')+')':'';
+    root.removeAttribute('aria-busy');
     root.hidden=false;
   }
   if(root.pvRefresh){

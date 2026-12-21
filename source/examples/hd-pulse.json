@@ -1,0 +1,12 @@
+{
+  "goal": "赤外光パルスによるH/Dの振動励起確率を開放系で比較",
+  "job": {
+    "partner": "F", "partnerMassU": 18.99840316,
+    "massesU": {"H": 1.007825, "D": 2.014102},
+    "basis": "6-31g", "rMinA": 0.46, "rMaxA": 1.98, "points": 49,
+    "grid": 768, "levels": 7, "durationFs": 60, "dtFs": 0.08,
+    "pulse": {"energy": 0.53, "amplitude": 0.10, "center": 25, "fwhm": 13},
+    "relaxationPerFs": 0.01, "dephasingPerFs": 0.005,
+    "populationTolerance": 0.00005, "frequencyToleranceCm": 5
+  }
+}

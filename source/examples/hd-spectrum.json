@@ -1,0 +1,48 @@
+{
+  "goal": "Compare the H/D NEO-TDDFT oscillator strength centroid",
+  "windowEV": [
+    0.25,
+    0.85
+  ],
+  "job": {
+    "kind": "NEO-TDDFT",
+    "method": "pbe0",
+    "basis": "6-31g",
+    "atoms": [
+      {
+        "el": "O",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "el": "H",
+        "x": 0,
+        "y": 0.757,
+        "z": 0.586
+      },
+      {
+        "el": "H",
+        "x": 0,
+        "y": -0.757,
+        "z": 0.586
+      }
+    ],
+    "epc": "none",
+    "cores": 1,
+    "memoryMB": 2048,
+    "roots": 12,
+    "responseSolver": "direct",
+    "maxCycle": 150,
+    "nuclei": [
+      {
+        "atom": 2,
+        "isotope": "H"
+      },
+      {
+        "atom": 3,
+        "isotope": "H"
+      }
+    ]
+  }
+}

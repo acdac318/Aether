@@ -1,0 +1,5 @@
+{
+  "kind":"isolatedSkill",
+  "skill":"voltage",
+  "input":{"e_empty":-239.33166201427946,"e_full":-261.89665720909494,"e_metal":-7.142421829876479,"electrons_per_ion":1,"n_ions":4,"n_metal":3}
+}

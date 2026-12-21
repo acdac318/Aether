@@ -1,0 +1,21 @@
+{
+  "kind": "dmrg",
+  "model": "hubbard",
+  "sites": 6,
+  "hopping": 1,
+  "repulsion": 4,
+  "bondDimensions": [
+    4,
+    16,
+    32,
+    64
+  ],
+  "sweeps": 2,
+  "toleranceHa": 1e-8,
+  "localTolerance": 1e-11,
+  "discardedTolerance": 1e-9,
+  "exactCheck": true,
+  "cores": 1,
+  "memoryMB": 1024,
+  "maxSeconds": 180
+}

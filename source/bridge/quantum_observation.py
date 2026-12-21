@@ -91,7 +91,11 @@ def calculate(job):
         raise ValueError("Expected kind quantumObservation")
     started = perf_counter()
     engine = job.get("engine", "reduced")
-    if engine=="reduced":
+    if engine=="esipt":
+        out = _module("esipt")["compute"](job)
+    elif engine=="isotope-pulse":
+        out = runpy.run_path(str(Path(__file__).with_name("isotope_pulse.py")))["compute"](job)
+    elif engine=="reduced":
         out = _reduced(job)
         if job.get("reference") is True:
             _reference(job, out)
@@ -146,7 +150,7 @@ def calculate(job):
             raise ValueError("Study allows only local Aer simulations")
         out = _module("quantum")["run"](job["request"])
     else:
-        raise ValueError("Choose reduced, wave, open, pes, instrument, ensemble, count-products, qft or local-quantum")
+        raise ValueError("Choose esipt, isotope-pulse, reduced, wave, open, pes, instrument, ensemble, count-products, qft or local-quantum")
     if "format" in out and engine!="reduced":
         out["engineFormat"]=out["format"]
     if "kind" in out and engine!="reduced":

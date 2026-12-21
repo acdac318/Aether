@@ -1,0 +1,207 @@
+{
+  "version": "0.5.1rc3",
+  "skills": [
+    {
+      "id": "rhf",
+      "title": "Hartree–Fock closed shell SCF"
+    },
+    {
+      "id": "uhf",
+      "title": "Open shell radical"
+    },
+    {
+      "id": "b3lyp",
+      "title": "Hybrid DFT density functional"
+    },
+    {
+      "id": "mp2",
+      "title": "MP2 electron correlation"
+    },
+    {
+      "id": "ccsd",
+      "title": "CCSD coupled cluster"
+    },
+    {
+      "id": "ccsd(t)",
+      "title": "CCSD(T) perturbative triples"
+    },
+    {
+      "id": "casci",
+      "title": "CASCI active space"
+    },
+    {
+      "id": "casscf",
+      "title": "CASSCF multireference"
+    },
+    {
+      "id": "ir",
+      "title": "IR vibrational modes"
+    },
+    {
+      "id": "nmr",
+      "title": "NMR magnetic shielding"
+    },
+    {
+      "id": "tda",
+      "title": "Tamm–Dancoff excited states UV Vis"
+    },
+    {
+      "id": "neo-hf",
+      "title": "Molecular NEO proton density"
+    },
+    {
+      "id": "neo-dft",
+      "title": "NEO DFT EPC"
+    },
+    {
+      "id": "neo-fci",
+      "title": "NEO FCI exact finite space"
+    },
+    {
+      "id": "neo-mp2",
+      "title": "NEO MP2 correlated proton"
+    },
+    {
+      "id": "neo-casci",
+      "title": "NEO CASCI"
+    },
+    {
+      "id": "neo-casscf",
+      "title": "NEO CASSCF"
+    },
+    {
+      "id": "neo-tddft",
+      "title": "NEO TDDFT electron proton response"
+    },
+    {
+      "id": "periodic-neo",
+      "title": "Periodic NEO H/D isotope effects semiconductor band gap LiH LiD"
+    },
+    {
+      "id": "ice-rules",
+      "title": "Ice Ic Ice Ih water hydrogen bond network"
+    },
+    {
+      "id": "phase-diagram",
+      "title": "Phase diagram convex hull battery"
+    },
+    {
+      "id": "instanton",
+      "title": "Proton tunnelling action"
+    },
+    {
+      "id": "instanton-splitting",
+      "title": "Tunnelling splitting"
+    },
+    {
+      "id": "pcet-anharmonic",
+      "title": "PCET proton coupled electron transfer KIE"
+    },
+    {
+      "id": "porous",
+      "title": "MOF CO2 adsorption"
+    },
+    {
+      "id": "mlp-search",
+      "title": "MLIP MLP training machine learning potential"
+    },
+    {
+      "id": "quantum-observation",
+      "title": "Photochemistry photolysis quantum yield Lindblad pulse dynamics"
+    },
+    {
+      "id": "isotope-sweep",
+      "title": "Isotope substitution patterns"
+    },
+    {
+      "id": "transfer-routes",
+      "title": "Proton transfer malonaldehyde"
+    },
+    {
+      "id": "tunnel-dynamics",
+      "title": "Proton dynamics wave packet"
+    },
+    {
+      "id": "dmrg-hubbard",
+      "title": "DMRG correlated chain"
+    },
+    {
+      "id": "diamond-bands",
+      "title": "Band structure crystal"
+    },
+    {
+      "id": "optical-bulk",
+      "title": "Optical response dielectric"
+    },
+    {
+      "id": "wannier-eph",
+      "title": "Electron phonon Wannier"
+    },
+    {
+      "id": "solid-defects",
+      "title": "Defect formation energy"
+    },
+    {
+      "id": "solid-transport",
+      "title": "Electronic transport conductivity"
+    },
+    {
+      "id": "solid-magnetism",
+      "title": "Magnetism spin orbit"
+    },
+    {
+      "id": "crystal-symmetry",
+      "title": "Crystal symmetry"
+    },
+    {
+      "id": "material-response",
+      "title": "Material response"
+    },
+    {
+      "id": "vibronic",
+      "title": "Vibronic spectra"
+    },
+    {
+      "id": "atom-pimd",
+      "title": "PIMD path integral nuclear distribution"
+    },
+    {
+      "id": "selected-ci",
+      "title": "Selected CI determinant selection"
+    },
+    {
+      "id": "active-space",
+      "title": "Active space selection"
+    },
+    {
+      "id": "lattice-lih",
+      "title": "Lattice phonons"
+    },
+    {
+      "id": "instanton-sampling",
+      "title": "Active learning tunnelling"
+    },
+    {
+      "id": "hubbard-ring",
+      "title": "Hubbard ring lattice"
+    },
+    {
+      "id": "nuclear-path",
+      "title": "Nuclear path"
+    },
+    {
+      "id": "orca",
+      "title": "ORCA electronic energy and vibrations"
+    },
+    {
+      "id": "psi4",
+      "title": "Psi4 electronic energy and vibrations"
+    },
+    {
+      "id": "insertion-voltage",
+      "title": "Battery insertion voltage"
+    }
+  ],
+  "lookup": "aether_skills with id",
+  "workflow": "aether_workflow with study, spec and maxNew (default zero)"
+}

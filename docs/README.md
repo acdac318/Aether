@@ -19,12 +19,15 @@ Aether is fully open source under the [Apache License 2.0](../LICENSE). [Open it
 | --- | --- |
 | **Which structure fits my data?** | [Compare candidate structures](experiment-fusion.md) against several spectra from the same sample and inspect the peaks behind the ranking. |
 | **What happens when a molecule absorbs light?** | [Follow an electronic excitation](photophysics.md) and [model how reaction products appear in a detector](quantum-observation.md). |
+| **Does a heavier hydrogen nucleus move more slowly after photoexcitation?** | [Explore HBQ and its deuterated form](https://acdac318.github.io/Aether/hbq.html), [replay the wavepackets](photoinduced-transfer.md) and compare the calculated times with fluorescence measurements. |
 | **Where is the hydrogen nucleus in a water molecule?** | [Calculate nuclear wavefunctions](molecules.md) and compare the spread of hydrogen and deuterium at the same geometry. |
 | **How much energy does a crystal need to excite an electron?** | [Inspect electronic bands](bands.md) and [test how an isotope changes the gap](#isotope-effects-in-crystals) with the same settings for both isotopes. |
 | **How accurate is my quantum algorithm?** | [Compare CASCI, VQE and SQD](method-comparison.md) on the same orbitals and Hamiltonian. Change the active space to separate model error from solver error. |
 | **Can I test a new algorithm?** | [Trace the solver](architecture.md), [inspect reference cases](VALIDATION.json) and use the [Study API](../source/bridge/study_api.py) to compare runs and resume a project. |
 
 [Explore the calculation database](https://acdac318.github.io/Aether/#database) by molecule. You can also [share a result from your own GitHub repository](calculation-database.md).
+
+For research in the source edition, [select an observable](nuclear-research.md), [search the available workflows](research-agent.md) or [check a result with another installed engine](local-research.md). From the repository root, run `python source/tools/research.py search "proton transfer"`.
 
 ## Run your first calculation
 

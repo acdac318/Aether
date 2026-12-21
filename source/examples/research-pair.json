@@ -1,0 +1,8 @@
+{
+  "goal":"Compare electronic energies for H and D at the same geometry with molecular NEO-HF",
+  "hypothesis":"The static coupled ground state is isotope dependent. This pair does not measure a rate.",
+  "steps":[
+    {"id":"H","skill":"neo-hf","input":{"kind":"NEO-HF","basis":"sto-3g","atoms":[{"el":"H","x":0,"y":0,"z":0},{"el":"H","x":0,"y":0,"z":0.74}],"nuclei":[{"atom":2,"isotope":"H"}]}},
+    {"id":"D","skill":"neo-hf","after":["H"],"input":{"kind":"NEO-HF","basis":"sto-3g","atoms":[{"el":"H","x":0,"y":0,"z":0},{"el":"H","x":0,"y":0,"z":0.74}],"nuclei":[{"atom":2,"isotope":"D"}]}}
+  ]
+}

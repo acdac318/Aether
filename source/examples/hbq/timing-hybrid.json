@@ -1,0 +1,230 @@
+{
+ "host": "AMD64",
+ "python": "3.13.12",
+ "scipy": "1.17.1",
+ "numpy": "2.4.4",
+ "threads": {
+  "OPENBLAS_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1"
+ },
+ "pulseSettings": {
+  "basis": "6-31g",
+  "dephasingPerFs": 0.005,
+  "dtFs": 0.08,
+  "durationFs": 60,
+  "frequencyToleranceCm": 5,
+  "grid": 768,
+  "levels": 7,
+  "massesU": {
+   "D": 2.014102,
+   "H": 1.007825
+  },
+  "partner": "F",
+  "partnerMassU": 18.99840316,
+  "points": 49,
+  "populationTolerance": 5e-05,
+  "pulse": {
+   "amplitude": 0.1,
+   "center": 25,
+   "energy": 0.53,
+   "fwhm": 13
+  },
+  "rMaxA": 1.98,
+  "rMinA": 0.46,
+  "relaxationPerFs": 0.01
+ },
+ "transferSettings": {
+  "grid": 127,
+  "dtFs": 0.04,
+  "steps": 500,
+  "stride": 5,
+  "replicas": 16,
+  "temperatureK": 298.15,
+  "seed": 20261222
+ },
+ "seed": 103,
+ "vibrationalPulse": {
+  "raw": [
+   {
+    "block": 0,
+    "reference": true,
+    "seconds": 0.043188000010559335,
+    "delta": 0.0
+   },
+   {
+    "block": 0,
+    "reference": false,
+    "seconds": 0.0349825999874156,
+    "delta": 1.0547118733938987e-14
+   },
+   {
+    "block": 1,
+    "reference": false,
+    "seconds": 0.040848800010280684,
+    "delta": 1.0547118733938987e-14
+   },
+   {
+    "block": 1,
+    "reference": true,
+    "seconds": 0.04795199999352917,
+    "delta": 0.0
+   },
+   {
+    "block": 2,
+    "reference": false,
+    "seconds": 0.03597460000310093,
+    "delta": 1.0547118733938987e-14
+   },
+   {
+    "block": 2,
+    "reference": true,
+    "seconds": 0.04615760000888258,
+    "delta": 0.0
+   },
+   {
+    "block": 3,
+    "reference": false,
+    "seconds": 0.038067499990575016,
+    "delta": 1.0547118733938987e-14
+   },
+   {
+    "block": 3,
+    "reference": true,
+    "seconds": 0.0469087999954354,
+    "delta": 0.0
+   },
+   {
+    "block": 4,
+    "reference": true,
+    "seconds": 0.04515489999903366,
+    "delta": 0.0
+   },
+   {
+    "block": 4,
+    "reference": false,
+    "seconds": 0.03469369999947958,
+    "delta": 1.0547118733938987e-14
+   },
+   {
+    "block": 5,
+    "reference": true,
+    "seconds": 0.042051600001286715,
+    "delta": 0.0
+   },
+   {
+    "block": 5,
+    "reference": false,
+    "seconds": 0.04074100000434555,
+    "delta": 1.0547118733938987e-14
+   },
+   {
+    "block": 6,
+    "reference": true,
+    "seconds": 0.04386449998128228,
+    "delta": 0.0
+   },
+   {
+    "block": 6,
+    "reference": false,
+    "seconds": 0.0419386999856215,
+    "delta": 1.0547118733938987e-14
+   }
+  ],
+  "reference": 0.04515489999903366,
+  "fast": 0.038067499990575016,
+  "speedup": 1.1861798124440373,
+  "maxDelta": 1.0547118733938987e-14
+ },
+ "esipt": {
+  "raw": [
+   {
+    "block": 0,
+    "reference": false,
+    "seconds": 0.29925619999994524,
+    "delta": 3.519406988061746e-14
+   },
+   {
+    "block": 0,
+    "reference": true,
+    "seconds": 2.65703209998901,
+    "delta": 0.0
+   },
+   {
+    "block": 1,
+    "reference": true,
+    "seconds": 2.5976932999910787,
+    "delta": 0.0
+   },
+   {
+    "block": 1,
+    "reference": false,
+    "seconds": 0.3041908000013791,
+    "delta": 3.519406988061746e-14
+   },
+   {
+    "block": 2,
+    "reference": false,
+    "seconds": 0.2888985000026878,
+    "delta": 3.519406988061746e-14
+   },
+   {
+    "block": 2,
+    "reference": true,
+    "seconds": 2.6391075999999885,
+    "delta": 0.0
+   },
+   {
+    "block": 3,
+    "reference": false,
+    "seconds": 0.3047839000064414,
+    "delta": 3.519406988061746e-14
+   },
+   {
+    "block": 3,
+    "reference": true,
+    "seconds": 2.585808600008022,
+    "delta": 0.0
+   },
+   {
+    "block": 4,
+    "reference": false,
+    "seconds": 0.3193673000205308,
+    "delta": 3.519406988061746e-14
+   },
+   {
+    "block": 4,
+    "reference": true,
+    "seconds": 2.6066983999917284,
+    "delta": 0.0
+   },
+   {
+    "block": 5,
+    "reference": false,
+    "seconds": 0.2929009000072256,
+    "delta": 3.519406988061746e-14
+   },
+   {
+    "block": 5,
+    "reference": true,
+    "seconds": 2.527401200000895,
+    "delta": 0.0
+   },
+   {
+    "block": 6,
+    "reference": false,
+    "seconds": 0.3122309000173118,
+    "delta": 3.519406988061746e-14
+   },
+   {
+    "block": 6,
+    "reference": true,
+    "seconds": 2.5416409999888856,
+    "delta": 0.0
+   }
+  ],
+  "reference": 2.5976932999910787,
+  "fast": 0.3041908000013791,
+  "speedup": 8.539683974595226,
+  "maxDelta": 3.519406988061746e-14
+ }
+}

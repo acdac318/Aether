@@ -9,7 +9,7 @@ def sha(blob):
 def main():
     files={k:(ROOT/k).read_bytes() for k in ('LICENSE','NOTICE','CITATION.cff')}
     for k in ('aether-core.cjs','validation.html','VALIDATION.json','INSTALL.json','VERSION.json',
-              'CAPABILITIES.json','METHODS.json','OUTPUT_SCHEMA.json','SMOKE_TESTS.json','REPRODUCTIONS.json','water-replay.json','validation-protocol.md'):
+              'SKILLS.json','CAPABILITIES.json','METHODS.json','OUTPUT_SCHEMA.json','SMOKE_TESTS.json','REPRODUCTIONS.json','water-replay.json','validation-protocol.md'):
         files[k]=(OUT/k).read_bytes()
     install=json.loads(files['INSTALL.json'])
     if sha(files['aether-core.cjs'])!=install['singleFile']['sha256']:

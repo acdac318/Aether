@@ -62,6 +62,9 @@ const routes={
   comparisonBenchmark:'Join classical or quantum results to unit- and condition-matched observations. Check coverage, exclusions, uncertainty, time and costs before interpreting any advantage. Example with three diatomics in examples/comparison-benchmark.json.',
   quantumObservation:'Run competing photoreaction channels or explicit coupled wavepackets. Validate model provenance, integration error, detector response and true holdout conditions separately. Use the local simulator for counting. No remote submission through the Study API.',
   mp2Derivatives:'Differentiate relaxed RHF-MP2 gradients. Inspect step sensitivity, asymmetry and the energy check.',
+  orca:'Operator-installed ORCA with an explicit local binary. Single points or RHF harmonic frequencies.',
+  psi4:'Operator-configured Psi4 interpreter. Single points or RHF frequencies from differences of gradients.',
+  isolatedSkill:'Reviewed script in Linux namespaces. Supply a pinned archive and typed voltage inputs or completed ORCA output.',
   gfn2Xtb:'Native libxtb GFN2-xTB molecular energy and analytic gradient. Set task=batch or hessian for paired displacements. Use verify=all to check all restarts. See docs/gfn2-xtb.md.',
   overlapCI:'Estimate pair increments from overlapping atom blocks. Use an explicit partition, check full FCI on small molecules or neutral Gamma cells and vary the graph.',
   quantumConformers:'Generate and deduplicate conformers, refine with DFT and re-rank with paired H/D NEO-HF. Test sensitivity to the proposal pool, sites and basis. Trial WKB rates require an attempt frequency.',
@@ -168,7 +171,7 @@ function methodCatalog(study){
   const water={atoms:[{el:'O',x:0,y:0,z:0},{el:'H',x:0,y:.757,z:.586},{el:'H',x:0,y:-.757,z:.586}],
     basis:'sto-3g',method:'rhf',memoryMB:1024,cores:1};
   function builtIn(kind){
-    const inputs={pyscf:water,IR:{...water,optimize:true},NMR:water,ISOTOPE:{...water,optimize:true,sites:[2]},
+    const inputs={orca:{...water,charge:0,multiplicity:1},psi4:{...water,charge:0,multiplicity:1},pyscf:water,IR:{...water,optimize:true},NMR:water,ISOTOPE:{...water,optimize:true,sites:[2]},
       DeltaSCF:{...water,occupied:0,virtual:0,roots:1},TDA:{...water,root:1,roots:2,steps:15,track:true},
       vqe:{distance:.74},sqd:{sample:'Water',occupied:2,virtual:2,shots:256,seed:1}};
     if(kind.startsWith('NEO-'))inputs[kind]={...h2,nuclei,
@@ -354,7 +357,7 @@ Only ASE allows task, device, steps and fmax in addition to parameters. Keep the
     '[Official site](https://acdac318.github.io/Aether/) · [Workspace](https://acdac318.github.io/Aether/Aether.html) · [Repository](https://github.com/acdac318/Aether) · [Raw README](https://raw.githubusercontent.com/acdac318/Aether/main/docs/README.md)',
     'For matched calculations use methodComparison. Compare CASCI, VQE and SQD within one active Hamiltonian. For measurements use comparisonBenchmark. Treat active-space accuracy, physical accuracy and hardware advantage separately.'
   ].join('\n\n');
-  const docs={'llms.txt':'# Aether\n\n'+identity+'\n\n[For AI · English reference and executable prompts](./for-ai.html) · [Complete text](./aether-ai.txt)\n\n'+setup.browserFirst+'\n\n'+scope+'\n\n## Documentation\n\n'+links,
+  const docs={'SKILLS.json':json({version,skills:study.skills.map(s=>({id:s.id,title:s.title.replace(/[ぁ-んァ-ン一-龥].*$/,'').trim()||s.id})),lookup:'aether_skills with id',workflow:'aether_workflow with study, spec and maxNew (default zero)'}),'llms.txt':'# Aether\n\n'+identity+'\n\n[For AI · English reference and executable prompts](./for-ai.html) · [Complete text](./aether-ai.txt)\n\n'+setup.browserFirst+'\n\n'+scope+'\n\n## Documentation\n\n'+links,
     ...Object.fromEntries(Object.entries(setup.docs).map(([name,value])=>[name,json(value)])),
     'AI_QUICKSTART.md':'# First Study\n\n'+setup.quick+'\n\n'+citeGuidance+'\n\nThere are '+tools.length+' standard MCP tools and '+study.tools.length+' Study MCP tools. Check CAPABILITIES.json for opt-in tools.\n\n'+quick,'CAPABILITIES.json':json(capabilities),
     'RESEARCH_GUIDE.md':'# Choosing a method\n\n'+guide,'BENCHMARKS.json':json(benchmarks),'METHODS.json':json(methods),

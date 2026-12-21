@@ -54,6 +54,11 @@ async function vibrationalJob(args,pool=[]){
 }
 globalThis.onmessage=({data})=>{
   try{
+    if(data.orbitalPNG){
+      const {atoms,basis,orbital}=data.orbitalPNG;
+      const {pixels,settings}=renderOrbitalRGBA(atoms,{basis,converged:true,orbitals:[orbital]});
+      postMessage({pixels,width:settings.width,height:settings.height},[pixels.buffer]);return;
+    }
     if(data.methodComparison){
       return AetherMethods.calculate(data.methodComparison,progress=>postMessage({progress}))
         .then(result=>postMessage({result})).catch(e=>postMessage({error:e.message}));
@@ -127,8 +132,12 @@ globalThis.onmessage=({data})=>{
       postMessage({result:data.pes.retain?{result,scan:pesScan}:result},result.points.filter(p=>p.field).map(p=>p.field.buffer));
     }
     else if(data.research){
-      const result=Research.run(data.research,progress=>postMessage({progress}));
-      postMessage({result});
+      const images={};
+      const result=Research.run(data.research,progress=>postMessage({progress}),(step,r)=>{
+        if(data.keepOrbitals&&r.converged&&r.orbitals?.length&&r.basis)
+          images[step]={basis:r.basis,orbitals:r.orbitals};
+      });
+      postMessage({result,images});
     }
     else if(data.activeSqd){
       postMessage({result:SQD.activeRun(data.activeSqd,progress=>postMessage({progress}))});

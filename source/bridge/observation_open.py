@@ -95,6 +95,18 @@ def _fields(light):
                        _number(p.get("phase", 0), "phase"), _number(p.get("chirp", 0), "chirp")))
 
     def field(t):
+        if isinstance(t, np.ndarray):
+            # All quadrature midpoints in one block, including event splits.
+            result = np.zeros((len(t),3))
+            for peak, u, v, center, width, omega, shape, phase, chirp in pulses:
+                s = t-center
+                if shape == "rectangular":
+                    amp = peak*((-width/2 <= s) & (s < width/2))
+                else:
+                    amp = peak*np.exp(-4*math.log(2)*(s/width)**2)
+                angle = phase + omega*s + chirp*s*s/2
+                result += amp[:,None]*(np.cos(angle)[:,None]*u + np.sin(angle)[:,None]*v)
+            return result
         result = np.zeros(3)
         for peak, u, v, center, width, omega, shape, phase, chirp in pulses:
             s = t-center
@@ -107,6 +119,7 @@ def _fields(light):
             angle = phase + omega*s + chirp*s*s/2
             result += amp*(u*math.cos(angle) + v*math.sin(angle))
         return result
+    field.supports_array = True
     return field, edges, pulses
 
 
@@ -219,8 +232,12 @@ def _doublet_steps(h, angle):
 
 def _rotations(times, dt, tol, field, pulses, base, mu, half, static):
     """Prepare independent midpoint propagators, preserving all event splits."""
-    doublet = (pulses and len(base) == 2 and np.array_equal(base, base.conj().T)
-               and np.array_equal(mu, mu.conj().swapaxes(-1,-2)))
+    hermitian = (pulses and len(base) <= 12 and np.array_equal(base, base.conj().T)
+                 and np.array_equal(mu, mu.conj().swapaxes(-1,-2)))
+    doublet = hermitian and len(base) == 2
+    if hermitian and len(base) >= 3 and not (base.imag.any() or mu.imag.any()):
+        # Preserve float64 for real symmetric eigenproblems. Phases stay complex128.
+        base, mu = np.ascontiguousarray(base.real), np.ascontiguousarray(mu.real)
     divisor = (2 if half else 1)*HBAR
     for offset in range(0, len(times)-1, 256):
         end = min(offset+256, len(times)-1)
@@ -230,7 +247,9 @@ def _rotations(times, dt, tol, field, pulses, base, mu, half, static):
         h[regular] = dt
         rotations = [static]*len(h)
         if pulses:
-            electric = np.array([field((a+b)/2) for a,b in zip(times[offset:end],times[offset+1:end+1])])
+            midpoint = (t[:-1]+t[1:])*.5
+            electric = (field(midpoint) if getattr(field, 'supports_array', False)
+                        else np.array([field(float(time)) for time in midpoint]))
             active = np.flatnonzero(~regular | electric.any(axis=1))
         else:
             active = np.flatnonzero(~regular)
@@ -240,6 +259,13 @@ def _rotations(times, dt, tol, field, pulses, base, mu, half, static):
                 matrices = _doublet_steps(ham,h[active]/divisor)
                 for j,u in zip(active,matrices):
                     rotations[j] = u
+            elif hermitian and len(base) >= 3:
+                # One batch of small Hermitian eigenproblems for the field-dependent propagators.
+                ham = base - DEBYE*np.einsum('bi,ijk->bjk',electric[active],mu)
+                values,vectors=np.linalg.eigh(ham)
+                phases=np.exp((-1j/divisor)*h[active,None]*values)
+                block=(vectors*phases[:,None,:])@vectors.conj().swapaxes(-1,-2)
+                for j,u in zip(active,block):rotations[j]=u
             else:
                 for j in active:
                     ham = base - DEBYE*np.einsum("i,ijk->jk",electric[j],mu) if pulses else base

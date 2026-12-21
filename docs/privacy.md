@@ -16,8 +16,12 @@ Aether sends a fixed message with that country code to a Google Apps Script web 
 
 The current counter uses no analytics cookies or browser identifiers. It replaces the Google Analytics tag. GitHub Pages hosts the site and Google hosts the web app. These providers process ordinary connection information. See [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [Google's privacy policy](https://policies.google.com/privacy).
 
+For a faster first view, the page can include a copy of the public totals. The browser may also reuse the same public counts for up to 24 hours while waiting for a refresh. This copy contains the public report address, a whole-hour timestamp, totals and country counts. It contains no visitor identifier or individual country lookup. The local copy is skipped for Global Privacy Control, Do Not Track and saved opt-outs.
+
 ## Your choices
 
-To opt out of future counting, enable Global Privacy Control or Do Not Track in your browser. Aether also honors earlier opt-outs stored on this device under `aether.ga4.choice`. When opted out, the page skips the country lookup and recording. It can still request the public totals without adding a view.
+With Global Privacy Control enabled, Home skips GeoJS. It sends a single fixed “unknown country” message to the counter with no cookie, identifier, page URL or referrer. This increments the “Other” aggregate. Like any web request, Google receives the connection IP and ordinary request headers. No data is used for advertising or sold.
+
+To exclude a page load entirely from counting, enable Do Not Track. Aether also honors earlier opt-outs saved on the device under `aether.ga4.choice`. These choices take priority over the aggregate mode. The page can still request the public totals without adding a view. A blocked counter request is not retried through another channel.
 
 [Contact the maintainer on GitHub](https://github.com/acdac318/Aether/issues). Please keep personal information out of public issues.

@@ -29,6 +29,13 @@ defs={
  'repeat':('array','Three positive repetition counts.'),
  'options':('object','Options for the crystal generator.')}
 tools={
+ 'skills':('Search research skills by goal (text) or return a single skill and pilot input (id).','text id limit'),
+ 'solve':('Use spec.goal and spec.job. Nuclear choices include static H/D energy or gap, NEO-TDDFT states or H/D centroid with spec.windowEV, proton tunnelling action or splitting, PCET rates or KIE, Lindblad populations and H/D infrared pulse excitation. Use the model inputs from the corresponding skill or examples/hd-pulse.json. Preview with maxNew=0. Repeat the same request with an authorized budget to resume. Report methodFacts, scope and units.','spec! maxNew workers maxCores maxMemoryMB'),
+ 'observable':('Read or check one scalar against a completed job. Supply id and spec with goal, optional action, unit, value, modeIndex. Withhold unmatched claims.','id! spec!'),
+ 'reparse':('Check a completed ORCA record with a second isolated reader. Set maxNew to 1 to authorize analysis.','id! maxNew'),
+ 'crosscheck':('Compare identical single points across installed PySCF, ORCA and Psi4. Preview by default. Supply engines, atoms, basis, charge, multiplicity, method, toleranceHa.','spec! maxNew workers maxCores maxMemoryMB'),
+ 'reference':('Check source, units and matched conditions for a recorded scalar. Saves reasons for withheld comparisons.','spec!'),
+ 'workflow':('Preview a scientific workflow. maxNew authorizes local jobs. Resume via spec.resume.','spec! maxNew workers maxCores maxMemoryMB'),
  'capabilities':('Discover available dispatchers, versions, local budgets and safety limits.',''),
  'studies':('List saved study titles and job counts on this server.',''),
  'crystal':('Generate a crystal structure for a local or periodic study.','name! repeat options'),
@@ -56,7 +63,7 @@ def schema(name):
     description,fields=tools[name]
     props={}
     required=[]
-    if name not in ('capabilities','crystal','studies'):
+    if name not in ('capabilities','crystal','studies','skills'):
         props['study']=dict(type='string',minLength=1,description='Use the same exact study title to resume later.')
         required.append('study')
     for field in fields.split():
@@ -81,13 +88,14 @@ def call(name,args,config):
         field=desc['properties'][k]
         if type(val) not in kinds[field['type']] or (isinstance(val,list) and any(type(x) not in kinds[field['items']['type']] for x in val)):
             raise ValueError('Invalid '+k)
+    if op=='skills':return Study.skills(args.get('text',''),key=args.get('id'),limit=args.get('limit',8))
     if op=='studies':return api['studies'](config.root)
     caps={k:getattr(config,k,None) for k in ('max_workers','max_cores','max_memory_mb')}
     if op=='capabilities':
         return dict(materials=sorted(api['module']('materials_study')['ROUTES']),
-            molecular=['pyscf','IR','NMR','NEO-HF','NEO-DFT','NEO-TDDFT','NEO-FCI','NEO-CASCI','NEO-CASSCF',
+            molecular=['pyscf','orca','psi4','IR','NMR','NEO-HF','NEO-DFT','NEO-TDDFT','NEO-FCI','NEO-CASCI','NEO-CASSCF',
                        'NEO-MP2','NEO-CCSD','NEO-CCSD(T)','TDA','DeltaSCF','predictiveSCF','selectedCI','activeSpace'],
-            other=['ISOTOPE','PCET','bands','sqd','vqe'],versions=api['versions'](),timeoutSeconds=config.timeout,
+            isolatedSkills=sorted(api['module']('isolated_skills')['REGISTRY']),other=['isolatedSkill','ISOTOPE','PCET','bands','sqd','vqe'],versions=api['versions'](),timeoutSeconds=config.timeout,
             localSchedule=api['_capacity'](api['_operator'](**caps)),
             scope='Local execution. SALMON preparation and output analysis. Node and local JS required for SQD/VQE. No uploads or remote jobs.',
             limits='Per-model physical and numerical checks apply. No queue time or price predictions for external systems.',
@@ -102,6 +110,12 @@ def call(name,args,config):
     ids=args.get('ids')
     budget=args.get('maxNew')
     if budget is not None and budget<0:raise ValueError('Specify a nonnegative maxNew')
+    if op=='solve':return s.solve(args['spec'],max_new=args.get('maxNew',0),**local)
+    if op=='observable':return s.observable(args['id'],args['spec'])
+    if op=='reparse':return s.reparse(args['id'],max_new=args.get('maxNew',0))
+    if op=='crosscheck':return s.crosscheck(args['spec'],max_new=args.get('maxNew',0),**local)
+    if op=='reference':return s.reference(args['spec'])
+    if op=='workflow':return s.workflow(args['spec'],max_new=args.get('maxNew',0),**local)
     if op=='plan':
         tasks=s.plan(args['requests'])
         if args.get('text'):s.note('plan',dict(text=args['text'],ids=tasks.ids))

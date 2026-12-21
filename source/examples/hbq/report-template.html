@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aether | HBQ と DBQ</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16161c);--ink:light-dark(#18181c,#f2f2f6);--pane:light-dark(#f6f5f9,#24242b);--sub:light-dark(#5b5a67,#bdbbc7);--h:light-dark(#ad2475,#ff8dc2);--d:light-dark(#007571,#58ddd4);--line:light-dark(#dedde6,#454551)}
+*{box-sizing:border-box}body{margin:auto;background:var(--bg);color:var(--ink);font:15px/1.85 system-ui,"Yu Gothic UI",sans-serif;max-width:1040px;padding:28px 4vw 64px;font-variant-numeric:tabular-nums}
+header,.head,nav,.stats{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid var(--line);font-size:14px}header b{font-size:22px;letter-spacing:-.05em}
+aside,small,header span{color:var(--sub)}header a,a{color:inherit;text-underline-offset:4px}p{margin:.7em 0}
+h1,h2{line-height:1.4;letter-spacing:-.038em;text-wrap:balance}h1{font-size:clamp(26px,4.1vw,42px);margin:.5em 0 .35em}
+h2{font-size:22px;margin:1.8em 0 .6em}.head{padding:24px 0}.head article{flex:1;min-width:min(100%,420px)}.head svg{width:26%;min-width:175px;margin:auto}
+.panel{background:var(--pane);padding:clamp(12px,2vw,24px);border-radius:22px}.stats{gap:8px}.stats>div{flex:1;min-width:130px;padding:8px 10px}.stats strong{font-size:28px;line-height:1.3;display:block}
+.h{color:var(--h)}.d{color:var(--d)}nav{margin:14px 0}select{font:inherit;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:10px;padding:7px;max-width:100%}
+#plot{display:block;width:100%;touch-action:pan-y;cursor:crosshair}#readout{text-align:center;font-weight:550;min-height:1.8em}input{width:100%;accent-color:var(--d)}
+table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;padding:10px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}.table{overflow-x:auto}
+li{padding:.3em 0}.note{padding:14px 20px;border-left:3px solid var(--d);margin:1em 0;background:var(--pane)}footer{margin-top:36px;color:var(--sub);font-size:13px}
+@media(max-width:600px){body{font-size:14px}.stats strong{font-size:23px}.head svg{width:53%}#plot{margin:12px 0}}@media print{nav,input{display:none}section{break-inside:avoid}}
+</style>
+<header><b>Aether</b><span>核量子効果　/　HBQ・DBQ　/　検証記録</span><a href="hbq.csv" download>CSV を保存 ↓</a></header>
+<div class="head"><article><small>10-Hydroxybenzo[h]quinoline　·　C₁₃H₉NO</small>
+<h1>光励起後のプロトン移動<br>重水素で何倍遅くなるか</h1>
+<p>OHの水素だけを重水素に置き換えると、計算上の移動時間は約1.42倍になりました。実験の中心値の比は約2.08倍です。重水素で遅くなる傾向は共通していますが、計算は遅れを過小評価しています。</p></article>
+<svg viewBox="-10 -7 310 221" role="img" aria-label="最適化したHBQの座標。赤の酸素から青の窒素へ水素が移動する">@@MOLECULE@@</svg></div>
+<section class="panel">
+<div class="stats"><div class="h">H の移動指標<strong id="h">10.59 fs</strong></div><div class="d">D の移動指標<strong id="d">15.09 fs</strong></div><div>D / H<strong id="ratio">1.42 倍</strong></div></div>
+<nav><select id="choice" aria-label="観測量"><option value="1">窒素側にいる確率（%）</option><option value="2">酸素側の相対発光強度（%）</option><option value="6">摩擦の記憶関数（fs⁻²）</option><option value="7">時間平均した摩擦（fs⁻¹）</option></select>
+<select id="method" aria-label="計算方法"><option value="hybrid">TDA-PBE0</option><option value="pbe">TDA-PBE</option></select></nav>
+<svg id="plot" viewBox="0 0 800 316" role="img" aria-label="HとDの時間変化"></svg>
+<input id="time" type="range" min="0" max="750" step="1" value="75" aria-label="測定時刻">
+<div id="readout" aria-live="polite"></div><small>横軸は励起後の時間です。帯は初期条件の標本平均 ±1 標準誤差を示します。計算手法の誤差は含みません。</small>
+</section>
+<section><h2>実験との照合</h2>
+<div class="table"><table><thead><tr><th>手法と指標</th><th>H</th><th>D</th><th>D / H</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<p>実測値は時間分解蛍光から報告された時定数です。計算では、初期値から窒素側確率が残りの幅の63.2%に初めて届く時刻と、酸素側の自発発光指標が初期値の1/eを初めて下回る時刻を別々に求めました。検出波長や装置応答を含む実験のフィットと定義に違いがあります。</p>
+<div class="note"><b>絶対移動量子収率は未確定です。</b><br>150 fs後の窒素側確率はHで64.26%、Dで63.89%。差は−0.37ポイントで、対応する初期条件を2,000回再標本化した95%区間は−2.91〜+2.35ポイントでした。波束は酸素側に戻ります。この確率を吸収光子当たりの最終収率としては扱えません。</div>
+<p>メタノール中のHBQでは150 fs後のエノール発光が消え、移動収率をほぼ1と解釈した報告があります。この孤立分子モデルでは、Hで約32%の発光指標が残りました。同条件でDの絶対移動収率を報告した資料は確認できていません。</p></section>
+<section><h2>散逸の扱い</h2>
+<p>最適化した分子から水素の移動座標を取り出し、残る23原子の振動63モードを計算しました。基底状態の力定数と励起状態のエネルギー勾配から結合を求め、プロトン波束と振動を同時に時間発展させました。実験の移動時間や収率を使った補正はありません。</p>
+<p>PBE0の初期位置で局所的に線形化した記憶関数 K(0) はHで0.11677、Dで0.05843 fs⁻²です。10 fsの三角窓平均はそれぞれ0.5091、0.2548 fs⁻¹です。平均値は時間窓によって変わり、伝播の入力には使いません。溶媒摩擦や不可逆な失活率は求めていません。</p></section>
+<section><h2>数値精度と計算速度</h2>
+<ul><li>ORCA 6.1.1。気相PBE/def2-SVPで最適化とHessianを計算し、4一重項をTDAで評価。PBE0は41点のエネルギーと21点の勾配を使用。PBEは21点で、明るい状態が第2励起状態となる7点を再計算しました。</li>
+<li>垂直・瞬間励起。水素は振動基底状態、分子骨格は298.15 Kの調和Wigner分布から256組を抽出。0.02 fs刻みで150 fsまで計算。初期の電子状態準備は同位体間で共通です。</li>
+<li>共通の32組で0.01 fs刻み、255→511格子点、電子曲線の間引きを個別に比較。PBE0の移動時間の変動は最大0.005 fs未満です。最大規格化誤差は4.4×10⁻¹²、記録時刻のエネルギー変動は最大1.17×10⁻⁵ eVでした。</li>
+<li>H/Dの時間発展計算　<b>@@esipt@@</b>。各16組・20 fs・127格子点。逐次版と一括版の比較です。</li>
+<li>既存の7準位の振動励起計算　<b>@@vibrationalPulse@@</b>。各7回の中央値で、電子状態の準備は含みません。</li></ul>
+<p>主な制約は、プロトンの1次元化、振動の平均場近似、励起面に基底状態の振動曲率を使ったこと、溶媒と電子状態間遷移の省略です。運動中の原子間距離や電子状態が変わる効果の完全な検証は残っています。</p>
+</section>
+<footer>実験の出典　<a href="https://doi.org/10.1021/jp311884b">Lee・Kim・Joo（2013）</a>　<a href="https://doi.org/10.5012/bkcs.2014.35.3.881">HBQの時間分解発光（2014）</a></footer>
+<script>
+const data=@@DATA@@;
+const el=id=>document.getElementById(id),plot=el('plot'),range=el('time');
+const rows=[['実測・時間分解蛍光','12 ± 6 fs','25 ± 5 fs','2.08']];
+for(const [key,name] of [['hybrid','TDA-PBE0'],['pbe','TDA-PBE']]){
+ const {H,D}=data[key].summary;
+ for(const [obs,what] of [['transfer63Fs','移動'],['enolDecayFs','発光の減衰']]){
+  rows.push([name+'・'+what,H[obs].toFixed(2)+' fs',D[obs].toFixed(2)+' fs',(D[obs]/H[obs]).toFixed(2)]);
+ }
+}
+el('comparison').innerHTML=rows.map(r=>'<tr>'+r.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('');
+const X=i=>64+706*i/750;
+function draw(){
+ const d=data[el('method').value], j=+el('choice').value, at=+range.value;
+ const f=(k,i)=>j===2?100*d[k][i][2]/d[k][0][2]:j===1?100*d[k][i][1]:d[k][i][j];
+ const [lo,hi]=j===6?[-.12,.12]:j===7?[0,.8]:j===1?[0,100]:[0,120];
+ const Y=y=>268-(y-lo)*245/(hi-lo);
+ let svg='<g font-size="17" fill="var(--sub)">';
+ for(let i=0;i<=4;i++){
+  const y=lo+(hi-lo)*i/4;
+  svg+='<path stroke="var(--line)" d="M64 '+Y(y)+'h706"/><text x="54" text-anchor="end" y="'+(Y(y)+6)+'">'+y.toFixed(j>2?2:0)+'</text>';
+ }
+ for(let i=0;i<=750;i+=150)svg+='<text x="'+X(i)+'" y="300" text-anchor="middle">'+i/5+(i===750?' fs':'')+'</text>';
+ svg+='</g><path stroke="var(--sub)" stroke-dasharray="3 4" d="M'+X(at)+' 22V268"/>';
+ let read=(at/5).toFixed(1)+' fs';
+ for(const k of ['H','D']){
+  const c='var(--'+k.toLowerCase()+')', line=err=>d[k].map((p,i)=>X(i).toFixed(2)+','+Y(f(k,i)+err*p[8]*100).toFixed(2));
+  if(j===1)svg+='<polygon points="'+line(1).concat(line(-1).reverse()).join(' ')+'" fill="'+c+'" opacity=".13"/>';
+  svg+='<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+line(0).join(' ')+'"/><circle fill="'+c+'" cx="'+X(at)+'" cy="'+Y(f(k,at))+'" r="5"/>';
+  read+='　<span style="color:'+c+'">'+k+' '+f(k,at).toFixed(j>2?4:2)+(j>2?(j===6?' fs⁻²':' fs⁻¹'):'%')+'</span>';
+  el(k.toLowerCase()).textContent=d.summary[k].transfer63Fs.toFixed(2)+' fs';
+ }
+ el('ratio').textContent=d.summary.transferTimeRatioDoverH.toFixed(2)+' 倍';
+ el('readout').innerHTML=read;plot.innerHTML=svg;
+}
+for(const id of ['method','choice','time'])el(id).oninput=draw;
+plot.onpointerdown=plot.onpointermove=e=>{if(e.type==='pointermove'&&!e.buttons)return;const b=plot.getBoundingClientRect();range.value=750*((e.clientX-b.left)*800/b.width-64)/706;draw()};
+draw();
+</script></html>

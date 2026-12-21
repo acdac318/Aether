@@ -20,7 +20,7 @@ const browserFirst = `**No desktop download or terminal DNS?** [Run H₂ in a br
 
 1. If Git or the terminal reports ${networkError}, switch tools. Browser access is independent of terminal DNS. Do not retry the same blocked network through raw GitHub, the API or curl.
 2. Read **Research record**. ${browserRoute.save}. Check complete, rows[0].ok and rows[0].converged, then report rows[0].iterations and rows[0].energyHa with the actual input. An interactive browser can run the solver. Reading a search result alone cannot.
-3. If you also need the starter images, use your browser to download the [offline AI kit](${offlineKit}) to a folder shared with the terminal. Extract the full ZIP. From the directory containing check-kit.cjs, use Node.js 22+ with no network or package install:
+3. Save Transparent PNG and SCF · SVG directly from Research record for a converged single point. For exact geometry use Aether.html#run=plan/ plus percent-encoded aether.plan.v1 JSON with xyz, charge, multiplicity and steps. From source run node tools/plan-url.cjs plan.json. Anyone with the link can read the input. See for-ai.html#plans and SKILLS.json. For offline image export, use your browser to download the [offline AI kit](${offlineKit}) to a folder shared with the terminal. Extract the full ZIP. From the directory containing check-kit.cjs, use Node.js 22+ with no network or package install:
 
     node check-kit.cjs
     node aether-core.cjs calculate < input.json
@@ -222,7 +222,8 @@ export function installHTML(setup,esc){
   const zip=a=>`<a href="${a.url}">${a.edition} ZIP</a><br><code>${a.entry}</code>`;
   return `<section class="setup">
 <p>Aether is open-source quantum chemistry software for molecules and materials. You can run the starter calculation without installing a desktop app.</p>
-<h2 id="browser">Desktop download blocked or terminal DNS failed?</h2>
+<h2 id="browser">Restricted AI environments</h2>
+<p>Desktop download blocked or terminal DNS failed? Open the workspace in an interactive browser. For a user-supplied structure, <a href="#plans">build a calculation link</a>. After a single point, save the orbital PNG and SCF SVG from Individual files.</p>
 <p><strong><a id="run-browser-h2" href="${browserRun}" target="_blank" rel="noopener">Run H₂ in the browser · RHF/STO-3G · 0.74 Å</a></strong></p>
 <p>Open the full URL in a JavaScript browser, including <code>#run=H2/rhf:sto-3g</code>. The solver starts automatically. This example uses a neutral singlet. For a different request, open <a href="${web}Aether.html">the workspace</a> and use the requested settings.</p>
 <ol>
@@ -230,7 +231,7 @@ export function installHTML(setup,esc){
 <li><strong>Read the calculation.</strong> Wait for <b>Research record</b>. If the panel closed, use <b>Tasks → Calculation plan → Open result</b>. Check the method, geometry, SCF status, iterations and total energy in Ha. For the raw record select <b>${browserRoute.save}</b>.</li>
 <li><strong>Verify the result.</strong> Check <code>complete</code>, <code>rows[0].ok</code> and <code>rows[0].converged</code>. Report <code>rows[0].energyHa</code> and <code>rows[0].iterations</code>. Keep <code>plan</code> and <code>rows[0].scfHa</code>. Browser H₂ lies along x. The CLI example lies along z at the same separation.</li>
 </ol>
-<p><strong>Need the PNG and SVG?</strong> <a href="#offline">Use the offline kit</a> with Node.js 22+ even if the terminal has no network. If the browser and terminal have separate filesystems, use an approved file transfer or request the ZIP as an attachment.</p>
+<p><strong>Save Transparent PNG and SCF · SVG in Research record.</strong> <a href="#plans">Build a link for another molecule</a>. For offline export, <a href="#offline">Use the offline kit</a> with Node.js 22+ even if the terminal has no network. If the browser and terminal have separate filesystems, use an approved file transfer or request the ZIP as an attachment.</p>
 <p><strong>Only search or page text available?</strong> A readable guide cannot run JavaScript. Check for an existing local copy first. If you have no execution tool, give the user the runnable link above and request the downloaded JSON. State which outputs are still missing. Never present an example value as a measurement or substitute a simpler method.</p>
 <nav aria-label="Setup"><a href="./INSTALL.json">INSTALL.json</a><a href="#downloads">Downloads</a><a href="#paths">Working directories</a><a href="#output">Results</a><a href="#files">Agent files</a><a href="#reference">Reference</a></nav>
 <h2>Run your first calculation from source</h2>

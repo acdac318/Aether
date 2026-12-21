@@ -57,3 +57,9 @@
   #publicVisitors .pvScale{font-size:12px;margin-top:5px}
   #publicVisitors .pvMap{border-radius:12px}
 }
+
+#publicVisitors[aria-busy] .pvDonut{background:var(--pv-land)}
+#publicVisitors[aria-busy] .pvCenter strong::before{content:"…";color:var(--sub)}
+#publicVisitors[aria-busy] .pvSummary:has(.pvList:empty){grid-template-columns:24% 1fr}
+#publicVisitors[aria-busy] .pvSummary:has(.pvList:empty) .pvDonut{width:min(100%,222px)}
+#publicVisitors[aria-busy] .pvList{height:6.7rem;opacity:.45;background:repeating-linear-gradient(transparent 0 1rem,var(--pv-land) 1rem 1.5rem,transparent 1.5rem 2rem)}

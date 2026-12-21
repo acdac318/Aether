@@ -1,0 +1,28 @@
+{
+  "id": "61c9c6771ff3462898fd34e2e494c48e",
+  "method": "quantumObservation",
+  "status": "complete",
+  "error": "",
+  "digest": "aeea23be2f4a8d172023165751de050851f72b3994ce9e974e898d389dcfecab",
+  "metrics": {
+    "D.energyDriftEV": 1.4085249500972452e-05,
+    "D.enolDecayFs": 12.561465348738373,
+    "D.finalPopulation": 0.9046574915754733,
+    "D.maxEdgeProbability": 6.399987607829364e-12,
+    "D.maxPopulation": 0.9046574915754733,
+    "D.memory0PerFs2": 0.058431860550811246,
+    "D.transfer63Fs": 13.299088602202612,
+    "D.windowDragPerFs": 0.37687345787451115,
+    "H.energyDriftEV": 2.110016022704997e-05,
+    "H.enolDecayFs": 9.100882059786889,
+    "H.finalPopulation": 0.5466925952469448,
+    "H.maxEdgeProbability": 3.417312255153498e-09,
+    "H.maxPopulation": 0.8712619952144731,
+    "H.memory0PerFs2": 0.11677395427839583,
+    "H.transfer63Fs": 9.634113703754378,
+    "H.windowDragPerFs": 0.7531679382399558,
+    "balanceError": 9.414691248821327e-14,
+    "transferTimeRatioDoverH": 1.3804164047825185
+  },
+  "inputHash": "ecb9844265a9209a3853a22a7d93dc329a9720304c282da66cdac70895396785"
+}

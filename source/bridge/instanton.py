@@ -137,7 +137,7 @@ def inputs(job):
                     maxSeconds=300, memoryMB=1024)
     check(type(job) is dict and job.get('kind') == 'instanton', 'Expected instanton')
     check(set(job) <= set(defaults) | {'kind', 'coordinates', 'initialPathA', 'seedOffsetsFs',
-                                        'fluctuations','splittingLogTolerance'},
+                                        'fluctuations','splittingLogTolerance','spectralCheck'},
           'Unknown instanton setting')
     j = {**defaults, **job}
     check(type(j.get('fluctuations',False)) is bool,'fluctuations must be boolean')
@@ -163,6 +163,11 @@ def inputs(job):
     check((4*d + 128)*8*d*counts[-1] < j['memoryMB']*1024**2,
           'Reduce coordinates or bead count, or increase memoryMB')
     surface = Surface(j['coordinates'], j['couplings'])
+    if 'spectralCheck' in j:
+        check(type(j['spectralCheck']) is bool,'spectralCheck must be boolean')
+    if j.get('spectralCheck'):
+        check(j.get('fluctuations') and surface.t.size==surface.m.size==1 and surface.drift[0]==0,
+              'The spectral check needs fluctuations, one transfer and one even spectator without drift')
     if j.get('fluctuations'):
         check(not np.any((surface.drift != 0.) & np.any(surface.shifts != 0.,axis=0)),
               'The symmetric splitting requires spectator modes with either drift or shifts, not both')
@@ -514,6 +519,18 @@ def calculate(job):
                 warnings.append(isotope+' splitting unresolved. '+r['fluctuations']['reason'])
             if r['actionOverHbar']<5.:
                 warnings.append(isotope+' action is small. Semiclassical accuracy may be poor.')
+    if j.get('spectralCheck'):
+        for isotope,r in results.items():
+            ref = spectral_doublet(surface,r['massesU'],deadline)
+            r['spectralCheck'] = ref
+            approximate = r['fluctuations'].get('splittingEV')
+            if not ref['converged']:
+                converged = False
+                warnings.append(isotope+' unresolved doublet. Check basis, parity ordering and numerical precision.')
+            elif approximate is not None:
+                ref['relativeInstantonError'] = approximate/ref['splittingEV']-1
+        scope += ', independent product-basis convergence for the same 2D potential'
+        warnings.append('The spectral reference tests the semiclassical approximation on the supplied model only.')
     log_ratio = None
     if 'D' in results and converged:
         log_ratio = results['D']['actionOverHbar']-results['H']['actionOverHbar']
@@ -541,3 +558,61 @@ def calculate(job):
                 table=dict(columns=['Isotope', 'Beads', 'S/ħ', '|ΔS|/ħ', 'Residual (eV/Å)', 'Curvature OK'], rows=rows),
                 chart=dict(x=times, xLabel='Imaginary time (fs)', yLabel='Potential (eV)', series=curves),
                 elapsedSeconds=time.perf_counter()-start)
+
+
+def spectral_doublet(surface, masses_u, deadline):
+    """Independent Hamiltonian for a quartic transfer plus an even harmonic spectator.
+
+    In dimensionless transfer position x and spectator displacement y, the
+    potential is B(1-x²)² + k[y-b(1-x²)]²/2. Projection of the polynomial
+    must follow taking its powers, or the top basis functions see a false wall.
+    """
+    from scipy.sparse import diags, eye, kron
+    from scipy.sparse.linalg import eigsh
+
+    a = abs(float(surface.scale[0]))
+    B = float(surface.barrier[0])
+    b = float(surface.shifts[0,0])
+    k = float(surface.force[0])
+    m = masses_u[surface.t[0]]*U
+    M = masses_u[surface.m[0]]*U
+    # Reference oscillators centered at the symmetry point. The transfer
+    # frequency is a basis choice, half the uncoupled well frequency.
+    omega = np.sqrt(2*B/(m*a*a))
+    nu = np.sqrt(k/M)
+    def position(n):
+        v = np.sqrt(np.arange(1,n,dtype=float))
+        return diags([v,v],[-1,1],format='csr')
+    records = []
+    for nx,ny in ((32,8),(48,12),(64,16),(80,20)):
+        check(time.perf_counter()<deadline,'Spectral reference deadline exceeded')
+        x = position(nx+4)*np.sqrt(HBAR/(2*m*omega))/a
+        x2 = x@x
+        f = eye(nx+4,format='csr')-x2
+        potential = (B+.5*k*b*b)*(f@f)[:nx,:nx]
+        kin = diags(HBAR*omega*(np.arange(nx)+.5))-.5*m*omega**2*a**2*x2[:nx,:nx]
+        y = position(ny)*np.sqrt(HBAR/(2*M*nu))
+        hy = diags(HBAR*nu*(np.arange(ny)+.5))
+        roots, residuals = [], []
+        for parity in (0,1):
+            p = slice(parity,nx,2)
+            op = (kron((kin+potential).tocsr()[p,p],eye(ny)) + kron(eye(nx//2),hy)
+                  - k*b*kron(f[p,p],y)).tocsc()
+            # Deterministic initial vector, shift below the nonnegative spectrum.
+            val, vec = eigsh(op,k=2,sigma=-1e-7,which='LM',tol=1e-13,
+                             v0=np.random.default_rng(48).normal(size=op.shape[0]))
+            residuals.append(float(np.max(np.linalg.norm(op@vec-vec*val,axis=0))))
+            roots.append(val)
+        split = float(roots[1][0]-roots[0][0])
+        records.append(dict(basis=[nx,ny],evenEV=float(roots[0][0]),oddEV=float(roots[1][0]),
+                            nextEV=float(min(roots[0][1],roots[1][1])),
+                            splittingEV=split,residualEV=max(residuals)))
+    end = records[-1]
+    change = max(abs(end['splittingEV']-row['splittingEV']) for row in records[-3:-1])
+    gap = end['splittingEV']
+    # A small difference of poorly resolved eigenvalues cannot certify a doublet.
+    ok = (gap>0 and end['nextEV']>end['oddEV'] and change<gap*1e-4 and
+          max(row['residualEV'] for row in records[-3:])<gap*1e-6 and
+          max(abs(end[k]-records[-2][k]) for k in ('evenEV','oddEV'))<gap*1e-4)
+    return dict(method='2D parity-resolved oscillator basis', refinements=records,
+                converged=ok, splittingEV=gap if ok else None, lastThreeSpreadEV=change)

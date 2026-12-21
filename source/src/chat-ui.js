@@ -7,6 +7,53 @@
   const json=o=>JSON.stringify(o,null,2);
   const formula=()=>Molecule.formula(state.m.atoms);
   const f=x=>typeof x==='number'?String(+x.toPrecision(12)):x;
+  // Keep computed coefficients outside the serialized evidence record.
+  const coefficients=new WeakMap();
+  function imageBar(row,set,workspace=false){
+    const trace=row.scfHa?.length&&row.scfHa.every(Number.isFinite);
+    const mo=set?.orbitals;
+    const h=mo?.reduce((best,o,i)=>o.occupation>0&&(best<0||o.energy>mo[best].energy)?i:best,-1)??-1;
+    const key=workspace?'current':row.step;
+    const pick=workspace&&view.mode==='orbital'&&mo?.[state.mo]?state.mo:h;
+    const menu=h<0?'':'<select id="figureMO'+key+'" aria-label="MO">'+mo.map((o,i)=>
+      '<option value="'+i+'"'+(pick===i?' selected':'')+'>'+(i===h?'HOMO':'MO '+(i+1))+
+      (o.spin?' · '+esc(o.spin):'')+'</option>').join('')+'</select>';
+    const buttons=menu+(menu?btn('saveOrbital',t('Transparent PNG','透過PNG'),'Download','btn','data-step="'+key+'"'):'')+
+      (trace?btn('saveTrace','SCF · SVG','Download','btn','data-step="'+key+'"'):'');
+    return buttons?bar((!workspace&&last.rows.length>1?'<b>#'+row.step+'</b>':'')+buttons):'';
+  }
+  const current=()=>({inputAtoms:state.m.atoms,scfHa:state.result.energies});
+  globalThis.workspaceImages=()=>state.result.format==='aether.external.v1'?'':imageBar(current(),state.result.converged&&state.result.basis?state.result:null,true);
+  const target=key=>key==='current'?current():last.rows.find(x=>x.step===Number(key));
+  actions.saveTrace=el=>{
+    const energies=target(el.dataset.step).scfHa;
+    if(energies?.length&&energies.every(Number.isFinite))download('scf.svg',scfTraceSVG(energies),'image/svg+xml');
+  };
+  actions.saveOrbital=el=>{
+    const key=el.dataset.step,row=target(key);
+    const {basis,orbitals}=key==='current'?state.result:coefficients.get(last)[key];
+    const select=$('#figureMO'+key);
+    const orbital=orbitals[+select.value];
+    const name=select.selectedOptions[0].textContent.startsWith('HOMO')?'homo':'mo-'+(+select.value+1);
+    const worker=new Worker(workerURL);
+    el.disabled=true;
+    const stop=()=>{worker.terminate();el.disabled=false};
+    worker.onerror=()=>{stop();notify(t('Orbital export failed.','軌道画像を保存できませんでした。'))};
+    worker.onmessage=({data})=>{
+      stop();
+      if(data.error)return notify(data.error);
+      const canvas=document.createElement('canvas');
+      canvas.width=data.width;canvas.height=data.height;
+      canvas.getContext('2d').putImageData(new ImageData(data.pixels,data.width,data.height),0,0);
+      canvas.toBlob(blob=>blob?download(name+'.png',blob):notify('PNG export failed'),'image/png');
+    };
+    worker.postMessage({orbitalPNG:{atoms:row.inputAtoms,basis,orbital}});
+  };
+  actions.planURL=()=>{
+    if(!reviewed)return;
+    const url=QuickRun.link(reviewed,quickBase());
+    if(confirm(t('Anyone with this link can read the coordinates and calculation settings. Copy link?', 'このリンクには分子座標と計算条件が含まれます。コピーしますか？')))copyText(url);
+  };
   function instructions(){
     const m=state.m;
     const link=location.protocol==='https:'&&$('#chatLink')?.checked?location.origin+location.pathname:null;
@@ -58,7 +105,7 @@
       '<div class="list">'+reviewed.steps.map((s,i)=>'<div class="note">'+(i+1)+'　'+esc(Research.title(s))+'</div>').join('')+'</div>'+
       '<details><summary>'+t('Coordinates & settings','座標とすべての条件')+'</summary><textarea class="mono" rows="10" readonly>'+esc(json(reviewed))+'</textarea></details>'+
       '<p>'+t('Runs locally in order. Only successful optimizations update the geometry within this plan. A failed step stops the run. Use Tasks to stop the run or return to its results.','端末内で順番に実行します。最適化が収束すると、計画内の次の計算に構造を引き継ぎます。失敗時に停止します。中止と結果の確認はタスクで行えます。')+'</p>'+
-      bar(b('chatPlan','Edit','編集')+b('chatFile','Save plan','計画を保存')+primary('chatRun',t('Run locally','端末で一括実行'))),true);
+      bar(b('chatPlan','Edit','編集')+(location.protocol==='https:'?b('planURL','Copy run URL','実行URLをコピー'):'')+b('chatFile','Save plan','計画を保存')+primary('chatRun',t('Run locally','端末で一括実行'))),true);
   };
   actions.chatFile=()=>download('Aether-plan.json',json(reviewed),'application/json');
   actions.chatRun=()=>{
@@ -78,6 +125,7 @@
             if(p)return report(p.step+' / '+p.total+' · '+p.task.toUpperCase()+'　'+p.detail,p.step-1,p.total);
             if(data.error)throw Error(data.error);
             const r=data.result;
+            if(data.images)coefficients.set(r,data.images);
             if(info)r.linkSource=info;
             if(crypto.subtle){
               const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(r.plan)));
@@ -86,7 +134,7 @@
             resolve(r);
           }catch(e){reject(e)}
         };
-        w.postMessage({research:plan});
+        w.postMessage({research:plan,keepOrbitals:true});
       }).finally(()=>{clearTimeout(timer);if(info)quickRunning=false;w.terminate()}),
       present:r=>{last=r;actions.chatResults();globalThis.tutorialReport?.(r)}
     });
@@ -157,6 +205,7 @@
       (summary.length?'<p>'+esc(summary.join(' · '))+'</p>':'')+
       (graph?figure(graph).replace('<svg ','<svg style="width:100%;height:auto" '):'')+
       '<div class="tableWrap"><table>'+main.map(([k,x])=>'<tr><td style="text-align:left">'+esc(k)+'</td><td>'+esc(x)+'</td></tr>').join('')+'</table></div>'+
+      r.rows.filter(row=>row.ok&&row.task==='sp').map(row=>imageBar(row,coefficients.get(r)?.[row.step])).join('')+
       '<details><summary>'+t('All measurements','すべての計算値')+'</summary><div class="tableWrap"><table><thead><tr><th>#</th><th>Method</th><th>Quantity</th><th>Value</th><th>Unit</th></tr></thead><tbody>'+observations(r).map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>'+
       '<details><summary>'+t('Methods, results & limitations','計算方法・結果・限界')+'</summary><textarea readonly class="mono" rows="12">'+esc(report(true))+'</textarea></details>'+
       bar(primary('chatZip',t('Download study · ZIP','研究データ一式 · ZIP'))+b('paperHTML','Paper draft','論文草稿')+b('chatPlan','New plan','計画へ'))+
@@ -193,7 +242,7 @@
     const info=QuickRun.parse(code);
     if(info.type==='materials')return openMaterial(info.options);
     if(info.type==='protein')return showProteinExample();
-    if(!info.auto)return actions.chatPlan(null,info.plan);
+    if(!info.auto||info.code==='plan'&&!linkSession)return actions.chatPlan(null,info.plan);
     if(linkSession){
       const m=Molecule.parseXYZ(info.plan.xyz);
       openMolecule({...m,charge:info.plan.charge,multiplicity:info.plan.multiplicity},{run:false,record:false});

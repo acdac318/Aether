@@ -30,7 +30,7 @@ packages = ["aether_research", "aether"]
 version = {file = ["source/bridge/VERSION"]}
 
 [tool.setuptools.package-data]
-aether_research = ["VERSION", "gamma_radial.c", "observation_core.cjs", "hybrid_plot.html"]
+aether_research = ["VERSION", "research_examples.json", "gamma_radial.c", "observation_core.cjs", "hybrid_plot.html"]
 
 [project.urls]
 Homepage = "https://acdac318.github.io/Aether/"

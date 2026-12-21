@@ -1,0 +1,2280 @@
+{
+  "request": {
+    "kind": "porous",
+    "cell": [
+      [
+        18,
+        0,
+        0
+      ],
+      [
+        0,
+        18,
+        0
+      ],
+      [
+        0,
+        0,
+        18
+      ]
+    ],
+    "atoms": [
+      {
+        "el": "Zn",
+        "frac": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "el": "O",
+        "frac": [
+          0.125,
+          0,
+          0
+        ]
+      },
+      {
+        "el": "O",
+        "frac": [
+          0.875,
+          0,
+          0
+        ]
+      },
+      {
+        "el": "O",
+        "frac": [
+          0,
+          0.125,
+          0
+        ]
+      },
+      {
+        "el": "O",
+        "frac": [
+          0,
+          0.875,
+          0
+        ]
+      },
+      {
+        "el": "O",
+        "frac": [
+          0,
+          0,
+          0.125
+        ]
+      },
+      {
+        "el": "O",
+        "frac": [
+          0,
+          0,
+          0.875
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0.25,
+          0,
+          0
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0.375,
+          0,
+          0
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0.5,
+          0,
+          0
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0.625,
+          0,
+          0
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0.75,
+          0,
+          0
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0,
+          0.25,
+          0
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0,
+          0.375,
+          0
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0,
+          0.625,
+          0
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0,
+          0,
+          0.25
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0,
+          0,
+          0.375
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0,
+          0,
+          0.5
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0,
+          0,
+          0.625
+        ]
+      },
+      {
+        "el": "C",
+        "frac": [
+          0,
+          0,
+          0.75
+        ]
+      }
+    ],
+    "gases": [
+      "H2",
+      "D2",
+      "CO2",
+      "CH4"
+    ],
+    "seed": 17,
+    "samples": 8192,
+    "temperatureK": 298.15,
+    "pressuresBar": [
+      0.1,
+      1,
+      3,
+      6,
+      10
+    ],
+    "quantumCorrection": "FH2",
+    "probeA": 1.2,
+    "cutoffA": 8,
+    "gcmcMoves": 4096
+  },
+  "result": {
+    "kind": "porous",
+    "format": "aether.porous.v1",
+    "settings": {
+      "temperatureK": 298.15,
+      "probeA": 1.2,
+      "samples": 8192,
+      "seed": 17,
+      "gases": [
+        "H2",
+        "D2",
+        "CO2",
+        "CH4"
+      ],
+      "pressuresBar": [
+        0.1,
+        1,
+        3,
+        6,
+        10
+      ],
+      "cutoffA": 8,
+      "quantumCorrection": "FH2",
+      "gcmcMoves": 4096,
+      "hostParameters": {
+        "C": [
+          12.011,
+          1.7,
+          3.4,
+          30
+        ],
+        "O": [
+          15.999,
+          1.52,
+          3.1,
+          45
+        ],
+        "Zn": [
+          65.38,
+          1.39,
+          2.8,
+          50
+        ]
+      },
+      "memoryMB": 512,
+      "maxSeconds": 120,
+      "cores": 1,
+      "kind": "porous",
+      "cell": [
+        [
+          18,
+          0,
+          0
+        ],
+        [
+          0,
+          18,
+          0
+        ],
+        [
+          0,
+          0,
+          18
+        ]
+      ],
+      "atoms": [
+        {
+          "el": "Zn",
+          "frac": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "el": "O",
+          "frac": [
+            0.125,
+            0,
+            0
+          ]
+        },
+        {
+          "el": "O",
+          "frac": [
+            0.875,
+            0,
+            0
+          ]
+        },
+        {
+          "el": "O",
+          "frac": [
+            0,
+            0.125,
+            0
+          ]
+        },
+        {
+          "el": "O",
+          "frac": [
+            0,
+            0.875,
+            0
+          ]
+        },
+        {
+          "el": "O",
+          "frac": [
+            0,
+            0,
+            0.125
+          ]
+        },
+        {
+          "el": "O",
+          "frac": [
+            0,
+            0,
+            0.875
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0.25,
+            0,
+            0
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0.375,
+            0,
+            0
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0.5,
+            0,
+            0
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0.625,
+            0,
+            0
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0.75,
+            0,
+            0
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0,
+            0.25,
+            0
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0,
+            0.375,
+            0
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0,
+            0.5,
+            0
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0,
+            0.625,
+            0
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0,
+            0.75,
+            0
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0,
+            0,
+            0.25
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0,
+            0,
+            0.375
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0,
+            0,
+            0.5
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0,
+            0,
+            0.625
+          ]
+        },
+        {
+          "el": "C",
+          "frac": [
+            0,
+            0,
+            0.75
+          ]
+        }
+      ]
+    },
+    "engine": "Aether · rigid pore model",
+    "summary": "Probe 81.32% · 12623.0 m²/g",
+    "warnings": [
+      "Rigid neutral one-site LJ screening. Verify geometry, force field and convergence independently.",
+      "Probe volumes and surface areas include isolated pockets. Local clearance is not the Zeo++ pore size distribution.",
+      "FH2 corrects guest–host pairs only. No rotations, framework motion or tunnelling.",
+      "Pure-gas lattice GCMC on the sampled sites with ideal fugacity. Block scatter does not establish equilibrium.",
+      "H2 has fewer than 50 accepted moves at some pressures. Use longer chains."
+    ],
+    "converged": null,
+    "geometry": {
+      "volumeA3": 5831.999999999992,
+      "massU": 341.5390000000001,
+      "densityGPerCm3": 0.09724603091006488,
+      "voidFraction": 0.9420166015625,
+      "probeFraction": 0.813232421875,
+      "probeFractionSE": 0.0014443554157958047,
+      "probeAreaM2G": 12623.039700088344,
+      "probeAreaSEM2G": 70.62247863468652,
+      "diameterEdgesA": [
+        0.0,
+        0.9742785792574935,
+        1.948557158514987,
+        2.9228357377724805,
+        3.897114317029974,
+        4.8713928962874675,
+        5.845671475544961,
+        6.8199500548024545,
+        7.794228634059948,
+        8.768507213317442,
+        9.742785792574935,
+        10.717064371832429,
+        11.691342951089922,
+        12.665621530347416,
+        13.639900109604909,
+        14.614178688862403,
+        15.588457268119896,
+        16.56273584737739,
+        17.537014426634883,
+        18.511293005892377,
+        19.48557158514987,
+        20.459850164407364,
+        21.434128743664857,
+        22.40840732292235,
+        23.382685902179844,
+        24.356964481437338,
+        25.33124306069483,
+        26.305521639952325,
+        27.279800219209818,
+        28.25407879846731,
+        29.228357377724805,
+        30.2026359569823,
+        31.176914536239792
+      ],
+      "diameterCounts": [
+        391,
+        442,
+        506,
+        515,
+        557,
+        597,
+        560,
+        596,
+        564,
+        530,
+        528,
+        457,
+        419,
+        332,
+        259,
+        153,
+        120,
+        89,
+        50,
+        33,
+        15,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "clippedPoints": 0,
+      "sampledDiameterLowerBoundA": 21.071133337800536
+    },
+    "adsorption": {
+      "H2": {
+        "henryMmolGBar": 0.36931559198788155,
+        "henrySEMmolGBar": 0.001062947062318032,
+        "insertionEffectivePoints": 6649.093867235762,
+        "zeroLoadingHeatKJMol": 2.664287994469897,
+        "quantumLengthSquaredA2": 0.0033626631049190497,
+        "gcmc": [
+          {
+            "pressureBar": 0.1,
+            "meanPerCell": 0.011067708333333332,
+            "blockSE": 0.0030635545186013025,
+            "accepted": 44,
+            "driftPerCell": -0.0078125
+          },
+          {
+            "pressureBar": 1,
+            "meanPerCell": 0.13671875,
+            "blockSE": 0.00840971321090574,
+            "accepted": 504,
+            "driftPerCell": 0.00390625
+          },
+          {
+            "pressureBar": 3,
+            "meanPerCell": 0.35091145833333337,
+            "blockSE": 0.016932448211181842,
+            "accepted": 1297,
+            "driftPerCell": 0.0039062499999999445
+          },
+          {
+            "pressureBar": 6,
+            "meanPerCell": 0.7893880208333334,
+            "blockSE": 0.03237091512615299,
+            "accepted": 2142,
+            "driftPerCell": -0.00716145833333337
+          },
+          {
+            "pressureBar": 10,
+            "meanPerCell": 1.2311197916666665,
+            "blockSE": 0.05404094036202603,
+            "accepted": 2608,
+            "driftPerCell": 0.03515624999999978
+          }
+        ]
+      },
+      "D2": {
+        "henryMmolGBar": 0.36995699091308065,
+        "henrySEMmolGBar": 0.0010624500126811735,
+        "insertionEffectivePoints": 6654.594594233338,
+        "zeroLoadingHeatKJMol": 2.6701999456597663,
+        "quantumLengthSquaredA2": 0.001683001196503675,
+        "gcmc": [
+          {
+            "pressureBar": 0.1,
+            "meanPerCell": 0.011393229166666666,
+            "blockSE": 0.002950283096272675,
+            "accepted": 56,
+            "driftPerCell": 0.012369791666666668
+          },
+          {
+            "pressureBar": 1,
+            "meanPerCell": 0.12890625,
+            "blockSE": 0.013841335693664907,
+            "accepted": 506,
+            "driftPerCell": -0.010416666666666685
+          },
+          {
+            "pressureBar": 3,
+            "meanPerCell": 0.3938802083333333,
+            "blockSE": 0.037083258876246146,
+            "accepted": 1325,
+            "driftPerCell": 0.0
+          },
+          {
+            "pressureBar": 6,
+            "meanPerCell": 0.7805989583333333,
+            "blockSE": 0.0345823346254784,
+            "accepted": 2185,
+            "driftPerCell": -0.09635416666666663
+          },
+          {
+            "pressureBar": 10,
+            "meanPerCell": 1.1735026041666667,
+            "blockSE": 0.07292652712213964,
+            "accepted": 2577,
+            "driftPerCell": 0.007161458333333481
+          }
+        ]
+      },
+      "CO2": {
+        "henryMmolGBar": 0.4302967357145441,
+        "henrySEMmolGBar": 0.0022906179997884643,
+        "insertionEffectivePoints": 5373.09915800578,
+        "zeroLoadingHeatKJMol": 3.3684548964997925,
+        "quantumLengthSquaredA2": 0.00015403610132962517,
+        "gcmc": [
+          {
+            "pressureBar": 0.1,
+            "meanPerCell": 0.013346354166666666,
+            "blockSE": 0.003168009920061588,
+            "accepted": 60,
+            "driftPerCell": 0.003255208333333332
+          },
+          {
+            "pressureBar": 1,
+            "meanPerCell": 0.15559895833333331,
+            "blockSE": 0.017074889822315,
+            "accepted": 608,
+            "driftPerCell": -0.04036458333333334
+          },
+          {
+            "pressureBar": 3,
+            "meanPerCell": 0.486328125,
+            "blockSE": 0.0222975830593017,
+            "accepted": 1464,
+            "driftPerCell": 0.0078124999999999445
+          },
+          {
+            "pressureBar": 6,
+            "meanPerCell": 0.943359375,
+            "blockSE": 0.05251114753596987,
+            "accepted": 2390,
+            "driftPerCell": 0.08333333333333326
+          },
+          {
+            "pressureBar": 10,
+            "meanPerCell": 1.5608723958333333,
+            "blockSE": 0.07071598280300978,
+            "accepted": 2726,
+            "driftPerCell": -0.09309895833333348
+          }
+        ]
+      },
+      "CH4": {
+        "henryMmolGBar": 0.4128414339988575,
+        "henrySEMmolGBar": 0.001888019342347693,
+        "insertionEffectivePoints": 5616.448925220543,
+        "zeroLoadingHeatKJMol": 3.217797348881071,
+        "quantumLengthSquaredA2": 0.0004225599214309545,
+        "gcmc": [
+          {
+            "pressureBar": 0.1,
+            "meanPerCell": 0.014648437500000002,
+            "blockSE": 0.0031870657906771646,
+            "accepted": 76,
+            "driftPerCell": 0.0045572916666666696
+          },
+          {
+            "pressureBar": 1,
+            "meanPerCell": 0.15559895833333331,
+            "blockSE": 0.012447866077552114,
+            "accepted": 552,
+            "driftPerCell": 0.016927083333333343
+          },
+          {
+            "pressureBar": 3,
+            "meanPerCell": 0.43782552083333337,
+            "blockSE": 0.027265857291814192,
+            "accepted": 1414,
+            "driftPerCell": -0.05924479166666674
+          },
+          {
+            "pressureBar": 6,
+            "meanPerCell": 0.8645833333333333,
+            "blockSE": 0.033174846442868985,
+            "accepted": 2373,
+            "driftPerCell": -0.046875
+          },
+          {
+            "pressureBar": 10,
+            "meanPerCell": 1.34375,
+            "blockSE": 0.06423150254274618,
+            "accepted": 2670,
+            "driftPerCell": -0.19401041666666652
+          }
+        ]
+      }
+    },
+    "henrySelectivity": {
+      "H2/D2": 0.9982662878633106,
+      "H2/CO2": 0.8582811844356705,
+      "H2/CH4": 0.8945700735767321,
+      "D2/H2": 1.0017367231146312,
+      "D2/CO2": 0.8597717812075331,
+      "D2/CH4": 0.8961236941011703,
+      "CO2/H2": 1.1651193316762631,
+      "CO2/D2": 1.1630993501502447,
+      "CO2/CH4": 1.0422808862633077,
+      "CH4/H2": 1.1178554140557493,
+      "CH4/D2": 1.1159173745573367,
+      "CH4/CO2": 0.9594342688035953
+    },
+    "chart": {
+      "xLabel": "Pressure (bar)",
+      "yLabel": "Pure gas GCMC (mmol/g)",
+      "x": [
+        0.1,
+        1,
+        3,
+        6,
+        10
+      ],
+      "series": [
+        {
+          "label": "H2",
+          "values": [
+            0.032405401237730766,
+            0.4003020152896154,
+            1.0274418392433464,
+            2.3112675882793274,
+            3.604624337679346
+          ]
+        },
+        {
+          "label": "D2",
+          "values": [
+            0.033358501274134617,
+            0.3774276144159231,
+            1.1532510440486539,
+            2.285533887296423,
+            3.435925631235866
+          ]
+        },
+        {
+          "label": "CO2",
+          "values": [
+            0.03907710149255769,
+            0.4555818174010384,
+            1.4239314543873463,
+            2.7620839054983466,
+            4.570114674556442
+          ]
+        },
+        {
+          "label": "CH4",
+          "values": [
+            0.04288950163817309,
+            0.4555818174010384,
+            1.2819195489631734,
+            2.5314336966886155,
+            3.9343969502750773
+          ]
+        }
+      ]
+    },
+    "table": {
+      "columns": [
+        "Pressure (bar)",
+        "H2 (mmol/g)",
+        "D2 (mmol/g)",
+        "CO2 (mmol/g)",
+        "CH4 (mmol/g)"
+      ],
+      "rows": [
+        [
+          0.1,
+          0.032405401237730766,
+          0.033358501274134617,
+          0.03907710149255769,
+          0.04288950163817309
+        ],
+        [
+          1,
+          0.4003020152896154,
+          0.3774276144159231,
+          0.4555818174010384,
+          0.4555818174010384
+        ],
+        [
+          3,
+          1.0274418392433464,
+          1.1532510440486539,
+          1.4239314543873463,
+          1.2819195489631734
+        ],
+        [
+          6,
+          2.3112675882793274,
+          2.285533887296423,
+          2.7620839054983466,
+          2.5314336966886155
+        ],
+        [
+          10,
+          3.604624337679346,
+          3.435925631235866,
+          4.570114674556442,
+          3.9343969502750773
+        ]
+      ]
+    },
+    "external": {
+      "cif": "data_framework\n_symmetry_space_group_name_H-M 'P 1'\n_symmetry_space_group_name_Hall 'P 1'\n_symmetry_Int_Tables_number 1\n_cell_length_a 18\n_cell_length_b 18\n_cell_length_c 18\n_cell_angle_alpha 90\n_cell_angle_beta 90\n_cell_angle_gamma 90\nloop_\n_symmetry_equiv_pos_as_xyz\n'x,y,z'\nloop_\n_atom_site_label\n_atom_site_type_symbol\n_atom_site_fract_x\n_atom_site_fract_y\n_atom_site_fract_z\nZn1 Zn 0 0 0\nO2 O 0.125 0 0\nO3 O 0.875 0 0\nO4 O 0 0.125 0\nO5 O 0 0.875 0\nO6 O 0 0 0.125\nO7 O 0 0 0.875\nC8 C 0.25 0 0\nC9 C 0.375 0 0\nC10 C 0.5 0 0\nC11 C 0.625 0 0\nC12 C 0.75 0 0\nC13 C 0 0.25 0\nC14 C 0 0.375 0\nC15 C 0 0.5 0\nC16 C 0 0.625 0\nC17 C 0 0.75 0\nC18 C 0 0 0.25\nC19 C 0 0 0.375\nC20 C 0 0 0.5\nC21 C 0 0 0.625\nC22 C 0 0 0.75\n",
+      "zeo": [
+        [
+          "network",
+          "-ha",
+          "-res",
+          "framework.res",
+          "framework.cif"
+        ],
+        [
+          "network",
+          "-ha",
+          "-sa",
+          "1.2",
+          "1.2",
+          "8192",
+          "framework.sa",
+          "framework.cif"
+        ],
+        [
+          "network",
+          "-ha",
+          "-vol",
+          "1.2",
+          "1.2",
+          "8192",
+          "framework.vol",
+          "framework.cif"
+        ],
+        [
+          "network",
+          "-ha",
+          "-psd",
+          "1.2",
+          "1.2",
+          "8192",
+          "framework.psd",
+          "framework.cif"
+        ]
+      ],
+      "raspa": {
+        "forceField": {
+          "MixingRule": "Lorentz-Berthelot",
+          "TruncationMethod": "shifted",
+          "TailCorrections": false,
+          "CutOffVDW": 8,
+          "PseudoAtoms": [
+            {
+              "name": "C",
+              "framework": true,
+              "print_to_output": true,
+              "element": "C",
+              "print_as": "C",
+              "mass": 12.011,
+              "charge": 0.0,
+              "source": "Aether input"
+            },
+            {
+              "name": "O",
+              "framework": true,
+              "print_to_output": true,
+              "element": "O",
+              "print_as": "O",
+              "mass": 15.999,
+              "charge": 0.0,
+              "source": "Aether input"
+            },
+            {
+              "name": "Zn",
+              "framework": true,
+              "print_to_output": true,
+              "element": "Zn",
+              "print_as": "Zn",
+              "mass": 65.38,
+              "charge": 0.0,
+              "source": "Aether input"
+            },
+            {
+              "name": "H2",
+              "framework": false,
+              "print_to_output": true,
+              "element": "H",
+              "print_as": "H",
+              "mass": 2.016,
+              "charge": 0.0,
+              "source": "Aether input"
+            },
+            {
+              "name": "D2",
+              "framework": false,
+              "print_to_output": true,
+              "element": "H",
+              "print_as": "H",
+              "mass": 4.028,
+              "charge": 0.0,
+              "source": "Aether input"
+            },
+            {
+              "name": "CO2",
+              "framework": false,
+              "print_to_output": true,
+              "element": "C",
+              "print_as": "C",
+              "mass": 44.01,
+              "charge": 0.0,
+              "source": "Aether input"
+            },
+            {
+              "name": "CH4",
+              "framework": false,
+              "print_to_output": true,
+              "element": "C",
+              "print_as": "C",
+              "mass": 16.043,
+              "charge": 0.0,
+              "source": "Aether input"
+            }
+          ],
+          "SelfInteractions": [
+            {
+              "name": "C",
+              "type": "lennard-jones",
+              "parameters": [
+                30,
+                3.4
+              ],
+              "source": "Aether input"
+            },
+            {
+              "name": "O",
+              "type": "lennard-jones",
+              "parameters": [
+                45,
+                3.1
+              ],
+              "source": "Aether input"
+            },
+            {
+              "name": "Zn",
+              "type": "lennard-jones",
+              "parameters": [
+                50,
+                2.8
+              ],
+              "source": "Aether input"
+            },
+            {
+              "name": "H2",
+              "type": "lennard-jones",
+              "parameters": [
+                34,
+                2.96
+              ],
+              "source": "Aether input"
+            },
+            {
+              "name": "D2",
+              "type": "lennard-jones",
+              "parameters": [
+                34,
+                2.96
+              ],
+              "source": "Aether input"
+            },
+            {
+              "name": "CO2",
+              "type": "lennard-jones",
+              "parameters": [
+                190,
+                3.72
+              ],
+              "source": "Aether input"
+            },
+            {
+              "name": "CH4",
+              "type": "lennard-jones",
+              "parameters": [
+                148,
+                3.73
+              ],
+              "source": "Aether input"
+            }
+          ]
+        },
+        "molecules": {
+          "H2": {
+            "pseudoAtoms": [
+              [
+                "H2",
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ]
+            ]
+          },
+          "D2": {
+            "pseudoAtoms": [
+              [
+                "D2",
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ]
+            ]
+          },
+          "CO2": {
+            "pseudoAtoms": [
+              [
+                "CO2",
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ]
+            ]
+          },
+          "CH4": {
+            "pseudoAtoms": [
+              [
+                "CH4",
+                [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              ]
+            ]
+          }
+        },
+        "adsorption": {
+          "H2": [
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 10000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "H2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 100000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "H2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 300000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "H2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 600000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "H2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 1000000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "H2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            }
+          ],
+          "D2": [
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 10000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "D2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 100000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "D2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 300000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "D2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 600000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "D2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 1000000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "D2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            }
+          ],
+          "CO2": [
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 10000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "CO2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 100000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "CO2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 300000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "CO2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 600000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "CO2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 1000000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "CO2",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            }
+          ],
+          "CH4": [
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 10000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "CH4",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 100000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "CH4",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 300000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "CH4",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 600000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "CH4",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            },
+            {
+              "NumberOfProductionCycles": 100000,
+              "NumberOfInitializationCycles": 5000,
+              "NumberOfEquilibrationCycles": 10000,
+              "PrintEvery": 1000,
+              "ForceField": ".",
+              "SimulationType": "MonteCarlo",
+              "Systems": [
+                {
+                  "Type": "Framework",
+                  "Name": "framework",
+                  "NumberOfUnitCells": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "ChargeMethod": "None",
+                  "ExternalTemperature": 298.15,
+                  "ExternalPressure": 1000000.0
+                }
+              ],
+              "Components": [
+                {
+                  "Name": "CH4",
+                  "TranslationProbability": 0.5,
+                  "ReinsertionProbability": 0.5,
+                  "FugacityCoefficient": 1.0,
+                  "IdealGasRosenbluthWeight": 1.0,
+                  "SwapProbability": 1.0,
+                  "WidomProbability": 1.0,
+                  "CreateNumberOfMolecules": 0
+                }
+              ]
+            }
+          ]
+        },
+        "diffusion": {
+          "H2": {
+            "NumberOfProductionCycles": 100000,
+            "NumberOfInitializationCycles": 5000,
+            "NumberOfEquilibrationCycles": 10000,
+            "PrintEvery": 1000,
+            "ForceField": ".",
+            "SimulationType": "MolecularDynamics",
+            "Systems": [
+              {
+                "Type": "Framework",
+                "Name": "framework",
+                "NumberOfUnitCells": [
+                  1,
+                  1,
+                  1
+                ],
+                "ChargeMethod": "None",
+                "ExternalTemperature": 298.15,
+                "Ensemble": "NVT",
+                "ComputeMSD": true,
+                "SampleMSDEvery": 10,
+                "WriteMSDEvery": 5000
+              }
+            ],
+            "Components": [
+              {
+                "Name": "H2",
+                "TranslationProbability": 0.5,
+                "ReinsertionProbability": 0.5,
+                "CreateNumberOfMolecules": 1
+              }
+            ]
+          },
+          "D2": {
+            "NumberOfProductionCycles": 100000,
+            "NumberOfInitializationCycles": 5000,
+            "NumberOfEquilibrationCycles": 10000,
+            "PrintEvery": 1000,
+            "ForceField": ".",
+            "SimulationType": "MolecularDynamics",
+            "Systems": [
+              {
+                "Type": "Framework",
+                "Name": "framework",
+                "NumberOfUnitCells": [
+                  1,
+                  1,
+                  1
+                ],
+                "ChargeMethod": "None",
+                "ExternalTemperature": 298.15,
+                "Ensemble": "NVT",
+                "ComputeMSD": true,
+                "SampleMSDEvery": 10,
+                "WriteMSDEvery": 5000
+              }
+            ],
+            "Components": [
+              {
+                "Name": "D2",
+                "TranslationProbability": 0.5,
+                "ReinsertionProbability": 0.5,
+                "CreateNumberOfMolecules": 1
+              }
+            ]
+          },
+          "CO2": {
+            "NumberOfProductionCycles": 100000,
+            "NumberOfInitializationCycles": 5000,
+            "NumberOfEquilibrationCycles": 10000,
+            "PrintEvery": 1000,
+            "ForceField": ".",
+            "SimulationType": "MolecularDynamics",
+            "Systems": [
+              {
+                "Type": "Framework",
+                "Name": "framework",
+                "NumberOfUnitCells": [
+                  1,
+                  1,
+                  1
+                ],
+                "ChargeMethod": "None",
+                "ExternalTemperature": 298.15,
+                "Ensemble": "NVT",
+                "ComputeMSD": true,
+                "SampleMSDEvery": 10,
+                "WriteMSDEvery": 5000
+              }
+            ],
+            "Components": [
+              {
+                "Name": "CO2",
+                "TranslationProbability": 0.5,
+                "ReinsertionProbability": 0.5,
+                "CreateNumberOfMolecules": 1
+              }
+            ]
+          },
+          "CH4": {
+            "NumberOfProductionCycles": 100000,
+            "NumberOfInitializationCycles": 5000,
+            "NumberOfEquilibrationCycles": 10000,
+            "PrintEvery": 1000,
+            "ForceField": ".",
+            "SimulationType": "MolecularDynamics",
+            "Systems": [
+              {
+                "Type": "Framework",
+                "Name": "framework",
+                "NumberOfUnitCells": [
+                  1,
+                  1,
+                  1
+                ],
+                "ChargeMethod": "None",
+                "ExternalTemperature": 298.15,
+                "Ensemble": "NVT",
+                "ComputeMSD": true,
+                "SampleMSDEvery": 10,
+                "WriteMSDEvery": 5000
+              }
+            ],
+            "Components": [
+              {
+                "Name": "CH4",
+                "TranslationProbability": 0.5,
+                "ReinsertionProbability": 0.5,
+                "CreateNumberOfMolecules": 1
+              }
+            ]
+          }
+        }
+      },
+      "instructions": [
+        "External programs were not executed. Export only after reviewing parameters.",
+        "Zeo++ uses its own radii and percolation rules.",
+        "RASPA3 inputs use a classical rigid framework without FH2. Check temperature, loading and run length."
+      ]
+    },
+    "statistics": {
+      "pairs": 66228,
+      "imageSites": 164,
+      "elapsedSeconds": 1.9439241000072798
+    }
+  },
+  "sampling": [
+    {
+      "samples": 8192,
+      "geometry": {
+        "volumeA3": 5831.999999999992,
+        "massU": 341.5390000000001,
+        "densityGPerCm3": 0.09724603091006488,
+        "voidFraction": 0.9420166015625,
+        "probeFraction": 0.813232421875,
+        "probeFractionSE": 0.0014443554157958047,
+        "probeAreaM2G": 12623.039700088344,
+        "probeAreaSEM2G": 70.62247863468652,
+        "diameterEdgesA": [
+          0.0,
+          0.9742785792574935,
+          1.948557158514987,
+          2.9228357377724805,
+          3.897114317029974,
+          4.8713928962874675,
+          5.845671475544961,
+          6.8199500548024545,
+          7.794228634059948,
+          8.768507213317442,
+          9.742785792574935,
+          10.717064371832429,
+          11.691342951089922,
+          12.665621530347416,
+          13.639900109604909,
+          14.614178688862403,
+          15.588457268119896,
+          16.56273584737739,
+          17.537014426634883,
+          18.511293005892377,
+          19.48557158514987,
+          20.459850164407364,
+          21.434128743664857,
+          22.40840732292235,
+          23.382685902179844,
+          24.356964481437338,
+          25.33124306069483,
+          26.305521639952325,
+          27.279800219209818,
+          28.25407879846731,
+          29.228357377724805,
+          30.2026359569823,
+          31.176914536239792
+        ],
+        "diameterCounts": [
+          391,
+          442,
+          506,
+          515,
+          557,
+          597,
+          560,
+          596,
+          564,
+          530,
+          528,
+          457,
+          419,
+          332,
+          259,
+          153,
+          120,
+          89,
+          50,
+          33,
+          15,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "clippedPoints": 0,
+        "sampledDiameterLowerBoundA": 21.071133337800536
+      },
+      "adsorption": {
+        "H2": {
+          "henryMmolGBar": 0.36931559198788155,
+          "henrySEMmolGBar": 0.001062947062318032,
+          "insertionEffectivePoints": 6649.093867235762,
+          "zeroLoadingHeatKJMol": 2.664287994469897,
+          "quantumLengthSquaredA2": 0.0033626631049190497
+        },
+        "D2": {
+          "henryMmolGBar": 0.36995699091308065,
+          "henrySEMmolGBar": 0.0010624500126811735,
+          "insertionEffectivePoints": 6654.594594233338,
+          "zeroLoadingHeatKJMol": 2.6701999456597663,
+          "quantumLengthSquaredA2": 0.001683001196503675
+        },
+        "CO2": {
+          "henryMmolGBar": 0.4302967357145441,
+          "henrySEMmolGBar": 0.0022906179997884643,
+          "insertionEffectivePoints": 5373.09915800578,
+          "zeroLoadingHeatKJMol": 3.3684548964997925,
+          "quantumLengthSquaredA2": 0.00015403610132962517
+        },
+        "CH4": {
+          "henryMmolGBar": 0.4128414339988575,
+          "henrySEMmolGBar": 0.001888019342347693,
+          "insertionEffectivePoints": 5616.448925220543,
+          "zeroLoadingHeatKJMol": 3.217797348881071,
+          "quantumLengthSquaredA2": 0.0004225599214309545
+        }
+      },
+      "statistics": {
+        "pairs": 66228,
+        "imageSites": 164,
+        "elapsedSeconds": 0.1867428999976255
+      },
+      "D2overH2": 1.0017367231146312
+    },
+    {
+      "samples": 32768,
+      "geometry": {
+        "volumeA3": 5831.999999999992,
+        "massU": 341.5390000000001,
+        "densityGPerCm3": 0.09724603091006488,
+        "voidFraction": 0.940521240234375,
+        "probeFraction": 0.813873291015625,
+        "probeFractionSE": 0.0005139894651961174,
+        "probeAreaM2G": 12547.531581867155,
+        "probeAreaSEM2G": 32.003528437677126,
+        "diameterEdgesA": [
+          0.0,
+          0.9742785792574935,
+          1.948557158514987,
+          2.9228357377724805,
+          3.897114317029974,
+          4.8713928962874675,
+          5.845671475544961,
+          6.8199500548024545,
+          7.794228634059948,
+          8.768507213317442,
+          9.742785792574935,
+          10.717064371832429,
+          11.691342951089922,
+          12.665621530347416,
+          13.639900109604909,
+          14.614178688862403,
+          15.588457268119896,
+          16.56273584737739,
+          17.537014426634883,
+          18.511293005892377,
+          19.48557158514987,
+          20.459850164407364,
+          21.434128743664857,
+          22.40840732292235,
+          23.382685902179844,
+          24.356964481437338,
+          25.33124306069483,
+          26.305521639952325,
+          27.279800219209818,
+          28.25407879846731,
+          29.228357377724805,
+          30.2026359569823,
+          31.176914536239792
+        ],
+        "diameterCounts": [
+          1541,
+          1701,
+          2026,
+          2089,
+          2265,
+          2312,
+          2298,
+          2337,
+          2314,
+          2176,
+          2016,
+          1841,
+          1611,
+          1338,
+          1031,
+          704,
+          484,
+          332,
+          208,
+          120,
+          60,
+          13,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "clippedPoints": 0,
+        "sampledDiameterLowerBoundA": 21.80496365744024
+      },
+      "adsorption": {
+        "H2": {
+          "henryMmolGBar": 0.3705168842556425,
+          "henrySEMmolGBar": 0.00012306523521711678,
+          "insertionEffectivePoints": 26659.24290714096,
+          "zeroLoadingHeatKJMol": 2.6659770711863566,
+          "quantumLengthSquaredA2": 0.0033626631049190497
+        },
+        "D2": {
+          "henryMmolGBar": 0.3711753755772032,
+          "henrySEMmolGBar": 0.0001221541079863895,
+          "insertionEffectivePoints": 26681.187350904445,
+          "zeroLoadingHeatKJMol": 2.6721753197389777,
+          "quantumLengthSquaredA2": 0.001683001196503675
+        },
+        "CO2": {
+          "henryMmolGBar": 0.43108311917791575,
+          "henrySEMmolGBar": 0.0005020925707208873,
+          "insertionEffectivePoints": 21360.910625497785,
+          "zeroLoadingHeatKJMol": 3.3761398853744184,
+          "quantumLengthSquaredA2": 0.00015403610132962517
+        },
+        "CH4": {
+          "henryMmolGBar": 0.41344764633791525,
+          "henrySEMmolGBar": 0.0004275762862950294,
+          "insertionEffectivePoints": 22376.190124262175,
+          "zeroLoadingHeatKJMol": 3.2229290358842007,
+          "quantumLengthSquaredA2": 0.0004225599214309545
+        }
+      },
+      "statistics": {
+        "pairs": 265043,
+        "imageSites": 164,
+        "elapsedSeconds": 0.6583796000049915
+      },
+      "D2overH2": 1.0017772235208218
+    },
+    {
+      "samples": 131072,
+      "geometry": {
+        "volumeA3": 5831.999999999992,
+        "massU": 341.5390000000001,
+        "densityGPerCm3": 0.09724603091006488,
+        "voidFraction": 0.9396820068359375,
+        "probeFraction": 0.8144912719726562,
+        "probeFractionSE": 0.0003415095165832877,
+        "probeAreaM2G": 12559.516997457818,
+        "probeAreaSEM2G": 7.516808288086257,
+        "diameterEdgesA": [
+          0.0,
+          0.9742785792574935,
+          1.948557158514987,
+          2.9228357377724805,
+          3.897114317029974,
+          4.8713928962874675,
+          5.845671475544961,
+          6.8199500548024545,
+          7.794228634059948,
+          8.768507213317442,
+          9.742785792574935,
+          10.717064371832429,
+          11.691342951089922,
+          12.665621530347416,
+          13.639900109604909,
+          14.614178688862403,
+          15.588457268119896,
+          16.56273584737739,
+          17.537014426634883,
+          18.511293005892377,
+          19.48557158514987,
+          20.459850164407364,
+          21.434128743664857,
+          22.40840732292235,
+          23.382685902179844,
+          24.356964481437338,
+          25.33124306069483,
+          26.305521639952325,
+          27.279800219209818,
+          28.25407879846731,
+          29.228357377724805,
+          30.2026359569823,
+          31.176914536239792
+        ],
+        "diameterCounts": [
+          5989,
+          6941,
+          7872,
+          8550,
+          9019,
+          9240,
+          9304,
+          9269,
+          9141,
+          8722,
+          8102,
+          7386,
+          6440,
+          5407,
+          4090,
+          2794,
+          1974,
+          1335,
+          837,
+          459,
+          231,
+          58,
+          6,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "clippedPoints": 0,
+        "sampledDiameterLowerBoundA": 21.80496365744024
+      },
+      "adsorption": {
+        "H2": {
+          "henryMmolGBar": 0.37052322323927056,
+          "henrySEMmolGBar": 2.0958370201361196e-05,
+          "insertionEffectivePoints": 106593.29173024638,
+          "zeroLoadingHeatKJMol": 2.6672819929737,
+          "quantumLengthSquaredA2": 0.0033626631049190497
+        },
+        "D2": {
+          "henryMmolGBar": 0.3711744367986622,
+          "henrySEMmolGBar": 2.0224036632216166e-05,
+          "insertionEffectivePoints": 106679.54126467824,
+          "zeroLoadingHeatKJMol": 2.6733992835851814,
+          "quantumLengthSquaredA2": 0.001683001196503675
+        },
+        "CO2": {
+          "henryMmolGBar": 0.43160929857130365,
+          "henrySEMmolGBar": 0.00012362451661249177,
+          "insertionEffectivePoints": 85422.32897779753,
+          "zeroLoadingHeatKJMol": 3.3783009679934,
+          "quantumLengthSquaredA2": 0.00015403610132962517
+        },
+        "CH4": {
+          "henryMmolGBar": 0.4139072832804378,
+          "henrySEMmolGBar": 0.0001017283940474942,
+          "insertionEffectivePoints": 89510.03056678342,
+          "zeroLoadingHeatKJMol": 3.2246491991726756,
+          "quantumLengthSquaredA2": 0.0004225599214309545
+        }
+      },
+      "statistics": {
+        "pairs": 1060531,
+        "imageSites": 164,
+        "elapsedSeconds": 2.035865800004103
+      },
+      "D2overH2": 1.0017575512641244
+    }
+  ]
+}
