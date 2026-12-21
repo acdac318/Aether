@@ -228,9 +228,11 @@ Use these exact kind values inside spec. Each cited example is in the source tre
 - vibronic — Estimate gap changes from vibrations. Check forces, frequencies and displacement sizes. See examples/vibronic.json.
 - wannierEph — Evaluate displacement response in a Wannier representation. Verify basis alignment. See examples/wannier-eph.json.
 
-### molecular (17)
+### molecular (19)
 
 - pyscf — Run a molecular electronic-structure job. Check method/task compatibility and convergence. See tools/ai-catalog.mjs.
+- orca — Operator-installed ORCA with an explicit local binary. Single points or RHF harmonic frequencies. See tools/ai-catalog.mjs.
+- psi4 — Operator-configured Psi4 interpreter. Single points or RHF frequencies from differences of gradients. See tools/ai-catalog.mjs.
 - IR — Predict harmonic vibrations. Check the stationary point and imaginary frequencies. See tools/ai-catalog.mjs.
 - NMR — Calculate shielding tensors. Use a consistent chemical shift reference. See tools/ai-catalog.mjs.
 - NEO-HF — Map a ground-state H/D density or screen which hydrogen bonds deserve a correlated calculation. See tools/ai-catalog.mjs.
@@ -248,8 +250,9 @@ Use these exact kind values inside spec. Each cited example is in the source tre
 - selectedCI — Perform selected CI. Tighten thresholds and check stochastic errors. See examples/selected-ci.json.
 - activeSpace — Screen active spaces and verify orbital continuity. See examples/active-space.json.
 
-### other (5)
+### other (6)
 
+- isolatedSkill — Reviewed script in Linux namespaces. Supply a pinned archive and typed voltage inputs or completed ORCA output. See examples/voltage.json.
 - ISOTOPE — Compare harmonic isotope shifts. Verify mode assignments and geometry. See tools/ai-catalog.mjs.
 - PCET — Estimate rates and isotope effects. Document coupling, reorganization energy, driving force and level convergence. See examples/pcet-anharmonic.json.
 - bands — Calculate a sampled band gap. Check k mesh, band edges and gap definition. See examples/bands-mixture.json.
@@ -265,6 +268,6 @@ Paired project operations
 searchJobs, planIteration, startIteration, iteration, stopIteration, interpret, getPlan, setPlan, basisSearch, basisFetch, quantumStudy, cancelNeoScan, quantumReports, theorySpectrum, spectrumReports, accuracy, accuracyReports, getView, setView, verifyArchive, packageList, packageLimits, packageMethods, packageCalculate, packageRun, inspect, preflight, submit, snapshot, note, search, validate, compare, workflow, resume, retryFailed, revise, export, budget, blindCase, review, reviews, propose, sketch, dispatch, adaptive, figure, list, result, log, tail, stop, retry, recover, restart-gbw, restart-checkpoint, enqueue
 
 Study MCP tools
-aether_capabilities, aether_studies, aether_crystal, aether_plan, aether_note, aether_estimate, aether_run, aether_sweep, aether_monitor, aether_record, aether_resume, aether_recover, aether_validate, aether_converge, aether_compare, aether_figure, aether_cite, aether_manuscript, aether_supporting_info, aether_audit, aether_reproduce
+aether_skills, aether_solve, aether_observable, aether_reparse, aether_crosscheck, aether_reference, aether_workflow, aether_capabilities, aether_studies, aether_crystal, aether_plan, aether_note, aether_estimate, aether_run, aether_sweep, aether_monitor, aether_record, aether_resume, aether_recover, aether_validate, aether_converge, aether_compare, aether_figure, aether_cite, aether_manuscript, aether_supporting_info, aether_audit, aether_reproduce
 
 CAPABILITIES.json contains the per-tool schemas and Python signatures. METHOD names and job kinds have different scopes. Use aether_pcet on the standard server or PCET in a Study job. Use aether_crystal on the Study server for supported cell generators. For a DMRG solver or SALMON output, check which operations are local and which need an independent executable.

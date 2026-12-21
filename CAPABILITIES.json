@@ -4591,6 +4591,233 @@
   ],
   "study": [
     {
+      "description": "Search research skills by goal (text) or return a single skill and pilot input (id).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Persistent job id.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size.",
+            "type": "integer"
+          },
+          "text": {
+            "description": "Research question, reasoning, caveats or next step to preserve.",
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "aether_skills"
+    },
+    {
+      "description": "Use spec.goal and spec.job. Nuclear choices include static H/D energy or gap, NEO-TDDFT states or H/D centroid with spec.windowEV, proton tunnelling action or splitting, PCET rates or KIE, Lindblad populations and H/D infrared pulse excitation. Use the model inputs from the corresponding skill or examples/hd-pulse.json. Preview with maxNew=0. Repeat the same request with an authorized budget to resume. Report methodFacts, scope and units.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "maxCores": {
+            "description": "Total reserved CPU cores across active jobs, within host and operator limits.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxMemoryMB": {
+            "description": "Total reserved solver memory in MB across active jobs. Leave room for interpreter and OS.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxNew": {
+            "description": "At most this many new jobs. Zero plans without running.",
+            "type": "integer"
+          },
+          "spec": {
+            "description": "One local Aether calculation, including kind and all scientific settings.",
+            "type": "object"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "workers": {
+            "description": "Maximum simultaneous local CPU processes. Defaults to 1.",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "study",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "name": "aether_solve"
+    },
+    {
+      "description": "Read or check one scalar against a completed job. Supply id and spec with goal, optional action, unit, value, modeIndex. Withhold unmatched claims.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Persistent job id.",
+            "type": "string"
+          },
+          "spec": {
+            "description": "One local Aether calculation, including kind and all scientific settings.",
+            "type": "object"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "id",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "name": "aether_observable"
+    },
+    {
+      "description": "Check a completed ORCA record with a second isolated reader. Set maxNew to 1 to authorize analysis.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Persistent job id.",
+            "type": "string"
+          },
+          "maxNew": {
+            "description": "At most this many new jobs. Zero plans without running.",
+            "type": "integer"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "aether_reparse"
+    },
+    {
+      "description": "Compare identical single points across installed PySCF, ORCA and Psi4. Preview by default. Supply engines, atoms, basis, charge, multiplicity, method, toleranceHa.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "maxCores": {
+            "description": "Total reserved CPU cores across active jobs, within host and operator limits.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxMemoryMB": {
+            "description": "Total reserved solver memory in MB across active jobs. Leave room for interpreter and OS.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxNew": {
+            "description": "At most this many new jobs. Zero plans without running.",
+            "type": "integer"
+          },
+          "spec": {
+            "description": "One local Aether calculation, including kind and all scientific settings.",
+            "type": "object"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "workers": {
+            "description": "Maximum simultaneous local CPU processes. Defaults to 1.",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "study",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "name": "aether_crosscheck"
+    },
+    {
+      "description": "Check source, units and matched conditions for a recorded scalar. Saves reasons for withheld comparisons.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "spec": {
+            "description": "One local Aether calculation, including kind and all scientific settings.",
+            "type": "object"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "name": "aether_reference"
+    },
+    {
+      "description": "Preview a scientific workflow. maxNew authorizes local jobs. Resume via spec.resume.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "maxCores": {
+            "description": "Total reserved CPU cores across active jobs, within host and operator limits.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxMemoryMB": {
+            "description": "Total reserved solver memory in MB across active jobs. Leave room for interpreter and OS.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxNew": {
+            "description": "At most this many new jobs. Zero plans without running.",
+            "type": "integer"
+          },
+          "spec": {
+            "description": "One local Aether calculation, including kind and all scientific settings.",
+            "type": "object"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "workers": {
+            "description": "Maximum simultaneous local CPU processes. Defaults to 1.",
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "study",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "name": "aether_workflow"
+    },
+    {
       "description": "Discover available dispatchers, versions, local budgets and safety limits.",
       "inputSchema": {
         "additionalProperties": false,
@@ -5218,6 +5445,8 @@
     ],
     "molecular": [
       "pyscf",
+      "orca",
+      "psi4",
       "IR",
       "NMR",
       "NEO-HF",
@@ -5236,6 +5465,7 @@
       "activeSpace"
     ],
     "other": [
+      "isolatedSkill",
       "ISOTOPE",
       "PCET",
       "bands",
@@ -5280,6 +5510,10 @@
           "description": null,
           "signature": "convergence(self, rows=None, metric=None, tolerance=None, axes=None)"
         },
+        "crosscheck": {
+          "description": "Matched ground-state calculations. Default is a preview with no jobs.",
+          "signature": "crosscheck(self, spec, *, max_new=0, workers=1, max_cores=None, max_memory_mb=None)"
+        },
         "db": {
           "description": null,
           "signature": "db(self)"
@@ -5312,9 +5546,21 @@
           "description": null,
           "signature": "note(self, category, text)"
         },
+        "observable": {
+          "description": "Read or check one scalar against the recorded observable, unit and calculation status.",
+          "signature": "observable(self, job_id, spec)"
+        },
         "plan": {
           "description": null,
           "signature": "plan(self, requests, *, force=False)"
+        },
+        "reference": {
+          "description": "Check a declared external value against a calculation and log exclusions.",
+          "signature": "reference(self, spec)"
+        },
+        "reparse": {
+          "description": "Compare two readers of one completed ORCA record without repeating electronic structure.",
+          "signature": "reparse(self, job_id, *, max_new=0)"
         },
         "resume": {
           "description": null,
@@ -5328,6 +5574,14 @@
           "description": null,
           "signature": "run(self, spec=None, *, force=False, **settings)"
         },
+        "skills": {
+          "description": null,
+          "signature": "skills(query='', *, key=None, limit=8)"
+        },
+        "solve": {
+          "description": "Compile one observable into a local workflow, execute within budget and return recorded values.",
+          "signature": "solve(self, spec, *, max_new=0, workers=1, max_cores=None, max_memory_mb=None)"
+        },
         "sweep": {
           "description": null,
           "signature": "sweep(self, spec=None, *, structure=None, method=None, isotopes=None, axes=None, plan_only=False, max_new=None, workers=1, max_cores=None, max_memory_mb=None, **kw)"
@@ -5335,6 +5589,10 @@
         "validate": {
           "description": null,
           "signature": "validate(self, **params)"
+        },
+        "workflow": {
+          "description": "Preview by default. A positive budget runs released local jobs only.",
+          "signature": "workflow(self, spec, *, max_new=0, workers=1, max_cores=None, max_memory_mb=None)"
         }
       }
     },
@@ -5448,7 +5706,12 @@
     }
   },
   "cpuScheduleKinds": [
+    "PCET",
+    "instanton",
     "pyscf",
+    "orca",
+    "psi4",
+    "isolatedSkill",
     "bands",
     "periodicNEO",
     "localNEO",

@@ -32,7 +32,7 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 ## Choose an interface
 
 - Standard MCP has 25 tools. Use the CLI or this server for structures, local models, workspace jobs and export. Enable the paired project or PySCF interface only when needed.
-- Study MCP has 21 tools and 57 case-sensitive job kinds, including 35 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
+- Study MCP has 28 tools and 60 case-sensitive job kinds, including 35 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
 - For a new external method, review and install a compatible repository locally. Discover the registered method on the paired host before calculating.
 
 ## Documentation
@@ -46,6 +46,7 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
  - [SMOKE_TESTS.json](./SMOKE_TESTS.json) — Test the CLI using explicit RHF and MP2 inputs and reference totals.
  - [MINIMAL_RUNTIME.json](./MINIMAL_RUNTIME.json) — Fetch and verify only the files needed for the two CLI tests.
  - [AI_QUICKSTART.md](./AI_QUICKSTART.md) — Connect a client and save a first calculation plan.
+ - [SKILLS.json](./SKILLS.json) — Search the Study skill index by research goal, then load a single procedure with aether_skills.
  - [CAPABILITIES.json](./CAPABILITIES.json) — MCP input schemas, paired operations, Study dispatch and public Python signatures.
  - [METHODS.json](./METHODS.json) — Job kinds, sample inputs, observed fields, sources, method and basis choices.
  - [RESEARCH_GUIDE.md](./RESEARCH_GUIDE.md) — Choose a method by observable, read molecular NEO costs and exclusions, then plan the next accuracy check.
@@ -64,7 +65,7 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
 1. If Git or the terminal reports Could not resolve host, ENOTFOUND, EAI_AGAIN or a blocked desktop download, switch tools. Browser access is independent of terminal DNS. Do not retry the same blocked network through raw GitHub, the API or curl.
 2. Read **Research record**. Individual files → JSON → Aether-study.json. Check complete, rows[0].ok and rows[0].converged, then report rows[0].iterations and rows[0].energyHa with the actual input. An interactive browser can run the solver. Reading a search result alone cannot.
-3. If you also need the starter images, use your browser to download the [offline AI kit](https://acdac318.github.io/Aether/Aether-AI.zip) to a folder shared with the terminal. Extract the full ZIP. From the directory containing check-kit.cjs, use Node.js 22+ with no network or package install:
+3. Save Transparent PNG and SCF · SVG directly from Research record for a converged single point. For exact geometry use Aether.html#run=plan/ plus percent-encoded aether.plan.v1 JSON with xyz, charge, multiplicity and steps. From source run node tools/plan-url.cjs plan.json. Anyone with the link can read the input. See for-ai.html#plans and SKILLS.json. For offline image export, use your browser to download the [offline AI kit](https://acdac318.github.io/Aether/Aether-AI.zip) to a folder shared with the terminal. Extract the full ZIP. From the directory containing check-kit.cjs, use Node.js 22+ with no network or package install:
 
     node check-kit.cjs
     node aether-core.cjs calculate < input.json
@@ -76,7 +77,7 @@ In PowerShell use `Get-Content -Raw input.json | node aether-core.cjs calculate`
 
 ## First calculation from a clean folder
 
-Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/918f77ad7b97264adea8caaf7a24fa7618df8005.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
+Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/48689e58b7e301693616d7e5cee2f87785500ee0.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
 
 If you have the single-file build, compare its SHA-256 with INSTALL.json. Run node aether-core.cjs --version, then node aether-core.cjs doctor, then node aether-core.cjs self-test. Use node aether-core.cjs calculate with the same JSON input. A GitHub connector can retrieve the exact paths at the commit in MINIMAL_RUNTIME.json. Verify all hashes.
 
@@ -85,11 +86,11 @@ From a fresh parent folder with Git installed, run these commands in order.
     node --version
     git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether
     cd Aether/source
-    git checkout --detach 918f77ad7b97264adea8caaf7a24fa7618df8005
+    git checkout --detach 48689e58b7e301693616d7e5cee2f87785500ee0
     git rev-parse HEAD
     node bridge/aether.cjs --version
 
-Expect Aether 0.5.1rc3 at commit 918f77ad7b97264adea8caaf7a24fa7618df8005. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
+Expect Aether 0.5.1rc3 at commit 48689e58b7e301693616d7e5cee2f87785500ee0. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
 
 In that source directory run **one** of the following commands for neutral singlet H2 at 0.74 Å.
 
@@ -362,9 +363,11 @@ Use these exact kind values inside spec. Each cited example is in the source tre
 - vibronic — Estimate gap changes from vibrations. Check forces, frequencies and displacement sizes. See examples/vibronic.json.
 - wannierEph — Evaluate displacement response in a Wannier representation. Verify basis alignment. See examples/wannier-eph.json.
 
-### molecular (17)
+### molecular (19)
 
 - pyscf — Run a molecular electronic-structure job. Check method/task compatibility and convergence. See tools/ai-catalog.mjs.
+- orca — Operator-installed ORCA with an explicit local binary. Single points or RHF harmonic frequencies. See tools/ai-catalog.mjs.
+- psi4 — Operator-configured Psi4 interpreter. Single points or RHF frequencies from differences of gradients. See tools/ai-catalog.mjs.
 - IR — Predict harmonic vibrations. Check the stationary point and imaginary frequencies. See tools/ai-catalog.mjs.
 - NMR — Calculate shielding tensors. Use a consistent chemical shift reference. See tools/ai-catalog.mjs.
 - NEO-HF — Map a ground-state H/D density or screen which hydrogen bonds deserve a correlated calculation. See tools/ai-catalog.mjs.
@@ -382,8 +385,9 @@ Use these exact kind values inside spec. Each cited example is in the source tre
 - selectedCI — Perform selected CI. Tighten thresholds and check stochastic errors. See examples/selected-ci.json.
 - activeSpace — Screen active spaces and verify orbital continuity. See examples/active-space.json.
 
-### other (5)
+### other (6)
 
+- isolatedSkill — Reviewed script in Linux namespaces. Supply a pinned archive and typed voltage inputs or completed ORCA output. See examples/voltage.json.
 - ISOTOPE — Compare harmonic isotope shifts. Verify mode assignments and geometry. See tools/ai-catalog.mjs.
 - PCET — Estimate rates and isotope effects. Document coupling, reorganization energy, driving force and level convergence. See examples/pcet-anharmonic.json.
 - bands — Calculate a sampled band gap. Check k mesh, band edges and gap definition. See examples/bands-mixture.json.
@@ -399,11 +403,32 @@ Paired project operations
 searchJobs, planIteration, startIteration, iteration, stopIteration, interpret, getPlan, setPlan, basisSearch, basisFetch, quantumStudy, cancelNeoScan, quantumReports, theorySpectrum, spectrumReports, accuracy, accuracyReports, getView, setView, verifyArchive, packageList, packageLimits, packageMethods, packageCalculate, packageRun, inspect, preflight, submit, snapshot, note, search, validate, compare, workflow, resume, retryFailed, revise, export, budget, blindCase, review, reviews, propose, sketch, dispatch, adaptive, figure, list, result, log, tail, stop, retry, recover, restart-gbw, restart-checkpoint, enqueue
 
 Study MCP tools
-aether_capabilities, aether_studies, aether_crystal, aether_plan, aether_note, aether_estimate, aether_run, aether_sweep, aether_monitor, aether_record, aether_resume, aether_recover, aether_validate, aether_converge, aether_compare, aether_figure, aether_cite, aether_manuscript, aether_supporting_info, aether_audit, aether_reproduce
+aether_skills, aether_solve, aether_observable, aether_reparse, aether_crosscheck, aether_reference, aether_workflow, aether_capabilities, aether_studies, aether_crystal, aether_plan, aether_note, aether_estimate, aether_run, aether_sweep, aether_monitor, aether_record, aether_resume, aether_recover, aether_validate, aether_converge, aether_compare, aether_figure, aether_cite, aether_manuscript, aether_supporting_info, aether_audit, aether_reproduce
 
 CAPABILITIES.json contains the per-tool schemas and Python signatures. METHOD names and job kinds have different scopes. Use aether_pcet on the standard server or PCET in a Study job. Use aether_crystal on the Study server for supported cell generators. For a DMRG solver or SALMON output, check which operations are local and which need an independent executable.
 
 ## Study server input schemas
+
+aether_skills — Search research skills by goal (text) or return a single skill and pilot input (id).
+{"additionalProperties":false,"properties":{"id":{"description":"Persistent job id.","type":"string"},"limit":{"description":"Page size.","type":"integer"},"text":{"description":"Research question, reasoning, caveats or next step to preserve.","type":"string"}},"required":[],"type":"object"}
+
+aether_solve — Use spec.goal and spec.job. Nuclear choices include static H/D energy or gap, NEO-TDDFT states or H/D centroid with spec.windowEV, proton tunnelling action or splitting, PCET rates or KIE, Lindblad populations and H/D infrared pulse excitation. Use the model inputs from the corresponding skill or examples/hd-pulse.json. Preview with maxNew=0. Repeat the same request with an authorized budget to resume. Report methodFacts, scope and units.
+{"additionalProperties":false,"properties":{"maxCores":{"description":"Total reserved CPU cores across active jobs, within host and operator limits.","minimum":1,"type":"integer"},"maxMemoryMB":{"description":"Total reserved solver memory in MB across active jobs. Leave room for interpreter and OS.","minimum":1,"type":"integer"},"maxNew":{"description":"At most this many new jobs. Zero plans without running.","type":"integer"},"spec":{"description":"One local Aether calculation, including kind and all scientific settings.","type":"object"},"study":{"description":"Use the same exact study title to resume later.","minLength":1,"type":"string"},"workers":{"description":"Maximum simultaneous local CPU processes. Defaults to 1.","minimum":1,"type":"integer"}},"required":["study","spec"],"type":"object"}
+
+aether_observable — Read or check one scalar against a completed job. Supply id and spec with goal, optional action, unit, value, modeIndex. Withhold unmatched claims.
+{"additionalProperties":false,"properties":{"id":{"description":"Persistent job id.","type":"string"},"spec":{"description":"One local Aether calculation, including kind and all scientific settings.","type":"object"},"study":{"description":"Use the same exact study title to resume later.","minLength":1,"type":"string"}},"required":["study","id","spec"],"type":"object"}
+
+aether_reparse — Check a completed ORCA record with a second isolated reader. Set maxNew to 1 to authorize analysis.
+{"additionalProperties":false,"properties":{"id":{"description":"Persistent job id.","type":"string"},"maxNew":{"description":"At most this many new jobs. Zero plans without running.","type":"integer"},"study":{"description":"Use the same exact study title to resume later.","minLength":1,"type":"string"}},"required":["study","id"],"type":"object"}
+
+aether_crosscheck — Compare identical single points across installed PySCF, ORCA and Psi4. Preview by default. Supply engines, atoms, basis, charge, multiplicity, method, toleranceHa.
+{"additionalProperties":false,"properties":{"maxCores":{"description":"Total reserved CPU cores across active jobs, within host and operator limits.","minimum":1,"type":"integer"},"maxMemoryMB":{"description":"Total reserved solver memory in MB across active jobs. Leave room for interpreter and OS.","minimum":1,"type":"integer"},"maxNew":{"description":"At most this many new jobs. Zero plans without running.","type":"integer"},"spec":{"description":"One local Aether calculation, including kind and all scientific settings.","type":"object"},"study":{"description":"Use the same exact study title to resume later.","minLength":1,"type":"string"},"workers":{"description":"Maximum simultaneous local CPU processes. Defaults to 1.","minimum":1,"type":"integer"}},"required":["study","spec"],"type":"object"}
+
+aether_reference — Check source, units and matched conditions for a recorded scalar. Saves reasons for withheld comparisons.
+{"additionalProperties":false,"properties":{"spec":{"description":"One local Aether calculation, including kind and all scientific settings.","type":"object"},"study":{"description":"Use the same exact study title to resume later.","minLength":1,"type":"string"}},"required":["study","spec"],"type":"object"}
+
+aether_workflow — Preview a scientific workflow. maxNew authorizes local jobs. Resume via spec.resume.
+{"additionalProperties":false,"properties":{"maxCores":{"description":"Total reserved CPU cores across active jobs, within host and operator limits.","minimum":1,"type":"integer"},"maxMemoryMB":{"description":"Total reserved solver memory in MB across active jobs. Leave room for interpreter and OS.","minimum":1,"type":"integer"},"maxNew":{"description":"At most this many new jobs. Zero plans without running.","type":"integer"},"spec":{"description":"One local Aether calculation, including kind and all scientific settings.","type":"object"},"study":{"description":"Use the same exact study title to resume later.","minLength":1,"type":"string"},"workers":{"description":"Maximum simultaneous local CPU processes. Defaults to 1.","minimum":1,"type":"integer"}},"required":["study","spec"],"type":"object"}
 
 aether_capabilities — Discover available dispatchers, versions, local budgets and safety limits.
 {"additionalProperties":false,"properties":{},"required":[],"type":"object"}
@@ -5589,7 +5614,7 @@ For an optional tenth check, set AETHER_LATTICE_COMPARE=1 alongside AETHER_LATTI
 ## Independent optical phonon comparison for lithium hydride (Workflows)
 
 Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
-Absent from the reviewed checkout · examples/lattice-lih.json, examples/lattice-lid.json, tools/lih_optical_mode.py. Check for these files in your distribution before using the example.
+Absent from the reviewed checkout · examples/lattice-lid.json, tools/lih_optical_mode.py. Check for these files in your distribution before using the example.
 Guide · docs/lattice-validation.md
 
 Reference and geometry
@@ -7620,7 +7645,6 @@ For H₂, aether_vqe returns X and Z circuit text. dispatch can estimate a qpu r
 ## Review tools, models and local AI (Interfaces)
 
 Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
-Absent from the reviewed checkout · bridge/install_package.py. Check for these files in your distribution before using the example.
 Use How to make Aether Package for the current schema, starter and conversion prompt. Require source, authors, DOI when available, version, category, tags, license and tests. The workspace accepts a public GitHub link or local package files. Review contents before running. Package creation does not grant permission to publish or license third-party code.
 
 List approved revisions with node bridge/packages.cjs limits. Before a new adapter, run bridge/install_package.py inspect FOLDER and use --policy FILE only for a separately reviewed local resource profile. For a registered revision use node bridge/packages.cjs configure KEY --sha256 HASH --policy FILE --confirm only with operator approval. Do not retry on a digest mismatch. Registration is a separate operator action. Pin the adapter and dependencies. Record interpreter and SHA-256. Check the input job format against the adapter and test with a small known molecule before packageRun. The UI and MCP do not turn unreviewed repository code into trusted code.

@@ -22,7 +22,8 @@ dl{display:grid;grid-template-columns:max-content auto;gap:.7em 1.8em}dd{margin:
 <h1>Aether 0.5.1rc3 · For AI</h1>
 <section class="setup">
 <p>Aether is open-source quantum chemistry software for molecules and materials. You can run the starter calculation without installing a desktop app.</p>
-<h2 id="browser">Desktop download blocked or terminal DNS failed?</h2>
+<h2 id="browser">Restricted AI environments</h2>
+<p>Desktop download blocked or terminal DNS failed? Open the workspace in an interactive browser. For a user-supplied structure, <a href="#plans">build a calculation link</a>. After a single point, save the orbital PNG and SCF SVG from Individual files.</p>
 <p><strong><a id="run-browser-h2" href="https://acdac318.github.io/Aether/Aether.html?lang=en#run=H2/rhf:sto-3g" target="_blank" rel="noopener">Run H₂ in the browser · RHF/STO-3G · 0.74 Å</a></strong></p>
 <p>Open the full URL in a JavaScript browser, including <code>#run=H2/rhf:sto-3g</code>. The solver starts automatically. This example uses a neutral singlet. For a different request, open <a href="https://acdac318.github.io/Aether/Aether.html">the workspace</a> and use the requested settings.</p>
 <ol>
@@ -30,21 +31,96 @@ dl{display:grid;grid-template-columns:max-content auto;gap:.7em 1.8em}dd{margin:
 <li><strong>Read the calculation.</strong> Wait for <b>Research record</b>. If the panel closed, use <b>Tasks → Calculation plan → Open result</b>. Check the method, geometry, SCF status, iterations and total energy in Ha. For the raw record select <b>Individual files → JSON → Aether-study.json</b>.</li>
 <li><strong>Verify the result.</strong> Check <code>complete</code>, <code>rows[0].ok</code> and <code>rows[0].converged</code>. Report <code>rows[0].energyHa</code> and <code>rows[0].iterations</code>. Keep <code>plan</code> and <code>rows[0].scfHa</code>. Browser H₂ lies along x. The CLI example lies along z at the same separation.</li>
 </ol>
-<p><strong>Need the PNG and SVG?</strong> <a href="#offline">Use the offline kit</a> with Node.js 22+ even if the terminal has no network. If the browser and terminal have separate filesystems, use an approved file transfer or request the ZIP as an attachment.</p>
+<p><strong>Save Transparent PNG and SCF · SVG in Research record.</strong> <a href="#plans">Build a link for another molecule</a>. For offline export, <a href="#offline">Use the offline kit</a> with Node.js 22+ even if the terminal has no network. If the browser and terminal have separate filesystems, use an approved file transfer or request the ZIP as an attachment.</p>
 <p><strong>Only search or page text available?</strong> A readable guide cannot run JavaScript. Check for an existing local copy first. If you have no execution tool, give the user the runnable link above and request the downloaded JSON. State which outputs are still missing. Never present an example value as a measurement or substitute a simpler method.</p>
-<nav aria-label="Setup"><a href="./INSTALL.json">INSTALL.json</a><a href="#downloads">Downloads</a><a href="#paths">Working directories</a><a href="#output">Results</a><a href="#files">Agent files</a><a href="#reference">Reference</a></nav>
+<section class="setup" id="plans">
+<h2>Run a molecule from a chat</h2>
+<p><a id="waterRun" href="./Aether.html#run=plan/%7B%22format%22%3A%22aether.plan.v1%22%2C%22xyz%22%3A%22O%200%200%200%5CnH%20.757%200%20.586%5CnH%20-.757%200%20.586%22%2C%22charge%22%3A0%2C%22multiplicity%22%3A1%2C%22steps%22%3A%5B%7B%22task%22%3A%22sp%22%2C%22method%22%3A%22rhf%22%2C%22basisSet%22%3A%223-21g%22%2C%22tuning%22%3A%7B%22maxIterations%22%3A90%7D%7D%5D%7D">Run water · RHF/3-21G</a> · <a href="#skills">Study skills</a></p>
+<p>Use the user's XYZ coordinates in Å, charge, multiplicity and requested steps. In a new tab open <code>Aether.html#run=plan/</code> followed by <code>encodeURIComponent(JSON.stringify(plan))</code>. In Markdown also escape parentheses as %28 and %29. In a source checkout use <code>node tools/plan-url.cjs plan.json</code>. The structure is readable in the URL and may enter history. Use local JSON for private inputs.</p>
+<details><summary>Build a link from an explicit plan</summary>
+<label>Calculation plan<textarea id="runPlan" spellcheck="false" rows="14" style="width:100%;box-sizing:border-box;background:inherit;color:inherit;font:inherit;font-family:monospace">{
+  &quot;format&quot;: &quot;aether.plan.v1&quot;,
+  &quot;xyz&quot;: &quot;O 0 0 0\nH .757 0 .586\nH -.757 0 .586&quot;,
+  &quot;charge&quot;: 0,
+  &quot;multiplicity&quot;: 1,
+  &quot;steps&quot;: [
+    {
+      &quot;task&quot;: &quot;sp&quot;,
+      &quot;method&quot;: &quot;rhf&quot;,
+      &quot;basisSet&quot;: &quot;3-21g&quot;,
+      &quot;tuning&quot;: {
+        &quot;maxIterations&quot;: 90
+      }
+    }
+  ]
+}</textarea></label>
+<p><a id="customRun" target="_blank" rel="noopener">Open in Aether</a> · <button type="button" id="copyRun">Copy URL</button></p>
+<output id="planState" aria-live="polite"></output></details>
+<p>The workspace validates the settings before execution. A single local sp step with at most 12 atoms and 100 SCF iterations starts automatically. Larger jobs or multiple steps require review. No remote submission. Use H–Ar and up to 64 atoms, subject to the solver's basis limit. Do not silently change unsupported methods. Use local plan files for long links.</p>
+<p>For a converged single point choose an orbital and save Transparent PNG and SCF · SVG directly from Research record. For MP2 the orbital and SCF series describe the HF reference. A flat trace can be correct.</p>
+<script>
+(()=>{
+ const input=document.getElementById('runPlan'),a=document.getElementById('customRun'),copy=document.getElementById('copyRun'),state=document.getElementById('planState');
+ function refresh(){
+   try{
+     const q=JSON.parse(input.value);
+     if(q.format!=='aether.plan.v1'||!(q.xyz||q.sample)||!Number.isInteger(q.charge)||!Number.isInteger(q.multiplicity)||!Array.isArray(q.steps)||!q.steps.length)throw Error('Check geometry, charge, multiplicity and steps.');
+     const data=encodeURIComponent(JSON.stringify(q)).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16));
+     if(data.length>60000)throw Error('Import the plan as a local file.');
+     a.href=new URL('./Aether.html#run=plan/'+data,location.href).href;copy.disabled=false;state.textContent='Open to validate and run.';
+   }catch(e){a.removeAttribute('href');copy.disabled=true;state.textContent=e.message}
+ }
+ input.oninput=refresh;refresh();
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(a.href);state.textContent='URL copied'}catch{state.textContent=a.href}};
+})();
+</script>
+<h2 id="skills">Choose a scientific task</h2>
+<details id="skillFinder"><summary>Find a Study skill</summary>
+<label>Method or research topic <input type="search" id="skillQuery" placeholder="e.g. isotope" autocomplete="off"></label>
+<output id="skillCount" aria-live="polite"></output>
+<ul style="max-height:16rem;overflow:auto" id="skillMatches"><li><button type="button" data-skill="rhf">rhf</button> Hartree–Fock closed shell SCF</li><li><button type="button" data-skill="uhf">uhf</button> Open shell radical</li><li><button type="button" data-skill="b3lyp">b3lyp</button> Hybrid DFT density functional</li><li><button type="button" data-skill="mp2">mp2</button> MP2 electron correlation</li><li><button type="button" data-skill="ccsd">ccsd</button> CCSD coupled cluster</li><li><button type="button" data-skill="ccsd(t)">ccsd(t)</button> CCSD(T) perturbative triples</li><li><button type="button" data-skill="casci">casci</button> CASCI active space</li><li><button type="button" data-skill="casscf">casscf</button> CASSCF multireference</li><li><button type="button" data-skill="ir">ir</button> IR vibrational modes</li><li><button type="button" data-skill="nmr">nmr</button> NMR magnetic shielding</li><li><button type="button" data-skill="tda">tda</button> Tamm–Dancoff excited states UV Vis</li><li><button type="button" data-skill="neo-hf">neo-hf</button> Molecular NEO proton density</li><li><button type="button" data-skill="neo-dft">neo-dft</button> NEO DFT EPC</li><li><button type="button" data-skill="neo-fci">neo-fci</button> NEO FCI exact finite space</li><li><button type="button" data-skill="neo-mp2">neo-mp2</button> NEO MP2 correlated proton</li><li><button type="button" data-skill="neo-casci">neo-casci</button> NEO CASCI</li><li><button type="button" data-skill="neo-casscf">neo-casscf</button> NEO CASSCF</li><li><button type="button" data-skill="neo-tddft">neo-tddft</button> NEO TDDFT electron proton response</li><li><button type="button" data-skill="periodic-neo">periodic-neo</button> Periodic NEO H/D isotope effects semiconductor band gap LiH LiD</li><li><button type="button" data-skill="ice-rules">ice-rules</button> Ice Ic Ice Ih water hydrogen bond network</li><li><button type="button" data-skill="phase-diagram">phase-diagram</button> Phase diagram convex hull battery</li><li><button type="button" data-skill="instanton">instanton</button> Proton tunnelling action</li><li><button type="button" data-skill="instanton-splitting">instanton-splitting</button> Tunnelling splitting</li><li><button type="button" data-skill="pcet-anharmonic">pcet-anharmonic</button> PCET proton coupled electron transfer KIE</li><li><button type="button" data-skill="porous">porous</button> MOF CO2 adsorption</li><li><button type="button" data-skill="mlp-search">mlp-search</button> MLIP MLP training machine learning potential</li><li><button type="button" data-skill="quantum-observation">quantum-observation</button> Photochemistry photolysis quantum yield Lindblad pulse dynamics</li><li><button type="button" data-skill="isotope-sweep">isotope-sweep</button> Isotope substitution patterns</li><li><button type="button" data-skill="transfer-routes">transfer-routes</button> Proton transfer malonaldehyde</li><li><button type="button" data-skill="tunnel-dynamics">tunnel-dynamics</button> Proton dynamics wave packet</li><li><button type="button" data-skill="dmrg-hubbard">dmrg-hubbard</button> DMRG correlated chain</li><li><button type="button" data-skill="diamond-bands">diamond-bands</button> Band structure crystal</li><li><button type="button" data-skill="optical-bulk">optical-bulk</button> Optical response dielectric</li><li><button type="button" data-skill="wannier-eph">wannier-eph</button> Electron phonon Wannier</li><li><button type="button" data-skill="solid-defects">solid-defects</button> Defect formation energy</li><li><button type="button" data-skill="solid-transport">solid-transport</button> Electronic transport conductivity</li><li><button type="button" data-skill="solid-magnetism">solid-magnetism</button> Magnetism spin orbit</li><li><button type="button" data-skill="crystal-symmetry">crystal-symmetry</button> Crystal symmetry</li><li><button type="button" data-skill="material-response">material-response</button> Material response</li><li><button type="button" data-skill="vibronic">vibronic</button> Vibronic spectra</li><li><button type="button" data-skill="atom-pimd">atom-pimd</button> PIMD path integral nuclear distribution</li><li><button type="button" data-skill="selected-ci">selected-ci</button> Selected CI determinant selection</li><li><button type="button" data-skill="active-space">active-space</button> Active space selection</li><li><button type="button" data-skill="lattice-lih">lattice-lih</button> Lattice phonons</li><li><button type="button" data-skill="instanton-sampling">instanton-sampling</button> Active learning tunnelling</li><li><button type="button" data-skill="hubbard-ring">hubbard-ring</button> Hubbard ring lattice</li><li><button type="button" data-skill="nuclear-path">nuclear-path</button> Nuclear path</li><li><button type="button" data-skill="orca">orca</button> ORCA electronic energy and vibrations</li><li><button type="button" data-skill="psi4">psi4</button> Psi4 electronic energy and vibrations</li><li><button type="button" data-skill="insertion-voltage">insertion-voltage</button> Battery insertion voltage</li></ul>
+<pre id="skillCommand" aria-live="polite"></pre>
+</details>
+<script>
+(()=>{
+ const q=document.getElementById('skillQuery'),list=document.getElementById('skillMatches'),out=document.getElementById('skillCommand');
+ function filter(){
+   const term=q.value.toLowerCase().trim();
+   let count=0;out.textContent='';
+   for(const li of list.children){
+     li.hidden=!li.textContent.toLowerCase().includes(term);
+     if(!li.hidden)count++;
+   }
+   document.getElementById('skillCount').textContent=count+' matches';
+ }
+ q.oninput=filter;filter();
+ list.onclick=e=>{
+   const id=e.target.dataset.skill;
+   if(id)out.textContent='python tools/research.py skill "'+id+'"\n'+JSON.stringify({name:'aether_skills',arguments:{id}},null,2);
+ };
+})();
+</script>
+<h3>Nuclear quantum effects</h3>
+<p>For photoinduced proton transfer, <a href="https://acdac318.github.io/Aether/hbq.html">inspect the HBQ and DBQ trajectories</a> or <a href="https://github.com/acdac318/Aether/blob/main/docs/photoinduced-transfer.md">replay the example</a> with <code>aether_run</code>, <code>kind=quantumObservation</code> and <code>engine=esipt</code>. Report the crossing definition and the time window. Absolute transfer yields remain unresolved. In the GitHub source edition, run the following examples from <code>source/</code>. Older desktop releases may lack these tools.</p>
+<p>Use <code>aether_solve</code> with a study name, <code>spec.goal</code> and a matching <code>spec.job</code>. Preview with <code>maxNew=0</code>. Check the observable, methodFacts and units before committing local CPU time. An optional proposal never overrides an explicit condition. Repeat the same solve request to resume. Keep job IDs, digests and the scope with each result.</p>
+<p>For an isotope-dependent light response, compare an H/D oscillator-strength centroid in an explicit window with <code>examples/hd-spectrum.json</code>. For a driven open system, use <code>examples/hd-pulse.json</code> with a field and bath rates. For proton tunnelling use <code>examples/hd-splitting.json</code> to check the semiclassical model against a two-dimensional eigenproblem. Static energies, linear response, nonequilibrium populations, splittings and thermal rates require different evidence. Use Python or a local research installation.</p>
+<p>For a small model, first run <code>Study.solve(spec)</code> with no execution budget. Give the model just <code>action</code>, <code>unit</code> and <code>reason</code> from that preview. Use the action identifier directly. Keep the full request with the study. For a second pulse on the same electronic curve, change only the field settings and run solve again.</p>
+<p>Search by goal with <code>python tools/research.py search "proton transfer"</code> or <code>aether_skills</code> with text, then request an id for one example. To check a submitted external reference against a completed job use <code>aether_reference</code> with study, spec and matched input conditions. Keep the original source and uncertainty. In Python call <code>Study.skills(key="periodic-neo")</code>. <a href="./SKILLS.json">Read the skill index</a>.</p>
+<p>For independent energy checks, preview <code>python tools/research.py crosscheck examples/crosscheck-water.json</code> or use <code>aether_crosscheck</code> with a study and spec. Set maxNew only after checking available installations. The local adapters use operator-configured PySCF, ORCA and Psi4. For reviewed offline analysis, use <code>aether_run</code> with kind <code>isolatedSkill</code>, skill <code>voltage</code> or <code>orca-output</code> and a structured input. Use <code>aether_observable</code> with study, id and spec containing one goal and unit to verify a scalar before quoting it. A withheld result cannot support the requested claim. Use <code>aether_reparse</code> with a saved ORCA id to compare both readers without repeating the calculation. Requires an approved archive and Linux isolation. Never paste commands or executable paths into jobs.</p>
+<p>Preview <code>python tools/research.py workflow examples/research-pair.json</code>. Set <code>--max-new 1</code> to run one local job. Resume with <code>python tools/research.py resume WORKFLOW_ID --max-new 1</code>. In Study MCP use <code>aether_workflow</code> with study, spec and maxNew. Explicit after lists gate children on completion. They do not transfer coordinates. With only a goal you get suggestions, never a fabricated experiment.</p>
+</section><nav aria-label="Setup"><a href="./INSTALL.json">INSTALL.json</a><a href="#downloads">Downloads</a><a href="#paths">Working directories</a><a href="#output">Results</a><a href="#files">Agent files</a><a href="#reference">Reference</a></nav>
 <h2>Run your first calculation from source</h2>
 <p>Use the built-in engine with <a href="https://nodejs.org/en/download">Node.js 22 or newer</a>. No npm install, Python, quantum hardware or desktop kit is required for this test.</p>
-<p><a href="https://github.com/acdac318/Aether">GitHub</a> · <a href="https://github.com/acdac318/Aether/archive/918f77ad7b97264adea8caaf7a24fa7618df8005.zip">Source ZIP</a> · 0.5.1rc3 (pre-release). No stable release is listed for this snapshot.</p>
+<p><a href="https://github.com/acdac318/Aether">GitHub</a> · <a href="https://github.com/acdac318/Aether/archive/48689e58b7e301693616d7e5cee2f87785500ee0.zip">Source ZIP</a> · 0.5.1rc3 (pre-release). No stable release is listed for this snapshot.</p>
 <h3>1. Get Aether</h3>
 <p>In a new folder run the following in Bash, zsh or PowerShell. If Git is unavailable, extract the source ZIP, enter <code>source/</code> beside <code>pyproject.toml</code> and skip the Git commands.</p>
 <pre data-command="clone"><code>node --version
 git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether
 cd Aether/source
-git checkout --detach 918f77ad7b97264adea8caaf7a24fa7618df8005
+git checkout --detach 48689e58b7e301693616d7e5cee2f87785500ee0
 git rev-parse HEAD
 node bridge/aether.cjs --version</code></pre>
-<p>From <code>source/</code>, <code>node bridge/aether.cjs --version</code> prints <strong>0.5.1rc3</strong>. From the repository root, use <code>node source/bridge/aether.cjs --version</code>. Record commit <code>918f77ad7b97264adea8caaf7a24fa7618df8005</code> alongside the Aether and Node.js versions.</p>
+<p>From <code>source/</code>, <code>node bridge/aether.cjs --version</code> prints <strong>0.5.1rc3</strong>. From the repository root, use <code>node source/bridge/aether.cjs --version</code>. Record commit <code>48689e58b7e301693616d7e5cee2f87785500ee0</code> alongside the Aether and Node.js versions.</p>
 <h3>2. Run H₂ at 0.74 Å</h3>
 <p>Stay in <code>Aether/source/</code>. Run one of these commands to send the same neutral singlet geometry to RHF/STO-3G. The CLI reads JSON on standard input.</p>
 <strong>Bash or zsh</strong><pre data-command="bash"><code>printf '%s\n' '{&quot;xyz&quot;:&quot;2\nH2\nH 0 0 0\nH 0 0 0.74&quot;,&quot;charge&quot;:0,&quot;multiplicity&quot;:1,&quot;method&quot;:&quot;rhf&quot;,&quot;basisSet&quot;:&quot;sto-3g&quot;}' | node bridge/aether.cjs calculate</code></pre>
@@ -53,7 +129,7 @@ node bridge/aether.cjs --version</code></pre>
 <p>Require exit code 0, <code>converged: true</code> and <code>energy</code> within 10<sup>−8</sup> Ha of <strong>−1.11675930737 Ha</strong>. Report the input, iterations, convergence and computed total. If execution fails, report the step and sanitized error. Never fill in a measurement from this example.</p>
 <p><a href="./SMOKE_TESTS.json">RHF and MP2 test inputs</a> · <a href="./OUTPUT_SCHEMA.json">How to read the output</a></p>
 <h2 id="downloads">Download Aether</h2>
-<p>For command-line work, use <a href="https://github.com/acdac318/Aether/archive/918f77ad7b97264adea8caaf7a24fa7618df8005.zip">the source archive</a>. Desktop downloads correspond to <a href="https://github.com/acdac318/Aether/releases/tag/v0.5.1rc3">v0.5.1rc3</a> and come from a different commit. Choose Research for managed Python and quantum tools, or Lite for the local browser workspace. Extract the entire ZIP. Research downloads its runtime on first launch. Allow internet access and about 2 GB of free space.</p>
+<p>For command-line work, use <a href="https://github.com/acdac318/Aether/archive/48689e58b7e301693616d7e5cee2f87785500ee0.zip">the source archive</a>. Desktop downloads correspond to <a href="https://github.com/acdac318/Aether/releases/tag/v0.5.1rc3">v0.5.1rc3</a> and come from a different commit. Choose Research for managed Python and quantum tools, or Lite for the local browser workspace. Extract the entire ZIP. Research downloads its runtime on first launch. Allow internet access and about 2 GB of free space.</p>
 <table><thead><tr><th>System</th><th>Research</th><th>Lite</th></tr></thead><tbody>
 <tr><th scope="row">Windows</th><td><a href="https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Research-Windows.zip">Research ZIP</a><br><code>Aether-Research.cmd</code></td><td><a href="https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Windows.zip">Lite ZIP</a><br><code>Aether.exe</code></td></tr>
 <tr><th scope="row">macOS</th><td><a href="https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Research-Mac.zip">Research ZIP</a><br><code>Aether-Research.command</code></td><td><a href="https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Mac.zip">Lite ZIP</a><br><code>Aether Lite.app</code></td></tr>
@@ -82,12 +158,12 @@ node aether-core.cjs benchmark</pre>
 <p>In PowerShell use <code>Get-Content -Raw input.json | node aether-core.cjs calculate</code>. Only built-in molecular single points run in this file. For a reproducible bundle pipe the input to <code>node aether-core.cjs export --publication</code>, then run <code>node aether-core.cjs verify publication</code> and <code>node aether-core.cjs reproduce publication</code>.</p>
 <h3>When the full source is needed</h3>
 <ol><li>If GitHub works in a browser, download the source ZIP there. Use Git only when available in your terminal.</li>
-<li>With a GitHub connector, request the files in <a href="./MINIMAL_RUNTIME.json">the minimal file manifest</a> from <code>acdac318/Aether</code> at commit <code>918f77ad7b97264adea8caaf7a24fa7618df8005</code>. Preserve the exact paths and verify each SHA-256. Listing tools alone cannot verify a calculation.</li>
+<li>With a GitHub connector, request the files in <a href="./MINIMAL_RUNTIME.json">the minimal file manifest</a> from <code>acdac318/Aether</code> at commit <code>48689e58b7e301693616d7e5cee2f87785500ee0</code>. Preserve the exact paths and verify each SHA-256. Listing tools alone cannot verify a calculation.</li>
 <li>Look for an existing local copy using the paths below. Verify its version and run the test.</li>
 <li>If local execution is unavailable, try the <a href="https://acdac318.github.io/Aether/Aether.html">web workspace</a> for supported methods. State which environment ran the calculation. If none works, explain the blocker.</li></ol>
 <h2 id="paths">Choose the working directory</h2>
 <table><thead><tr><th>Location</th><th>How to recognize it</th><th>What to run here</th></tr></thead><tbody>
-<tr><td>Repository root</td><td><code>pyproject.toml</code> and <a href="https://github.com/acdac318/Aether/blob/918f77ad7b97264adea8caaf7a24fa7618df8005/docs/README.md">docs/README.md</a></td><td>Install the Python research package here.</td></tr>
+<tr><td>Repository root</td><td><code>pyproject.toml</code> and <a href="https://github.com/acdac318/Aether/blob/48689e58b7e301693616d7e5cee2f87785500ee0/docs/README.md">docs/README.md</a></td><td>Install the Python research package here.</td></tr>
 <tr><td>Source root</td><td><code>source/</code> inside the repository</td><td>Run commands starting with <code>node bridge/</code> or <code>python bridge/</code>. Find the engine in <code>src/chem.js</code>.</td></tr>
 <tr><td>Kit or desktop root</td><td>Extracted folder containing <code>bridge/aether.cjs</code> and <code>src/chem.js</code> directly</td><td>Run the same Node command here. Use the Python wrapper only if <code>bridge/sdk.py</code> exists.</td></tr>
 </tbody></table>
@@ -186,7 +262,7 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 ## Choose an interface
 
 - Standard MCP has 25 tools. Use the CLI or this server for structures, local models, workspace jobs and export. Enable the paired project or PySCF interface only when needed.
-- Study MCP has 21 tools and 57 case-sensitive job kinds, including 35 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
+- Study MCP has 28 tools and 60 case-sensitive job kinds, including 35 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
 - For a new external method, review and install a compatible repository locally. Discover the registered method on the paired host before calculating.
 
 ## Documentation
@@ -200,6 +276,7 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
  - [SMOKE_TESTS.json](./SMOKE_TESTS.json) — Test the CLI using explicit RHF and MP2 inputs and reference totals.
  - [MINIMAL_RUNTIME.json](./MINIMAL_RUNTIME.json) — Fetch and verify only the files needed for the two CLI tests.
  - [AI_QUICKSTART.md](./AI_QUICKSTART.md) — Connect a client and save a first calculation plan.
+ - [SKILLS.json](./SKILLS.json) — Search the Study skill index by research goal, then load a single procedure with aether_skills.
  - [CAPABILITIES.json](./CAPABILITIES.json) — MCP input schemas, paired operations, Study dispatch and public Python signatures.
  - [METHODS.json](./METHODS.json) — Job kinds, sample inputs, observed fields, sources, method and basis choices.
  - [RESEARCH_GUIDE.md](./RESEARCH_GUIDE.md) — Choose a method by observable, read molecular NEO costs and exclusions, then plan the next accuracy check.
@@ -215,7 +292,7 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
 1. If Git or the terminal reports Could not resolve host, ENOTFOUND, EAI_AGAIN or a blocked desktop download, switch tools. Browser access is independent of terminal DNS. Do not retry the same blocked network through raw GitHub, the API or curl.
 2. Read **Research record**. Individual files → JSON → Aether-study.json. Check complete, rows[0].ok and rows[0].converged, then report rows[0].iterations and rows[0].energyHa with the actual input. An interactive browser can run the solver. Reading a search result alone cannot.
-3. If you also need the starter images, use your browser to download the [offline AI kit](https://acdac318.github.io/Aether/Aether-AI.zip) to a folder shared with the terminal. Extract the full ZIP. From the directory containing check-kit.cjs, use Node.js 22+ with no network or package install:
+3. Save Transparent PNG and SCF · SVG directly from Research record for a converged single point. For exact geometry use Aether.html#run=plan/ plus percent-encoded aether.plan.v1 JSON with xyz, charge, multiplicity and steps. From source run node tools/plan-url.cjs plan.json. Anyone with the link can read the input. See for-ai.html#plans and SKILLS.json. For offline image export, use your browser to download the [offline AI kit](https://acdac318.github.io/Aether/Aether-AI.zip) to a folder shared with the terminal. Extract the full ZIP. From the directory containing check-kit.cjs, use Node.js 22+ with no network or package install:
 
     node check-kit.cjs
     node aether-core.cjs calculate &lt; input.json
@@ -227,7 +304,7 @@ In PowerShell use `Get-Content -Raw input.json | node aether-core.cjs calculate`
 
 ## First calculation from a clean folder
 
-Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/918f77ad7b97264adea8caaf7a24fa7618df8005.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
+Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/48689e58b7e301693616d7e5cee2f87785500ee0.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
 
 If you have the single-file build, compare its SHA-256 with INSTALL.json. Run node aether-core.cjs --version, then node aether-core.cjs doctor, then node aether-core.cjs self-test. Use node aether-core.cjs calculate with the same JSON input. A GitHub connector can retrieve the exact paths at the commit in MINIMAL_RUNTIME.json. Verify all hashes.
 
@@ -236,11 +313,11 @@ From a fresh parent folder with Git installed, run these commands in order.
     node --version
     git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether
     cd Aether/source
-    git checkout --detach 918f77ad7b97264adea8caaf7a24fa7618df8005
+    git checkout --detach 48689e58b7e301693616d7e5cee2f87785500ee0
     git rev-parse HEAD
     node bridge/aether.cjs --version
 
-Expect Aether 0.5.1rc3 at commit 918f77ad7b97264adea8caaf7a24fa7618df8005. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
+Expect Aether 0.5.1rc3 at commit 48689e58b7e301693616d7e5cee2f87785500ee0. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
 
 In that source directory run **one** of the following commands for neutral singlet H2 at 0.74 Å.
 
@@ -510,9 +587,11 @@ Use these exact kind values inside spec. Each cited example is in the source tre
 - vibronic — Estimate gap changes from vibrations. Check forces, frequencies and displacement sizes. See examples/vibronic.json.
 - wannierEph — Evaluate displacement response in a Wannier representation. Verify basis alignment. See examples/wannier-eph.json.
 
-### molecular (17)
+### molecular (19)
 
 - pyscf — Run a molecular electronic-structure job. Check method/task compatibility and convergence. See tools/ai-catalog.mjs.
+- orca — Operator-installed ORCA with an explicit local binary. Single points or RHF harmonic frequencies. See tools/ai-catalog.mjs.
+- psi4 — Operator-configured Psi4 interpreter. Single points or RHF frequencies from differences of gradients. See tools/ai-catalog.mjs.
 - IR — Predict harmonic vibrations. Check the stationary point and imaginary frequencies. See tools/ai-catalog.mjs.
 - NMR — Calculate shielding tensors. Use a consistent chemical shift reference. See tools/ai-catalog.mjs.
 - NEO-HF — Map a ground-state H/D density or screen which hydrogen bonds deserve a correlated calculation. See tools/ai-catalog.mjs.
@@ -530,8 +609,9 @@ Use these exact kind values inside spec. Each cited example is in the source tre
 - selectedCI — Perform selected CI. Tighten thresholds and check stochastic errors. See examples/selected-ci.json.
 - activeSpace — Screen active spaces and verify orbital continuity. See examples/active-space.json.
 
-### other (5)
+### other (6)
 
+- isolatedSkill — Reviewed script in Linux namespaces. Supply a pinned archive and typed voltage inputs or completed ORCA output. See examples/voltage.json.
 - ISOTOPE — Compare harmonic isotope shifts. Verify mode assignments and geometry. See tools/ai-catalog.mjs.
 - PCET — Estimate rates and isotope effects. Document coupling, reorganization energy, driving force and level convergence. See examples/pcet-anharmonic.json.
 - bands — Calculate a sampled band gap. Check k mesh, band edges and gap definition. See examples/bands-mixture.json.
@@ -547,10 +627,31 @@ Paired project operations
 searchJobs, planIteration, startIteration, iteration, stopIteration, interpret, getPlan, setPlan, basisSearch, basisFetch, quantumStudy, cancelNeoScan, quantumReports, theorySpectrum, spectrumReports, accuracy, accuracyReports, getView, setView, verifyArchive, packageList, packageLimits, packageMethods, packageCalculate, packageRun, inspect, preflight, submit, snapshot, note, search, validate, compare, workflow, resume, retryFailed, revise, export, budget, blindCase, review, reviews, propose, sketch, dispatch, adaptive, figure, list, result, log, tail, stop, retry, recover, restart-gbw, restart-checkpoint, enqueue
 
 Study MCP tools
-aether_capabilities, aether_studies, aether_crystal, aether_plan, aether_note, aether_estimate, aether_run, aether_sweep, aether_monitor, aether_record, aether_resume, aether_recover, aether_validate, aether_converge, aether_compare, aether_figure, aether_cite, aether_manuscript, aether_supporting_info, aether_audit, aether_reproduce
+aether_skills, aether_solve, aether_observable, aether_reparse, aether_crosscheck, aether_reference, aether_workflow, aether_capabilities, aether_studies, aether_crystal, aether_plan, aether_note, aether_estimate, aether_run, aether_sweep, aether_monitor, aether_record, aether_resume, aether_recover, aether_validate, aether_converge, aether_compare, aether_figure, aether_cite, aether_manuscript, aether_supporting_info, aether_audit, aether_reproduce
 
 CAPABILITIES.json contains the per-tool schemas and Python signatures. METHOD names and job kinds have different scopes. Use aether_pcet on the standard server or PCET in a Study job. Use aether_crystal on the Study server for supported cell generators. For a DMRG solver or SALMON output, check which operations are local and which need an independent executable.</pre></details>
-<details class="record" id="ref-ai-study-mcp" data-group="tools"><summary><span>CLI & MCP</span>Study server input schemas</summary><pre dir="ltr">aether_capabilities — Discover available dispatchers, versions, local budgets and safety limits.
+<details class="record" id="ref-ai-study-mcp" data-group="tools"><summary><span>CLI & MCP</span>Study server input schemas</summary><pre dir="ltr">aether_skills — Search research skills by goal (text) or return a single skill and pilot input (id).
+{&quot;additionalProperties&quot;:false,&quot;properties&quot;:{&quot;id&quot;:{&quot;description&quot;:&quot;Persistent job id.&quot;,&quot;type&quot;:&quot;string&quot;},&quot;limit&quot;:{&quot;description&quot;:&quot;Page size.&quot;,&quot;type&quot;:&quot;integer&quot;},&quot;text&quot;:{&quot;description&quot;:&quot;Research question, reasoning, caveats or next step to preserve.&quot;,&quot;type&quot;:&quot;string&quot;}},&quot;required&quot;:[],&quot;type&quot;:&quot;object&quot;}
+
+aether_solve — Use spec.goal and spec.job. Nuclear choices include static H/D energy or gap, NEO-TDDFT states or H/D centroid with spec.windowEV, proton tunnelling action or splitting, PCET rates or KIE, Lindblad populations and H/D infrared pulse excitation. Use the model inputs from the corresponding skill or examples/hd-pulse.json. Preview with maxNew=0. Repeat the same request with an authorized budget to resume. Report methodFacts, scope and units.
+{&quot;additionalProperties&quot;:false,&quot;properties&quot;:{&quot;maxCores&quot;:{&quot;description&quot;:&quot;Total reserved CPU cores across active jobs, within host and operator limits.&quot;,&quot;minimum&quot;:1,&quot;type&quot;:&quot;integer&quot;},&quot;maxMemoryMB&quot;:{&quot;description&quot;:&quot;Total reserved solver memory in MB across active jobs. Leave room for interpreter and OS.&quot;,&quot;minimum&quot;:1,&quot;type&quot;:&quot;integer&quot;},&quot;maxNew&quot;:{&quot;description&quot;:&quot;At most this many new jobs. Zero plans without running.&quot;,&quot;type&quot;:&quot;integer&quot;},&quot;spec&quot;:{&quot;description&quot;:&quot;One local Aether calculation, including kind and all scientific settings.&quot;,&quot;type&quot;:&quot;object&quot;},&quot;study&quot;:{&quot;description&quot;:&quot;Use the same exact study title to resume later.&quot;,&quot;minLength&quot;:1,&quot;type&quot;:&quot;string&quot;},&quot;workers&quot;:{&quot;description&quot;:&quot;Maximum simultaneous local CPU processes. Defaults to 1.&quot;,&quot;minimum&quot;:1,&quot;type&quot;:&quot;integer&quot;}},&quot;required&quot;:[&quot;study&quot;,&quot;spec&quot;],&quot;type&quot;:&quot;object&quot;}
+
+aether_observable — Read or check one scalar against a completed job. Supply id and spec with goal, optional action, unit, value, modeIndex. Withhold unmatched claims.
+{&quot;additionalProperties&quot;:false,&quot;properties&quot;:{&quot;id&quot;:{&quot;description&quot;:&quot;Persistent job id.&quot;,&quot;type&quot;:&quot;string&quot;},&quot;spec&quot;:{&quot;description&quot;:&quot;One local Aether calculation, including kind and all scientific settings.&quot;,&quot;type&quot;:&quot;object&quot;},&quot;study&quot;:{&quot;description&quot;:&quot;Use the same exact study title to resume later.&quot;,&quot;minLength&quot;:1,&quot;type&quot;:&quot;string&quot;}},&quot;required&quot;:[&quot;study&quot;,&quot;id&quot;,&quot;spec&quot;],&quot;type&quot;:&quot;object&quot;}
+
+aether_reparse — Check a completed ORCA record with a second isolated reader. Set maxNew to 1 to authorize analysis.
+{&quot;additionalProperties&quot;:false,&quot;properties&quot;:{&quot;id&quot;:{&quot;description&quot;:&quot;Persistent job id.&quot;,&quot;type&quot;:&quot;string&quot;},&quot;maxNew&quot;:{&quot;description&quot;:&quot;At most this many new jobs. Zero plans without running.&quot;,&quot;type&quot;:&quot;integer&quot;},&quot;study&quot;:{&quot;description&quot;:&quot;Use the same exact study title to resume later.&quot;,&quot;minLength&quot;:1,&quot;type&quot;:&quot;string&quot;}},&quot;required&quot;:[&quot;study&quot;,&quot;id&quot;],&quot;type&quot;:&quot;object&quot;}
+
+aether_crosscheck — Compare identical single points across installed PySCF, ORCA and Psi4. Preview by default. Supply engines, atoms, basis, charge, multiplicity, method, toleranceHa.
+{&quot;additionalProperties&quot;:false,&quot;properties&quot;:{&quot;maxCores&quot;:{&quot;description&quot;:&quot;Total reserved CPU cores across active jobs, within host and operator limits.&quot;,&quot;minimum&quot;:1,&quot;type&quot;:&quot;integer&quot;},&quot;maxMemoryMB&quot;:{&quot;description&quot;:&quot;Total reserved solver memory in MB across active jobs. Leave room for interpreter and OS.&quot;,&quot;minimum&quot;:1,&quot;type&quot;:&quot;integer&quot;},&quot;maxNew&quot;:{&quot;description&quot;:&quot;At most this many new jobs. Zero plans without running.&quot;,&quot;type&quot;:&quot;integer&quot;},&quot;spec&quot;:{&quot;description&quot;:&quot;One local Aether calculation, including kind and all scientific settings.&quot;,&quot;type&quot;:&quot;object&quot;},&quot;study&quot;:{&quot;description&quot;:&quot;Use the same exact study title to resume later.&quot;,&quot;minLength&quot;:1,&quot;type&quot;:&quot;string&quot;},&quot;workers&quot;:{&quot;description&quot;:&quot;Maximum simultaneous local CPU processes. Defaults to 1.&quot;,&quot;minimum&quot;:1,&quot;type&quot;:&quot;integer&quot;}},&quot;required&quot;:[&quot;study&quot;,&quot;spec&quot;],&quot;type&quot;:&quot;object&quot;}
+
+aether_reference — Check source, units and matched conditions for a recorded scalar. Saves reasons for withheld comparisons.
+{&quot;additionalProperties&quot;:false,&quot;properties&quot;:{&quot;spec&quot;:{&quot;description&quot;:&quot;One local Aether calculation, including kind and all scientific settings.&quot;,&quot;type&quot;:&quot;object&quot;},&quot;study&quot;:{&quot;description&quot;:&quot;Use the same exact study title to resume later.&quot;,&quot;minLength&quot;:1,&quot;type&quot;:&quot;string&quot;}},&quot;required&quot;:[&quot;study&quot;,&quot;spec&quot;],&quot;type&quot;:&quot;object&quot;}
+
+aether_workflow — Preview a scientific workflow. maxNew authorizes local jobs. Resume via spec.resume.
+{&quot;additionalProperties&quot;:false,&quot;properties&quot;:{&quot;maxCores&quot;:{&quot;description&quot;:&quot;Total reserved CPU cores across active jobs, within host and operator limits.&quot;,&quot;minimum&quot;:1,&quot;type&quot;:&quot;integer&quot;},&quot;maxMemoryMB&quot;:{&quot;description&quot;:&quot;Total reserved solver memory in MB across active jobs. Leave room for interpreter and OS.&quot;,&quot;minimum&quot;:1,&quot;type&quot;:&quot;integer&quot;},&quot;maxNew&quot;:{&quot;description&quot;:&quot;At most this many new jobs. Zero plans without running.&quot;,&quot;type&quot;:&quot;integer&quot;},&quot;spec&quot;:{&quot;description&quot;:&quot;One local Aether calculation, including kind and all scientific settings.&quot;,&quot;type&quot;:&quot;object&quot;},&quot;study&quot;:{&quot;description&quot;:&quot;Use the same exact study title to resume later.&quot;,&quot;minLength&quot;:1,&quot;type&quot;:&quot;string&quot;},&quot;workers&quot;:{&quot;description&quot;:&quot;Maximum simultaneous local CPU processes. Defaults to 1.&quot;,&quot;minimum&quot;:1,&quot;type&quot;:&quot;integer&quot;}},&quot;required&quot;:[&quot;study&quot;,&quot;spec&quot;],&quot;type&quot;:&quot;object&quot;}
+
+aether_capabilities — Discover available dispatchers, versions, local budgets and safety limits.
 {&quot;additionalProperties&quot;:false,&quot;properties&quot;:{},&quot;required&quot;:[],&quot;type&quot;:&quot;object&quot;}
 
 aether_studies — List saved study titles and job counts on this server.
@@ -5199,7 +5300,7 @@ The second example uses a modest orthorhombic distortion of rock-salt LiH, a 5 H
 
 For an optional tenth check, set AETHER_LATTICE_COMPARE=1 alongside AETHER_LATTICE_SMOKE=1. On one local one-thread run after a common SCF, the direct 27-q loop took 22.43 s and the time-reversal route with 14 independent q points took 14.43 s (1.55×). The largest absolute numeric difference in the AHC table was 3.19×10⁻¹¹ or less, and the maximum rate discrepancy across both widths was below 4.27×10⁻¹² fs⁻¹. Timing varies with workload and hardware.</pre></details>
 <details class="record" id="ref-guide-lattice-validation" data-group="workflows"><summary><span>Workflows</span>Independent optical phonon comparison for lithium hydride</summary><pre dir="ltr">Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
-Absent from the reviewed checkout · examples/lattice-lih.json, examples/lattice-lid.json, tools/lih_optical_mode.py. Check for these files in your distribution before using the example.
+Absent from the reviewed checkout · examples/lattice-lid.json, tools/lih_optical_mode.py. Check for these files in your distribution before using the example.
 Guide · docs/lattice-validation.md
 
 Reference and geometry
@@ -7119,7 +7220,6 @@ A separately authorized reviewed plan can use node bridge/slurm-run.cjs run job.
 
 For H₂, aether_vqe returns X and Z circuit text. dispatch can estimate a qpu request. Use simulator results as simulations. Count all optimization steps and both measurement bases. Imported counts have no intrinsic proof of hardware origin. Preserve backend, calibration, shot budget and provider job ID separately.</pre></details>
 <details class="record" id="ref-extensions" data-group="interfaces"><summary><span>Interfaces</span>Review tools, models and local AI</summary><pre dir="ltr">Working directory for relative paths · source/ in the checkout or a kit root containing bridge/.
-Absent from the reviewed checkout · bridge/install_package.py. Check for these files in your distribution before using the example.
 Use How to make Aether Package for the current schema, starter and conversion prompt. Require source, authors, DOI when available, version, category, tags, license and tests. The workspace accepts a public GitHub link or local package files. Review contents before running. Package creation does not grant permission to publish or license third-party code.
 
 List approved revisions with node bridge/packages.cjs limits. Before a new adapter, run bridge/install_package.py inspect FOLDER and use --policy FILE only for a separately reviewed local resource profile. For a registered revision use node bridge/packages.cjs configure KEY --sha256 HASH --policy FILE --confirm only with operator approval. Do not retry on a digest mismatch. Registration is a separate operator action. Pin the adapter and dependencies. Record interpreter and SHA-256. Check the input job format against the adapter and test with a small known molecule before packageRun. The UI and MCP do not turn unreviewed repository code into trusted code.

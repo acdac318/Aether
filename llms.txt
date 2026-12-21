@@ -18,7 +18,7 @@ For matched calculations use methodComparison. Compare CASCI, VQE and SQD within
 
 1. If Git or the terminal reports Could not resolve host, ENOTFOUND, EAI_AGAIN or a blocked desktop download, switch tools. Browser access is independent of terminal DNS. Do not retry the same blocked network through raw GitHub, the API or curl.
 2. Read **Research record**. Individual files → JSON → Aether-study.json. Check complete, rows[0].ok and rows[0].converged, then report rows[0].iterations and rows[0].energyHa with the actual input. An interactive browser can run the solver. Reading a search result alone cannot.
-3. If you also need the starter images, use your browser to download the [offline AI kit](https://acdac318.github.io/Aether/Aether-AI.zip) to a folder shared with the terminal. Extract the full ZIP. From the directory containing check-kit.cjs, use Node.js 22+ with no network or package install:
+3. Save Transparent PNG and SCF · SVG directly from Research record for a converged single point. For exact geometry use Aether.html#run=plan/ plus percent-encoded aether.plan.v1 JSON with xyz, charge, multiplicity and steps. From source run node tools/plan-url.cjs plan.json. Anyone with the link can read the input. See for-ai.html#plans and SKILLS.json. For offline image export, use your browser to download the [offline AI kit](https://acdac318.github.io/Aether/Aether-AI.zip) to a folder shared with the terminal. Extract the full ZIP. From the directory containing check-kit.cjs, use Node.js 22+ with no network or package install:
 
     node check-kit.cjs
     node aether-core.cjs calculate < input.json
@@ -54,7 +54,7 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 ## Choose an interface
 
 - Standard MCP has 25 tools. Use the CLI or this server for structures, local models, workspace jobs and export. Enable the paired project or PySCF interface only when needed.
-- Study MCP has 21 tools and 57 case-sensitive job kinds, including 35 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
+- Study MCP has 28 tools and 60 case-sensitive job kinds, including 35 materials and related routes. Use it for persistent investigations, convergence tests and evidence. Python can open the same study.
 - For a new external method, review and install a compatible repository locally. Discover the registered method on the paired host before calculating.
 
 ## Documentation
@@ -68,6 +68,7 @@ BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
  - [SMOKE_TESTS.json](./SMOKE_TESTS.json) — Test the CLI using explicit RHF and MP2 inputs and reference totals.
  - [MINIMAL_RUNTIME.json](./MINIMAL_RUNTIME.json) — Fetch and verify only the files needed for the two CLI tests.
  - [AI_QUICKSTART.md](./AI_QUICKSTART.md) — Connect a client and save a first calculation plan.
+ - [SKILLS.json](./SKILLS.json) — Search the Study skill index by research goal, then load a single procedure with aether_skills.
  - [CAPABILITIES.json](./CAPABILITIES.json) — MCP input schemas, paired operations, Study dispatch and public Python signatures.
  - [METHODS.json](./METHODS.json) — Job kinds, sample inputs, observed fields, sources, method and basis choices.
  - [RESEARCH_GUIDE.md](./RESEARCH_GUIDE.md) — Choose a method by observable, read molecular NEO costs and exclusions, then plan the next accuracy check.

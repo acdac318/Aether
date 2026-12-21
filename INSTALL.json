@@ -1,6 +1,6 @@
 {
   "version": "0.5.1rc3",
-  "commit": "918f77ad7b97264adea8caaf7a24fa7618df8005",
+  "commit": "48689e58b7e301693616d7e5cee2f87785500ee0",
   "name": "Aether",
   "browserFallback": {
     "url": "https://acdac318.github.io/Aether/Aether.html?lang=en#run=H2/rhf:sto-3g",
@@ -37,7 +37,7 @@
   "readme": "docs/README.md",
   "cli": "source/bridge/aether.cjs",
   "engine": "source/src/chem.js",
-  "sourceZip": "https://github.com/acdac318/Aether/archive/918f77ad7b97264adea8caaf7a24fa7618df8005.zip",
+  "sourceZip": "https://github.com/acdac318/Aether/archive/48689e58b7e301693616d7e5cee2f87785500ee0.zip",
   "quickStart": {
     "workingDirectory": "source/",
     "runtime": "node",
@@ -45,7 +45,7 @@
     "checkRuntime": "node --version",
     "clone": "git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether",
     "enter": "cd Aether/source",
-    "checkout": "git checkout --detach 918f77ad7b97264adea8caaf7a24fa7618df8005",
+    "checkout": "git checkout --detach 48689e58b7e301693616d7e5cee2f87785500ee0",
     "versionCommand": "node bridge/aether.cjs --version",
     "expectedVersion": "0.5.1rc3",
     "verify": "git rev-parse HEAD",
@@ -130,7 +130,7 @@
       "action": "Use the matching standalone engine. Verify SHA-256, run doctor and self-test, then calculate."
     },
     {
-      "sourceZip": "https://github.com/acdac318/Aether/archive/918f77ad7b97264adea8caaf7a24fa7618df8005.zip",
+      "sourceZip": "https://github.com/acdac318/Aether/archive/48689e58b7e301693616d7e5cee2f87785500ee0.zip",
       "action": "Extract and enter source/ inside the directory containing pyproject.toml."
     },
     {
@@ -138,7 +138,7 @@
       "action": "Run in a fresh parent folder. Check the commit before running the CLI."
     },
     {
-      "commit": "918f77ad7b97264adea8caaf7a24fa7618df8005",
+      "commit": "48689e58b7e301693616d7e5cee2f87785500ee0",
       "action": "If DNS lookup fails in the terminal, use a GitHub connector to fetch each exact path and ref from MINIMAL_RUNTIME.json. Verify every digest."
     },
     {
