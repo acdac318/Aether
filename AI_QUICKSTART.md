@@ -18,7 +18,7 @@ In PowerShell use `Get-Content -Raw input.json | node aether-core.cjs calculate`
 
 ## First calculation from a clean folder
 
-Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/48689e58b7e301693616d7e5cee2f87785500ee0.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
+Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/61fca75f078f8c682e794d6cccfc4e3312a885b5.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
 
 If you have the single-file build, compare its SHA-256 with INSTALL.json. Run node aether-core.cjs --version, then node aether-core.cjs doctor, then node aether-core.cjs self-test. Use node aether-core.cjs calculate with the same JSON input. A GitHub connector can retrieve the exact paths at the commit in MINIMAL_RUNTIME.json. Verify all hashes.
 
@@ -27,11 +27,11 @@ From a fresh parent folder with Git installed, run these commands in order.
     node --version
     git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether
     cd Aether/source
-    git checkout --detach 48689e58b7e301693616d7e5cee2f87785500ee0
+    git checkout --detach 61fca75f078f8c682e794d6cccfc4e3312a885b5
     git rev-parse HEAD
     node bridge/aether.cjs --version
 
-Expect Aether 0.5.1rc3 at commit 48689e58b7e301693616d7e5cee2f87785500ee0. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
+Expect Aether 0.5.1rc3 at commit 61fca75f078f8c682e794d6cccfc4e3312a885b5. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
 
 In that source directory run **one** of the following commands for neutral singlet H2 at 0.74 Å.
 

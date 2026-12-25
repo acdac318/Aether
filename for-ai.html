@@ -111,16 +111,16 @@ dl{display:grid;grid-template-columns:max-content auto;gap:.7em 1.8em}dd{margin:
 </section><nav aria-label="Setup"><a href="./INSTALL.json">INSTALL.json</a><a href="#downloads">Downloads</a><a href="#paths">Working directories</a><a href="#output">Results</a><a href="#files">Agent files</a><a href="#reference">Reference</a></nav>
 <h2>Run your first calculation from source</h2>
 <p>Use the built-in engine with <a href="https://nodejs.org/en/download">Node.js 22 or newer</a>. No npm install, Python, quantum hardware or desktop kit is required for this test.</p>
-<p><a href="https://github.com/acdac318/Aether">GitHub</a> · <a href="https://github.com/acdac318/Aether/archive/48689e58b7e301693616d7e5cee2f87785500ee0.zip">Source ZIP</a> · 0.5.1rc3 (pre-release). No stable release is listed for this snapshot.</p>
+<p><a href="https://github.com/acdac318/Aether">GitHub</a> · <a href="https://github.com/acdac318/Aether/archive/61fca75f078f8c682e794d6cccfc4e3312a885b5.zip">Source ZIP</a> · 0.5.1rc3 (pre-release). No stable release is listed for this snapshot.</p>
 <h3>1. Get Aether</h3>
 <p>In a new folder run the following in Bash, zsh or PowerShell. If Git is unavailable, extract the source ZIP, enter <code>source/</code> beside <code>pyproject.toml</code> and skip the Git commands.</p>
 <pre data-command="clone"><code>node --version
 git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether
 cd Aether/source
-git checkout --detach 48689e58b7e301693616d7e5cee2f87785500ee0
+git checkout --detach 61fca75f078f8c682e794d6cccfc4e3312a885b5
 git rev-parse HEAD
 node bridge/aether.cjs --version</code></pre>
-<p>From <code>source/</code>, <code>node bridge/aether.cjs --version</code> prints <strong>0.5.1rc3</strong>. From the repository root, use <code>node source/bridge/aether.cjs --version</code>. Record commit <code>48689e58b7e301693616d7e5cee2f87785500ee0</code> alongside the Aether and Node.js versions.</p>
+<p>From <code>source/</code>, <code>node bridge/aether.cjs --version</code> prints <strong>0.5.1rc3</strong>. From the repository root, use <code>node source/bridge/aether.cjs --version</code>. Record commit <code>61fca75f078f8c682e794d6cccfc4e3312a885b5</code> alongside the Aether and Node.js versions.</p>
 <h3>2. Run H₂ at 0.74 Å</h3>
 <p>Stay in <code>Aether/source/</code>. Run one of these commands to send the same neutral singlet geometry to RHF/STO-3G. The CLI reads JSON on standard input.</p>
 <strong>Bash or zsh</strong><pre data-command="bash"><code>printf '%s\n' '{&quot;xyz&quot;:&quot;2\nH2\nH 0 0 0\nH 0 0 0.74&quot;,&quot;charge&quot;:0,&quot;multiplicity&quot;:1,&quot;method&quot;:&quot;rhf&quot;,&quot;basisSet&quot;:&quot;sto-3g&quot;}' | node bridge/aether.cjs calculate</code></pre>
@@ -129,7 +129,7 @@ node bridge/aether.cjs --version</code></pre>
 <p>Require exit code 0, <code>converged: true</code> and <code>energy</code> within 10<sup>−8</sup> Ha of <strong>−1.11675930737 Ha</strong>. Report the input, iterations, convergence and computed total. If execution fails, report the step and sanitized error. Never fill in a measurement from this example.</p>
 <p><a href="./SMOKE_TESTS.json">RHF and MP2 test inputs</a> · <a href="./OUTPUT_SCHEMA.json">How to read the output</a></p>
 <h2 id="downloads">Download Aether</h2>
-<p>For command-line work, use <a href="https://github.com/acdac318/Aether/archive/48689e58b7e301693616d7e5cee2f87785500ee0.zip">the source archive</a>. Desktop downloads correspond to <a href="https://github.com/acdac318/Aether/releases/tag/v0.5.1rc3">v0.5.1rc3</a> and come from a different commit. Choose Research for managed Python and quantum tools, or Lite for the local browser workspace. Extract the entire ZIP. Research downloads its runtime on first launch. Allow internet access and about 2 GB of free space.</p>
+<p>For command-line work, use <a href="https://github.com/acdac318/Aether/archive/61fca75f078f8c682e794d6cccfc4e3312a885b5.zip">the source archive</a>. Desktop downloads correspond to <a href="https://github.com/acdac318/Aether/releases/tag/v0.5.1rc3">v0.5.1rc3</a> and come from a different commit. Choose Research for managed Python and quantum tools, or Lite for the local browser workspace. Extract the entire ZIP. Research downloads its runtime on first launch. Allow internet access and about 2 GB of free space.</p>
 <table><thead><tr><th>System</th><th>Research</th><th>Lite</th></tr></thead><tbody>
 <tr><th scope="row">Windows</th><td><a href="https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Research-Windows.zip">Research ZIP</a><br><code>Aether-Research.cmd</code></td><td><a href="https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Windows.zip">Lite ZIP</a><br><code>Aether.exe</code></td></tr>
 <tr><th scope="row">macOS</th><td><a href="https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Research-Mac.zip">Research ZIP</a><br><code>Aether-Research.command</code></td><td><a href="https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Mac.zip">Lite ZIP</a><br><code>Aether Lite.app</code></td></tr>
@@ -158,12 +158,12 @@ node aether-core.cjs benchmark</pre>
 <p>In PowerShell use <code>Get-Content -Raw input.json | node aether-core.cjs calculate</code>. Only built-in molecular single points run in this file. For a reproducible bundle pipe the input to <code>node aether-core.cjs export --publication</code>, then run <code>node aether-core.cjs verify publication</code> and <code>node aether-core.cjs reproduce publication</code>.</p>
 <h3>When the full source is needed</h3>
 <ol><li>If GitHub works in a browser, download the source ZIP there. Use Git only when available in your terminal.</li>
-<li>With a GitHub connector, request the files in <a href="./MINIMAL_RUNTIME.json">the minimal file manifest</a> from <code>acdac318/Aether</code> at commit <code>48689e58b7e301693616d7e5cee2f87785500ee0</code>. Preserve the exact paths and verify each SHA-256. Listing tools alone cannot verify a calculation.</li>
+<li>With a GitHub connector, request the files in <a href="./MINIMAL_RUNTIME.json">the minimal file manifest</a> from <code>acdac318/Aether</code> at commit <code>61fca75f078f8c682e794d6cccfc4e3312a885b5</code>. Preserve the exact paths and verify each SHA-256. Listing tools alone cannot verify a calculation.</li>
 <li>Look for an existing local copy using the paths below. Verify its version and run the test.</li>
 <li>If local execution is unavailable, try the <a href="https://acdac318.github.io/Aether/Aether.html">web workspace</a> for supported methods. State which environment ran the calculation. If none works, explain the blocker.</li></ol>
 <h2 id="paths">Choose the working directory</h2>
 <table><thead><tr><th>Location</th><th>How to recognize it</th><th>What to run here</th></tr></thead><tbody>
-<tr><td>Repository root</td><td><code>pyproject.toml</code> and <a href="https://github.com/acdac318/Aether/blob/48689e58b7e301693616d7e5cee2f87785500ee0/docs/README.md">docs/README.md</a></td><td>Install the Python research package here.</td></tr>
+<tr><td>Repository root</td><td><code>pyproject.toml</code> and <a href="https://github.com/acdac318/Aether/blob/61fca75f078f8c682e794d6cccfc4e3312a885b5/docs/README.md">docs/README.md</a></td><td>Install the Python research package here.</td></tr>
 <tr><td>Source root</td><td><code>source/</code> inside the repository</td><td>Run commands starting with <code>node bridge/</code> or <code>python bridge/</code>. Find the engine in <code>src/chem.js</code>.</td></tr>
 <tr><td>Kit or desktop root</td><td>Extracted folder containing <code>bridge/aether.cjs</code> and <code>src/chem.js</code> directly</td><td>Run the same Node command here. Use the Python wrapper only if <code>bridge/sdk.py</code> exists.</td></tr>
 </tbody></table>
@@ -304,7 +304,7 @@ In PowerShell use `Get-Content -Raw input.json | node aether-core.cjs calculate`
 
 ## First calculation from a clean folder
 
-Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/48689e58b7e301693616d7e5cee2f87785500ee0.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
+Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/61fca75f078f8c682e794d6cccfc4e3312a885b5.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
 
 If you have the single-file build, compare its SHA-256 with INSTALL.json. Run node aether-core.cjs --version, then node aether-core.cjs doctor, then node aether-core.cjs self-test. Use node aether-core.cjs calculate with the same JSON input. A GitHub connector can retrieve the exact paths at the commit in MINIMAL_RUNTIME.json. Verify all hashes.
 
@@ -313,11 +313,11 @@ From a fresh parent folder with Git installed, run these commands in order.
     node --version
     git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether
     cd Aether/source
-    git checkout --detach 48689e58b7e301693616d7e5cee2f87785500ee0
+    git checkout --detach 61fca75f078f8c682e794d6cccfc4e3312a885b5
     git rev-parse HEAD
     node bridge/aether.cjs --version
 
-Expect Aether 0.5.1rc3 at commit 48689e58b7e301693616d7e5cee2f87785500ee0. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
+Expect Aether 0.5.1rc3 at commit 61fca75f078f8c682e794d6cccfc4e3312a885b5. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
 
 In that source directory run **one** of the following commands for neutral singlet H2 at 0.74 Å.
 

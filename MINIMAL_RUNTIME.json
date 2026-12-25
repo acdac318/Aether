@@ -1,6 +1,6 @@
 {
   "version": "0.5.1rc3",
-  "commit": "48689e58b7e301693616d7e5cee2f87785500ee0",
+  "commit": "61fca75f078f8c682e794d6cccfc4e3312a885b5",
   "scope": "Only the two built-in H2 CLI smoke tests. Other operations may load more files.",
   "workingDirectory": "source/",
   "files": [
@@ -8,71 +8,71 @@
       "path": "source/bridge/VERSION",
       "sha256": "a358f768a5d9c96a79e7b7460c608e37e7bc33f2fe72d81bcad5019125fd448f",
       "bytes": 9,
-      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/48689e58b7e301693616d7e5cee2f87785500ee0/source/bridge/VERSION",
-      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/bridge/VERSION?ref=48689e58b7e301693616d7e5cee2f87785500ee0"
+      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/61fca75f078f8c682e794d6cccfc4e3312a885b5/source/bridge/VERSION",
+      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/bridge/VERSION?ref=61fca75f078f8c682e794d6cccfc4e3312a885b5"
     },
     {
       "path": "source/bridge/aether.cjs",
       "sha256": "a6e47635afd39fb7c3c2756681cd922455d6f4e94c840cd9a9d76f94cb5c2e26",
       "bytes": 40449,
-      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/48689e58b7e301693616d7e5cee2f87785500ee0/source/bridge/aether.cjs",
-      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/bridge/aether.cjs?ref=48689e58b7e301693616d7e5cee2f87785500ee0"
+      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/61fca75f078f8c682e794d6cccfc4e3312a885b5/source/bridge/aether.cjs",
+      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/bridge/aether.cjs?ref=61fca75f078f8c682e794d6cccfc4e3312a885b5"
     },
     {
       "path": "source/bridge/validation.cjs",
       "sha256": "d501d8eb583d17c5bd03d13ce37723fd9a8b93ae852ed07a7d6fbe0a7e78bc44",
       "bytes": 6403,
-      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/48689e58b7e301693616d7e5cee2f87785500ee0/source/bridge/validation.cjs",
-      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/bridge/validation.cjs?ref=48689e58b7e301693616d7e5cee2f87785500ee0"
+      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/61fca75f078f8c682e794d6cccfc4e3312a885b5/source/bridge/validation.cjs",
+      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/bridge/validation.cjs?ref=61fca75f078f8c682e794d6cccfc4e3312a885b5"
     },
     {
       "path": "source/src/model.js",
       "sha256": "b147011a2a5c8d6e618799ee8944fe32af3b627308685095aac53547418dc5e6",
       "bytes": 8424,
-      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/48689e58b7e301693616d7e5cee2f87785500ee0/source/src/model.js",
-      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/model.js?ref=48689e58b7e301693616d7e5cee2f87785500ee0"
+      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/61fca75f078f8c682e794d6cccfc4e3312a885b5/source/src/model.js",
+      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/model.js?ref=61fca75f078f8c682e794d6cccfc4e3312a885b5"
     },
     {
       "path": "source/src/chem.js",
       "sha256": "42fe9fd51c5a62faee1497b065573f5786609e8e68bf67a898a264211c835ba5",
       "bytes": 99564,
-      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/48689e58b7e301693616d7e5cee2f87785500ee0/source/src/chem.js",
-      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/chem.js?ref=48689e58b7e301693616d7e5cee2f87785500ee0"
+      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/61fca75f078f8c682e794d6cccfc4e3312a885b5/source/src/chem.js",
+      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/chem.js?ref=61fca75f078f8c682e794d6cccfc4e3312a885b5"
     },
     {
       "path": "source/src/quantum.js",
       "sha256": "05e80ffd712b64f78d8e938ad880b136e2d69726b823a740951ac9d66a5cd9e5",
       "bytes": 7386,
-      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/48689e58b7e301693616d7e5cee2f87785500ee0/source/src/quantum.js",
-      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/quantum.js?ref=48689e58b7e301693616d7e5cee2f87785500ee0"
+      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/61fca75f078f8c682e794d6cccfc4e3312a885b5/source/src/quantum.js",
+      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/quantum.js?ref=61fca75f078f8c682e794d6cccfc4e3312a885b5"
     },
     {
       "path": "source/src/cluster.js",
       "sha256": "2f423776046f7e4d731680c620ad248249ded50ebc3065ae0e9ad2a03ec183d6",
       "bytes": 12014,
-      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/48689e58b7e301693616d7e5cee2f87785500ee0/source/src/cluster.js",
-      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/cluster.js?ref=48689e58b7e301693616d7e5cee2f87785500ee0"
+      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/61fca75f078f8c682e794d6cccfc4e3312a885b5/source/src/cluster.js",
+      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/cluster.js?ref=61fca75f078f8c682e794d6cccfc4e3312a885b5"
     },
     {
       "path": "source/src/qe.js",
       "sha256": "c6a1b73fccee4777ae79eb9fc7e570361d382975fe6b4b984ea7020080d5ae31",
       "bytes": 10313,
-      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/48689e58b7e301693616d7e5cee2f87785500ee0/source/src/qe.js",
-      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/qe.js?ref=48689e58b7e301693616d7e5cee2f87785500ee0"
+      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/61fca75f078f8c682e794d6cccfc4e3312a885b5/source/src/qe.js",
+      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/qe.js?ref=61fca75f078f8c682e794d6cccfc4e3312a885b5"
     },
     {
       "path": "source/src/tuning.js",
       "sha256": "a8ba546c39f2a4a78ce403af544bfe2097df83f2af38b3a55a01f7d60b770326",
       "bytes": 5592,
-      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/48689e58b7e301693616d7e5cee2f87785500ee0/source/src/tuning.js",
-      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/tuning.js?ref=48689e58b7e301693616d7e5cee2f87785500ee0"
+      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/61fca75f078f8c682e794d6cccfc4e3312a885b5/source/src/tuning.js",
+      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/tuning.js?ref=61fca75f078f8c682e794d6cccfc4e3312a885b5"
     },
     {
       "path": "source/src/scf-rules.js",
       "sha256": "31d068abe2fad19c4e9e2c35b36410d652a3b3e2b95de13bc7c45f81e31650da",
       "bytes": 2025,
-      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/48689e58b7e301693616d7e5cee2f87785500ee0/source/src/scf-rules.js",
-      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/scf-rules.js?ref=48689e58b7e301693616d7e5cee2f87785500ee0"
+      "rawUrl": "https://raw.githubusercontent.com/acdac318/Aether/61fca75f078f8c682e794d6cccfc4e3312a885b5/source/src/scf-rules.js",
+      "apiUrl": "https://api.github.com/repos/acdac318/Aether/contents/source/src/scf-rules.js?ref=61fca75f078f8c682e794d6cccfc4e3312a885b5"
     }
   ],
   "singleFile": {
