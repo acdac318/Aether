@@ -13,7 +13,11 @@ export const publicVisitorMarkup=`
     <div class="pvTip" hidden></div>
   </figure>
   <div class="pvSummary">
-    <div class="pvDonut"><div class="pvCenter"><span></span><strong dir="ltr"></strong></div></div>
+    <div class="pvDonut">
+      <svg class="pvRing" viewBox="0 0 100 100" role="group" aria-labelledby="pvHeading"></svg>
+      <div class="pvCenter"><span></span><strong dir="ltr"></strong></div>
+      <div class="pvTip pvRingTip" hidden></div>
+    </div>
     <ol class="pvList"></ol>
   </div>
 </section>`;

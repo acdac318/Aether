@@ -36,7 +36,7 @@
 .ovCompare{margin:22px 0 16px}
 .ovModes,.ovActions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .ovModes button{font-size:14px;padding:7px 13px;border-radius:999px;min-height:38px}
-.ov button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+.ov button[aria-pressed=true]{color:var(--aether-page);background:var(--ink)}
 .ovLink{display:inline-block;font-size:16px;padding:7px 0;font-weight:600;border-bottom:1px solid var(--ink)}
 .ovLink:hover{text-decoration:none;color:var(--tone)}
 .ovLink span{display:inline-block;margin-left:8px}
@@ -92,7 +92,7 @@
 .human .hu-lead .preview svg{max-height:260px}
 .ovTopics{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
 .ovTopics a{font-size:14px;min-height:40px;display:inline-flex;align-items:center;padding:7px 15px;border:1px solid var(--rule);border-radius:99px;transition:transform .16s}
-.ovTopics a:first-of-type,.ovTopics a:hover{background:var(--ink);color:var(--bg);text-decoration:none}
+.ovTopics a:first-of-type,.ovTopics a:hover{background:var(--ink);color:var(--aether-page);text-decoration:none}
 .ovTopics a:hover{transform:translateY(-1px)}
 .ovCompare{border-top:1px solid var(--rule);margin-bottom:0}
 .ovCompare summary{cursor:pointer;padding:12px 0;color:var(--ink);font-size:14px}
@@ -106,7 +106,7 @@
 #problems .entry small:before{content:'';display:inline-block;width:24px;height:3px;vertical-align:middle;margin-inline-end:9px;background:linear-gradient(105deg,#fd1388,#9466e9,#23b6c2)}
 #problems .entry a{text-decoration:underline;text-underline-offset:3px}
 #problems .entry code{color:var(--sub)}
-#problems .browse .json{background:var(--ink);color:var(--bg)}
+#problems .browse .json{background:var(--ink);color:var(--aether-page)}
 @media(max-width:720px){
   .ovSplit{display:flex;flex-direction:column;gap:16px;align-items:stretch}
   .ovResult{display:contents}
@@ -120,5 +120,5 @@
 @media(max-width:950px){.ovIndex button{grid-template-columns:30px 1fr 20px}}
 .ovNitrogen{position:relative}
 .ovNitrogen .ovModel{position:absolute;right:10%;bottom:0;width:42%}
-#problems .entry a.ovRelated{display:inline-flex;padding:9px 15px;background:var(--ink);color:var(--bg);border-radius:40px;text-decoration:none}
+#problems .entry a.ovRelated{display:inline-flex;padding:9px 15px;background:var(--ink);color:var(--aether-page);border-radius:40px;text-decoration:none}
 .ovTopicLink:hover,#problems .entry a.ovRelated:hover{opacity:.8}

@@ -21,20 +21,20 @@
 .dbArrow{width:11px;height:11px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
 .dbGroup[open] .dbArrow{transform:rotate(225deg)}
 #database .dbBody{padding:0 clamp(10px,2vw,24px) 22px}
-.dbScroll{overflow:auto;border-radius:12px;background:var(--bg);overscroll-behavior-inline:contain}
+.dbScroll{overflow:auto;border-radius:12px;background:var(--aether-page);overscroll-behavior-inline:contain}
 #database table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
 #database :is(th,td){padding:9px 12px;border-bottom:1px solid var(--muted);text-align:start;max-width:24em;white-space:normal;overflow-wrap:anywhere}
 #database td{white-space:nowrap;max-width:none}
 #database td:first-child,#database td:nth-child(2){white-space:normal;min-width:7em;max-width:16em}
 #database th{color:var(--sub);font-weight:500}
 #database td small{display:block}
-#database tr:has(button[aria-pressed=true]){background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+#database tr:has(button[aria-pressed=true]){background:color-mix(in srgb,var(--accent) 8%,var(--aether-page))}
 #database td button{padding:6px 10px;font:600 13px monospace}
-#database td button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
-#database .dbBody .pager button,#database .dbBody>button{background:var(--bg)}
+#database td button[aria-pressed=true]{color:var(--aether-page);background:var(--ink)}
+#database .dbBody .pager button,#database .dbBody>button{background:var(--aether-page)}
 #database .dbSource{margin:18px 0 8px;font-size:14px}
 #database .dbSource a{display:inline}
-#database .dbBody pre{white-space:pre;overflow:auto;max-height:300px;margin:8px 0;padding:12px;background:var(--bg);color:var(--ink);border-radius:10px;font-size:13px}
+#database .dbBody pre{white-space:pre;overflow:auto;max-height:300px;margin:8px 0;padding:12px;background:var(--aether-page);color:var(--ink);border-radius:10px;font-size:13px}
 #dbAbout{margin:26px 0 40px}
 #dbAbout p{margin-bottom:6px}
 @media(max-width:620px){

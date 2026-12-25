@@ -21,12 +21,17 @@
   pointer-events:visiblePainted;cursor:pointer
 }
 #publicVisitors .pvMap .pvFocus{stroke:var(--pv-dark);stroke-width:5;paint-order:stroke fill}
-#publicVisitors .pvTip{position:absolute;z-index:1;max-width:95%;color:var(--bg);background:var(--ink);padding:5px 12px;font-size:13px;border-radius:8px;line-height:1.5;pointer-events:none}
+#publicVisitors .pvTip{position:absolute;z-index:1;max-width:95%;color:var(--aether-page);background:var(--ink);padding:5px 12px;font-size:13px;border-radius:8px;line-height:1.5;pointer-events:none}
 #publicVisitors .pvScale{display:flex;align-items:center;justify-content:center;gap:10px;direction:ltr;color:var(--sub);font-size:13px;line-height:1}
 #publicVisitors .pvScale i{display:block;width:clamp(72px,14vw,130px);height:6px;background:linear-gradient(to right,var(--pv-low),var(--pv-high));border-radius:8px}
 #publicVisitors .pvSummary{padding:clamp(16px,3vw,32px) 1.3% 0;display:grid;align-items:center;grid-template-columns:24% 1fr;gap:6%}
 #publicVisitors .pvDonut{position:relative;display:grid;place-items:center;justify-self:center;width:min(100%,222px);aspect-ratio:1;border-radius:50%;background:var(--muted);container-type:inline-size}
-#publicVisitors .pvCenter{position:absolute;inset:12%;background:var(--bg);border-radius:50%;display:flex;flex-flow:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+#publicVisitors .pvRing{display:block;width:100%;height:100%;direction:ltr}
+#publicVisitors .pvRing path{cursor:pointer;outline:none}
+#publicVisitors .pvRing path.pvFocus{stroke:var(--aether-page);stroke-width:1;filter:brightness(1.12)}
+#publicVisitors .pvRing path:focus-visible{stroke:var(--ink);stroke-width:1.4}
+#publicVisitors .pvRingTip{width:max-content;text-align:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#publicVisitors .pvCenter{position:absolute;inset:12%;background:var(--aether-page);border-radius:50%;display:flex;flex-flow:column;align-items:center;justify-content:center;text-align:center;gap:4px}
 #publicVisitors .pvCenter span{font-size:clamp(11px,7cqi,15px);line-height:1.2;color:var(--sub);max-width:88%;text-wrap:balance}
 #publicVisitors .pvCenter strong{line-height:1.12;font-size:min(19cqi,var(--pv-size,19cqi));font-weight:600;letter-spacing:-.03em}
 #publicVisitors .pvList{list-style:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--pv-lines,5),auto);grid-auto-flow:column;gap:2px clamp(12px,4vw,42px);padding:0;margin:0}

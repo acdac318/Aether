@@ -1,7 +1,7 @@
-.siteFooter #shareOpen{color:var(--ink);background:var(--bg);border:1px solid var(--muted);gap:8px;font-size:15px;line-height:1.2;padding:11px 16px;border-radius:30px;transition:background .22s}
+.siteFooter #shareOpen{color:var(--ink);background:var(--aether-page);border:1px solid var(--muted);gap:8px;font-size:15px;line-height:1.2;padding:11px 16px;border-radius:30px;transition:background .22s}
 .siteFooter #shareOpen:hover{background:var(--surface)}
 .siteFooter #shareOpen svg{width:18px;height:18px}
-#sharePanel{color:var(--ink);background:var(--bg);border:0;border-radius:24px;width:min(760px,94vw);max-width:94vw;max-height:92dvh;padding:24px;margin:auto;box-shadow:0 20px 96px #0003;overscroll-behavior:contain}
+#sharePanel{color:var(--ink);background:var(--aether-page);border:0;border-radius:24px;width:min(760px,94vw);max-width:94vw;max-height:92dvh;padding:24px;margin:auto;box-shadow:0 20px 96px #0003;overscroll-behavior:contain}
 #sharePanel::backdrop{background:#12132270;backdrop-filter:blur(8px)}
 body:has(#sharePanel[open]){overflow:hidden}
 #sharePanel header{display:flex;align-items:center;justify-content:space-between;margin-block-end:16px}
@@ -14,7 +14,7 @@ body:has(#sharePanel[open]){overflow:hidden}
 .shareDestinations,.sharePair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .sharePair{grid-template-columns:repeat(2,minmax(0,1fr))}
 #sharePanel .shareBody :is(.btn,button){padding:11px 6px;text-align:center;line-height:1.24;min-height:45px;border-radius:12px;font-size:15px}
-#sharePanel :is(#shareSave,#shareNative){background:var(--ink);color:var(--bg)}
+#sharePanel :is(#shareSave,#shareNative){background:var(--ink);color:var(--aether-page)}
 #sharePanel :is(#shareSave,#shareNative):hover{opacity:.83}
 #shareGuide,#shareMessage{font-size:14px;line-height:1.45;color:var(--sub)}
 #shareMessage{font-weight:550;color:var(--ink)}
@@ -42,4 +42,4 @@ body:has(#sharePanel[open]){overflow:hidden}
 #sharePanel #shareClose{background:var(--surface);color:var(--ink)}
 #sharePanel header{position:static;height:auto;padding:0;background:transparent;border:0}
 #sharePanel #shareTitle{line-height:1.25;color:var(--ink);font-weight:600;letter-spacing:-.02em}
-#sharePanel .shareBody :is(#shareSave,#shareNative){background:var(--ink);color:var(--bg)}
+#sharePanel .shareBody :is(#shareSave,#shareNative){background:var(--ink);color:var(--aether-page)}

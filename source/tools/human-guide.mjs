@@ -294,8 +294,8 @@ export const humanCSS=`
 .hu-buttons [data-shift="-1"] svg,[dir=rtl] .hu-buttons [data-shift="1"] svg{transform:scaleX(-1)}
 [dir=rtl] .hu-buttons [data-shift="-1"] svg{transform:none}
 .hu-frame{position:relative;isolation:isolate}
-.hu-frame::before,.hu-frame::after{content:'';position:absolute;inset-block:0;width:clamp(16px,2.1vw,26px);background:var(--bg);backdrop-filter:blur(6px);pointer-events:none;z-index:1}
-@supports (background:color-mix(in srgb,white,transparent)){.hu-frame::before,.hu-frame::after{background:color-mix(in srgb,var(--bg) 68%,transparent)}}
+.hu-frame::before,.hu-frame::after{content:'';position:absolute;inset-block:0;width:clamp(16px,2.1vw,26px);background:var(--aether-page);backdrop-filter:blur(6px);pointer-events:none;z-index:1}
+@supports (background:color-mix(in srgb,white,transparent)){.hu-frame::before,.hu-frame::after{background:color-mix(in srgb,var(--aether-page) 68%,transparent)}}
 .hu-frame::before{left:0;mask-image:linear-gradient(to right,#000,transparent)}
 .hu-frame::after{right:0;mask-image:linear-gradient(to left,#000,transparent)}
 .hu-rail:not(.hu-over-left) .hu-frame::before,.hu-rail:not(.hu-over-right) .hu-frame::after{opacity:0}
@@ -318,10 +318,10 @@ export const humanCSS=`
 .human .hu-source .hu-caption{color:var(--sub);font-size:13px}
 .human .hu-source a{margin:0}
 .human .hu-source .hu-paper{flex-basis:100%;line-height:1.56}
-.human .hu-copy{font-size:14px;min-height:38px;padding:7px 12px;border:1px solid var(--muted);background-color:var(--bg);border-radius:8px}
+.human .hu-copy{font-size:14px;min-height:38px;padding:7px 12px;border:1px solid var(--muted);background-color:var(--aether-page);border-radius:8px}
 .human .hu-copy:hover{background-color:var(--muted)}
 .human .hu-manual{flex-basis:100%;min-width:0}
-.human .hu-manual textarea{display:block;width:100%;margin-top:6px;background:var(--bg);border:1px solid var(--sub);color:var(--ink);font-size:16px;padding:7px;border-radius:5px}
+.human .hu-manual textarea{display:block;width:100%;margin-top:6px;background:var(--aether-page);border:1px solid var(--sub);color:var(--ink);font-size:16px;padding:7px;border-radius:5px}
 .human .hu-strong .hu-source{margin-top:0}
 .human .hu-lead .hu-try{margin-top:0}
 .human .hu-strong h3{margin-top:4px}
@@ -332,7 +332,7 @@ export const humanCSS=`
 .human .hu-credit{position:absolute;bottom:0;inset-inline-end:0;text-align:end}
 .human .hu-credit summary{list-style:none;cursor:pointer;padding:5px;font-size:18px;color:var(--sub)}
 .human .hu-credit summary::-webkit-details-marker{display:none}
-.human .hu-credit small{background:var(--bg);border-radius:8px;padding:12px;text-align:start;line-height:1.7}
+.human .hu-credit small{background:var(--aether-page);border-radius:8px;padding:12px;text-align:start;line-height:1.7}
 .human .hu-credit a[data-app]{margin-top:8px}
 .ovModel canvas{display:block;width:100%;height:auto;max-width:490px;object-fit:contain;user-select:none}
 .human .preview canvas{max-width:252px}
