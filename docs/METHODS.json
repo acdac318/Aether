@@ -11629,6 +11629,7 @@
     "epsilon": 78.3553,
     "optSteps": 60,
     "device": "cpu",
+    "integrals": "conventional",
     "aetherSCF": "off",
     "adaptiveSCF": false,
     "autoRI": false,

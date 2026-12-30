@@ -19,7 +19,7 @@ These bridge modules load code by path. The table is generated from Python synta
 | [isotope_audit.py](../source/bridge/isotope_audit.py) | [8](../source/bridge/isotope_audit.py#L8) |
 | [isotope_pcet.py](../source/bridge/isotope_pcet.py) | [425](../source/bridge/isotope_pcet.py#L425) |
 | [isotope_sweep.py](../source/bridge/isotope_sweep.py) | [10](../source/bridge/isotope_sweep.py#L10) |
-| [jobs.py](../source/bridge/jobs.py) | [444](../source/bridge/jobs.py#L444), [574](../source/bridge/jobs.py#L574), [583](../source/bridge/jobs.py#L583), [976](../source/bridge/jobs.py#L976) |
+| [jobs.py](../source/bridge/jobs.py) | [475](../source/bridge/jobs.py#L475), [605](../source/bridge/jobs.py#L605), [614](../source/bridge/jobs.py#L614), [1060](../source/bridge/jobs.py#L1060) |
 | [lih_screened.py](../source/bridge/lih_screened.py) | [16](../source/bridge/lih_screened.py#L16) |
 | [lih_vibronic.py](../source/bridge/lih_vibronic.py) | [23](../source/bridge/lih_vibronic.py#L23) |
 | [local_neo.py](../source/bridge/local_neo.py) | [137](../source/bridge/local_neo.py#L137), [154](../source/bridge/local_neo.py#L154) |

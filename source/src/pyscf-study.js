@@ -9,7 +9,7 @@
     const methods=[
       'Aether '+globalThis.AetherCitation.version+' ran a local '+task+' calculation with '+PySCFOptions.methods[s.method]+' and the '+PySCFOptions.bases[s.basis]+' basis in PySCF.',
       'The input comprised '+s.atoms.length+' atoms, with total charge '+s.charge+' and spin multiplicity '+s.multiplicity+'.',
-      'The SCF energy threshold was '+(r.execution?.aether?.energyToleranceHa??o.convTol)+' Ha, with a limit of '+o.maxCycle+(o.adaptiveSCF?' cycles per adaptive stage.':' cycles.')+' Density fitting was '+(o.sgx?'used for J with semi-numerical SGX exchange.':o.ri||r.electronicSettings?.integrals==='DF'?'enabled.':'disabled.'),
+      'The SCF energy threshold was '+(r.execution?.aether?.energyToleranceHa??o.convTol)+' Ha, with a limit of '+o.maxCycle+(o.adaptiveSCF?' cycles per adaptive stage.':' cycles.')+' Density fitting was '+(o.sgx?'used for J with semi-numerical SGX exchange.':o.ri||r.electronicSettings?.integrals==='DF'?'enabled.':r.electronicSettings?.integrals==='fitted'?'used during the iterations. A large fitting set corrected the converged solution.':'disabled.'),
       'The job requested '+s.cores+(s.cores===1?' CPU thread and ':' CPU threads and ')+s.memoryMB+' MB of memory.'
     ];
     if(r.execution?.aether){

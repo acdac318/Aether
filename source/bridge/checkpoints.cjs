@@ -41,7 +41,7 @@ function create({root,engines,mode=process.env.AETHER_WAVE_ASSETS||'scf'}){
       secret=fs.readFileSync(keyfile);
     }
     const engine=engines[j.spec.engine],st=fs.statSync(engine);
-    const driver=j.spec.engine==='pyscf'?['jobs.py','wave_asset.py'].map(f=>sum(fs.readFileSync(path.join(__dirname,f)))):[];
+    const driver=j.spec.engine==='pyscf'?['jobs.py','wave_asset.py',...fs.readdirSync(path.join(__dirname,'fitted')).filter(f=>f.endsWith('.py')).sort().map(f=>'fitted/'+f)].map(f=>sum(fs.readFileSync(path.join(__dirname,f)))):[];
     return Buffer.from(mac(secret,JSON.stringify(canon([j.id,j.spec,engine,st.size,st.mtimeMs,driver]))),'hex');
   }
   const folder=j=>path.join(root,String(j.id));

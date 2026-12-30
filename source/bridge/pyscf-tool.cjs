@@ -31,7 +31,7 @@ const schema=object({
   maxSeconds:{...integer(1,hostSeconds),default:Math.min(600,hostSeconds)},
   pyscf:object({
     functional:{type:'string',pattern:'^[a-zA-Z0-9._+*,]{1,92}$'},
-    device:choice('cpu','auto','gpu'),aetherSCF:choice('off','auto','verify','search','koopman'),
+    device:choice('cpu','auto','gpu'),integrals:choice('conventional','fitted'),aetherSCF:choice('off','auto','verify','search','koopman'),
     adaptiveSCF:{type:'boolean'},autoRI:{type:'boolean'},sameSpin:number(0,3),oppositeSpin:number(0,3),
     sgx:{type:'boolean'},x2c:{type:'boolean'},soc:{type:'boolean'},ecp:choice('none','def2','crenbl'),ri:{type:'boolean'},newton:{type:'boolean'},frozen:integer(0,256),
     activeOrbitals:integer(1,Number.MAX_SAFE_INTEGER),activeElectrons:integer(1,Number.MAX_SAFE_INTEGER),

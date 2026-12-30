@@ -40,7 +40,8 @@ function driverDigest(){
       if(fs.existsSync(path.join(__dirname,local)))add(local);
     }
   }
-  ['jobs.py','../src/pyscf-options.js','../src/external.js','reuse.cjs'].forEach(add);
+  const fitted=fs.readdirSync(path.join(__dirname,'fitted')).filter(f=>f.endsWith('.py')).sort().map(f=>'fitted/'+f);
+  ['jobs.py','../src/pyscf-options.js','../src/external.js','reuse.cjs',...fitted].forEach(add);
   return sha(canon(hashes));
 }
 async function probe(engine){
@@ -83,12 +84,12 @@ function cleanResult(spec,r,v){
   check(x.execution?.aether?.state!=='review','Electronic solution requires review');
   check(!x.newtonFallback||o.autoNewton||o.adaptiveSCF);
   const parts=['PySCF '+v.pyscf,label+' / '+basis,task==='tddft'&&['rhf','uhf'].includes(m)?'TDHF':task.toUpperCase(),
-    Object.keys(o.basisMap).length?'mixed':'',o.ecp!=='none'?o.ecp+'-ECP':'',o.x2c?'SFX2C-1e':'',o.sgx?'DF-J/SGX-K':'',o.ri?'DF':'',
+    Object.keys(o.basisMap).length?'mixed':'',o.ecp!=='none'?o.ecp+'-ECP':'',o.x2c?'SFX2C-1e':'',o.sgx?'DF-J/SGX-K':'',o.ri?'DF':'',x.electronicSettings?.integrals==='fitted'?'fitted':'',
     o.frozen?'frozen='+o.frozen:'',o.solvent==='ddcosmo'?'ddCOSMO':'',o.newton||x.newtonFallback?'Newton':'',imom?'IMOM':'',o.soc?'SOC':''];
   check(x.method===parts.filter(Boolean).join(' · '),'PySCF version or method label does not match.');
   const es=x.electronicSettings;
   if(es)check(es.pyscfVersion===v.pyscf&&es.basis===basis&&es.xc===xc&&es.reference===reference&&
-    es.integrals===(o.sgx?'DF-J/SGX-K':o.ri?'DF':'conventional'));
+    (o.integrals==='fitted'?['fitted','conventional']:[o.sgx?'DF-J/SGX-K':o.ri?'DF':'conventional']).includes(es.integrals));
   const near=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((p,i)=>
     p.el===b[i].el&&['x','y','z'].every(k=>Math.abs(p[k]-b[i][k])<1e-6));
   if(task.startsWith('opt')){

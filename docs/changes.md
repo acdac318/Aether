@@ -1,5 +1,10 @@
 # Aether releases
 
+## Unreleased · fitted integrals for HF and DFT
+
+- Adds `"integrals":"fitted"` for RHF, UHF, RKS, UKS and MP2 jobs. Single points, gradients, geometry optimization, frequencies and excited states share one set of three-index integrals. See [timings, agreement and limits](fitted-core.md). The default keeps conventional integrals.
+- Optional [Rust kernels](fitted-core.md#optional-native-kernels) speed up the integrals and the DFT grid. The route also runs with NumPy alone.
+
 ## 0.5.1rc3 · desktop H/D scans
 
 - Run [NEO-HF distance scans](neo-moving.md#run-a-scan-from-the-desktop) from the Research desktop workspace. Compare H and D for each distance, save the calculation and reopen the task.

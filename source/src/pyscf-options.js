@@ -22,7 +22,7 @@
   }
   const defaults={functional:'',ecp:'none',x2c:false,sgx:false,frozen:0,ri:false,grid:3,roots:5,maxCycle:100,convTol:1e-9,levelShift:0,damping:0,newton:false,solvent:'none',epsilon:78.3553,optSteps:60};
   const limits={frozen:[0,256,true],grid:[0,9,true],roots:[1,160,true],maxCycle:[5,10000,true],convTol:[1e-12,1e-4],levelShift:[0,5],damping:[0,.95],epsilon:[1,200],optSteps:[1,900,true]};
-  Object.assign(defaults,{device:'cpu',aetherSCF:'off',adaptiveSCF:false,autoRI:false,analyticGradient:false,
+  Object.assign(defaults,{device:'cpu',integrals:'conventional',aetherSCF:'off',adaptiveSCF:false,autoRI:false,analyticGradient:false,
     customBases:{},basisMap:{},ecpMap:{},masses:[],numericalHessian:false,activeElectrons:2,activeOrbitals:2,activeIndices:[],stateWeights:[],
     stability:'none',guess:'minao',autoNewton:false,diisSpace:8,spinSeed:[],swapAlpha:[],swapBeta:[],soc:false,sameSpin:1/3,oppositeSpin:1.2});
   Object.assign(limits,{sameSpin:[0,3],oppositeSpin:[0,3],activeElectrons:[1,Number.MAX_SAFE_INTEGER,true],activeOrbitals:[1,Number.MAX_SAFE_INTEGER,true],diisSpace:[2,32,true]});
@@ -169,6 +169,7 @@
       throw Error('Invalid SCF routing options.');
     if(o.autoRI&&(!(standard||method==='mp2'&&task==='sp')||o.ri||o.sgx||o.x2c||o.solvent!=='none'))
       throw Error('Auto RI requires vacuum HF/DFT or MP2 single point without explicit integral settings.');
+    if(!['conventional','fitted'].includes(o.integrals)||o.integrals==='fitted'&&(o.ri||o.sgx||o.autoRI))throw Error('Choose conventional or fitted integrals, without RI or SGX.');
     if(!['off','auto','verify','search','koopman'].includes(o.aetherSCF))throw Error('Unknown Aether SCF mode.');
     if(o.aetherSCF!=='off'){
       if(!(standard||['mp2','scs-mp2','sos-mp2','ccsd','ccsd(t)','eom-ee'].includes(method))||

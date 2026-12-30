@@ -64,6 +64,7 @@ The job specification accepts these fields under `pyscf`.
 | Key | Default | Range and meaning |
 |---|---|---|
 | `ri` | false | [PySCF density fitting](https://pyscf.org/user/df.html) with its automatic auxiliary basis |
+| `integrals` | conventional | `conventional` or `fitted`. The [fitted core](fitted-core.md) accelerates HF, DFT and MP2 and corrects the fitting error with a large set. |
 | `ecp` | none | `none`, `def2`, `crenbl` or `custom` |
 | `sgx`, `x2c` | false, false | DF-J/SGX-K or spin-free X2C under the restrictions above |
 | `frozen` | 0 | Number of lowest occupied spatial orbitals to exclude from MP2, CCSD or CCSD(T) correlation. Integer 0–256, strictly less than the doubly occupied count. |

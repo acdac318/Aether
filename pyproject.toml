@@ -24,13 +24,14 @@ test = ["pytest>=8,<10"]
 
 [tool.setuptools]
 package-dir = {aether_research = "source/bridge", aether = "source/python/src/aether"}
-packages = ["aether_research", "aether"]
+packages = ["aether_research", "aether_research.fitted", "aether"]
 
 [tool.setuptools.dynamic]
 version = {file = ["source/bridge/VERSION"]}
 
 [tool.setuptools.package-data]
 aether_research = ["VERSION", "research_examples.json", "gamma_radial.c", "observation_core.cjs", "hybrid_plot.html"]
+"aether_research.fitted" = ["*.so", "*.dll", "*.dylib"]
 
 [project.urls]
 Homepage = "https://acdac318.github.io/Aether/"

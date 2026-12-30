@@ -181,6 +181,7 @@
       '<p id="jobsPyGHF">'+t('GHF uses spinors. Multiplicity sets the nominal initial electron counts. The final spin is unconstrained. SOC requires CRENBL spin-orbit channels.',
         'GHF はスピノルを使います。多重度は初期の電子数を指定し、最終スピンは拘束しません。SOC には CRENBL のスピン軌道項が必要です。')+'</p>'+
       '<div class="split">'+select(t('SCF device','SCF 実行先'),'jobsPydevice',{cpu:'CPU',auto:t('GPU if available','GPU を優先'),gpu:t('Require GPU4PySCF','GPU4PySCF 必須')})+
+      select(t('Electron repulsion','電子反発積分'),'jobsPyintegrals',{conventional:t('Conventional integrals','従来の4中心積分'),fitted:t('Fitted core · faster HF & DFT','フィット積分 · HF・DFT を高速化')})+
       select('Aether SCF','jobsPyaetherSCF',{off:t('Off','使用しない'),auto:t('Adaptive mixing','反復ごとに調整'),koopman:t('Guarded Koopman · experimental','Koopman 予測と検証 · 試験版'),verify:t('Check the final state','解の安定性も検査'),search:t('Compare two starting densities','初期密度を2通り比較')})+
       check('adaptiveSCF',t('Adaptive SCF · DIIS → EDIIS → Newton','SCF 自動切替 · DIIS → EDIIS → Newton'))+
       check('autoRI',t('Auto RI · AO count & memory','自動 RI · AO 数とメモリ'))+

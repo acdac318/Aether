@@ -100,7 +100,7 @@
       const {pyscfVersion,basis,xc,reference,integrals,hamiltonian,alpha,beta}=obj.electronicSettings;
       check((reference==='GHF'?alpha===null&&beta===null&&!unrestricted&&levels.every(o=>o.occupation<=1):
         Number.isInteger(alpha)&&Number.isInteger(beta)&&beta>=0&&alpha+beta===m.electrons&&alpha-beta===m.multiplicity-1)&&
-        ['RHF','UHF','ROHF','GHF','RKS','UKS'].includes(reference)&&['conventional','DF','DF-J/SGX-K'].includes(integrals)&&
+        ['RHF','UHF','ROHF','GHF','RKS','UKS'].includes(reference)&&['conventional','DF','DF-J/SGX-K','fitted'].includes(integrals)&&
         (integrals==='DF-J/SGX-K')===!!obj.sgx&&hamiltonian===(core?obj.ecp+'-ECP':obj.x2c?'SFX2C-1e':'nonrelativistic'),'Inconsistent electronic settings.');
       out.electronicSettings={pyscfVersion:label(pyscfVersion,40),basis:label(basis,48),xc:xc===null?null:label(xc,92),reference,integrals,hamiltonian,alpha,beta};
     }
@@ -161,7 +161,7 @@
         stages.at(-1).converged===true,'Invalid SCF route.');
       out.execution={device,requested,nao,packedMB,autoRI,scfCalls,stages:stages.map(s=>{
         const {name,cycles,seconds,energyHa,converged}=s;
-        check(['CDIIS','EDIIS','AH-Newton','Aether SCF'].includes(name)&&Number.isInteger(cycles)&&cycles>=0&&
+        check(['CDIIS','EDIIS','AH-Newton','Aether SCF','Fitted SCF'].includes(name)&&Number.isInteger(cycles)&&cycles>=0&&
           finite(seconds)&&seconds>=0&&finite(energyHa)&&typeof converged==='boolean','Invalid SCF stage.');
         return {name,cycles,seconds,energyHa,converged};
       })};
@@ -176,6 +176,14 @@
           Array.isArray(q.branches)&&q.branches.length===(q.mode==='search'?2:1)&&q.branches.every(b=>typeof b.seed==='string'&&
             typeof b.converged==='boolean'&&finite(b.energyHa)&&(b.overlap==null||finite(b.overlap))),'Invalid Aether SCF report.');
         out.execution.aether=structuredClone(q);
+      }
+      const fit=obj.execution.fitted,fitted=out.electronicSettings?.integrals==='fitted';
+      check(fitted===(fit!==undefined)&&fitted===(stages.at(-1).name==='Fitted SCF'),'Invalid fitted integral route.');
+      if(fitted){
+        const {fittingFunctions,pairs,tensorMB,storage,nativeKernels,cheapPoints,accuratePoints}=fit;
+        check([fittingFunctions,pairs,accuratePoints].every(n=>Number.isInteger(n)&&n>0)&&Number.isInteger(cheapPoints)&&cheapPoints>=0&&finite(tensorMB)&&tensorMB>0&&
+          ['float64','float32'].includes(storage)&&typeof nativeKernels==='boolean','Invalid fitted integral report.');
+        out.execution.fitted={fittingFunctions,pairs,tensorMB,storage,nativeKernels,cheapPoints,accuratePoints};
       }
       if(riMP2!==undefined){
         check(riMP2===true&&out.electronicSettings?.integrals==='DF','Invalid RI-MP2 route.');
@@ -303,7 +311,7 @@
       const route=out.execution;
       check(route&&route.requested===o.device&&route.autoRI===o.autoRI,'SCF route does not match job settings.');
       const ri=o.autoRI?route.nao>=80||route.packedMB>.4*spec.memoryMB:o.ri;
-      check(out.electronicSettings.integrals===(o.sgx?'DF-J/SGX-K':ri?'DF':'conventional'),'Unexpected integral algorithm.');
+      check((o.integrals==='fitted'?['fitted','conventional']:[o.sgx?'DF-J/SGX-K':ri?'DF':'conventional']).includes(out.electronicSettings.integrals),'Unexpected integral algorithm.');
       check(!!route.riMP2===(ri&&['mp2','scs-mp2','sos-mp2'].includes(spec.method)),'Unexpected RI-MP2 algorithm.');
     }
     check((out.ecp||'none')===o.ecp&&(out.ecpElectrons||0)===PySCFOptions.atomSettings(spec.atoms,spec.basis,o)&&

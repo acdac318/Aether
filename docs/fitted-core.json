@@ -1,0 +1,3115 @@
+{
+ "description": "Runs of bridge/jobs.py in new processes. Conventional integrals at the revision below. The fitted runs preceded the last changes to meta-GGA functionals and to the fallback, which left HF and PBE0 results identical to the last bit. Seconds of wall time and process CPU time include the import of PySCF. hypervisorSteal is the share of the computer's CPU time that other tenants took during a run. It lengthens both times.",
+ "driver": "source/tools/fitted_bench.py",
+ "conventionalRevision": "61fca75f078f8c682e794d6cccfc4e3312a885b5",
+ "environment": {
+  "machine": "x86_64 virtual machine, Intel Xeon Platinum 8559C, four virtual CPUs shared with other tenants",
+  "system": "Linux",
+  "python": "3.12.3",
+  "pyscf": "2.15.1",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "threads": 4,
+  "memoryMB": 5000,
+  "nativeKernels": true,
+  "rustc": "1.101.0"
+ },
+ "coordinates": "angstrom, MMFF94 starting structures",
+ "molecules": {
+  "ethanol": [
+   [
+    "C",
+    -0.854405,
+    0.223518,
+    0.241798
+   ],
+   [
+    "C",
+    0.387146,
+    -0.35854,
+    -0.401459
+   ],
+   [
+    "O",
+    1.53158,
+    0.384308,
+    -0.007311
+   ],
+   [
+    "H",
+    -1.747551,
+    -0.327802,
+    -0.065135
+   ],
+   [
+    "H",
+    -0.974936,
+    1.275795,
+    -0.035862
+   ],
+   [
+    "H",
+    -0.777063,
+    0.189189,
+    1.333495
+   ],
+   [
+    "H",
+    0.528307,
+    -1.403173,
+    -0.108021
+   ],
+   [
+    "H",
+    0.31028,
+    -0.313797,
+    -1.491704
+   ],
+   [
+    "H",
+    1.596642,
+    0.330502,
+    0.961438
+   ]
+  ],
+  "glycine": [
+   [
+    "N",
+    -0.629119,
+    0.003236,
+    -1.332929
+   ],
+   [
+    "C",
+    -0.479669,
+    -0.619602,
+    -0.006671
+   ],
+   [
+    "C",
+    0.740106,
+    -0.081362,
+    0.72814
+   ],
+   [
+    "O",
+    1.428054,
+    -0.693582,
+    1.529665
+   ],
+   [
+    "O",
+    0.980587,
+    1.227455,
+    0.483099
+   ],
+   [
+    "H",
+    -1.576453,
+    -0.151567,
+    -1.671409
+   ],
+   [
+    "H",
+    -0.518607,
+    1.013634,
+    -1.216891
+   ],
+   [
+    "H",
+    -1.361858,
+    -0.414569,
+    0.607168
+   ],
+   [
+    "H",
+    -0.365574,
+    -1.699724,
+    -0.133651
+   ],
+   [
+    "H",
+    1.782533,
+    1.416081,
+    1.013478
+   ]
+  ],
+  "phenol": [
+   [
+    "O",
+    2.438305,
+    -0.394243,
+    -0.341688
+   ],
+   [
+    "C",
+    1.101868,
+    -0.192003,
+    -0.160619
+   ],
+   [
+    "C",
+    0.234248,
+    -1.204037,
+    -0.555917
+   ],
+   [
+    "C",
+    -1.140527,
+    -1.038919,
+    -0.388906
+   ],
+   [
+    "C",
+    -1.637634,
+    0.137825,
+    0.172537
+   ],
+   [
+    "C",
+    -0.759877,
+    1.14916,
+    0.566837
+   ],
+   [
+    "C",
+    0.616508,
+    0.985891,
+    0.400548
+   ],
+   [
+    "H",
+    2.914002,
+    0.3896,
+    -0.022251
+   ],
+   [
+    "H",
+    0.627566,
+    -2.117527,
+    -0.992261
+   ],
+   [
+    "H",
+    -1.822487,
+    -1.827084,
+    -0.696335
+   ],
+   [
+    "H",
+    -2.709139,
+    0.266424,
+    0.302663
+   ],
+   [
+    "H",
+    -1.149961,
+    2.064699,
+    1.00388
+   ],
+   [
+    "H",
+    1.287128,
+    1.780214,
+    0.711512
+   ]
+  ],
+  "aspirin": [
+   [
+    "C",
+    3.403773,
+    0.554328,
+    0.055171
+   ],
+   [
+    "C",
+    2.043928,
+    0.139118,
+    0.53122
+   ],
+   [
+    "O",
+    1.689379,
+    0.14408,
+    1.70313
+   ],
+   [
+    "O",
+    1.28836,
+    -0.26587,
+    -0.563568
+   ],
+   [
+    "C",
+    -0.028437,
+    -0.584662,
+    -0.218989
+   ],
+   [
+    "C",
+    -0.328237,
+    -1.942419,
+    -0.06741
+   ],
+   [
+    "C",
+    -1.628959,
+    -2.330425,
+    0.247766
+   ],
+   [
+    "C",
+    -2.625932,
+    -1.367087,
+    0.398262
+   ],
+   [
+    "C",
+    -2.326724,
+    -0.011368,
+    0.227262
+   ],
+   [
+    "C",
+    -1.022044,
+    0.396766,
+    -0.091408
+   ],
+   [
+    "C",
+    -0.703218,
+    1.833352,
+    -0.303091
+   ],
+   [
+    "O",
+    0.360873,
+    2.305193,
+    -0.658958
+   ],
+   [
+    "O",
+    -1.756333,
+    2.637294,
+    -0.059211
+   ],
+   [
+    "H",
+    3.9239,
+    -0.305428,
+    -0.374101
+   ],
+   [
+    "H",
+    3.984378,
+    0.930016,
+    0.902534
+   ],
+   [
+    "H",
+    3.310878,
+    1.356169,
+    -0.68167
+   ],
+   [
+    "H",
+    0.448981,
+    -2.692201,
+    -0.185748
+   ],
+   [
+    "H",
+    -1.865912,
+    -3.383598,
+    0.378171
+   ],
+   [
+    "H",
+    -3.640546,
+    -1.670069,
+    0.646979
+   ],
+   [
+    "H",
+    -3.1244,
+    0.719025,
+    0.342852
+   ],
+   [
+    "H",
+    -1.403708,
+    3.537784,
+    -0.218829
+   ]
+  ]
+ },
+ "cases": [
+  {
+   "molecule": "ethanol",
+   "method": "pbe0",
+   "basis": "def2-svp",
+   "task": "opt",
+   "runs": [
+    {
+     "integrals": "conventional",
+     "seconds": 345.719,
+     "processCpuSeconds": 946.1,
+     "hypervisorSteal": 0.223,
+     "energyHa": -154.7422921876007,
+     "scfCalls": 47,
+     "structures": 47,
+     "maxGradientHaBohr": 2.7992291575851258e-05
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 202.189,
+     "processCpuSeconds": 572.6,
+     "hypervisorSteal": 0.025,
+     "energyHa": -154.7422921876004,
+     "scfCalls": 47,
+     "structures": 47,
+     "maxGradientHaBohr": 2.7992241007912533e-05
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 4.657,
+     "processCpuSeconds": 14.3,
+     "hypervisorSteal": 0.048,
+     "energyHa": -154.74229729146307,
+     "scfCalls": 8,
+     "structures": 7,
+     "maxGradientHaBohr": 1.7497698190704902e-05
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 4.449,
+     "processCpuSeconds": 13.5,
+     "hypervisorSteal": 0.028,
+     "energyHa": -154.74229729146336,
+     "scfCalls": 8,
+     "structures": 7,
+     "maxGradientHaBohr": 1.7497698425128494e-05
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 4.453,
+     "processCpuSeconds": 13.7,
+     "hypervisorSteal": 0.03,
+     "energyHa": -154.7422972914633,
+     "scfCalls": 8,
+     "structures": 7,
+     "maxGradientHaBohr": 1.7497698218238433e-05
+    }
+   ]
+  },
+  {
+   "molecule": "ethanol",
+   "method": "rhf",
+   "basis": "cc-pvdz",
+   "task": "opt",
+   "runs": [
+    {
+     "integrals": "conventional",
+     "seconds": 116.457,
+     "processCpuSeconds": 201.5,
+     "hypervisorSteal": 0.187,
+     "energyHa": -154.09271933663825,
+     "scfCalls": 38,
+     "structures": 38,
+     "maxGradientHaBohr": 2.9280845419421553e-05
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 67.295,
+     "processCpuSeconds": 120.0,
+     "hypervisorSteal": 0.019,
+     "energyHa": -154.09271933663658,
+     "scfCalls": 38,
+     "structures": 38,
+     "maxGradientHaBohr": 2.9280845413870438e-05
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 2.196,
+     "processCpuSeconds": 7.2,
+     "hypervisorSteal": 0.058,
+     "energyHa": -154.09271947495998,
+     "scfCalls": 10,
+     "structures": 9,
+     "maxGradientHaBohr": 2.86349259006613e-05
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 2.341,
+     "processCpuSeconds": 8.0,
+     "hypervisorSteal": 0.031,
+     "energyHa": -154.0927194749597,
+     "scfCalls": 10,
+     "structures": 9,
+     "maxGradientHaBohr": 2.863492578342175e-05
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 2.641,
+     "processCpuSeconds": 8.3,
+     "hypervisorSteal": 0.069,
+     "energyHa": -154.09271947495995,
+     "scfCalls": 10,
+     "structures": 9,
+     "maxGradientHaBohr": 2.8634926177772968e-05
+    }
+   ]
+  },
+  {
+   "molecule": "phenol",
+   "method": "pbe0",
+   "basis": "def2-svp",
+   "task": "opt",
+   "pyscf": {
+    "optSteps": 400
+   },
+   "runs": [
+    {
+     "integrals": "conventional",
+     "seconds": 599.901,
+     "processCpuSeconds": 1892.8,
+     "hypervisorSteal": 0.195,
+     "energyHa": -306.8942482929375,
+     "scfCalls": 25,
+     "structures": 25,
+     "maxGradientHaBohr": 2.8055307910168636e-05
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 390.114,
+     "processCpuSeconds": 1237.5,
+     "hypervisorSteal": 0.054,
+     "energyHa": -306.8942482929388,
+     "scfCalls": 25,
+     "structures": 25,
+     "maxGradientHaBohr": 2.8055307909280458e-05
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 14.729,
+     "processCpuSeconds": 40.6,
+     "hypervisorSteal": 0.071,
+     "energyHa": -306.89425569361555,
+     "scfCalls": 9,
+     "structures": 7,
+     "maxGradientHaBohr": 2.0640241575470286e-05
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 11.195,
+     "processCpuSeconds": 31.2,
+     "hypervisorSteal": 0.032,
+     "energyHa": -306.8942556936153,
+     "scfCalls": 9,
+     "structures": 7,
+     "maxGradientHaBohr": 2.0640412482397785e-05
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 11.222,
+     "processCpuSeconds": 31.5,
+     "hypervisorSteal": 0.026,
+     "energyHa": -306.8942556936161,
+     "scfCalls": 9,
+     "structures": 7,
+     "maxGradientHaBohr": 2.0639764327617938e-05
+    }
+   ]
+  },
+  {
+   "molecule": "ethanol",
+   "method": "pbe0",
+   "basis": "def2-svp",
+   "task": "freq",
+   "runs": [
+    {
+     "integrals": "conventional",
+     "seconds": 122.118,
+     "processCpuSeconds": 381.6,
+     "hypervisorSteal": 0.154,
+     "energyHa": -154.74082291607337,
+     "scfCalls": 1,
+     "frequencies": [
+      181.163,
+      417.231,
+      477.569,
+      767.947,
+      902.867,
+      1066.487,
+      1088.773,
+      1139.032,
+      1258.602,
+      1345.615,
+      1377.522,
+      1402.031,
+      1449.957,
+      1460.67,
+      1481.035,
+      3109.374,
+      3128.266,
+      3193.784,
+      3215.156,
+      3223.625,
+      3749.623
+     ]
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 59.496,
+     "processCpuSeconds": 199.2,
+     "hypervisorSteal": 0.011,
+     "energyHa": -154.7408229160728,
+     "scfCalls": 1,
+     "frequencies": [
+      181.163,
+      417.231,
+      477.569,
+      767.947,
+      902.867,
+      1066.487,
+      1088.773,
+      1139.032,
+      1258.602,
+      1345.615,
+      1377.522,
+      1402.031,
+      1449.957,
+      1460.67,
+      1481.035,
+      3109.374,
+      3128.266,
+      3193.784,
+      3215.156,
+      3223.625,
+      3749.623
+     ]
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 102.442,
+     "processCpuSeconds": 348.1,
+     "hypervisorSteal": 0.081,
+     "energyHa": -154.74082291607286,
+     "scfCalls": 1,
+     "frequencies": [
+      181.163,
+      417.231,
+      477.569,
+      767.947,
+      902.867,
+      1066.487,
+      1088.773,
+      1139.032,
+      1258.602,
+      1345.615,
+      1377.522,
+      1402.031,
+      1449.957,
+      1460.67,
+      1481.035,
+      3109.374,
+      3128.266,
+      3193.784,
+      3215.156,
+      3223.625,
+      3749.623
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 3.451,
+     "processCpuSeconds": 9.5,
+     "hypervisorSteal": 0.039,
+     "energyHa": -154.74082827115106,
+     "scfCalls": 1,
+     "frequencies": [
+      180.468,
+      417.194,
+      477.456,
+      767.924,
+      902.853,
+      1066.491,
+      1088.788,
+      1139.041,
+      1258.617,
+      1345.642,
+      1377.555,
+      1402.063,
+      1450.067,
+      1460.812,
+      1481.124,
+      3108.651,
+      3127.658,
+      3193.247,
+      3214.687,
+      3223.097,
+      3749.48
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 3.299,
+     "processCpuSeconds": 9.0,
+     "hypervisorSteal": 0.022,
+     "energyHa": -154.7408282711509,
+     "scfCalls": 1,
+     "frequencies": [
+      180.468,
+      417.194,
+      477.456,
+      767.924,
+      902.853,
+      1066.491,
+      1088.788,
+      1139.041,
+      1258.617,
+      1345.642,
+      1377.555,
+      1402.063,
+      1450.067,
+      1460.812,
+      1481.124,
+      3108.651,
+      3127.658,
+      3193.247,
+      3214.687,
+      3223.097,
+      3749.48
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 3.342,
+     "processCpuSeconds": 9.2,
+     "hypervisorSteal": 0.022,
+     "energyHa": -154.74082827115097,
+     "scfCalls": 1,
+     "frequencies": [
+      180.468,
+      417.194,
+      477.456,
+      767.924,
+      902.853,
+      1066.491,
+      1088.788,
+      1139.041,
+      1258.617,
+      1345.642,
+      1377.555,
+      1402.063,
+      1450.067,
+      1460.812,
+      1481.124,
+      3108.651,
+      3127.658,
+      3193.247,
+      3214.687,
+      3223.097,
+      3749.48
+     ]
+    }
+   ]
+  },
+  {
+   "molecule": "glycine",
+   "method": "pbe0",
+   "basis": "def2-svp",
+   "task": "freq",
+   "runs": [
+    {
+     "integrals": "conventional",
+     "seconds": 124.295,
+     "processCpuSeconds": 440.5,
+     "hypervisorSteal": 0.069,
+     "energyHa": -283.902832035674,
+     "scfCalls": 1,
+     "frequencies": [
+      74.738,
+      279.364,
+      302.964,
+      463.502,
+      569.737,
+      647.267,
+      772.541,
+      841.703,
+      863.616,
+      1018.663,
+      1083.857,
+      1155.902,
+      1241.927,
+      1246.448,
+      1360.142,
+      1414.207,
+      1439.045,
+      1630.667,
+      1797.786,
+      3126.259,
+      3209.777,
+      3508.562,
+      3611.915,
+      3677.668
+     ]
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 117.146,
+     "processCpuSeconds": 419.8,
+     "hypervisorSteal": 0.086,
+     "energyHa": -283.90283203567424,
+     "scfCalls": 1,
+     "frequencies": [
+      74.738,
+      279.364,
+      302.964,
+      463.502,
+      569.737,
+      647.267,
+      772.541,
+      841.703,
+      863.616,
+      1018.663,
+      1083.857,
+      1155.902,
+      1241.927,
+      1246.448,
+      1360.142,
+      1414.207,
+      1439.045,
+      1630.667,
+      1797.786,
+      3126.259,
+      3209.777,
+      3508.562,
+      3611.915,
+      3677.668
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 5.613,
+     "processCpuSeconds": 15.6,
+     "hypervisorSteal": 0.026,
+     "energyHa": -283.9028386349286,
+     "scfCalls": 1,
+     "frequencies": [
+      74.594,
+      279.247,
+      302.958,
+      463.454,
+      569.698,
+      647.181,
+      772.472,
+      841.709,
+      863.63,
+      1018.619,
+      1083.863,
+      1155.924,
+      1241.927,
+      1246.446,
+      1360.17,
+      1414.243,
+      1439.101,
+      1630.764,
+      1797.811,
+      3125.73,
+      3209.368,
+      3508.347,
+      3611.691,
+      3677.582
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 5.753,
+     "processCpuSeconds": 15.8,
+     "hypervisorSteal": 0.031,
+     "energyHa": -283.90283863492857,
+     "scfCalls": 1,
+     "frequencies": [
+      74.594,
+      279.247,
+      302.958,
+      463.454,
+      569.698,
+      647.181,
+      772.472,
+      841.709,
+      863.63,
+      1018.619,
+      1083.863,
+      1155.924,
+      1241.927,
+      1246.446,
+      1360.17,
+      1414.243,
+      1439.101,
+      1630.764,
+      1797.811,
+      3125.73,
+      3209.368,
+      3508.347,
+      3611.691,
+      3677.582
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 5.501,
+     "processCpuSeconds": 15.0,
+     "hypervisorSteal": 0.024,
+     "energyHa": -283.90283863492886,
+     "scfCalls": 1,
+     "frequencies": [
+      74.594,
+      279.247,
+      302.958,
+      463.454,
+      569.698,
+      647.181,
+      772.472,
+      841.709,
+      863.63,
+      1018.619,
+      1083.863,
+      1155.924,
+      1241.927,
+      1246.446,
+      1360.17,
+      1414.243,
+      1439.101,
+      1630.764,
+      1797.811,
+      3125.73,
+      3209.368,
+      3508.347,
+      3611.691,
+      3677.582
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 11.166,
+     "processCpuSeconds": 29.8,
+     "hypervisorSteal": 0.262,
+     "energyHa": -283.90283863492846,
+     "scfCalls": 1,
+     "frequencies": [
+      74.594,
+      279.247,
+      302.958,
+      463.454,
+      569.698,
+      647.181,
+      772.472,
+      841.709,
+      863.63,
+      1018.619,
+      1083.863,
+      1155.924,
+      1241.927,
+      1246.446,
+      1360.17,
+      1414.243,
+      1439.101,
+      1630.764,
+      1797.811,
+      3125.73,
+      3209.368,
+      3508.347,
+      3611.691,
+      3677.582
+     ]
+    }
+   ]
+  },
+  {
+   "molecule": "phenol",
+   "method": "pbe0",
+   "basis": "def2-svp",
+   "task": "freq",
+   "runs": [
+    {
+     "integrals": "conventional",
+     "seconds": 284.561,
+     "processCpuSeconds": 1027.3,
+     "hypervisorSteal": 0.012,
+     "energyHa": -306.8935212111342,
+     "scfCalls": 1,
+     "frequencies": [
+      234.85,
+      421.303,
+      422.832,
+      507.274,
+      519.351,
+      532.76,
+      628.832,
+      691.899,
+      758.466,
+      796.657,
+      841.311,
+      881.624,
+      963.12,
+      991.206,
+      1014.668,
+      1044.517,
+      1085.287,
+      1154.59,
+      1161.089,
+      1223.591,
+      1301.93,
+      1342.933,
+      1414.151,
+      1508.913,
+      1539.499,
+      1684.207,
+      1701.57,
+      3257.493,
+      3269.031,
+      3275.542,
+      3283.823,
+      3288.022,
+      3779.033
+     ]
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 534.485,
+     "processCpuSeconds": 1996.0,
+     "hypervisorSteal": 0.076,
+     "energyHa": -306.893521211134,
+     "scfCalls": 1,
+     "frequencies": [
+      234.85,
+      421.303,
+      422.832,
+      507.274,
+      519.351,
+      532.76,
+      628.832,
+      691.899,
+      758.466,
+      796.657,
+      841.311,
+      881.624,
+      963.12,
+      991.206,
+      1014.668,
+      1044.517,
+      1085.287,
+      1154.59,
+      1161.089,
+      1223.591,
+      1301.93,
+      1342.933,
+      1414.151,
+      1508.913,
+      1539.499,
+      1684.207,
+      1701.57,
+      3257.493,
+      3269.031,
+      3275.542,
+      3283.823,
+      3288.022,
+      3779.033
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 13.8,
+     "processCpuSeconds": 33.6,
+     "hypervisorSteal": 0.059,
+     "energyHa": -306.893528743984,
+     "scfCalls": 1,
+     "frequencies": [
+      234.778,
+      421.22,
+      422.834,
+      507.002,
+      519.107,
+      532.783,
+      628.863,
+      691.585,
+      758.165,
+      796.501,
+      841.324,
+      881.413,
+      962.979,
+      990.981,
+      1014.691,
+      1044.501,
+      1085.289,
+      1154.583,
+      1161.102,
+      1223.606,
+      1301.953,
+      1342.947,
+      1414.101,
+      1508.919,
+      1539.516,
+      1684.235,
+      1701.588,
+      3257.321,
+      3268.732,
+      3275.245,
+      3283.454,
+      3287.633,
+      3778.903
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 12.12,
+     "processCpuSeconds": 30.5,
+     "hypervisorSteal": 0.02,
+     "energyHa": -306.89352874398435,
+     "scfCalls": 1,
+     "frequencies": [
+      234.778,
+      421.22,
+      422.834,
+      507.002,
+      519.107,
+      532.783,
+      628.863,
+      691.585,
+      758.165,
+      796.501,
+      841.324,
+      881.413,
+      962.979,
+      990.981,
+      1014.691,
+      1044.501,
+      1085.289,
+      1154.583,
+      1161.102,
+      1223.606,
+      1301.953,
+      1342.947,
+      1414.101,
+      1508.919,
+      1539.516,
+      1684.235,
+      1701.588,
+      3257.321,
+      3268.732,
+      3275.245,
+      3283.454,
+      3287.633,
+      3778.903
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 12.186,
+     "processCpuSeconds": 30.7,
+     "hypervisorSteal": 0.017,
+     "energyHa": -306.8935287439844,
+     "scfCalls": 1,
+     "frequencies": [
+      234.778,
+      421.22,
+      422.834,
+      507.002,
+      519.107,
+      532.783,
+      628.863,
+      691.585,
+      758.165,
+      796.501,
+      841.324,
+      881.413,
+      962.979,
+      990.981,
+      1014.691,
+      1044.501,
+      1085.289,
+      1154.583,
+      1161.102,
+      1223.606,
+      1301.953,
+      1342.947,
+      1414.101,
+      1508.919,
+      1539.516,
+      1684.235,
+      1701.588,
+      3257.321,
+      3268.732,
+      3275.245,
+      3283.454,
+      3287.633,
+      3778.903
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 20.916,
+     "processCpuSeconds": 52.2,
+     "hypervisorSteal": 0.131,
+     "energyHa": -306.89352874398475,
+     "scfCalls": 1,
+     "frequencies": [
+      234.778,
+      421.22,
+      422.834,
+      507.002,
+      519.107,
+      532.783,
+      628.863,
+      691.585,
+      758.165,
+      796.501,
+      841.324,
+      881.413,
+      962.979,
+      990.981,
+      1014.691,
+      1044.501,
+      1085.289,
+      1154.583,
+      1161.102,
+      1223.606,
+      1301.953,
+      1342.947,
+      1414.101,
+      1508.919,
+      1539.516,
+      1684.235,
+      1701.588,
+      3257.321,
+      3268.732,
+      3275.245,
+      3283.454,
+      3287.633,
+      3778.903
+     ]
+    }
+   ]
+  },
+  {
+   "molecule": "ethanol",
+   "method": "pbe0",
+   "basis": "def2-svp",
+   "task": "tddft",
+   "runs": [
+    {
+     "integrals": "conventional",
+     "seconds": 41.717,
+     "processCpuSeconds": 157.9,
+     "hypervisorSteal": 0.048,
+     "energyHa": -154.74082291607323,
+     "scfCalls": 1,
+     "excitationsEV": [
+      7.471511,
+      8.877146,
+      9.146866,
+      9.417057,
+      9.77005
+     ]
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 42.844,
+     "processCpuSeconds": 162.9,
+     "hypervisorSteal": 0.08,
+     "energyHa": -154.74082291607334,
+     "scfCalls": 1,
+     "excitationsEV": [
+      7.471511,
+      8.877146,
+      9.146866,
+      9.417057,
+      9.77005
+     ]
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 59.925,
+     "processCpuSeconds": 220.4,
+     "hypervisorSteal": 0.184,
+     "energyHa": -154.74082291607306,
+     "scfCalls": 1,
+     "excitationsEV": [
+      7.471511,
+      8.877146,
+      9.146866,
+      9.417057,
+      9.77005
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 1.938,
+     "processCpuSeconds": 4.9,
+     "hypervisorSteal": 0.033,
+     "energyHa": -154.74082827271195,
+     "scfCalls": 1,
+     "excitationsEV": [
+      7.472035,
+      8.877275,
+      9.14727,
+      9.41697,
+      9.770058
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 1.994,
+     "processCpuSeconds": 5.0,
+     "hypervisorSteal": 0.037,
+     "energyHa": -154.7408282727118,
+     "scfCalls": 1,
+     "excitationsEV": [
+      7.472035,
+      8.877275,
+      9.14727,
+      9.41697,
+      9.770058
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 3.036,
+     "processCpuSeconds": 7.2,
+     "hypervisorSteal": 0.193,
+     "energyHa": -154.74082827271195,
+     "scfCalls": 1,
+     "excitationsEV": [
+      7.472035,
+      8.877275,
+      9.14727,
+      9.41697,
+      9.770058
+     ]
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 2.583,
+     "processCpuSeconds": 6.2,
+     "hypervisorSteal": 0.116,
+     "energyHa": -154.74082827271187,
+     "scfCalls": 1,
+     "excitationsEV": [
+      7.472035,
+      8.877275,
+      9.14727,
+      9.41697,
+      9.770058
+     ]
+    }
+   ]
+  },
+  {
+   "molecule": "ethanol",
+   "method": "rhf",
+   "basis": "def2-qzvp",
+   "task": "sp",
+   "runs": [
+    {
+     "integrals": "conventional",
+     "seconds": 173.576,
+     "processCpuSeconds": 677.3,
+     "hypervisorSteal": 0.078,
+     "energyHa": -154.15493335035964,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 199.409,
+     "processCpuSeconds": 787.3,
+     "hypervisorSteal": 0.037,
+     "energyHa": -154.15493335035984,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 3.398,
+     "processCpuSeconds": 12.1,
+     "hypervisorSteal": 0.05,
+     "energyHa": -154.1549306794867,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 3.202,
+     "processCpuSeconds": 11.1,
+     "hypervisorSteal": 0.027,
+     "energyHa": -154.1549306794867,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 3.155,
+     "processCpuSeconds": 10.8,
+     "hypervisorSteal": 0.026,
+     "energyHa": -154.1549306794867,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 4.237,
+     "processCpuSeconds": 15.0,
+     "hypervisorSteal": 0.02,
+     "energyHa": -154.1549306794867,
+     "scfCalls": 1
+    }
+   ]
+  },
+  {
+   "molecule": "aspirin",
+   "method": "pbe0",
+   "basis": "def2-svp",
+   "task": "sp",
+   "runs": [
+    {
+     "integrals": "conventional",
+     "seconds": 50.235,
+     "processCpuSeconds": 187.5,
+     "hypervisorSteal": 0.092,
+     "energyHa": -647.5043950791708,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 54.241,
+     "processCpuSeconds": 195.4,
+     "hypervisorSteal": 0.172,
+     "energyHa": -647.504395079171,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 66.737,
+     "processCpuSeconds": 240.8,
+     "hypervisorSteal": 0.252,
+     "energyHa": -647.504395079168,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 7.385,
+     "processCpuSeconds": 25.3,
+     "hypervisorSteal": 0.064,
+     "energyHa": -647.5044061577065,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 6.266,
+     "processCpuSeconds": 21.2,
+     "hypervisorSteal": 0.026,
+     "energyHa": -647.5044061577045,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 6.242,
+     "processCpuSeconds": 21.3,
+     "hypervisorSteal": 0.033,
+     "energyHa": -647.5044061577048,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 7.714,
+     "processCpuSeconds": 25.8,
+     "hypervisorSteal": 0.076,
+     "energyHa": -647.5044061577038,
+     "scfCalls": 1
+    }
+   ]
+  },
+  {
+   "molecule": "aspirin",
+   "method": "rhf",
+   "basis": "def2-tzvp",
+   "task": "sp",
+   "runs": [
+    {
+     "integrals": "conventional",
+     "seconds": 408.216,
+     "processCpuSeconds": 1573.7,
+     "hypervisorSteal": 0.063,
+     "energyHa": -645.2013356584646,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "conventional",
+     "seconds": 546.436,
+     "processCpuSeconds": 2160.3,
+     "hypervisorSteal": 0.041,
+     "energyHa": -645.2013356584637,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 11.588,
+     "processCpuSeconds": 39.6,
+     "hypervisorSteal": 0.031,
+     "energyHa": -645.2013072756538,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 11.32,
+     "processCpuSeconds": 38.5,
+     "hypervisorSteal": 0.029,
+     "energyHa": -645.2013072756538,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 12.486,
+     "processCpuSeconds": 42.8,
+     "hypervisorSteal": 0.039,
+     "energyHa": -645.2013072756538,
+     "scfCalls": 1
+    },
+    {
+     "integrals": "fitted",
+     "seconds": 15.454,
+     "processCpuSeconds": 54.4,
+     "hypervisorSteal": 0.018,
+     "energyHa": -645.2013072756538,
+     "scfCalls": 1
+    }
+   ]
+  }
+ ],
+ "agreement": [
+  {
+   "system": "OH radical",
+   "atoms": [
+    [
+     "O",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "H",
+     0.0,
+     0.0,
+     0.97
+    ]
+   ],
+   "charge": 0,
+   "multiplicity": 2,
+   "method": "pbe0",
+   "basis": "def2-tzvp",
+   "ecp": "none",
+   "grid": 3,
+   "conventionalEnergyHa": -75.68553993004296,
+   "fittedEnergyHa": -75.68554115801516,
+   "energyDifferenceMicroHa": -1.227972191486515,
+   "maxGradientDifferenceHaBohr": 7.221980202753997e-08,
+   "spinSquare": [
+    0.7525889392658223,
+    0.7525877617876393
+   ]
+  },
+  {
+   "system": "O₂ triplet",
+   "atoms": [
+    [
+     "O",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "O",
+     0.0,
+     0.0,
+     1.208
+    ]
+   ],
+   "charge": 0,
+   "multiplicity": 3,
+   "method": "b3lyp",
+   "basis": "def2-svp",
+   "ecp": "none",
+   "grid": 3,
+   "conventionalEnergyHa": -150.204697358789,
+   "fittedEnergyHa": -150.20471729765467,
+   "energyDifferenceMicroHa": -19.93886567674963,
+   "maxGradientDifferenceHaBohr": 2.243626746245564e-05,
+   "spinSquare": [
+    2.006482609063343,
+    2.0064823317605525
+   ]
+  },
+  {
+   "system": "CN radical",
+   "atoms": [
+    [
+     "C",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "N",
+     0.0,
+     0.0,
+     1.17
+    ]
+   ],
+   "charge": 0,
+   "multiplicity": 2,
+   "method": "uhf",
+   "basis": "cc-pvdz",
+   "ecp": "none",
+   "grid": 3,
+   "conventionalEnergyHa": -92.21294291058022,
+   "fittedEnergyHa": -92.21294114704824,
+   "energyDifferenceMicroHa": 1.7635319835562768,
+   "maxGradientDifferenceHaBohr": 1.1832847484072317e-05,
+   "spinSquare": [
+    1.1426942973641356,
+    1.1427069632770124
+   ]
+  },
+  {
+   "system": "Acetate anion",
+   "atoms": [
+    [
+     "C",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "C",
+     0.0,
+     0.0,
+     1.54
+    ],
+    [
+     "O",
+     1.1,
+     0.0,
+     2.12
+    ],
+    [
+     "O",
+     -1.1,
+     0.0,
+     2.12
+    ],
+    [
+     "H",
+     1.02,
+     0.0,
+     -0.38
+    ],
+    [
+     "H",
+     -0.51,
+     0.88,
+     -0.38
+    ],
+    [
+     "H",
+     -0.51,
+     -0.88,
+     -0.38
+    ]
+   ],
+   "charge": -1,
+   "multiplicity": 1,
+   "method": "pbe0",
+   "basis": "def2-tzvpd",
+   "ecp": "none",
+   "grid": 3,
+   "conventionalEnergyHa": -228.36481763788265,
+   "fittedEnergyHa": -228.36481699349093,
+   "energyDifferenceMicroHa": 0.6443917186516046,
+   "maxGradientDifferenceHaBohr": 1.901846503449267e-06,
+   "spinSquare": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "system": "CH₃I with def2-ECP",
+   "atoms": [
+    [
+     "C",
+     0.0,
+     0.0,
+     -1.8
+    ],
+    [
+     "I",
+     0.0,
+     0.0,
+     0.34
+    ],
+    [
+     "H",
+     1.03,
+     0.0,
+     -2.13
+    ],
+    [
+     "H",
+     -0.515,
+     0.892,
+     -2.13
+    ],
+    [
+     "H",
+     -0.515,
+     -0.892,
+     -2.13
+    ]
+   ],
+   "charge": 0,
+   "multiplicity": 1,
+   "method": "pbe0",
+   "basis": "def2-tzvp",
+   "ecp": "def2",
+   "grid": 3,
+   "conventionalEnergyHa": -337.59448115294794,
+   "fittedEnergyHa": -337.5944812857865,
+   "energyDifferenceMicroHa": -0.13283857924761833,
+   "maxGradientDifferenceHaBohr": 1.8520875537664239e-06,
+   "spinSquare": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "system": "CF₄",
+   "atoms": [
+    [
+     "C",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "F",
+     0.76,
+     0.76,
+     0.76
+    ],
+    [
+     "F",
+     -0.76,
+     -0.76,
+     0.76
+    ],
+    [
+     "F",
+     -0.76,
+     0.76,
+     -0.76
+    ],
+    [
+     "F",
+     0.76,
+     -0.76,
+     -0.76
+    ]
+   ],
+   "charge": 0,
+   "multiplicity": 1,
+   "method": "pbe0",
+   "basis": "6-31+g*",
+   "ecp": "none",
+   "grid": 3,
+   "conventionalEnergyHa": -437.09249687197575,
+   "fittedEnergyHa": -437.0924972243266,
+   "energyDifferenceMicroHa": -0.3523508667058195,
+   "maxGradientDifferenceHaBohr": 5.457892324201019e-07,
+   "spinSquare": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "system": "Water dimer",
+   "atoms": [
+    [
+     "O",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "H",
+     0.757,
+     0.586,
+     0.0
+    ],
+    [
+     "H",
+     -0.757,
+     0.586,
+     0.0
+    ],
+    [
+     "O",
+     0.0,
+     -0.1,
+     2.9
+    ],
+    [
+     "H",
+     0.0,
+     -0.1,
+     1.94
+    ],
+    [
+     "H",
+     0.0,
+     0.82,
+     3.2
+    ]
+   ],
+   "charge": 0,
+   "multiplicity": 1,
+   "method": "wb97x",
+   "basis": "def2-svp",
+   "ecp": "none",
+   "grid": 3,
+   "conventionalEnergyHa": -152.6855759376896,
+   "fittedEnergyHa": -152.68559039873264,
+   "energyDifferenceMicroHa": -14.4610430368175,
+   "maxGradientDifferenceHaBohr": 9.821195562087492e-06,
+   "spinSquare": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "system": "Fe(CO)₅",
+   "atoms": [
+    [
+     "Fe",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "C",
+     0.0,
+     0.0,
+     1.81
+    ],
+    [
+     "O",
+     0.0,
+     0.0,
+     2.96
+    ],
+    [
+     "C",
+     0.0,
+     0.0,
+     -1.81
+    ],
+    [
+     "O",
+     0.0,
+     0.0,
+     -2.96
+    ],
+    [
+     "C",
+     1.8,
+     0.0,
+     0.0
+    ],
+    [
+     "O",
+     2.95,
+     0.0,
+     0.0
+    ],
+    [
+     "C",
+     -0.9,
+     1.559,
+     0.0
+    ],
+    [
+     "O",
+     -1.475,
+     2.555,
+     0.0
+    ],
+    [
+     "C",
+     -0.9,
+     -1.559,
+     0.0
+    ],
+    [
+     "O",
+     -1.475,
+     -2.555,
+     0.0
+    ]
+   ],
+   "charge": 0,
+   "multiplicity": 1,
+   "method": "pbe",
+   "basis": "def2-svp",
+   "ecp": "none",
+   "grid": 3,
+   "conventionalEnergyHa": -1829.0993491887011,
+   "fittedEnergyHa": -1829.099363422219,
+   "energyDifferenceMicroHa": -14.233517958928132,
+   "maxGradientDifferenceHaBohr": 1.7874695900310655e-05,
+   "spinSquare": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "system": "C₂H₄",
+   "atoms": [
+    [
+     "C",
+     0.0,
+     0.0,
+     0.665
+    ],
+    [
+     "C",
+     0.0,
+     0.0,
+     -0.665
+    ],
+    [
+     "H",
+     0.0,
+     0.92,
+     1.23
+    ],
+    [
+     "H",
+     0.0,
+     -0.92,
+     1.23
+    ],
+    [
+     "H",
+     0.0,
+     0.92,
+     -1.23
+    ],
+    [
+     "H",
+     0.0,
+     -0.92,
+     -1.23
+    ]
+   ],
+   "charge": 0,
+   "multiplicity": 1,
+   "method": "m06l",
+   "basis": "def2-svp",
+   "ecp": "none",
+   "grid": 3,
+   "conventionalEnergyHa": -78.5124263024917,
+   "fittedEnergyHa": -78.51242967140936,
+   "energyDifferenceMicroHa": -3.3689176603957094,
+   "maxGradientDifferenceHaBohr": 2.967792826158444e-06,
+   "spinSquare": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "system": "CH₂O",
+   "atoms": [
+    [
+     "C",
+     0.0,
+     0.0,
+     -0.529
+    ],
+    [
+     "O",
+     0.0,
+     0.02,
+     0.676
+    ],
+    [
+     "H",
+     0.1,
+     0.937,
+     -1.113
+    ],
+    [
+     "H",
+     0.0,
+     -0.937,
+     -1.113
+    ]
+   ],
+   "charge": 0,
+   "multiplicity": 1,
+   "method": "m06-2x",
+   "basis": "def2-svp",
+   "ecp": "none",
+   "grid": 3,
+   "conventionalEnergyHa": -114.35989594203068,
+   "fittedEnergyHa": -114.35989682062512,
+   "energyDifferenceMicroHa": -0.8785944487499364,
+   "maxGradientDifferenceHaBohr": 6.773263420356557e-06,
+   "spinSquare": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "functionals": {
+  "description": "Absolute differences between the two routes, grid level 3. Doublets are CH3 and NO2. Distances are compared after optimization from the same start.",
+  "geometries": {
+   "water": "O 0 0 .1173; H 0 .7572 -.4692; H 0 -.7572 -.4692",
+   "CH2O": "C 0 0 -.529; O 0 .02 .676; H .1 .937 -1.113; H 0 -.937 -1.113",
+   "CH3": "C 0 0 0; H 1.079 0 0; H -.5395 .9344 0; H -.5395 -.9344 0",
+   "NO2": "N 0 0 .32; O 0 1.10 -.14; O 0 -1.10 -.14",
+   "HCl": "H 0 0 0; Cl 0 0 1.28"
+  },
+  "cases": [
+   {
+    "molecule": "water",
+    "method": "rhf",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 6.1,
+    "frequencyDifferenceInverseCm": 0.38
+   },
+   {
+    "molecule": "water",
+    "method": "pbe",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 8.8,
+    "frequencyDifferenceInverseCm": 0.28
+   },
+   {
+    "molecule": "water",
+    "method": "b3lyp",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 8.1,
+    "frequencyDifferenceInverseCm": 0.24
+   },
+   {
+    "molecule": "water",
+    "method": "pbe0",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 8.2,
+    "frequencyDifferenceInverseCm": 0.22
+   },
+   {
+    "molecule": "water",
+    "method": "wb97x",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 8.7,
+    "frequencyDifferenceInverseCm": 0.16
+   },
+   {
+    "molecule": "water",
+    "method": "cam-b3lyp",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 8.3,
+    "frequencyDifferenceInverseCm": 0.24
+   },
+   {
+    "molecule": "water",
+    "method": "blyp",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 8.6,
+    "frequencyDifferenceInverseCm": 0.3
+   },
+   {
+    "molecule": "water",
+    "method": "bp86",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 9.2,
+    "frequencyDifferenceInverseCm": 0.28
+   },
+   {
+    "molecule": "water",
+    "method": "b97",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 8.2,
+    "frequencyDifferenceInverseCm": 0.23
+   },
+   {
+    "molecule": "water",
+    "method": "pbesol",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 9.1,
+    "frequencyDifferenceInverseCm": 0.27
+   },
+   {
+    "molecule": "water",
+    "method": "m06",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 8.1,
+    "frequencyDifferenceInverseCm": 4.3
+   },
+   {
+    "molecule": "water",
+    "method": "m06l",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 9.4,
+    "frequencyDifferenceInverseCm": 3.6
+   },
+   {
+    "molecule": "water",
+    "method": "m06-2x",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 7.3,
+    "frequencyDifferenceInverseCm": 1.6
+   },
+   {
+    "molecule": "water",
+    "method": "m06hf",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 5.5,
+    "frequencyDifferenceInverseCm": 5.2
+   },
+   {
+    "molecule": "water",
+    "method": "mn15",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 7.4,
+    "frequencyDifferenceInverseCm": 0.36
+   },
+   {
+    "molecule": "water",
+    "method": "mn15l",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 9.5,
+    "frequencyDifferenceInverseCm": 0.84
+   },
+   {
+    "molecule": "water",
+    "method": "tpss",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 8.8,
+    "frequencyDifferenceInverseCm": 0.58
+   },
+   {
+    "molecule": "water",
+    "method": "tpssh",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 8.6,
+    "frequencyDifferenceInverseCm": 0.47
+   },
+   {
+    "molecule": "water",
+    "method": "revtpss",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 8.9,
+    "frequencyDifferenceInverseCm": 0.68
+   },
+   {
+    "molecule": "water",
+    "method": "scan",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 9.3,
+    "frequencyDifferenceInverseCm": 270.0
+   },
+   {
+    "molecule": "water",
+    "method": "r2scan",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 9.3,
+    "frequencyDifferenceInverseCm": 2.4
+   },
+   {
+    "molecule": "CH3",
+    "method": "uhf",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 0.31,
+    "frequencyDifferenceInverseCm": 0.72
+   },
+   {
+    "molecule": "CH3",
+    "method": "pbe",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 1.8,
+    "frequencyDifferenceInverseCm": 1.1
+   },
+   {
+    "molecule": "CH3",
+    "method": "pbe0",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 1.4,
+    "frequencyDifferenceInverseCm": 0.87
+   },
+   {
+    "molecule": "CH3",
+    "method": "wb97x",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 1.6,
+    "frequencyDifferenceInverseCm": 0.89
+   },
+   {
+    "molecule": "CH3",
+    "method": "m06l",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 1.8,
+    "frequencyDifferenceInverseCm": 9.8
+   },
+   {
+    "molecule": "CH3",
+    "method": "m06-2x",
+    "basis": "def2-svp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 1.0,
+    "frequencyDifferenceInverseCm": 6.9
+   },
+   {
+    "molecule": "HCl",
+    "method": "rhf",
+    "basis": "def2-tzvp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 14.0,
+    "frequencyDifferenceInverseCm": 0.35
+   },
+   {
+    "molecule": "HCl",
+    "method": "pbe0",
+    "basis": "def2-tzvp",
+    "task": "freq",
+    "energyDifferenceMicroHa": 0.81,
+    "frequencyDifferenceInverseCm": 0.58
+   },
+   {
+    "molecule": "CH2O",
+    "method": "rhf",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 1.8,
+    "excitationDifferenceMeV": 0.34
+   },
+   {
+    "molecule": "CH2O",
+    "method": "rhf",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 1.8,
+    "excitationDifferenceMeV": 0.32
+   },
+   {
+    "molecule": "CH2O",
+    "method": "pbe",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 4.1,
+    "excitationDifferenceMeV": 0.33
+   },
+   {
+    "molecule": "CH2O",
+    "method": "pbe",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 4.1,
+    "excitationDifferenceMeV": 0.32
+   },
+   {
+    "molecule": "CH2O",
+    "method": "b3lyp",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 2.9,
+    "excitationDifferenceMeV": 0.28
+   },
+   {
+    "molecule": "CH2O",
+    "method": "b3lyp",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 2.9,
+    "excitationDifferenceMeV": 0.27
+   },
+   {
+    "molecule": "CH2O",
+    "method": "pbe0",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 2.6,
+    "excitationDifferenceMeV": 0.34
+   },
+   {
+    "molecule": "CH2O",
+    "method": "pbe0",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 2.6,
+    "excitationDifferenceMeV": 0.34
+   },
+   {
+    "molecule": "CH2O",
+    "method": "wb97x",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 3.4,
+    "excitationDifferenceMeV": 0.88
+   },
+   {
+    "molecule": "CH2O",
+    "method": "wb97x",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 3.4,
+    "excitationDifferenceMeV": 0.87
+   },
+   {
+    "molecule": "CH2O",
+    "method": "cam-b3lyp",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 3.0,
+    "excitationDifferenceMeV": 0.26
+   },
+   {
+    "molecule": "CH2O",
+    "method": "cam-b3lyp",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 3.0,
+    "excitationDifferenceMeV": 0.25
+   },
+   {
+    "molecule": "CH2O",
+    "method": "blyp",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 4.1,
+    "excitationDifferenceMeV": 0.46
+   },
+   {
+    "molecule": "CH2O",
+    "method": "blyp",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 4.1,
+    "excitationDifferenceMeV": 0.45
+   },
+   {
+    "molecule": "CH2O",
+    "method": "bp86",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 3.9,
+    "excitationDifferenceMeV": 0.38
+   },
+   {
+    "molecule": "CH2O",
+    "method": "bp86",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 3.9,
+    "excitationDifferenceMeV": 0.38
+   },
+   {
+    "molecule": "CH2O",
+    "method": "b97",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 2.9,
+    "excitationDifferenceMeV": 0.21
+   },
+   {
+    "molecule": "CH2O",
+    "method": "b97",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 2.9,
+    "excitationDifferenceMeV": 0.21
+   },
+   {
+    "molecule": "CH2O",
+    "method": "pbesol",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 4.1,
+    "excitationDifferenceMeV": 0.44
+   },
+   {
+    "molecule": "CH2O",
+    "method": "pbesol",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 4.1,
+    "excitationDifferenceMeV": 0.44
+   },
+   {
+    "molecule": "CH2O",
+    "method": "m06",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 2.6,
+    "excitationDifferenceMeV": 0.29
+   },
+   {
+    "molecule": "CH2O",
+    "method": "m06",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 2.6,
+    "excitationDifferenceMeV": 0.27
+   },
+   {
+    "molecule": "CH2O",
+    "method": "m06l",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 4.4,
+    "excitationDifferenceMeV": 0.17
+   },
+   {
+    "molecule": "CH2O",
+    "method": "m06l",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 4.4,
+    "excitationDifferenceMeV": 0.17
+   },
+   {
+    "molecule": "CH2O",
+    "method": "m06-2x",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 0.9,
+    "excitationDifferenceMeV": 0.29
+   },
+   {
+    "molecule": "CH2O",
+    "method": "m06-2x",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 0.9,
+    "excitationDifferenceMeV": 0.28
+   },
+   {
+    "molecule": "CH2O",
+    "method": "m06hf",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 1.7,
+    "excitationDifferenceMeV": 0.44
+   },
+   {
+    "molecule": "CH2O",
+    "method": "m06hf",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 1.7,
+    "excitationDifferenceMeV": 0.42
+   },
+   {
+    "molecule": "CH2O",
+    "method": "mn15",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 1.4,
+    "excitationDifferenceMeV": 0.18
+   },
+   {
+    "molecule": "CH2O",
+    "method": "mn15",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 1.4,
+    "excitationDifferenceMeV": 0.17
+   },
+   {
+    "molecule": "CH2O",
+    "method": "mn15l",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 4.5,
+    "excitationDifferenceMeV": 0.31
+   },
+   {
+    "molecule": "CH2O",
+    "method": "mn15l",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 4.5,
+    "excitationDifferenceMeV": 0.31
+   },
+   {
+    "molecule": "CH2O",
+    "method": "tpss",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 4.2,
+    "excitationDifferenceMeV": 0.56
+   },
+   {
+    "molecule": "CH2O",
+    "method": "tpss",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 4.2,
+    "excitationDifferenceMeV": 0.57
+   },
+   {
+    "molecule": "CH2O",
+    "method": "tpssh",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 3.6,
+    "excitationDifferenceMeV": 0.56
+   },
+   {
+    "molecule": "CH2O",
+    "method": "tpssh",
+    "basis": "def2-svp",
+    "task": "tddft",
+    "energyDifferenceMicroHa": 3.6,
+    "excitationDifferenceMeV": 0.56
+   },
+   {
+    "molecule": "CH2O",
+    "method": "revtpss",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 4.2,
+    "excitationDifferenceMeV": 0.45
+   },
+   {
+    "molecule": "CH2O",
+    "method": "scan",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 4.4,
+    "excitationDifferenceMeV": 0.27
+   },
+   {
+    "molecule": "CH2O",
+    "method": "r2scan",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 4.2,
+    "excitationDifferenceMeV": 0.35
+   },
+   {
+    "molecule": "NO2",
+    "method": "uhf",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 10.0,
+    "excitationDifferenceMeV": 0.23
+   },
+   {
+    "molecule": "NO2",
+    "method": "pbe0",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 4.2,
+    "excitationDifferenceMeV": 0.16
+   },
+   {
+    "molecule": "NO2",
+    "method": "wb97x",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 6.0,
+    "excitationDifferenceMeV": 0.69
+   },
+   {
+    "molecule": "NO2",
+    "method": "m06-2x",
+    "basis": "def2-svp",
+    "task": "tda",
+    "energyDifferenceMicroHa": 1.4,
+    "excitationDifferenceMeV": 0.15
+   },
+   {
+    "molecule": "CH2O",
+    "method": "rhf",
+    "basis": "def2-svp",
+    "task": "opt",
+    "energyDifferenceMicroHa": 2.3,
+    "distanceDifferenceAngstrom": 2.9e-05
+   },
+   {
+    "molecule": "CH2O",
+    "method": "pbe",
+    "basis": "def2-svp",
+    "task": "opt",
+    "energyDifferenceMicroHa": 4.1,
+    "distanceDifferenceAngstrom": 8.5e-05
+   },
+   {
+    "molecule": "CH2O",
+    "method": "b3lyp",
+    "basis": "def2-svp",
+    "task": "opt",
+    "energyDifferenceMicroHa": 2.8,
+    "distanceDifferenceAngstrom": 7.1e-05
+   },
+   {
+    "molecule": "CH2O",
+    "method": "pbe0",
+    "basis": "def2-svp",
+    "task": "opt",
+    "energyDifferenceMicroHa": 2.5,
+    "distanceDifferenceAngstrom": 3.4e-05
+   },
+   {
+    "molecule": "CH2O",
+    "method": "wb97x",
+    "basis": "def2-svp",
+    "task": "opt",
+    "energyDifferenceMicroHa": 4.8,
+    "distanceDifferenceAngstrom": 0.00011
+   },
+   {
+    "molecule": "CH2O",
+    "method": "cam-b3lyp",
+    "basis": "def2-svp",
+    "task": "opt",
+    "energyDifferenceMicroHa": 2.9,
+    "distanceDifferenceAngstrom": 3.1e-05
+   },
+   {
+    "molecule": "CH2O",
+    "method": "blyp",
+    "basis": "def2-svp",
+    "task": "opt",
+    "energyDifferenceMicroHa": 4.1,
+    "distanceDifferenceAngstrom": 8.5e-05
+   },
+   {
+    "molecule": "CH2O",
+    "method": "bp86",
+    "basis": "def2-svp",
+    "task": "opt",
+    "energyDifferenceMicroHa": 4.1,
+    "distanceDifferenceAngstrom": 8.1e-05
+   },
+   {
+    "molecule": "CH2O",
+    "method": "b97",
+    "basis": "def2-svp",
+    "task": "opt",
+    "energyDifferenceMicroHa": 2.9,
+    "distanceDifferenceAngstrom": 6.7e-05
+   },
+   {
+    "molecule": "CH2O",
+    "method": "pbesol",
+    "basis": "def2-svp",
+    "task": "opt",
+    "energyDifferenceMicroHa": 4.1,
+    "distanceDifferenceAngstrom": 6.3e-05
+   },
+   {
+    "molecule": "HCl",
+    "method": "rhf",
+    "basis": "cc-pvtz",
+    "task": "sp",
+    "energyDifferenceMicroHa": 0.17,
+    "gradientDifferenceHaBohr": 5.6e-06
+   },
+   {
+    "molecule": "HCl",
+    "method": "rhf",
+    "basis": "def2-tzvp",
+    "task": "sp",
+    "energyDifferenceMicroHa": 14.0,
+    "gradientDifferenceHaBohr": 2.5e-05
+   },
+   {
+    "molecule": "HCl",
+    "method": "rhf",
+    "basis": "6-311g**",
+    "task": "sp",
+    "energyDifferenceMicroHa": 2.5,
+    "gradientDifferenceHaBohr": 1.9e-06
+   },
+   {
+    "molecule": "HCl",
+    "method": "rhf",
+    "basis": "aug-cc-pvdz",
+    "task": "sp",
+    "energyDifferenceMicroHa": 0.94,
+    "gradientDifferenceHaBohr": 1.2e-06
+   },
+   {
+    "molecule": "HCl",
+    "method": "rhf",
+    "basis": "sto-3g",
+    "task": "sp",
+    "energyDifferenceMicroHa": 73.0,
+    "gradientDifferenceHaBohr": 6.6e-06
+   },
+   {
+    "molecule": "HCl",
+    "method": "rhf",
+    "basis": "3-21g",
+    "task": "sp",
+    "energyDifferenceMicroHa": 0.79,
+    "gradientDifferenceHaBohr": 1.1e-05
+   },
+   {
+    "molecule": "HCl",
+    "method": "pbe0",
+    "basis": "cc-pvtz",
+    "task": "sp",
+    "energyDifferenceMicroHa": 3.5,
+    "gradientDifferenceHaBohr": 1.7e-06
+   },
+   {
+    "molecule": "HCl",
+    "method": "pbe0",
+    "basis": "def2-tzvp",
+    "task": "sp",
+    "energyDifferenceMicroHa": 0.81,
+    "gradientDifferenceHaBohr": 6.9e-06
+   },
+   {
+    "molecule": "HCl",
+    "method": "pbe0",
+    "basis": "6-311g**",
+    "task": "sp",
+    "energyDifferenceMicroHa": 6.0,
+    "gradientDifferenceHaBohr": 2.9e-06
+   },
+   {
+    "molecule": "HCl",
+    "method": "pbe0",
+    "basis": "aug-cc-pvdz",
+    "task": "sp",
+    "energyDifferenceMicroHa": 0.7,
+    "gradientDifferenceHaBohr": 5.1e-08
+   },
+   {
+    "molecule": "HCl",
+    "method": "pbe0",
+    "basis": "sto-3g",
+    "task": "sp",
+    "energyDifferenceMicroHa": 9.4,
+    "gradientDifferenceHaBohr": 6.8e-06
+   },
+   {
+    "molecule": "HCl",
+    "method": "pbe0",
+    "basis": "3-21g",
+    "task": "sp",
+    "energyDifferenceMicroHa": 7.3,
+    "gradientDifferenceHaBohr": 1.1e-05
+   },
+   {
+    "molecule": "HCl",
+    "method": "mp2",
+    "basis": "cc-pvtz",
+    "task": "sp",
+    "energyDifferenceMicroHa": 15.0
+   },
+   {
+    "molecule": "HCl",
+    "method": "mp2",
+    "basis": "def2-tzvp",
+    "task": "sp",
+    "energyDifferenceMicroHa": 29.0
+   },
+   {
+    "molecule": "HCl",
+    "method": "mp2",
+    "basis": "6-311g**",
+    "task": "sp",
+    "energyDifferenceMicroHa": 0.18
+   },
+   {
+    "molecule": "HCl",
+    "method": "mp2",
+    "basis": "aug-cc-pvdz",
+    "task": "sp",
+    "energyDifferenceMicroHa": 0.87
+   },
+   {
+    "molecule": "HCl",
+    "method": "mp2",
+    "basis": "sto-3g",
+    "task": "sp",
+    "energyDifferenceMicroHa": 73.0
+   },
+   {
+    "molecule": "HCl",
+    "method": "mp2",
+    "basis": "3-21g",
+    "task": "sp",
+    "energyDifferenceMicroHa": 1.9
+   },
+   {
+    "molecule": "HCl",
+    "method": "scs-mp2",
+    "basis": "cc-pvtz",
+    "task": "sp",
+    "energyDifferenceMicroHa": 24.0
+   },
+   {
+    "molecule": "HCl",
+    "method": "scs-mp2",
+    "basis": "def2-tzvp",
+    "task": "sp",
+    "energyDifferenceMicroHa": 100.0
+   },
+   {
+    "molecule": "HCl",
+    "method": "scs-mp2",
+    "basis": "6-311g**",
+    "task": "sp",
+    "energyDifferenceMicroHa": 8.8
+   },
+   {
+    "molecule": "HCl",
+    "method": "scs-mp2",
+    "basis": "aug-cc-pvdz",
+    "task": "sp",
+    "energyDifferenceMicroHa": 6.6
+   },
+   {
+    "molecule": "HCl",
+    "method": "scs-mp2",
+    "basis": "sto-3g",
+    "task": "sp",
+    "energyDifferenceMicroHa": 73.0
+   },
+   {
+    "molecule": "HCl",
+    "method": "scs-mp2",
+    "basis": "3-21g",
+    "task": "sp",
+    "energyDifferenceMicroHa": 1.9
+   },
+   {
+    "molecule": "NO2",
+    "method": "uhf",
+    "basis": "cc-pvdz",
+    "task": "sp",
+    "energyDifferenceMicroHa": 2.1,
+    "gradientDifferenceHaBohr": 1.7e-05
+   },
+   {
+    "molecule": "NO2",
+    "method": "mp2",
+    "basis": "cc-pvdz",
+    "task": "sp",
+    "energyDifferenceMicroHa": 9.2
+   }
+  ]
+ },
+ "optimizations": {
+  "description": "Fitted optimization, then the conventional analytic gradient at the structure it returned, with and without the net torque of the finite grid. CH2O and NO2 start from the geometries above, C2H6O from an ethanol sketch.",
+  "cases": [
+   {
+    "molecule": "CH2O",
+    "method": "m06",
+    "basis": "def2-svp",
+    "structures": 7,
+    "reportedMaxGradientHaBohr": 1e-06,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 5.2e-06,
+    "conventionalMaxGradientHaBohr": 0.00041,
+    "energyDifferenceMicroHa": -2.4
+   },
+   {
+    "molecule": "CH2O",
+    "method": "m06l",
+    "basis": "def2-svp",
+    "structures": 6,
+    "reportedMaxGradientHaBohr": 1.1e-05,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 1.2e-05,
+    "conventionalMaxGradientHaBohr": 0.0003,
+    "energyDifferenceMicroHa": -4.3
+   },
+   {
+    "molecule": "CH2O",
+    "method": "m06-2x",
+    "basis": "def2-svp",
+    "structures": 7,
+    "reportedMaxGradientHaBohr": 4.4e-06,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 1.1e-05,
+    "conventionalMaxGradientHaBohr": 0.00021,
+    "energyDifferenceMicroHa": -0.7
+   },
+   {
+    "molecule": "CH2O",
+    "method": "m06hf",
+    "basis": "def2-svp",
+    "structures": 7,
+    "reportedMaxGradientHaBohr": 1.5e-05,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 2.8e-05,
+    "conventionalMaxGradientHaBohr": 0.00021,
+    "energyDifferenceMicroHa": 2.2
+   },
+   {
+    "molecule": "CH2O",
+    "method": "mn15",
+    "basis": "def2-svp",
+    "structures": 7,
+    "reportedMaxGradientHaBohr": 8.8e-06,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 1e-05,
+    "conventionalMaxGradientHaBohr": 1e-05,
+    "energyDifferenceMicroHa": -1.2
+   },
+   {
+    "molecule": "CH2O",
+    "method": "mn15l",
+    "basis": "def2-svp",
+    "structures": 6,
+    "reportedMaxGradientHaBohr": 2.5e-05,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 2e-05,
+    "conventionalMaxGradientHaBohr": 2.5e-05,
+    "energyDifferenceMicroHa": -4.4
+   },
+   {
+    "molecule": "CH2O",
+    "method": "tpss",
+    "basis": "def2-svp",
+    "structures": 6,
+    "reportedMaxGradientHaBohr": 2.2e-05,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 1.7e-05,
+    "conventionalMaxGradientHaBohr": 1.7e-05,
+    "energyDifferenceMicroHa": -4.1
+   },
+   {
+    "molecule": "CH2O",
+    "method": "tpssh",
+    "basis": "def2-svp",
+    "structures": 6,
+    "reportedMaxGradientHaBohr": 6.9e-06,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 8.7e-06,
+    "conventionalMaxGradientHaBohr": 8.9e-06,
+    "energyDifferenceMicroHa": -3.5
+   },
+   {
+    "molecule": "CH2O",
+    "method": "revtpss",
+    "basis": "def2-svp",
+    "structures": 6,
+    "reportedMaxGradientHaBohr": 2.4e-05,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 1.8e-05,
+    "conventionalMaxGradientHaBohr": 1.8e-05,
+    "energyDifferenceMicroHa": -4.2
+   },
+   {
+    "molecule": "CH2O",
+    "method": "scan",
+    "basis": "def2-svp",
+    "structures": 6,
+    "reportedMaxGradientHaBohr": 9.2e-06,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 1e-05,
+    "conventionalMaxGradientHaBohr": 6e-05,
+    "energyDifferenceMicroHa": -4.3
+   },
+   {
+    "molecule": "CH2O",
+    "method": "r2scan",
+    "basis": "def2-svp",
+    "structures": 6,
+    "reportedMaxGradientHaBohr": 1.2e-05,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 1.4e-05,
+    "conventionalMaxGradientHaBohr": 1.4e-05,
+    "energyDifferenceMicroHa": -4.2
+   },
+   {
+    "molecule": "NO2",
+    "method": "uhf",
+    "basis": "def2-svp",
+    "structures": 6,
+    "reportedMaxGradientHaBohr": 1e-06,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 7.5e-06,
+    "conventionalMaxGradientHaBohr": 7.5e-06,
+    "energyDifferenceMicroHa": 10.7
+   },
+   {
+    "molecule": "NO2",
+    "method": "pbe0",
+    "basis": "def2-svp",
+    "structures": 6,
+    "reportedMaxGradientHaBohr": 1.3e-05,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 1.3e-05,
+    "conventionalMaxGradientHaBohr": 1.3e-05,
+    "energyDifferenceMicroHa": -4.1
+   },
+   {
+    "molecule": "NO2",
+    "method": "wb97x",
+    "basis": "def2-svp",
+    "structures": 6,
+    "reportedMaxGradientHaBohr": 6.7e-06,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 6.9e-06,
+    "conventionalMaxGradientHaBohr": 6.9e-06,
+    "energyDifferenceMicroHa": -5.9
+   },
+   {
+    "molecule": "NO2",
+    "method": "m06l",
+    "basis": "def2-svp",
+    "structures": 5,
+    "reportedMaxGradientHaBohr": 5.1e-06,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 8.9e-06,
+    "conventionalMaxGradientHaBohr": 8.9e-06,
+    "energyDifferenceMicroHa": -9.0
+   },
+   {
+    "molecule": "NO2",
+    "method": "m06-2x",
+    "basis": "def2-svp",
+    "structures": 6,
+    "reportedMaxGradientHaBohr": 2.9e-05,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 3e-05,
+    "conventionalMaxGradientHaBohr": 3e-05,
+    "energyDifferenceMicroHa": 1.6
+   },
+   {
+    "molecule": "C2H6O",
+    "method": "m06-2x",
+    "basis": "def2-svp",
+    "structures": 8,
+    "reportedMaxGradientHaBohr": 2.5e-05,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 3e-05,
+    "conventionalMaxGradientHaBohr": 3e-05,
+    "energyDifferenceMicroHa": -2.9
+   },
+   {
+    "molecule": "C2H6O",
+    "method": "r2scan",
+    "basis": "def2-svp",
+    "structures": 8,
+    "reportedMaxGradientHaBohr": 1.8e-05,
+    "conventionalMaxGradientInsideMoleculeHaBohr": 1.6e-05,
+    "conventionalMaxGradientHaBohr": 1.8e-05,
+    "energyDifferenceMicroHa": -7.2
+   }
+  ]
+ },
+ "waterMetaGgaFrequencies": {
+  "description": "Harmonic frequencies in 1/cm at three grid levels, def2-SVP, conventional analytic Hessian and fitted route",
+  "values": [
+   {
+    "method": "scan",
+    "grid": 3,
+    "conventional": [
+     1352.3,
+     3835.7,
+     3870.4
+    ],
+    "fitted": [
+     1617.6,
+     3914.4,
+     4031.5
+    ]
+   },
+   {
+    "method": "scan",
+    "grid": 6,
+    "conventional": [
+     1632.2,
+     3913.5,
+     4022.1
+    ],
+    "fitted": [
+     1613.6,
+     3911.9,
+     4029.5
+    ]
+   },
+   {
+    "method": "scan",
+    "grid": 9,
+    "conventional": [
+     1604.4,
+     3911.4,
+     4033.4
+    ],
+    "fitted": [
+     1613.1,
+     3910.1,
+     4027.7
+    ]
+   },
+   {
+    "method": "m06l",
+    "grid": 3,
+    "conventional": [
+     1646.5,
+     3913.0,
+     4039.4
+    ],
+    "fitted": [
+     1650.1,
+     3913.0,
+     4039.5
+    ]
+   },
+   {
+    "method": "m06l",
+    "grid": 6,
+    "conventional": [
+     1648.4,
+     3912.9,
+     4039.2
+    ],
+    "fitted": [
+     1648.5,
+     3912.3,
+     4038.6
+    ]
+   },
+   {
+    "method": "m06l",
+    "grid": 9,
+    "conventional": [
+     1648.3,
+     3912.9,
+     4039.1
+    ],
+    "fitted": [
+     1648.9,
+     3912.3,
+     4038.7
+    ]
+   }
+  ]
+ }
+}

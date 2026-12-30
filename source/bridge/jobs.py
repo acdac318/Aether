@@ -61,7 +61,7 @@ DEFAULTS = dict(functional="",ri=False, sgx=False, x2c=False, ecp="none",
                 levelShift=0., damping=0., newton=False, solvent="none",
                 epsilon=78.3553, optSteps=60, customBases={}, basisMap={}, ecpMap={}, masses=[], numericalHessian=False,
                 activeElectrons=2, activeOrbitals=2, activeIndices=[], stateWeights=[], stability="none",
-                guess="minao", autoNewton=False, diisSpace=8, spinSeed=[], swapAlpha=[], swapBeta=[], soc=False, sameSpin=1/3, oppositeSpin=1.2)
+                integrals="conventional", guess="minao", autoNewton=False, diisSpace=8, spinSeed=[], swapAlpha=[], swapBeta=[], soc=False, sameSpin=1/3, oppositeSpin=1.2)
 
 
 def require(ok, message):
@@ -267,6 +267,8 @@ def validate(spec):
     require(not o["autoRI"] or ((standard or method=="mp2" and task=="sp") and
             not (o["ri"] or o["sgx"] or o["x2c"] or o["solvent"]!="none")),
             "Auto RI requires vacuum HF/DFT or MP2 single point without explicit integral settings")
+    require(o["integrals"] in ("conventional","fitted"),"Unknown integral route")
+    require(o["integrals"]=="conventional" or not (o["ri"] or o["sgx"] or o["autoRI"]),"Choose one integral approximation")
     require(o["aetherSCF"] in ("off","auto","verify","search","koopman"),"Unknown Aether SCF mode")
     if o["aetherSCF"]!="off":
         require((standard or method in OPEN_POST) and task in ("sp","opt","freq","optfreq","tda","tddft") and
@@ -314,6 +316,24 @@ def optimize(mol, solve, max_steps, assets=None, correlated=None):
 
     last = {}
     trajectory = []
+
+    core = getattr(solve, "fitted", None)
+    if core and correlated is None:
+        started = time.perf_counter()
+        def note(step, energy, grad):
+            if mol.verbose:
+                print("Aether BFGS step %d E=%.12f max|gradient|=%.4g Ha/Bohr" % (step, energy, np.max(abs(grad))), flush=True)
+        try:
+            mf, energy, grad, surface, path = core.optimise(solve.build(mol), maxiter=max_steps, callback=note)
+        except (RuntimeError, np.linalg.LinAlgError) as error:
+            print("Conventional integrals take over the optimization. "+str(error), flush=True)
+            solve.fitted = None
+        else:
+            trajectory += [dict(atoms=geometry(mol.set_geom_(x, unit="Bohr", inplace=False)), energy=float(e)) for x, e in path]
+            solve.record(mf, surface.field, time.perf_counter()-started, surface)
+            if assets:
+                assets.save(mf, len(trajectory)-1, np.asarray(grad).ravel())
+            return mf, trajectory, float(np.max(abs(grad))), mf
 
     def evaluate(x):
         if not np.array_equal(last.get("x"), x):
@@ -375,6 +395,12 @@ def vibration(mf, o, solve, assets=None):
             progress(idx+1, xyz.size)
         raw = np.asarray(rows)
         hess = ((raw+raw.T)*.5).reshape(mf.mol.natm,3,mf.mol.natm,3).transpose(0,2,1,3)
+    elif id(mf) in getattr(solve, "fields", {}):
+        if mf.mol.verbose:
+            print("AETHER_STEP hessian analytic", flush=True)
+        progress(0, 2)
+        hess = solve.fitted.hessian(mf, solve.fields[id(mf)])
+        progress(1, 2)
     else:
         if mf.mol.verbose:
             print("AETHER_STEP hessian analytic", flush=True)
@@ -402,7 +428,7 @@ def vibration(mf, o, solve, assets=None):
                 masses=masses.tolist(), numericalHessian=o["numericalHessian"])
 
 
-def excited(mf, method, task, roots, assets=None):
+def excited(mf, method, task, roots, assets=None, core=None, field=None):
     import numpy as np
     from pyscf.data.nist import HARTREE2EV
 
@@ -410,6 +436,11 @@ def excited(mf, method, task, roots, assets=None):
     channels = mf.mo_occ if unrestricted else [mf.mo_occ]
     size = sum(int(np.count_nonzero(c))*(len(c)-int(np.count_nonzero(c))) for c in channels)
     require(size > 0, "No occupied-to-virtual excitations in this basis")
+    if field is not None and not (assets and assets.extended) and core.response_fits(mf, field):
+        r = core.excite(mf, field, min(roots, size), task == "tda")
+        require(len(r["energy"]) == min(roots, size) and np.all(r["energy"] > 0), "Excited-state eigenproblem did not converge to positive roots")
+        return [dict(state=i+1, transitionDipoleAU=r["dipole"][i].tolist(), energyEV=float(e), wavelengthNM=float(1239.841984332/e), oscillatorStrength=float(f))
+                for i, (e, f) in enumerate(zip(r["energy"], r["strength"]))]
     td = mf.TDA() if task == "tda" else (mf.TDHF() if method in ("rhf","uhf") else mf.TDDFT())
     td.nstates = min(roots, size)
     if not unrestricted:
@@ -584,7 +615,46 @@ def run(spec, *, verbose=4, assets=None):
     if o["aetherSCF"]!="off":
         memory=ae["PathMemory"]() if task in ('opt','optfreq') else None
         precision='reference' if method in POST else 'response' if task!='sp' or o['analyticGradient'] else 'energy'
+    # Shared fitted core: same model, functional and grid, large fitting set. Whatever it does not cover keeps PySCF's route.
+    plain = o["integrals"]=="fitted" and o["aetherSCF"]=="off" and o["device"]!="gpu" and o["solvent"]=="none" and not ghf and not rohf and not (
+        o["x2c"] or o["newton"] or o["adaptiveSCF"] or o["levelShift"] or o["damping"] or o["spinSeed"] or
+        o["swapAlpha"] or o["swapBeta"] or o["stability"]!="none" or spec.get("recovered")) and (method not in POST or method in ("mp2","scs-mp2","sos-mp2") and task=="sp" and not o["analyticGradient"])
+    fitted = None
+    if plain:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import fitted
+        sys.path.pop(0)
+
+    def build(m):
+        mf = (dft.UKS(m) if unrestricted else dft.RKS(m)) if method in DFT else scf.UHF(m) if unrestricted else scf.RHF(m)
+        if method in DFT:
+            mf.xc = o["functional"] if method=="custom-xc" else DFT[method]
+            mf.grids.level = o["grid"]
+        mf.chkfile, mf.init_guess, mf.conv_tol, mf.max_cycle = None, o["guess"], o["convTol"], o["maxCycle"]
+        return mf
+
+    def record(mf, field, seconds, surface=None):
+        solve.fields.clear()
+        solve.fields[id(mf)] = field
+        execution["fitted"] = dict(fittingFunctions=int(field.coul.q), pairs=len(field.coul.i), tensorMB=field.coul.b.nbytes/1e6,
+                                   storage=str(field.coul.b.dtype), nativeKernels=fitted.native_library is not None,
+                                   cheapPoints=surface.calls if surface else 0, accuratePoints=surface.checks if surface else 1)
+        execution["scfCalls"] += surface.calls+surface.checks if surface else 1
+        execution["stages"].append(dict(name="Fitted SCF", cycles=surface.cycles if surface else int(mf.cycles), seconds=seconds,
+                                        energyHa=float(mf.e_tot), converged=True))
+
     def solve(m, dm=None):
+        if solve.fitted:
+            start = time.perf_counter()
+            try:
+                mf, field = fitted.solve(build(m), dm, tol=min(1e-5, 1e2*o["convTol"]**.75), cycles=o["maxCycle"], virtuals=method in POST or task in ("tda","tddft"))
+            except (RuntimeError, np.linalg.LinAlgError) as error:
+                print("Conventional integrals take over the SCF. "+str(error), flush=True)
+            else:
+                record(mf, field, time.perf_counter()-start)
+                for energy in field.trace:
+                    step(energy)
+                return mf, list(field.trace)
         if ghf:
             mf = scf.GHF(m)
             mf.with_soc = o["soc"]
@@ -787,6 +857,8 @@ def run(spec, *, verbose=4, assets=None):
         require(np.isfinite(solver.e_tot),"Nonfinite correlation energy")
         return solver
 
+    solve.build, solve.record, solve.fields = build, record, {}
+    solve.fitted = fitted if fitted and not (assets and assets.pending) and fitted.supported(build(mol)) else None
     opt_solver = None
     if task in ("opt", "optfreq"):
         mf, frames, gradmax, opt_solver = optimize(mol, solve, o["optSteps"], assets, correlated if method in POST else None)
@@ -816,6 +888,13 @@ def run(spec, *, verbose=4, assets=None):
             corr = rpa.RPA(mf)
             corr.kernel()
             energy = float(corr.e_tot)
+        elif method in ("mp2","scs-mp2","sos-mp2") and id(mf) in solve.fields and not (assets and assets.extended):
+            _, os_part, ss_part = fitted.mp2(mf, o["frozen"])
+            ss,oscale=(1.,1.) if method=="mp2" else (0.,1.3) if method=="sos-mp2" else (o["sameSpin"],o["oppositeSpin"])
+            energy = ref+ss*ss_part+oscale*os_part
+            if method!="mp2":
+                extra["diagnostics"]={"sameSpinHa":ss_part,"oppositeSpinHa":os_part,"sameSpinScale":ss,"oppositeSpinScale":oscale}
+            corr = None
         elif method in ("mp2","b2plyp","scs-mp2","sos-mp2"):
             from pyscf import mp
             corr = opt_solver or mp.MP2(mf, frozen=o["frozen"])
@@ -854,16 +933,19 @@ def run(spec, *, verbose=4, assets=None):
         if task!="opt":
             history.append(energy)
     if task in ("tda", "tddft"):
-        extra["excitations"] = excited(mf, method, task, o["roots"], assets)
+        extra["excitations"] = excited(mf, method, task, o["roots"], assets, fitted, solve.fields.get(id(mf)))
     if task in ("freq", "optfreq"):
         extra.update(vibration(mf, o, solve, assets))
     if o["analyticGradient"]:
-        derivative = gradient_driver(corr if method in POST else mf)
-        if hasattr(derivative,"grid_response"):
-            derivative.grid_response = True
-        if o["ri"] and hasattr(derivative,"auxbasis_response"):
-            derivative.auxbasis_response = True
-        gradient = np.asarray(derivative.kernel())
+        if id(mf) in solve.fields:
+            gradient = fitted.gradient(mf, solve.fields[id(mf)], "accurate")
+        else:
+            derivative = gradient_driver(corr if method in POST else mf)
+            if hasattr(derivative,"grid_response"):
+                derivative.grid_response = True
+            if o["ri"] and hasattr(derivative,"auxbasis_response"):
+                derivative.auxbasis_response = True
+            gradient = np.asarray(derivative.kernel())
         require(gradient.shape==(mol.natm,3) and np.isfinite(gradient).all(), "Invalid analytical gradient")
         extra.update(gradientHaBohr=gradient.tolist(),maxGradientHaBohr=float(np.max(abs(gradient))))
 
@@ -894,6 +976,8 @@ def run(spec, *, verbose=4, assets=None):
         variants.append("DF-J/SGX-K")
     if o["ri"]:
         variants.append("DF")
+    if solve.fields:
+        variants.append("fitted")
     if o["frozen"]:
         variants.append(f"frozen={o['frozen']}")
     if o["solvent"] != "none":
@@ -916,7 +1000,7 @@ def run(spec, *, verbose=4, assets=None):
         extra["spinPopulations"] = [float(sum(spinpop[i:j])) for _,_,i,j in mf.mol.aoslice_by_atom()]
     settings = dict(pyscfVersion=__version__, basis=basis, xc=o["functional"] or DFT.get(method),
                     reference="GHF" if ghf else "ROHF" if rohf else ("U" if unrestricted else "R") + ("KS" if method in DFT else "HF"),
-                    integrals="DF-J/SGX-K" if o["sgx"] else "DF" if o["ri"] else "conventional",
+                    integrals="DF-J/SGX-K" if o["sgx"] else "DF" if o["ri"] else "fitted" if solve.fields else "conventional",
                     hamiltonian=o["ecp"]+"-ECP" if ecp else "SFX2C-1e" if o["x2c"] else "nonrelativistic",
                     alpha=None if ghf else int(mol.nelec[0]), beta=None if ghf else int(mol.nelec[1]))
     import hashlib
