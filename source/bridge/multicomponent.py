@@ -2448,6 +2448,15 @@ def _coupled_cluster(mf,ps,repulsion,nuclear,hf,mp2,spec):
         cc.conv_tol,cc.conv_tol_normt=1.e-13,1.e-11
         if optimized:
             cc.diis=_cc_derivative_diis(cc)
+    # Small one-pair problems fit a compact, direct least-squares history.
+    # The stock Gram DIIS loses resolution near convergence and the remaining
+    # amplitude error can dominate differences between contraction orders.
+    nv=total-nocc
+    refine=(not derivative and k==1 and
+            nocc*nv+nocc*(nocc-1)*nv*(nv-1)//4<=16384)
+    if refine:
+        cc.conv_tol,cc.conv_tol_normt=1.e-14,1.e-14
+        cc.diis=_cc_derivative_diis(cc)
     if optimized:
         cc.amplitudes_to_vector,cc.vector_to_amplitudes=_cc_vectors(nocc,total-nocc)
         # For multiple occupied spatial orbitals the changed contraction
@@ -2470,7 +2479,7 @@ def _coupled_cluster(mf,ps,repulsion,nuclear,hf,mp2,spec):
                                 for x,y in zip(fast(t1,t2,eris),stock)):
             stock=None
             product=False
-            if derivative:
+            if derivative or refine:
                 cc.diis=_cc_derivative_diis(cc)
             _,t1,t2=cc.init_amps(eris)
             corr,t1,t2=cc.kernel(t1,t2,eris=eris)

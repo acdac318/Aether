@@ -64,6 +64,22 @@ class DipoleHessian(unittest.TestCase):
         np.testing.assert_allclose(total,charge*np.eye(3),atol=1.e-9 if charge else 2.e-7,rtol=0)
         np.testing.assert_allclose(jac,dipole_difference(mf),atol=2.e-7,rtol=0)
 
+    def test_strict_response_uses_all_centres(self):
+        mol = gto.M(atom="O .431 -.21 .53; H 1.16 .208 .054; H .042 .512 1.002",
+                    basis="6-31g",verbose=0)
+        mf = rhf(mol)
+        cls = type(mf.Hessian())
+        original = cls.partial_hess_elec
+        centres = []
+        def observe(self, energy, coeff, occ, atmlst, *args, **kwargs):
+            centres.append(list(atmlst))
+            return original(self, energy, coeff, occ, atmlst, *args, **kwargs)
+        with patch.object(cls, "partial_hess_elec", observe), patch.dict(
+                os.environ, AETHER_IR_RESPONSE="on", AETHER_HESSIAN_SUM_RULE="on"):
+            _, jac = jobs["dipole_hessian"](mf)
+        self.assertEqual(centres, [list(range(mol.natm))])
+        self.assertIsNotNone(jac)
+
     def test_off_axis_water(self):
         self.compare("O .431 -.21 .53; H 1.16 .208 .054; H .042 .512 1.002",0)
 

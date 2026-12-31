@@ -2290,7 +2290,7 @@ def optimize(mol, solve, max_steps, assets=None, correlated=None, audit=None, *,
                 mf, _ = solve(m, seed, fallback_dm=old_dm)
             target = correlated(mf) if correlated else mf
             stationary = None
-            if hasattr(mf, "_aether_fit") and not correlated:
+            if getattr_static(mf, "_aether_fit", None) is not None and not correlated:
                 derivative = solve.gradient(mf).ravel()
             else:
                 grad = gradient_driver(target)
@@ -2909,7 +2909,12 @@ def _vacuum_hessian(h, *, inversion=False):
     if unrestricted and (not mol.spin or np.ndim(mf.mo_occ) != 2 or
                          tuple(np.sum(mf.mo_occ,axis=1)) != mol.nelec):
         return h.kernel()
-    if (os.environ.get("AETHER_HESSIAN_SUM_RULE","").lower() in ("0","false","off")
+    # The all-centre fixed-orbital derivatives and translation-reconstructed
+    # blocks can differ by ~1e-11 from cancellation in core integrals, even
+    # with converged CPHF. Preserve the full derivative summation order for
+    # strict response requests. IR still reuses the same first-order orbitals.
+    if (mf.conv_tol_cpscf <= 1.e-11
+            or os.environ.get("AETHER_HESSIAN_SUM_RULE","").lower() in ("0","false","off")
             or type(mf) is not (UHF if unrestricted else RHF) or type(mol) is not gto.Mole
             or not 2 <= n <= 6 or (mol.spin and not unrestricted) or not mf.converged or mol.has_ecp()
             or mol.pseudo or mol.symmetry or np.any(mol.atom_charges() <= 0)
@@ -3376,7 +3381,7 @@ def vibration(mf, o, solve, assets=None, *, dipole_response=None, inversion=Fals
         if integral_state:
             audit["gradientIntegrals"] = integral_state["gradientIntegrals"]
         hess = ((raw+raw.T)*.5).reshape(mf.mol.natm,3,mf.mol.natm,3).transpose(0,2,1,3)
-    elif hasattr(mf, "_aether_fit"):
+    elif getattr_static(mf, "_aether_fit", None) is not None:
         if mf.mol.verbose:
             print("AETHER_STEP hessian analytic", flush=True)
         progress(0, 2)
@@ -5123,7 +5128,7 @@ def _run_job(spec, *, verbose=4, assets=None):
             corr = rpa.RPA(mf)
             corr.kernel()
             energy = float(corr.e_tot)
-        elif method in ("mp2","scs-mp2","sos-mp2") and hasattr(mf, "_aether_fit") and not (assets and assets.extended):
+        elif method in ("mp2","scs-mp2","sos-mp2") and getattr_static(mf, "_aether_fit", None) is not None and not (assets and assets.extended):
             _, os_part, ss_part = fitted.mp2(mf, o["frozen"])
             ss,oscale=(1.,1.) if method=="mp2" else (0.,1.3) if method=="sos-mp2" else (o["sameSpin"],o["oppositeSpin"])
             energy = ref+ss*ss_part+oscale*os_part
@@ -5167,7 +5172,7 @@ def _run_job(spec, *, verbose=4, assets=None):
         if task!="opt":
             history.append(energy)
     if task in ("tda", "tddft"):
-        extra["excitations"] = excited(mf, method, task, o["roots"], assets, fitted, getattr(mf, "_aether_fit", None))
+        extra["excitations"] = excited(mf, method, task, o["roots"], assets, fitted, getattr_static(mf, "_aether_fit", None))
     if task in ("freq", "optfreq"):
         if stencil_doublet:
             require(not execution.get("uhfBranch", {}).get("reviewOverlap"),
@@ -5192,7 +5197,7 @@ def _run_job(spec, *, verbose=4, assets=None):
                 row["deltaZpeCm"] = (.5*(math.fsum(f)-math.fsum(f0))
                     if task=="optfreq" and min(f0)>0 and min(f)>0 else None)
     if o["analyticGradient"]:
-        if hasattr(mf, "_aether_fit"):
+        if getattr_static(mf, "_aether_fit", None) is not None:
             gradient = solve.gradient(mf)
         else:
             derivative = gradient_driver(corr if method in POST else mf)
@@ -5231,7 +5236,7 @@ def _run_job(spec, *, verbose=4, assets=None):
         variants.append("DF-J/SGX-K")
     if o["ri"]:
         variants.append("DF")
-    if hasattr(mf, "_aether_fit"):
+    if getattr_static(mf, "_aether_fit", None) is not None:
         variants.append("fitted")
     if o["frozen"]:
         variants.append(f"frozen={o['frozen']}")
@@ -5285,7 +5290,7 @@ def _run_job(spec, *, verbose=4, assets=None):
             spin_args['s'] = pop_args['s'] = overlap
     settings = dict(pyscfVersion=__version__, basis=basis, xc=o["functional"] or DFT.get(method),
                     reference="GHF" if ghf else "ROHF" if rohf else ("U" if unrestricted else "R") + ("KS" if method in DFT else "HF"),
-                    integrals="DF-J/SGX-K" if o["sgx"] else "DF" if o["ri"] else "fitted" if hasattr(mf, "_aether_fit") else "conventional",
+                    integrals="DF-J/SGX-K" if o["sgx"] else "DF" if o["ri"] else "fitted" if getattr_static(mf, "_aether_fit", None) is not None else "conventional",
                     hamiltonian=o["ecp"]+"-ECP" if ecp else "SFX2C-1e" if o["x2c"] else "nonrelativistic",
                     alpha=None if ghf else int(mol.nelec[0]), beta=None if ghf else int(mol.nelec[1]))
     import hashlib
