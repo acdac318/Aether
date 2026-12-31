@@ -18,7 +18,9 @@ test('native archive retains all records and independent comparisons for every l
     assert.match(labels.prompt,/results\.json/);
     const index=reader.index(rows,labels);
     assert.deepEqual(reader.search(index,'').map(g=>[g.title,g.rows.length]),[[labels.H2,606],[labels.LiH,306],[labels.HF,186]],code);
+    assert.ok(index.every(item=>item.text===null));
     const [group]=reader.search(index,'H₂ MP2 6-31G 0.74');
+    assert.ok(index.every(item=>typeof item.text==='string'));
     assert.equal(group.rows.length,1);
     assert.equal(group.rows[0].comparison.unit,'Ha');
     assert.ok(group.rows[0].comparison.engine.includes('PySCF'));

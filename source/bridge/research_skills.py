@@ -203,7 +203,7 @@ def compile_plan(study,spec):
     estimates=study.estimate([j['input'] for j in jobs])
     return dict(goal=goal,**suggestions,workflow=token,spec=payload,state='preview',jobs=jobs,estimate=estimates)
 
-def execute(study,spec,max_new=0,workers=1,max_cores=None,max_memory_mb=None):
+def execute(study,spec,max_new=0,workers=1,max_cores=None,max_memory_mb=None,reuse_worker=False):
     needs(type(max_new)==int and max_new>=0,'Use a nonnegative maxNew')
     if isinstance(spec,dict) and set(spec)=={'resume'}:
         plans=[e['text']['spec'] for e in study.events() if e['category']=='workflow-plan' and e['text'].get('workflow')==spec['resume']]
@@ -219,26 +219,11 @@ def execute(study,spec,max_new=0,workers=1,max_cores=None,max_memory_mb=None):
     token=plan['workflow']
     study.note('workflow-plan',dict(workflow=token,spec=plan['spec']))
     jobs=plan['jobs']
-    rows={}
-    while True:
-        ready=[j for j in jobs if j['id'] not in rows and all(rows.get(x,{}).get('status')=='complete' for x in j['after'])]
-        if not ready or not max_new:break
-        # Schedule only released dependencies. Never queue their children before success.
-        ready=ready[:max_new]
-        batch=study.plan([j['input'] for j in ready])
-        ids=batch.ids
-        before={i:study.get(i)['status'] for i in ids}
-        study.resume(ids,max_new=max_new,workers=workers,max_cores=max_cores,max_memory_mb=max_memory_mb)
-        docs=[study.get(i) for i in ids]
-        max_new-=sum(status!='complete' for status in before.values())
-        lookup={d['inputHash']:d for d in docs}
-        for j in ready:
-            # Study normalizes aliases. Match the canonical input using the same planner.
-            h=study._workflow_digest(j['input'])
-            d=lookup[h]
-            rows[j['id']]={**audit_result(d),'reused':before[d['id']]=='complete'}
-    records=[study.get(k) for k in dict.fromkeys(v['id'] for v in rows.values())]
-    assessment=study.convergence(records,spec.get('metric'),spec.get('tolerance'),spec.get('axes')) if spec.get('axes') else []
+    rows=study._workflow_rows(plan,max_new,workers,max_cores,max_memory_mb,audit_result,reuse_worker)
+    assessment=[]
+    if spec.get('axes'):
+        records=list(study._records(dict.fromkeys(v['id'] for v in rows.values())))
+        assessment=study.convergence(records,spec.get('metric'),spec.get('tolerance'),spec.get('axes'))
     missing=[j['id'] for j in jobs if j['id'] not in rows]
     state='blocked' if any(v['status']!='complete' for v in rows.values()) else 'paused' if missing else 'complete'
     next_step='Inspect excluded calculations and correct inputs.' if state=='blocked' else 'Resume using the workflow id.' if missing else 'Refine the failed axis.' if any(v['status']=='refine' for v in assessment) else 'Check independent controls and physical convergence before making a claim.'

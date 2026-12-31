@@ -10,6 +10,7 @@ import heapq
 import itertools
 import json
 import math
+import operator
 import os
 import re
 import sys
@@ -49,6 +50,15 @@ def occupied(mask):
 
 def phase(mask, between):
     return -1 if (mask & between).bit_count() & 1 else 1
+
+
+def _en_terms(v, delta):
+    """Keep the usual rounding except when squaring first loses precision."""
+    out = v*v/delta
+    tiny = (np.abs(v) < 2.**-511) & (v != 0.)
+    if np.any(tiny):
+        out[tiny] = (v[tiny]/delta[tiny])*v[tiny]
+    return out
 
 
 def spin_squared(basis, coeff, n, ms):
@@ -102,7 +112,7 @@ class ConnectedSpace:
     def add(self, model, mask):
         ids = self.address
         start = self.ends[-1]
-        dest, values, dets = [], [], []
+        values, dets = [], []
         if self.double_masks is None:
             singles = model.links(mask)
         else:
@@ -118,17 +128,19 @@ class ConnectedSpace:
             signs = np.bitwise_count(left & parity[ix]) & 1
             dets.extend((left | add[ix]).tolist())
             values.extend(np.where(signs,-self.double_values[ix],self.double_values[ix]).tolist())
-        for det in dets:
-            i = ids.get(det)
-            if i is None:
-                i = ids[det] = len(ids)
-                self.targets.append(det)
-            dest.append(i)
-        end = start + len(dest)
-        self.dst[start:end] = dest
+        # A column has distinct targets. Keep discovery order while assigning
+        # contiguous IDs and gathering the full column with native lookups.
+        fresh = [det for det in dets if det not in ids]
+        if fresh:
+            ids.update(zip(fresh, range(len(ids), len(ids) + len(fresh))))
+            self.targets.extend(fresh)
+        end = start + len(dets)
+        if dets:
+            self.dst[start:end] = operator.itemgetter(*dets)(ids)
         self.val[start:end] = values
         self.ends.append(end)
-        return zip(dets,values)
+        selected = model.index
+        return ((det,v) for det,v in zip(dets,values) if det in selected)
 
     def column(self, i):
         a,b = self.ends[i:i+2]
@@ -154,7 +166,14 @@ class ConnectedSpace:
         for first in range(i0,len(self.targets),4096):
             model.check()
             dets = self.targets[first:first+4096]
-            occ = np.asarray([list(occupied(d)) for d in dets]).T
+            if n <= 32:
+                # Little-endian bytes and bits put alpha then beta occupations
+                # in the very same order as the scalar low-bit iterator.
+                words = np.asarray(dets, dtype='<u8').view(np.uint8).reshape(-1, 8)
+                bits = np.unpackbits(words, axis=1, bitorder='little', count=2*n)
+                occ = np.nonzero(bits)[1].reshape(len(dets), -1).T
+            else:
+                occ = np.asarray([list(occupied(d)) for d in dets]).T
             v = np.zeros(len(dets))
             for i in occ:
                 v += model.h[i%n,i%n]
@@ -181,6 +200,8 @@ class ConnectedSpace:
             delta = np.abs(energy - self.diagonals(model))
             scores = np.full(size, np.inf)
             np.divide(sums*sums, delta, out=scores, where=delta>=1e-12)
+            tiny = (np.abs(sums) < 2.**-511) & (sums != 0.) & (delta >= 1e-12)
+            scores[tiny] = (sums[tiny]/delta[tiny])*sums[tiny]
             scores[sums==0] = 0.
         eligible = np.flatnonzero(self.external_mask(model) & (scores>0) & (scores>=threshold))
         model.check(min(count,len(eligible))*384)
@@ -194,30 +215,56 @@ class ConnectedSpace:
         chosen = heapq.nsmallest(count, take, key=lambda i:(-scores[i],self.targets[i]))
         return [self.targets[i] for i in chosen], len(eligible)
 
-    def exact_pt2(self, model, energy, c, seed):
-        # First discovery of a target is also the scalar accumulation order
-        # if all coefficients are nonzero. Use the scalar path otherwise.
+    def deterministic(self, model, c, cutoff):
+        """Order targets by first accepted edge, even for cancelling terms."""
         dst, terms = self.products(c)
-        sums = np.bincount(dst, weights=terms, minlength=len(self.targets))
         keep = self.external_mask(model)
-        nonzero = keep & (sums!=0.)
+        if not cutoff and np.all(c):
+            return np.bincount(dst, weights=terms, minlength=len(keep)), np.flatnonzero(keep)
+        # Use bounded columns. In particular, no edge-sized sort is needed.
+        seen = ~keep
+        order = np.empty(len(keep), dtype=np.int32)
+        used = 0
+        sums = np.zeros(len(keep))
+        for i, amplitude in enumerate(c):
+            if not amplitude:
+                continue
+            if i % 128 == 0:
+                model.check()
+            start, end = self.ends[i:i+2]
+            ids, t = dst[start:end], terms[start:end]
+            take = keep[ids] & (np.abs(t) >= cutoff)
+            addr = ids[take]
+            # Each target occurs at most once per source column.
+            sums[addr] += t[take]
+            fresh = addr[~seen[addr]]
+            order[used:used+len(fresh)] = fresh
+            used += len(fresh)
+            seen[addr] = True
+        return sums, order[:used]
+
+    def exact_pt2(self, model, energy, c, seed):
+        sums, order = self.deterministic(model, c, 0.)
+        nonzero = order[sums[order]!=0.]
         delta = energy - self.diagonals(model)[nonzero]
         nearest = float(np.min(np.abs(delta))) if len(delta) else None
         if nearest is not None and nearest < 1e-12:
             return None, None, dict(reason='Degenerate EN denominator. Expand the variational space.')
         v = sums[nonzero]
-        total = float(np.cumsum(v*v/delta)[-1]) if len(v) else 0.
-        return total, 0., dict(deterministicPartHa=total, deterministicTargets=int(keep.sum()),
+        total = float(np.cumsum(_en_terms(v,delta))[-1]) if len(v) else 0.
+        return total, 0., dict(deterministicPartHa=total, deterministicTargets=len(order),
             sampledTargets=0, positiveDenominators=int((delta>0).sum()), nearestDenominatorHa=nearest,
             cutoffHa=0., independentPairs=0, samplesPerReplica=0, seed=seed)
 
-    def sampled_tail(self, model, c, cutoff, counts, draws, p):
-        """One vectorized scatter per source. Destinations within one
-        Slater–Condon column are unique, even for an open-shell reference."""
+    def replica_pt2(self, model, energy, c, cutoff, counts, draws, p, seed):
+        """Project sampled columns and reduce replica pairs in discovery order."""
+        sums, large = self.deterministic(model, c, cutoff)
+        pairs = len(counts)//2
         external = self.external_mask(model)
         seen = np.zeros(len(external),dtype=bool)
         tail = np.zeros((len(external),len(counts)))
-        order = []
+        order = np.empty(len(external), dtype=np.int32)
+        used = 0
         for i, hist in enumerate(counts.T):
             model.check()
             if not np.any(hist):
@@ -227,9 +274,40 @@ class ConnectedSpace:
             addr = dst[take]
             scale = hist * (float(c[i])/(draws*p[i]))
             tail[addr] += v[take,None] * scale
-            order.extend(addr[~seen[addr]].tolist())
+            fresh = addr[~seen[addr]]
+            order[used:used+len(fresh)] = fresh
+            used += len(fresh)
             seen[addr] = True
-        return {self.targets[i]:tail[i] for i in order}
+        small = order[:used]
+        # Only targets with no deterministic key follow the large terms.
+        external[large] = False
+        use = large[(sums[large] != 0.) | seen[large]]
+        keys = np.concatenate((use, small[external[small]]))
+        delta = energy - self.diagonals(model)[keys]
+        nearest = float(np.min(np.abs(delta))) if len(delta) else None
+        if nearest is not None and nearest < 1e-12:
+            return None, None, dict(reason='Degenerate EN denominator. Expand the variational space.')
+        # Start from +0.0 like the scalar estimator, including all-tail runs.
+        total = 0. + float(np.cumsum(_en_terms(sums[keys],delta))[-1]) if len(keys) else 0.
+        correction = np.zeros(pairs)
+        sampled = keys[seen[keys]]
+        # Keep the temporary replica slabs within the reserved workspace.
+        block = max(1, min(2048, len(external)//pairs, 65536//pairs))
+        for first in range(0, len(sampled), block):
+            model.check()
+            ids = sampled[first:first+block]
+            pair_values = tail[ids]
+            x, y = pair_values[:, ::2], pair_values[:, 1::2]
+            terms = (sums[ids,None]*(x+y) + x*y)/(energy-self.diag[ids,None])
+            terms[0] += correction
+            # A reduction by np.sum can change the last bit of the error bar.
+            np.cumsum(terms, axis=0, out=terms)
+            correction = terms[-1].copy()
+        se = float(np.std(correction,ddof=1)/math.sqrt(pairs))
+        return total + float(np.mean(correction)), se, dict(
+            deterministicPartHa=total, deterministicTargets=len(large), sampledTargets=len(small),
+            positiveDenominators=int((delta>0).sum()), nearestDenominatorHa=nearest, cutoffHa=cutoff,
+            independentPairs=pairs, samplesPerReplica=draws, seed=seed)
 
 
 class Determinants:
@@ -320,12 +398,13 @@ class Determinants:
         return float(value)
 
     def single_links(self, mask, occ, cutoff):
+        spectators = operator.itemgetter(*occ) if len(occ) > 1 else None
         for i in occ:
             left = mask ^ (1 << i)
             for bit, flip, parity, h, interaction in self.singles[i]:
                 if mask & bit:
                     continue
-                v = h + sum(interaction[k] for k in occ)
+                v = h + (sum(spectators(interaction)) if spectators else interaction[i])
                 if v and abs(v) >= cutoff:
                     yield mask ^ flip, v * phase(left, parity)
 
@@ -407,7 +486,12 @@ class Determinants:
                 if i % 1024 == 0:
                     self.check()
                 delta = abs(e-self.diagonal(det))
-                scores[det] = (v*v / delta if delta >= 1e-12 else math.inf) if v else 0.
+                if not v:
+                    scores[det] = 0.
+                elif delta < 1e-12:
+                    scores[det] = math.inf
+                else:
+                    scores[det] = v*v/delta if abs(v) >= 2.**-511 else (v/delta)*v
         eligible = sum(1 for v in scores.values() if v and v >= threshold)
         self.check(min(count,eligible)*384 + len(scores)*self.per_external)
         chosen = heapq.nsmallest(count, (d for d in scores if scores[d] and scores[d] >= threshold),
@@ -416,7 +500,7 @@ class Determinants:
 
     def pt2(self, energy, c, cutoff, draws, replicas, seed):
         """EN-PT2 on all external singles/doubles. No selection cutoff in the denominator sum."""
-        if self.cache is not None and not cutoff and np.all(c):
+        if self.cache is not None and not cutoff:
             return self.cache.exact_pt2(self,energy,c,seed)
         if self.cache is not None:
             # Only cache sampled tails when the worst-case storage fits.
@@ -424,9 +508,9 @@ class Determinants:
             ext = len(self.cache.targets)
             degree = max(np.diff(self.cache.ends),default=0)
             extra = (2*self.per_external+128+16*replicas)*ext + (128+32*len(c)+48*int(degree))*replicas
-            if not cutoff or self.memory_estimate()+extra > self.budget.bytes:
+            if self.memory_estimate()+extra > self.budget.bytes:
                 self.drop_cache()
-        large = self.external(c, cutoff, 'sum')
+        large = self.external(c, cutoff, 'sum') if self.cache is None else {}
         inexact = cutoff > 0
         pairs = replicas if inexact else 1
         self.check(len(large)*self.per_external + pairs*(128 + 32*len(c)))
@@ -448,10 +532,8 @@ class Determinants:
             p[anchor], p[-1] = p[-1], p[anchor]
             fixed_memory += counts.nbytes
             if self.cache is not None:
-                small = self.cache.sampled_tail(self,c,cutoff,counts,draws,p)
-                diagonal = self.cache.diagonals(self)
-            else:
-                small = self.sampled_tail(c,cutoff,counts,draws,p,fixed_memory,pairs)
+                return self.cache.replica_pt2(self,energy,c,cutoff,counts,draws,p,seed)
+            small = self.sampled_tail(c,cutoff,counts,draws,p,fixed_memory,pairs)
         deterministic = 0.
         keys = itertools.chain(large, (k for k in small if k not in large))
         for i,target in enumerate(keys):
@@ -461,13 +543,13 @@ class Determinants:
             tail = small.get(target)
             if d == 0 and tail is None:
                 continue
-            diag = self.diagonal(target) if self.cache is None else float(diagonal[self.cache.address[target]])
+            diag = self.diagonal(target)
             delta = energy - diag
             nearest = abs(delta) if nearest is None else min(nearest,abs(delta))
             if abs(delta) < 1e-12:
                 return None, None, dict(reason='Degenerate EN denominator. Expand the variational space.')
             intruders += int(delta > 0)
-            deterministic += d*d/delta
+            deterministic += d*d/delta if abs(d) >= 2.**-511 else (d/delta)*d
             if tail is not None:
                 x,y = tail[::2],tail[1::2]
                 correction += (d*(x+y) + x*y)/delta

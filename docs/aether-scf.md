@@ -1,5 +1,7 @@
 # Aether SCF
 
+The local CPU worker loads molecular methods as needed. With PySCF 2.15.1, checking an absent option on an SCF reference can import unrelated periodic and post-HF modules. For a new unmodified reference the worker declares the library's automatic gCP default explicitly and preserves any existing setting. It uses the ordinary restricted or unrestricted MP2 class directly for plain HF references. Density fitting and other decorated references retain the library's factory selection. A parallel search restores the caller's OpenMP thread count when it ends, including on failure.
+
 In Desktop, open Jobs, select PySCF and expand its settings. Keep the CPU selected. Choose **Aether SCF** and save the job JSON with the results. The integrated controller changes orbital updates. PySCF still supplies integrals, XC, orbital diagonalization, stability probes and post-HF solvers. [PySCF SCF methods](https://pyscf.org/user/scf.html) describes its reference workflow.
 
 | Mode | Work | What to check |
@@ -10,6 +12,27 @@ In Desktop, open Jobs, select PySCF and expand its settings. Keep the CPU select
 | search | Start from the requested guess and the core Hamiltonian or MINAO | Compare both energies, spin and occupied subspaces. Two threads are used if the CPU allowance permits. |
 
 `search` requires a single point with at least 512 MiB. The two branches share the total memory and thread budget. A single core runs them in sequence. Unconverged, unstable, spin-contaminated and competing states need inspection. An untested channel stays null. The sign of a local stability eigenvalue alone cannot identify a user's intended state or guarantee a global minimum. Spin and occupation constraints must be reviewed independently. Broken-symmetry guesses cannot be overwritten by search.
+
+### Small open-shell stability checks
+
+For ordinary real open-shell UHF with packed integrals, at most 20 atomic orbitals
+and 192 occupied-to-virtual rotations, `verify` and `search` can build the full
+internal orbital Hessian from the existing charge and spin response matrices.
+The lowest eigenvalue appears as `lowestInternalCurvatureHa`. The backend still
+handles larger systems, custom stability hooks, insufficient memory and values
+close to its instability threshold. This curvature describes electronic orbital
+rotations at fixed nuclei. It is unrelated to a vibrational imaginary frequency.
+
+If the converged initial branches are internally unstable, `search` can test
+both signs of the lowest mode from the selected branch. Without a supplied
+density it may then run one more SCF from a downhill rotation. Inspect the
+`negative-curvature` branch and `instabilitySearch.selected`. Changing the
+selected determinant requires lower energy, convergence, internal stability,
+no branch warnings (including the spin check) and an independent Fock rebuild
+at the requested tolerances. A rejected branch remains visible. Distinct
+competing solutions still trigger review even after a successful switch.
+`verify` only checks the original determinant. Neither mode establishes spin
+purity or a global minimum.
 
 ## Running from Python
 
@@ -55,21 +78,18 @@ NO exposed an important state check. Reordering every UHF contraction preserved 
 
 [Recorded trials and source hashes](scf-pair-bench.json) cover four runs of each version per case with alternating order, 1024 MB, 10⁻¹² Ha energy change and 10⁻⁷ orbital gradient tolerance. Timings include molecule creation, integral setup and solver work after import warm-up. No timings include the separate full PySCF Fock rebuild used to check each new result. Maximum absolute differences were 2.28 × 10⁻¹³ Ha in energy and 3.11 × 10⁻⁸ in density entries. Minimum occupied-space cosine exceeded 0.9999999999997. Only the two-start case tested stability. In particular, a converged stretched restricted solution can be unstable. [Independent Psi4 comparison](molecular-crosscheck.md) uses other structures and cc-pVDZ. Local load affects timings, and these small molecules do not establish large-system scaling.
 
-To compare against another checkout, pass the old file to [the benchmark](../source/tools/scf_pair_bench.py). The archived pre-change file on this workstation is `work/scf-speed-1217/aether_scf.py`.
+To compare against another checkout, pass the old file to [the benchmark](../source/tools/scf_pair_bench.py).
 
 ~~~sh
-python -I -B tools/scf_pair_bench.py --previous work/scf-speed-1217/aether_scf.py --out new-comparison.json
+python -I -B tools/scf_pair_bench.py --previous ../previous/source/bridge/aether_scf.py --out new-comparison.json
 ~~~
 
 ### Earlier comparisons
 
 ~~~sh
 python tests/aether_scf_test.py -v
-python tools/scf_study.py --out study.json
-python tools/scf_path.py --out path.json
 ~~~
 
 [Single-point data](scf-study.json) compare 10 cases, one thread, backend–Aether–Aether–backend. Each pair includes molecule construction. The aggregate time uses the sum of the case means. All pairs converged to matching occupied spaces with maximum absolute energy difference 1.51 × 10⁻¹¹ Ha. The summed means were 0.782 and 0.720 s. Seven of the ten cases ran slower with the new controller. This timing excludes explicit stability tests in both arms. The repository test also compares MP2, CCSD, H₂ instability, UHF NO and O₂, and cached PBE/PBE0 grids.
 
 [Path data](scf-path.json) compare 16 serial LiH distances from 1.47 to 1.77 Å at PBE0/6-31G, grid level 1. The reverse-order repeat used the same starting conditions. Every path used a 10⁻¹⁰ Ha threshold and a 10⁻⁶ gradient threshold. Cold PySCF required 112 cycles, previous-density PySCF 82 and Aether with history 44. Mean times were 5.88, 4.29 and 2.81 s. Maximum difference was 1.43 × 10⁻¹³ Ha. This comparison checks the same model at each geometry. It does not measure experimental accuracy, GPU scaling or an ORCA speed ratio.
-

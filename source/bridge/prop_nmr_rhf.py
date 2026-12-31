@@ -13,8 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Author: Qiming Sun
-# Modified by Aether for variable CPHF response batches. See docs/properties-license.md.
+# Author: Qiming Sun <osirpt.sun@gmail.com>
 #
 
 '''
@@ -33,6 +32,18 @@ from pyscf.scf import _response_functions  # noqa
 from pyscf.data import nist
 
 
+def _option(mf, name):
+    # Aether: an absent attribute on plain RHF imports the full PySCF
+    # method registry. These are flags on already constructed references.
+    from pyscf.scf import hf
+    if type(mf) is hf.RHF:
+        try:
+            return object.__getattribute__(mf, name)
+        except AttributeError:
+            return None
+    return getattr(mf, name, None)
+
+
 def dia(nmrobj, gauge_orig=None, shielding_nuc=None, dm0=None):
     '''Diamagnetic part of NMR shielding tensors.
 
@@ -44,13 +55,13 @@ def dia(nmrobj, gauge_orig=None, shielding_nuc=None, dm0=None):
     mol = nmrobj.mol
     mf = nmrobj._scf
 
-    if getattr(mf, 'with_x2c', None):
+    if _option(mf, 'with_x2c'):
         raise NotImplementedError('X2C for NMR shielding')
 
-    if getattr(mf, 'with_qmmm', None):
+    if _option(mf, 'with_qmmm'):
         raise NotImplementedError('NMR shielding with QM/MM')
 
-    if getattr(mf, 'with_solvent', None):
+    if _option(mf, 'with_solvent'):
         raise NotImplementedError('NMR shielding with Solvent')
 
     if gauge_orig is not None:
@@ -170,6 +181,85 @@ def _solve_mo1_uncoupled(mo_energy, mo_occ, h1, s1):
     mo_e10 = hs[:,mo_occ>0,:] + mo10[:,mo_occ>0,:] * e_ji
     return mo10, mo_e10
 
+def _magnetic_response(mf, energy, coeff, occ, h1, s1, vind, tolerance):
+    """Aether: solve all magnetic perturbations in the virtual–occupied space.
+
+    For a real restricted reference the first-order density is antisymmetric.
+    Coulomb cancels, and the two exchange permutations act on strict AO
+    pairs. Validate the solution with the original full AO response operator.
+    """
+    import numpy as np
+    from pyscf.scf import hf
+    if (type(mf) is not hf.RHF or not mf.converged or coeff is not mf.mo_coeff
+            or occ is not mf.mo_occ or energy is not mf.mo_energy
+            or any(name in vars(mf) for name in ('gen_response','get_k','get_jk'))
+            or h1.ndim != 3 or h1.shape != s1.shape):
+        return None
+    eri = mf._eri
+    if any(not isinstance(x,np.ndarray) or x.dtype != np.float64 for x in (eri,coeff,energy,occ,h1,s1)):
+        return None
+    n, nmo = coeff.shape
+    no = int(np.count_nonzero(occ))
+    nv = nmo - no
+    pairs = n*(n-1)//2
+    p = n*(n+1)//2
+    size = no*nv
+    if (n > 36 or not 0 < size <= 256 or eri.shape != (p*(p+1)//2,)
+            or h1.shape != (3,nmo,no) or not np.all(occ[:no] == 2.)
+            or not np.all(occ[no:] == 0.)):
+        return None
+    # Include indexing temporaries, pair map, projection and factorization.
+    if 8*(8*pairs**2 + 5*pairs*size + 4*size**2) > mf.max_memory*1e6*.125:
+        return None
+    gap = energy[no:,None]-energy[:no]
+    if not np.min(gap) > 0.:
+        return None
+    try:
+        # No magnetic driving term, e.g. a collinear all-s basis. Check
+        # the exact zero solution without constructing the pair matrix.
+        if not np.any(h1) and not np.any(s1):
+            x = np.zeros_like(h1)
+            if not np.any(vind(x)):
+                return x, x[:,:no].copy()
+            return None
+        from scipy.linalg import cho_factor, cho_solve
+        i,j = np.tril_indices(n,-1)
+        def tri(a,b):
+            high = np.maximum(a,b)
+            return high*(high+1)//2+np.minimum(a,b)
+        pair = np.empty((n,n),dtype=np.intp)
+        r,c = np.tril_indices(n)
+        pair[r,c] = pair[c,r] = np.arange(p)
+        def exchange(k,l):
+            return eri[tri(pair[i[:,None],k],pair[j[:,None],l])]
+        k = exchange(i,j)-exchange(j,i)
+        co = coeff[:,:no]
+        cv = coeff[:,no:]
+        # Project one copy of each antisymmetric AO pair. The occupancy
+        # factor of two cancels the RHF exchange factor of one half.
+        w = (cv[i,:,None]*co[j,None,:]-cv[j,:,None]*co[i,None,:]).reshape(pairs,size)
+        wk = w.T @ k
+        lhs = -(wk @ w)
+        lhs.flat[::size+1] += gap.ravel()
+        hs = h1 - s1*energy[:no]
+        x = np.empty_like(hs)
+        x[:,:no] = -.5*s1[:,:no]
+        fixed = co @ x[:,:no] @ co.T
+        rhs = wk @ (fixed[:,i,j]-fixed[:,j,i]).T - hs[:,no:].reshape(3,size).T
+        x[:,no:] = cho_solve(cho_factor(lhs,lower=True),rhs).T.reshape(3,nv,no)
+        hs += vind(x).reshape(hs.shape)
+        error = hs[:,no:] + gap*x[:,no:]
+        # Check both unscaled and preconditioned equations independently.
+        if not max(np.linalg.norm(error),np.linalg.norm(error/gap)) < min(tolerance,1.e-11):
+            return None
+        e1 = hs[:,:no] + x[:,:no]*(energy[:no,None]-energy[:no])
+        if np.isfinite(e1).all():
+            return x,e1
+    except (MemoryError, np.linalg.LinAlgError, ValueError):
+        pass
+    return None
+
+
 #TODO: merge to hessian.rhf.solve_mo1 function
 def solve_mo1(nmrobj, mo_energy=None, mo_coeff=None, mo_occ=None,
               h1=None, s1=None, with_cphf=None):
@@ -207,6 +297,11 @@ def solve_mo1(nmrobj, mo_energy=None, mo_coeff=None, mo_occ=None,
             vind = with_cphf
         else:
             vind = gen_vind(nmrobj._scf, mo_coeff, mo_occ)
+            solved = _magnetic_response(nmrobj._scf,mo_energy,mo_coeff,mo_occ,
+                                        h1,s1,vind,nmrobj.conv_tol)
+            if solved is not None:
+                log.timer('solving mo1 eqn', *cput1)
+                return solved
         mo10, mo_e10 = cphf.solve(vind, mo_energy, mo_occ, h1, s1,
                                   nmrobj.max_cycle_cphf, nmrobj.conv_tol,
                                   verbose=log)

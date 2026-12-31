@@ -1,5 +1,4 @@
 """Atomic space-group operations and exact integer reciprocal-mesh orbits."""
-import itertools
 import json
 import math
 import re
@@ -24,49 +23,133 @@ def lattice_group(a,tol):
     vec=np.indices(2*bounds+1).reshape(3,-1).T-bounds
     norms=np.linalg.norm(vec@a,axis=1)
     sets=[vec[abs(norms-r)<=tol] for r in lengths]
-    check(math.prod(map(len,sets))<=300000,'Too many lattice candidates. Reduce the tolerance.')
-    for rows in itertools.product(*sets):
-        r=np.asarray(rows)
-        if abs(round(np.linalg.det(r)))!=1:continue
-        u,s,v=np.linalg.svd(inv@r@a)
-        residual=float(np.max(np.linalg.norm(r@a-a@(u@v),axis=1)))
-        if residual<=tol:yield r,residual
+    shape=tuple(map(len,sets))
+    count=math.prod(shape)
+    check(count<=300000,'Too many lattice candidates. Reduce the tolerance.')
+    # Preserve the Cartesian-product order. Integer volume is an exact
+    # first filter, then check the same polar residual in bounded batches.
+    for start in range(0,count,4096):
+        idx=np.unravel_index(np.arange(start,min(start+4096,count)),shape)
+        x,y,z=(s[i].astype(np.int64,copy=False) for s,i in zip(sets,idx))
+        det=np.einsum('ij,ij->i',x,np.cross(y,z))
+        keep=np.abs(det)==1
+        if not np.any(keep):continue
+        r=np.stack((x[keep],y[keep],z[keep]),axis=1)
+        u,_,v=np.linalg.svd(inv@r@a)
+        errors=np.linalg.norm(r@a-a@(u@v),axis=2).max(axis=1)
+        for j in np.flatnonzero(errors<=tol):
+            yield r[j].copy(),float(errors[j])
+
+
+def _verify_closure(found):
+    """Check every right product by a generating set, including translations."""
+    rotations=np.asarray([op[0] for op in found],dtype=np.int64)
+    perms=np.asarray([op[2] for op in found])
+    catalog={(r.tobytes(),int(p[0])):i for i,(r,p) in enumerate(zip(rotations,perms))}
+    check(len(catalog)==len(found),'Ambiguous symmetry operations')
+    error='Inconsistent group at this tolerance. Tighten toleranceA.'
+    identity=catalog.get((np.eye(3,dtype=np.int64).tobytes(),0))
+    check(identity is not None and np.array_equal(perms[identity],np.arange(perms.shape[1])),error)
+    reached={identity}
+    tables=[]
+    for i in range(len(found)):
+        if i in reached:continue
+        # A rotation and the image of site zero uniquely address a product.
+        # Verify the *whole* permutation before accepting the new generator.
+        products=rotations@rotations[i]
+        mapped=perms[i,perms[:,0]]
+        table=[catalog.get((r.tobytes(),int(j))) for r,j in zip(products,mapped)]
+        check(None not in table and np.array_equal(perms[i,perms],perms[table]),error)
+        tables.append(table)
+        # By associativity every word in these generators is now certified.
+        pending=list(reached)
+        while pending:
+            j=pending.pop()
+            for transition in tables:
+                k=transition[j]
+                if k not in reached:
+                    reached.add(k)
+                    pending.append(k)
+        if len(reached)==len(found):break
 
 
 def operations(a,f,types,tol):
     radius=tol/np.linalg.svd(a,compute_uv=False)[-1]
     check(radius<.1,'Use a tighter tolerance or reduced basis')
     tree=cKDTree(f,boxsize=1.)
-    check(not len(tree.query_pairs(3*radius,output_type='ndarray')),'Overlapping or ambiguous sites. Check coordinates and tolerance.')
+    ambiguous='Overlapping or ambiguous sites. Check coordinates and tolerance.'
+    nearest_pair=tree.query(f,k=[2])[0].min()
+    check(nearest_pair>3*radius,ambiguous)
     anchor=np.flatnonzero(types==np.argmin(np.bincount(types)))
     found=[]
-    rotations=list(lattice_group(a,tol))
-    check(len(anchor)*len(f)*len(rotations)<=100_000_000,'Reduce the repeated motif to a smaller cell')
-    for r,metric in rotations:
+    candidates=list(lattice_group(a,tol))
+    check(candidates,'No valid operations')
+    check(len(anchor)*len(f)*len(candidates)<=100_000_000,'Reduce the repeated motif to a smaller cell')
+    rotations=np.asarray([r for r,_ in candidates])
+    # With one anchor fixed, two opposite site errors can add. Only the
+    # candidate search needs 2R. Final Cartesian residuals still use tol.
+    search=2*radius*(1+1e-10)
+    close=nearest_pair<=2*search
+    site_ids=np.arange(len(f))
+    probe=np.linspace(0,len(f)-1,12,dtype=int) if len(f)>32 else None
+    typed=np.append(types,-1)
+    batch=max(1,16384//len(f))
+    count=len(anchor)*len(rotations)
+    for start in range(0,count,batch):
+        ids,which=np.divmod(np.arange(start,min(start+batch,count)),len(anchor))
+        r=rotations[ids]
+        t=(f[anchor[which]]-f[anchor[0]]@r)%1.
+        if probe is not None:
+            # A failed necessary test on a few sites rejects a translation.
+            # All surviving candidates are checked against every atom.
+            _,nearest=tree.query(f[probe]@r+t[:,None,:],distance_upper_bound=search)
+            valid=(nearest<len(f)).all(axis=1)
+            if not close:valid &= (typed[nearest]==types[probe]).all(axis=1)
+            if not valid.any():continue
+            r,t,ids=r[valid],t[valid],ids[valid]
         g=f@r
-        for j in anchor:
-            t=(f[j]-g[anchor[0]])%1.
-            x=g+t
-            _,p=tree.query(x,distance_upper_bound=radius*(1+1e-10))
-            if p.max()>=len(f) or not np.array_equal(types[p],types) or len(np.unique(p))!=len(f):continue
-            d=x-f[p]
-            # Refine the translation using all corresponding sites.
-            t-=np.mean(d-np.rint(d),axis=0)
-            d=g+t-f[p]
-            err=float(np.max(np.linalg.norm((d-np.rint(d))@a,axis=1)))
-            if err<=tol:
-                t%=1.
-                t[np.abs(1.-t)<1e-13]=0.
-                found.append((r,t,p,err,metric))
-            check(len(found)<=512 and len(found)*len(f)<=500000,'Reduce repeated translational copies')
+        x=g+t[:,None,:]
+        if close:
+            # In a crowded motif a site of the wrong species may be closer.
+            # Filter by label first and reject ambiguous candidate mappings.
+            options=tree.query_ball_point(x,search)
+            p=np.full(x.shape[:2],len(f),dtype=np.intp)
+            for row,choices in zip(p,options):
+                multiple=False
+                for j,hits in enumerate(choices):
+                    same=[h for h in hits if types[h]==types[j]]
+                    if not same:break
+                    multiple |= len(same)>1
+                    row[j]=same[0]
+                else:
+                    check(not multiple,ambiguous)
+        else:
+            _,p=tree.query(x,distance_upper_bound=search)
+        valid=(typed[p]==types).all(axis=1)
+        if not valid.any():continue
+        p,ids,g,t,x=p[valid],ids[valid],g[valid],t[valid],x[valid]
+        d=x-f[p]
+        t-=np.mean(d-np.rint(d),axis=1)
+        t%=1.
+        d=g+t[:,None,:]-f[p]
+        errors=np.linalg.norm((d-np.rint(d))@a,axis=2).max(axis=1)
+        good=(errors<=tol) & (np.sort(p,axis=1)==site_ids).all(axis=1)
+        for i in np.flatnonzero(good):
+            rot,metric=candidates[ids[i]]
+            translation=t[i].copy()
+            snap=np.abs(1.-translation)<1e-13
+            if snap.any():
+                snapped=translation.copy()
+                snapped[snap]=0.
+                d=g[i]+snapped-f[p[i]]
+                snapped_error=np.linalg.norm((d-np.rint(d))@a,axis=1).max()
+                if snapped_error<=tol:
+                    translation=snapped
+                    errors[i]=snapped_error
+            found.append((rot,translation,p[i].copy(),float(errors[i]),metric))
+        check(len(found)<=512 and len(found)*len(f)<=500000,'Reduce repeated translational copies')
     check(found,'No valid operations')
-    # A rotation and image of one atom uniquely identify a space operation.
-    catalog={(r.tobytes(),int(p[0])):p for r,t,p,_,_ in found}
-    check(len(catalog)==len(found),'Ambiguous symmetry operations')
-    for r,t,p,_,_ in found:
-        for s,u,v,_,_ in found:
-            w=catalog.get(((r@s).tobytes(),int(v[p[0]])))
-            check(w is not None and np.array_equal(v[p],w),'Inconsistent group at this tolerance. Tighten toleranceA.')
+    _verify_closure(found)
     return found
 
 
@@ -74,24 +157,39 @@ def orbit_mesh(ops,n,shift,tr):
     matrices=np.unique(np.array([o[0] for o in ops]),axis=0)
     # f' = f R + t, k' = k R^(-T). Replacing all inverses by group
     # elements gives the same orbits, but use the explicit dual transform.
-    dual=np.rint(np.linalg.inv(matrices)).astype(int).transpose(0,2,1)
+    cof=np.cross(matrices[:,[1,2,0]],matrices[:,[2,0,1]])
+    det=np.einsum('ij,ij->i',matrices[:,0],cof[:,0])
+    check(np.all(np.abs(det)==1),'Expected unimodular symmetry operations')
+    dual=cof*det[:,None,None]
     if tr:dual=np.unique(np.vstack((dual,-dual)),axis=0)
     idx=np.indices(n).reshape(3,-1).T
     best=np.arange(len(idx))
-    retained=[]
-    for w in dual:
-        m=w*n[None,:]
-        if (m%n[:,None]).any():continue
-        m=m//n[:,None]
-        delta=shift@m-shift
-        if (delta%2).any():continue
-        j=(idx@m+delta//2)%n
+    scaled=dual*n
+    valid=~(scaled%n[:,None]).any(axis=(1,2))
+    maps=scaled//n[:,None]
+    offsets=shift@maps-shift
+    valid &= ~(offsets%2).any(axis=1)
+    retained=dual[valid]
+    # A representative has the smallest linear address in its orbit.
+    # Each rejected address points strictly downhill to another member.
+    # Only addresses still eligible need to see subsequent operations.
+    active=best.copy()
+    for m,delta in zip(maps[valid],offsets[valid]):
+        j=(idx[active]@m+delta//2)%n
         dest=np.ravel_multi_index(j.T,n)
-        best=np.minimum(best,dest)
-        retained.append(w)
-    check(np.array_equal(best[best],best),'Incomplete reciprocal orbits')
-    reps,links,counts=np.unique(best,return_inverse=True,return_counts=True)
-    links=links.ravel()
+        lower=dest<active
+        best[active[lower]]=dest[lower]
+        active=active[~lower]
+    for _ in range(len(best).bit_length()):
+        parent=best[best]
+        if np.array_equal(parent,best):break
+        best=parent
+    reps=active
+    rank=np.full_like(best,-1)
+    rank[reps]=np.arange(len(reps))
+    links=rank[best]
+    check(np.all(links>=0),'Incomplete reciprocal orbits')
+    counts=np.bincount(links,minlength=len(reps))
     points=(idx+.5*shift)/n
     k=points[reps]
     k[k>=.5]-=1

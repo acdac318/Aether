@@ -202,7 +202,18 @@
     }
     if(method&&basis)try{spec.pyscf=validate(spec)}catch(err){stop('PySCF',err.message)}
     const blocked=features.some(f=>f.status==='blocked');
-    return {source,features,blocked,spec:blocked?null:spec,warnings:[...new Set(features.filter(f=>f.note).map(f=>f.note))]};
+    const result={source,features,blocked,spec:blocked?null:spec,warnings:[...new Set(features.filter(f=>f.note).map(f=>f.note))]};
+    if(blocked && globalThis.OrcaNative){
+      const native=inspectNative(text);
+      if(native.safe){
+        // Keep the raw deck out of batch reports. The executor reparses local bytes.
+        result.nativeCandidate={engine:'orca-native',task:native.task,cores:native.cores,
+          memoryMB:native.memoryMB,requiredFiles:native.files.map(f=>f.kind)};
+        result.warnings.push(tr('ORCA Native can preserve this input. Check local resources and required files.',
+          'ORCA Native では元の入力を保持できます。計算資源と必要ファイルを確認してください。'));
+      }
+    }
+    return result;
   }
   function geometryDifference(a,b){
     if(!Array.isArray(b)||a.length!==b.length||a.some((x,i)=>x.el!==b[i]?.el||!['x','y','z'].every(k=>Number.isFinite(b[i][k]))))return null;
@@ -267,5 +278,7 @@
     return {...ref,compatible:!warnings.length&&ref.compatible,warnings,
       deltaHa:!warnings.length&&ref.compatible&&Number.isFinite(energy)?energy-ref.energy:null};
   }
-  globalThis.Migration=Object.freeze({map,compare,compareResult});
+  const inspectNative=text=>globalThis.OrcaNative?.parse(text) ??
+    {safe:false,issues:[tr('The ORCA Native parser is unavailable.','ORCA Native を読み込めません。')],source:null,files:[]};
+  globalThis.Migration=Object.freeze({map,inspectNative,compare,compareResult});
 })();

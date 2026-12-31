@@ -73,7 +73,7 @@ function screen(initial='NEO-HF',saved){
     <p id="qsNucInfo"></p>
     <div id="qsGeo">${sel('Deriv',t('Nuclear motion','核の運動'),{energy:t('Single point','一点計算'),gradient:t('NEO gradient','NEO 勾配'),opt:t('NEO optimization','NEO 構造最適化')})}</div>
     <details><summary>${t('Nuclear basis & solver','核基底と解法')}</summary>
-    <div id="qsDftRow">${sel('DftSolver',t('Ground-state solver','基底状態の解法'),{standard:t('Standard · nested SCF','標準 · 入れ子型 SCF'),semi:t('Electronic DIIS + nuclear minimization','電子 DIIS ＋ 核軌道の最小化')})}
+    <div id="qsDftRow">${sel('DftSolver',t('Ground-state solver','基底状態の解法'),{auto:t('Automatic · verified SCF','自動 · SCF 検算付き'),standard:t('Standard · nested SCF','標準 · 入れ子型 SCF'),semi:t('Electronic DIIS + nuclear minimization','電子 DIIS ＋ 核軌道の最小化')})}
     <p id="qsDftHelp"></p></div>
     <label>${t('Nuclear basis · PB4-D or exponent JSON','核基底 · PB4-D または指数の JSON')}<input type="text" id="qsNB" value="PB4-D" placeholder='{"s":[32,8],"p":[16]}'></label>
     <label id="qsScan"><input type="checkbox" id="qsOptimizeBasis"> ${t('Optimize exponent scale at fixed geometry','構造を固定して指数の倍率を最適化')}</label>
@@ -95,14 +95,17 @@ function screen(initial='NEO-HF',saved){
   get('Kind').value=initial;get('Basis').value='6-31g';
   const browser=!ready()&&!!globalThis.BrowserNEO;
   if(browser&&initial==='NEO-HF')get('NB').value=JSON.stringify(BrowserNEO.basis);
-  const canPredict=k=>epc(k)&&get('Epc').value!=='none'&&get('NB').value.trim()==='PB4-D'&&!get('Opt').checked&&
+  const canPredict=k=>epc(k)&&get('NB').value.trim()==='PB4-D'&&!get('Opt').checked&&
     (k==='NEO-TDDFT'||get('Deriv').value==='energy'&&!get('OptimizeBasis').checked);
   function syncDft(){
     const k=get('Kind').value;
     get('DftRow').hidden=!epc(k);
     get('DftSolver').disabled=!canPredict(k);
-    get('DftHelp').textContent=!canPredict(k)?t('For nuclear minimization, choose EPC, PB4-D and a fixed geometry.','核軌道の最小化には EPC、PB4-D、固定構造の一点計算を選びます。'):
-      get('DftSolver').value==='semi'?t('The full SCF checks the prediction and restarts if needed.','通常の SCF で検算し、必要なら標準の解法でやり直します。'):'';
+    const noEpc=get('Epc').value==='none',semi=get('DftSolver').querySelector('option[value="semi"]');
+    if(semi)semi.disabled=noEpc;
+    if(noEpc&&get('DftSolver').value==='semi')get('DftSolver').value='auto';
+    get('DftHelp').textContent=!canPredict(k)?t('Prediction requires PB4-D and a fixed geometry.','予測には PB4-D と固定構造での一点計算が必要です。'):
+      get('DftSolver').value!=='standard'?t('The full SCF checks the prediction and restarts if needed.','通常の SCF で検算し、必要なら標準の解法でやり直します。'):'';
     get('DftHelp').hidden=!get('DftHelp').textContent;
   }
   for(const id of ['Epc','NB','Opt','Deriv','OptimizeBasis','DftSolver'])get(id).addEventListener(id==='NB'?'input':'change',syncDft);
@@ -148,7 +151,7 @@ function screen(initial='NEO-HF',saved){
     if(kind.startsWith('NEO')){
       options.nuclei=Array.from(get('Nuc').querySelectorAll('[data-qh]:checked'),b=>({atom:Number(b.dataset.qh),isotope:get('Iso'+b.dataset.qh).value}));
       if(epc(kind))options.epc=get('Epc').value;
-      if(canPredict(kind)&&get('DftSolver').value==='semi')options.neoDftSolver='semi';
+      if(canPredict(kind))options.neoDftSolver=get('DftSolver').value;
       const nb=get('NB').value.trim();
       if(nb!=='PB4-D')options.nuclearBasis=JSON.parse(nb);
       if(kind==='NEO-TDDFT')options.responseSolver=get('Solver').value;
@@ -202,6 +205,7 @@ function screen(initial='NEO-HF',saved){
         (r.basisScan?warn(t('Exponent scan · see JSON for optimized basis','指数探索 · 最適基底を JSON に収録')):'')+
         (r.epFunctional?'<p>'+esc(r.epFunctional)+' · '+fmt(r.components.epcHa,8)+' Ha</p>':'')+
         (r.neoDftSolver==='semi-verified'?warn(t('Nuclear minimization verified by full SCF','核軌道の最小化 · SCF 検算済み')):
+          r.neoDftSolver==='joint-verified'?warn(t('Coupled prediction verified by full SCF','電子・核連成予測 · SCF 検算済み')):
           r.neoDftSolver==='standard-fallback'?warn(t('Ground state recomputed with standard SCF','標準の SCF で基底状態を再計算しました')):'')+
         (r.responseKernel?warn(t('Response','応答')+' · '+r.responseKernel):'')+
         (r.responseFallback?warn(t('Using standard response','標準の応答計算に切り替えました')+' · '+r.responseFallback):'')+

@@ -2,6 +2,10 @@
 
 Set `"integrals":"fitted"` in a PySCF job to run RHF, UHF, RKS, UKS and MP2 on one shared set of three-index integrals. Energies, gradients, geometry optimization, harmonic frequencies and TDA or TDDFT states use the same arrays. The default stays `"conventional"`, so existing jobs keep their integrals and results.
 
+## Historical measurements
+
+The following table and the comparisons below were recorded before the rc4 integration. The optimizer and stopping tests have changed. These timings are not rc4 measurements.
+
 | Molecule | Calculation | Conventional, s | Fitted, s | Ratio | Energy difference, µHa | Largest difference in frequencies or excitation energies |
 |---|---|---:|---:|---:|---:|---:|
 | Ethanol | PBE0/def2-SVP, geometry optimization | 202 | 4.5 | 45× | −5.1 |  |
@@ -48,7 +52,7 @@ best, energy, force, surface, path = fitted.optimise(dft.RKS(mol, xc="pbe0"))
 1. **One tensor.** (μν|λσ) becomes Σ_Q B(μν,Q) B(λσ,Q). Rows are the significant pairs of basis functions. J, K, orbital transformations and derivatives are matrix products with this array. It uses FP64, or FP32 when FP64 would exceed 30% of the requested memory.
 2. **Iterate cheaply, correct once.** The iterations use def2-universal-JKFIT and the smallest DFT grid. Near convergence the driver evaluates J, K and the exchange–correlation matrix once with a larger fitting set and the requested grid, keeps the difference fixed and finishes. The remaining error is quadratic in the later density change and proportional to the difference between the two operators. If the density moves too far, the grid correction is repeated. For meta-GGAs it always belongs to the final density.
 3. **The larger fitting set** joins an even-tempered s, p, d series of ratio 1.8, which fits the density, with the f and higher shells of cc-pVQZ-JKFIT, which fit exchange.
-4. **Optimization** takes its steps in redundant internal coordinates on the cheap surface. At its minimum it evaluates the gradient with the large fitting set. If that gradient exceeds 3 × 10⁻⁵ Ha/bohr, its difference is added as a constant force and the search continues. Convergence refers to the forces within the molecule. A finite grid can also leave a net torque, which `maxGradientHaBohr` then excludes. Single-point gradients keep it.
+4. **Optimization** uses the same geometry driver as conventional jobs. Each fitted trial uses the corrected energy and its large-set gradient. Only accepted geometries enter the trajectory. The requested force tolerance applies at the endpoint. The lower-level Python surface API can also use a predictor and an accurate endpoint correction with the shared internal-coordinate solver.
 5. **Response.** Excited states and the orbital response of the Hessian share one routine with (ia|Q), (ij|Q) and (ab|Q). Iterations use a coarse grid. The final eigenvalues use the requested grid. The Hessian uses a stationary expression whose error is second order in the response orbitals.
 
 ## Agreement with conventional integrals
@@ -98,7 +102,7 @@ The timings above use it. `execution.fitted.nativeKernels` records whether it wa
 
 ## When conventional integrals still run
 
-ROHF, GHF, coupled cluster, active spaces, double hybrids, functionals with nonlocal correlation, RPA, solvent, X2C, Newton and adaptive SCF, manual level shift or damping, spin seeds, orbital swaps, stability analysis, GPU and restarted wavefunctions keep PySCF's route even with this setting. So do systems without β electrons and molecules whose arrays would exceed the requested memory. MP2 uses the core for single points. When the response arrays of a larger molecule exceed that memory, its frequencies come from differences of gradients and its excited states from PySCF. If the fitted SCF or optimization does not converge, the driver says so in its log and repeats the calculation with conventional integrals.
+ROHF, GHF, coupled cluster, active spaces, double hybrids, functionals with nonlocal correlation, RPA, solvent, X2C, Newton and adaptive SCF, manual level shift or damping, spin seeds, orbital swaps, stability analysis, GPU and restarted wavefunctions keep PySCF's route even with this setting. So do systems without β electrons and molecules whose arrays would exceed the requested memory. MP2 uses the core for single points. When the response arrays of a larger molecule exceed that memory, its frequencies come from differences of gradients and its excited states from PySCF. On a fitted SCF or gradient runtime failure the driver starts again with conventional integrals from the input geometry, unless a checkpoint session owns the trajectory. It records the fallback. The optimizer step limit remains binding. Numerical Hessians and explicitly strict Hessian orbital tests use conventional integrals.
 
 `"integrals":"fitted"` cannot be combined with `ri`, `sgx` or `autoRI`.
 

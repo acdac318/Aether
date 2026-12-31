@@ -1,5 +1,6 @@
 """Local-first research jobs. Remote execution and blind data have separate entry points."""
 import json
+from functools import lru_cache
 import math
 from pathlib import Path
 import runpy
@@ -8,7 +9,15 @@ import subprocess
 from time import perf_counter
 
 
+@lru_cache(maxsize=2)
+def _propagator(path):
+    # Long-running research sessions should only compile the Python driver once.
+    return runpy.run_path(str(path))
+
+
 def _module(name):
+    if name in ("open", "esipt"):
+        return _propagator(Path(__file__).with_name("observation_" + name + ".py"))
     return runpy.run_path(str(Path(__file__).with_name("observation_" + name + ".py")))
 
 

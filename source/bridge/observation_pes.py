@@ -78,10 +78,16 @@ def _coordinate(xyz, axis):
     return math.degrees(math.atan2(axis@np.cross(u,t),u@t)), c, axis
 
 
+def _coordinates(atoms):
+    return np.array([[_finite(a[k],"Cartesian coordinate") for k in "xyz"] for a in atoms],float)
+
+
 def geometry(atoms, axes, point):
     """Apply rigid translations and rotations, verifying all requested coordinates."""
-    xyz = np.array([[_finite(a[k],"Cartesian coordinate") for k in "xyz"] for a in atoms],float)
-    axes = _axes(axes,len(atoms))
+    return _geometry(_coordinates(atoms), _axes(axes,len(atoms)), point)
+
+
+def _geometry(xyz, axes, point):
     for axis, target in zip(axes,point,strict=True):
         _check(axis["values"][0] <= target <= axis["values"][-1],"coordinate outside scan")
         before, origin, direction = _coordinate(xyz,axis)
@@ -150,8 +156,9 @@ def _track(matrix, threshold, separation):
                                 signedOverlap=matrix.tolist(),phaseAlignedOverlap=(matrix[:,order]*phase).tolist())
 
 
-def _solve(job, xyz):
-    from pyscf import gto, scf, fci, mcscf
+def _model(job, xyz):
+    """Prepare one pristine basis template per scan. No SCF arrays are shared."""
+    from pyscf import gto
     n, e, roots = job["activeOrbitals"],job["activeElectrons"],job["roots"]
     labels = [a["el"] for a in job["atoms"]]
     _check(all(re.fullmatch(r"[A-Z][a-z]?",s) for s in labels),"invalid element")
@@ -163,23 +170,37 @@ def _solve(job, xyz):
     ids = job.get("orbitals") or list(range(core+1,core+n+1))
     _check(len(ids)==n and len(set(ids))==n and all(type(i) is int and 1<=i<=mol.nao_nr() for i in ids),
            "expected distinct one-based active MO indices")
+    return mol, core, resources, ids
+
+
+def _solve(job, xyz, model=None):
+    from pyscf import scf, fci, mcscf
+    n, e, roots = job["activeOrbitals"],job["activeElectrons"],job["roots"]
+    if model is None:
+        mol, core, resources, ids = _model(job, xyz)
+    else:
+        template, core, resources, ids = model
+        # Copy the coordinate environment. A previous frame and a pending
+        # midpoint may both remain live for signed many-body overlaps.
+        mol = template.set_geom_(xyz, unit="Angstrom", inplace=False)
     mf = scf.RHF(mol)
     mf.chkfile = None
     mf.conv_tol = 1e-11
-    mf.kernel()
-    _check(mf.converged and np.isfinite(mf.e_tot),"RHF did not converge")
-    sa = job["method"] == "SA-CASSCF"
-    solver = (mcscf.CASSCF if sa else mcscf.CASCI)(mf,n,e)
-    solver.fcisolver = fci.direct_spin0.FCI(mol)
-    if sa:
-        solver = solver.state_average_(job["weights"])
-        solver.conv_tol = 1e-9
-    else:
-        solver.fcisolver.nroots = roots
-    solver.fcisolver.conv_tol = 1e-11
-    solver.chkfile = None
-    solver.kernel(solver.sort_mo(ids,base=1))
-    _check(np.all(solver.converged),"multistate electronic calculation did not converge")
+    with _CAS["surface_reference"](mf) as dm:
+        mf.kernel(dm0=dm)
+        _check(mf.converged and np.isfinite(mf.e_tot),"RHF did not converge")
+        sa = job["method"] == "SA-CASSCF"
+        solver = (mcscf.CASSCF if sa else mcscf.CASCI)(mf,n,e)
+        solver.fcisolver = fci.direct_spin0.FCI(mol)
+        if sa:
+            solver = solver.state_average_(job["weights"])
+            solver.conv_tol = 1e-9
+        else:
+            solver.fcisolver.nroots = roots
+        solver.fcisolver.conv_tol = 1e-11
+        solver.chkfile = None
+        solver.kernel(solver.sort_mo(ids,base=1))
+        _check(np.all(solver.converged),"multistate electronic calculation did not converge")
     energies = np.asarray(solver.e_states if sa else solver.e_tot)
     _check(energies.shape==(roots,) and np.isfinite(energies).all()
            and np.all(np.diff(energies)>=-1e-9),"missing or disordered energies")
@@ -193,8 +214,8 @@ def _solve(job, xyz):
     spins = [float(fci.spin_op.spin_square0(c,n,solver.nelecas)[0]) for c in ci]
     _check(max(map(abs, spins))<1e-5,"a non-singlet entered the requested manifold")
     state = dict(mol=mol,core=core,active=n,electrons=e,coeff=solver.mo_coeff[:,:core+n],ci=ci)
-    return state, energies*_EV, dict(rhfHa=float(mf.e_tot),spinSquared=spins,resources=resources,
-                                    initialActiveMOs=ids,converged=True)
+    return state, energies*_EV, dict(rhfHa=float(mf.e_tot),spinSquared=spins,resources=dict(resources),
+                                    initialActiveMOs=list(ids),converged=True)
 
 
 def _minima(energies, tolerance):
@@ -210,9 +231,10 @@ def _minima(energies, tolerance):
             yield dict(axis=axis,index=idx,roots=[r+1,r+2],gapEV=float(gaps[(*idx,r)]))
 
 
-def calculate(request):
-    """Calculate a product grid of adiabatic energies in eV, following singlet roots."""
+def calculate(request, *, reuse_basis=False):
+    """Calculate singlet surfaces in eV. Opt in to a shared, pristine basis template."""
     from pyscf import lib
+    _check(type(reuse_basis) is bool, "reuse_basis must be boolean")
     job = dict(method="CASCI", basis="sto-3g", charge=0, roots=2, activeOrbitals=2,
                activeElectrons=2, memoryMB=1024, minOverlapSquared=.5, minMargin=.1,
                nearDegenerateEV=.001,maxTrackingPoints=0)
@@ -244,12 +266,19 @@ def calculate(request):
     _check(type(budget) is int and budget>=0, 'use a nonnegative midpoint budget')
     extra=[]
     rejected=[]
+    base = _coordinates(job["atoms"])
+    model = None
+
+    def solve(point):
+        nonlocal model
+        xyz = _geometry(base.copy(),axes,point)
+        if reuse_basis and model is None:
+            model = _model(job, xyz)
+        return (point, xyz, *_solve(job,xyz,model))
+
     with lib.with_omp_threads(1):
         for index in _walk(shape):
             target = [a["values"][i] for a,i in zip(axes,index)]
-            def solve(point):
-                xyz = geometry(job["atoms"],axes,point)
-                return (point, xyz, *_solve(job,xyz))
             # Refine only ambiguous steps along the scan path. Keep the
             # original eigenpairs at each destination, including failed links.
             todo=[solve(target)]
@@ -291,7 +320,7 @@ def calculate(request):
                 avoidedCrossingCandidates=list(_minima(energies,tolerance)))
 
 
-def load_table(source):
+def _table_arrays(source):
     """Read an independent rectangular JSON table, keeping its representation explicit."""
     table = json.loads(Path(source).read_bytes()) if isinstance(source,(str,Path)) else source
     axes = _axes(table["axes"])
@@ -310,15 +339,30 @@ def load_table(source):
     else:
         _check(array.shape[-2]==array.shape[-1] and np.allclose(array,array.swapaxes(-1,-2),rtol=0,atol=1e-12),
                "supply real symmetric diabatic matrices")
+    return axes, representation, key, array
+
+
+def load_table(source):
+    """Validate a rectangular surface and return its portable JSON representation."""
+    axes, representation, key, array = _table_arrays(source)
     return dict(axes=axes,representation=representation,**{key:array.tolist()})
+
+
+def _interpolate(table, point, batch):
+    data, representation, key, array = _table_arrays(table)
+    axes = [a["values"] for a in data]
+    q = np.asarray(point,dtype=float)
+    valid = q.ndim == 2 and q.shape[0] > 0 and q.shape[1] == len(axes) if batch else q.shape == (len(axes),)
+    _check(valid and np.isfinite(q).all(),"invalid query coordinates")
+    result = RegularGridInterpolator(axes,array,bounds_error=True)(q if batch else q[None])
+    return dict(representation=representation, **{key:(result if batch else result[0]).tolist()})
 
 
 def interpolate(table, point):
     """Multilinear interpolation in axis order. Extrapolation is disallowed."""
-    data = load_table(table)
-    key = "energiesEV" if data["representation"]=="adiabatic" else "potentialEV"
-    axes = [a["values"] for a in data["axes"]]
-    q = np.asarray(point,dtype=float)
-    _check(q.shape==(len(axes),) and np.isfinite(q).all(),"invalid query coordinates")
-    result = RegularGridInterpolator(axes,np.asarray(data[key]),bounds_error=True)(q[None])[0]
-    return dict(representation=data["representation"], **{key:result.tolist()})
+    return _interpolate(table, point, False)
+
+
+def interpolate_many(table, points):
+    """Evaluate [point, axis] coordinates in order. Reject the entire batch on extrapolation."""
+    return _interpolate(table, points, True)

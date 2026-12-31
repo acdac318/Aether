@@ -37,8 +37,15 @@ def interpolate(u,mesh):
     offset=np.floor(q).astype(int)[:,:,None]+np.arange(-2,4)
     x=np.clip(q[:,:,None]-offset+3,0.,6.)
     basis=BSpline.basis_element(np.arange(7,dtype=float),extrapolate=False)
-    B=basis(x)
-    slope=basis.derivative()(x)*n[None,:,None]
+    # Cartesian projections of a radial angular grid often coincide. Reuse
+    # only bit-for-bit identical spline arguments, without binning distances.
+    if len(x)>=10000 and np.unique(x[:256]).size < x[:256].size//2:
+        nodes,inverse=np.unique(x.ravel(),return_inverse=True)
+        B=basis(nodes)[inverse].reshape(x.shape)
+        slope=basis.derivative()(nodes)[inverse].reshape(x.shape)*n[None,:,None]
+    else:
+        B=basis(x)
+        slope=basis.derivative()(x)*n[None,:,None]
     idx=offset%n[None,:,None]
     ids=(idx[:,0,:,None,None]*(n[1]*n[2])+idx[:,1,None,:,None]*n[2]+idx[:,2,None,None,:]).astype(np.int32)
     def product(m):
@@ -104,10 +111,13 @@ class EPC:
         ev,u=eigh(field,self.s)
         values=self.phi@u
         initial=u.T@self.s@c0 if c0 is not None else np.eye(len(u))[0]
+        density=np.maximum(self.density[i],0)
         def fun(z):
             norm=np.linalg.norm(z)
             y=z/norm
-            value,g,_=self.energy(i,values@y)
+            amp=values@y
+            e,grad=functional(density*amp**2,self.model,**self.params)
+            value,g=float(self.w@e),self.w*grad*density*amp
             f=ev*y+values.T@g
             return float(y@(ev*y))+value,2*(f-y*(y@f))/norm
         self.check_time()
@@ -116,7 +126,6 @@ class EPC:
         y=sol.x/np.linalg.norm(sol.x)
         # A rounded total energy can stop L-BFGS before the orbital is
         # stationary. Refine in the tangent space at fixed electron density.
-        density=np.maximum(self.density[i],0)
         for it in range(5):
             amp=values@y
             _,first,second=functional(density*amp*amp,self.model,curvature=True,**self.params)
@@ -136,6 +145,11 @@ class EPC:
             y=candidate
         if not np.isfinite(norm) or norm>3e-7:raise ValueError(f'Nuclear EPC residual too large ({norm:.2e})')
         return u@y,norm
+
+    def gradient(self,co):
+        """Moving-grid term only. The electronic potential was already projected."""
+        return np.asarray([(self.energy(i,self.phi@c)[2]@dp(self.coeff))@self.inv.T
+                           for i,((_,dp),c) in enumerate(zip(self.maps,co,strict=True))])
 
     def finish(self,co,gradient=False):
         ve=np.zeros_like(self.coeff)

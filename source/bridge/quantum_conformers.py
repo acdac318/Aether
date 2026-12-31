@@ -88,14 +88,62 @@ def align(x,y):
     return b@u@v+x.mean(axis=0)
 
 
-def closest(x,y,symmetries):
-    best=math.inf
-    for perm in symmetries:
+def _alignment(x,y,symmetries,threshold=None):
+    """Exact nearest rotation, or the first match for a duplicate query.
+
+    For aligned coordinate residuals e_i the reverse triangle inequality gives
+    sum_{i<j} (d_ij - d'_ij)^2 <= sum_{i<j} |e_i - e_j|^2
+        <= n * sum_i |e_i|^2 = n^2 * RMSD^2.
+    This only prunes candidates. Actual decisions always use the original
+    labelled Kabsch calculation, never an alignment allowing reflection.
+    """
+    n=len(x)
+    best,point=math.inf,None
+    def visit(perm):
+        nonlocal best,point
         aligned=align(x,y[perm])
-        rms=float(np.linalg.norm(aligned-x)/math.sqrt(len(x)))
+        rms=float(np.linalg.norm(aligned-x)/math.sqrt(n))
         if rms<best:
             best,point=rms,aligned
+        return threshold is not None and rms<=threshold
+
+    if (not isinstance(symmetries,(list,tuple,np.ndarray)) or len(symmetries)<6
+            or n>64 or x.dtype!=np.float64 or y.dtype!=np.float64):
+        for perm in symmetries:
+            if visit(perm):
+                break
+        return best,point
+
+    if visit(symmetries[0]):
+        return best,point
+    from scipy.spatial.distance import cdist,pdist
+    left=pdist(x)
+    right=cdist(y,y)
+    i,k=np.triu_indices(n,1)
+    # Include ties and near ties even for translated geometries. Preserve
+    # permutation order, since it determines the path in an exact tie.
+    guard=256*n*np.finfo(float).eps*max(1.,np.max(np.abs(x)),np.max(np.abs(y)))
+    block=max(1,32768//max(1,len(i)))
+    for start in range(1,len(symmetries),block):
+        perms=np.asarray(symmetries[start:start+block])
+        delta=right[perms[:,i],perms[:,k]]
+        delta-=left
+        bound=np.sqrt(np.einsum('ij,ij->i',delta,delta))/n
+        limit=best if threshold is None else threshold
+        for index in np.flatnonzero(~(bound>limit+guard)):
+            if threshold is None and bound[index]>best+guard:
+                continue
+            if visit(perms[index]):
+                return best,point
     return best,point
+
+
+def closest(x,y,symmetries):
+    return _alignment(x,y,symmetries)
+
+
+def _duplicate(x,y,symmetries,threshold):
+    return _alignment(x,y,symmetries,threshold)[0]<=threshold
 
 
 def proposals(elements,x,adj,rotors,cov,symmetries,j,check):
@@ -106,35 +154,45 @@ def proposals(elements,x,adj,rotors,cov,symmetries,j,check):
     # A soft-core dispersion/repulsion proxy with restrained 1-2 and 1-3
     # distances. Perturb its scale to measure disagreement in relative scores.
     size=1.85*(cov[i]+cov[k])+.6
-    def mm(coords,scale=1.):
+    outer=degree==3
+    restrained=bool(outer.any())
+    def mm(coords,scale=1.,anchor=None):
         dx=coords.reshape(-1,3)[i]-coords.reshape(-1,3)[k]
         r=np.sqrt((dx*dx).sum(axis=1)+1e-12)
         dr=r-d0
-        t=np.where(degree==3,(size*scale/np.sqrt(r*r+.20))**6,0)
-        v=.004*(t*t-2*t)
-        radial=force*dr/r-.048*t*(t-1)/(r*r+.20)
+        score=.5*np.dot(force,dr*dr)
+        if restrained:
+            softened=r*r+.20
+            t=np.where(outer,(size*scale/np.sqrt(softened))**6,0)
+            score+=(.004*(t*t-2*t)).sum()
+        if anchor is None:
+            return float(score)
+        radial=force*dr/r
+        if restrained:
+            radial-=.048*t*(t-1)/softened
         g=np.zeros_like(x)
-        np.add.at(g,i,dx*radial[:,None])
-        np.add.at(g,k,-dx*radial[:,None])
-        return float(.5*np.dot(force,dr*dr)+v.sum()),g.ravel()
+        pair=dx*radial[:,None]
+        np.add.at(g,i,pair)
+        np.add.at(g,k,-pair)
+        if not restrained:
+            return float(score),g.ravel()
+        # Reuse distances, but keep the two gradient accumulation passes
+        # separate so L-BFGS-B sees the same rounding and line search.
+        displacement=np.where(outer,r-anchor,0.)
+        restraint=.06*displacement[:,None]*dx/r[:,None]
+        np.add.at(g,i,restraint)
+        np.add.at(g,k,-restraint)
+        return float(score)+.03*float(displacement@displacement),g.ravel()
     mlp=None
     if 'mlp' in j:
         cls=runpy.run_path(str(Path(__file__).with_name('mlp_search.py')))['PairModel']
         mlp=cls({**j['mlp'],'memoryMB':j.get('memoryMB',1024),'maxSeconds':j.get('maxSeconds',300)})
     # Keep successive torsional seeds in separate basins during the cheap
     # relaxation. Remove this restraint completely for scoring and DFT.
-    outer=degree==3
     def proposal(q):
         check()
         if mlp is None:
-            value,gradient=mm(q)
-            dx=q.reshape(-1,3)[i]-q.reshape(-1,3)[k]
-            r=np.sqrt(np.sum(dx*dx,axis=1)+1e-12)
-            displacement=np.where(outer,r-anchor,0.)
-            force=.06*displacement[:,None]*dx/r[:,None]
-            np.add.at(gradient.reshape(-1,3),i,force)
-            np.add.at(gradient.reshape(-1,3),k,-force)
-            return value+.03*float(displacement@displacement),gradient
+            return mm(q,anchor=anchor)
         value=mlp.evaluate(elements,q.reshape(-1,3),None)
         if value is None:
             raise ValueError('MLP distance outside the training domain')
@@ -167,14 +225,16 @@ def proposals(elements,x,adj,rotors,cov,symmetries,j,check):
             skipped+=1
             continue
         if mlp is None:
-            res.fun=mm(q)[0]
-        other=next((p for p in pool if closest(p['x'],q,symmetries)[0]<=j.get('rmsdA',.10)),None)
+            res.fun=mm(q)
+        other=next((p for p in pool if _duplicate(p['x'],q,symmetries,j.get('rmsdA',.10))),None)
         if other is not None:
             merged+=1
             if other['score']<=res.fun:
                 continue
             pool=[p for p in pool if p is not other]
-        pool.append(dict(x=q,score=float(res.fun),scores=np.array([mm(q,s)[0] for s in (.94,1.,1.06)])))
+        central=res.fun if mlp is None else mm(q)
+        scores=np.array([mm(q,.94),central,mm(q,1.06)]) if restrained else np.full(3,central)
+        pool.append(dict(x=q,score=float(res.fun),scores=scores))
         pool.sort(key=lambda p:p['score'])
     require(pool,'No admissible candidates in the proposal model')
     baseline=pool[0]['scores']
@@ -182,10 +242,14 @@ def proposals(elements,x,adj,rotors,cov,symmetries,j,check):
         p['spread']=float(np.std(p['scores']-baseline))
     selected=[pool[0]]
     remaining=pool[1:]
+    distances={}
     while remaining and len(selected)<j.get('refine',4):
         check()
         def acquisition(p):
-            mind=min(closest(p['x'],b['x'],symmetries)[0] for b in selected)
+            # Only the newly selected structure can lower this minimum.
+            rms=closest(p['x'],selected[-1]['x'],symmetries)[0]
+            mind=min(distances.get(id(p),math.inf),rms)
+            distances[id(p)]=mind
             return p['score']-j.get('uncertaintyWeight',1.)*p['spread']-.025*min(2,mind)
         best=min(remaining,key=acquisition)
         selected.append(best)
@@ -327,7 +391,7 @@ def calculate(j):
             final,ref,grad,it,change=optimize(p['x'])
             item.update(dftHa=float(ref.e_tot),maxGradientHaBohr=grad,steps=it,
                         recheckDeltaHa=change,atoms=atoms_at(final))
-            other=next((row for row in rows if closest(row['x'],final,symmetries)[0]<=j.get('rmsdA',.10)),None)
+            other=next((row for row in rows if _duplicate(row['x'],final,symmetries,j.get('rmsdA',.10))),None)
             if other is not None:
                 item.update(status='merged',equivalentTo=other['id'])
                 continue

@@ -1,0 +1,70 @@
+{
+  "kind": "periodicNEO",
+  "bands": {
+    "atoms": [
+      {
+        "el": "H",
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      {
+        "el": "H",
+        "x": 0,
+        "y": 0,
+        "z": 0.9
+      }
+    ],
+    "cell": [
+      [
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        4
+      ]
+    ],
+    "mesh": [
+      1,
+      1,
+      1
+    ],
+    "basis": "gth-szv",
+    "precision": 1E-05
+  },
+  "sites": [
+    1
+  ],
+  "epc": "none",
+  "epcGrid": "standard",
+  "exponents": [
+    2,
+    6,
+    16,
+    42,
+    100
+  ],
+  "angular": null,
+  "gradient": true,
+  "toleranceHa": 1E-09,
+  "maxCycles": 80,
+  "cores": 2,
+  "memoryMB": 1536,
+  "maxSeconds": 720,
+  "optimization": {
+    "atoms": [
+      2
+    ],
+    "maxSteps": 9,
+    "tolerance": 0.0002,
+    "isotope": "H"
+  }
+}

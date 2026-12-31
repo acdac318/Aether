@@ -6,6 +6,7 @@ from pathlib import Path
 import runpy
 import sys
 from copy import deepcopy
+from functools import lru_cache
 
 ROUTES={'crystalSymmetry':'crystal_symmetry.py','materialResponse':'material_response.py','phaseDiagram':'phase_diagram.py','hubbardRing':'hubbard_ring.py','symmetricScan':'symmetric_scan.py','iceRules':'ice_rules.py','porous':'porous.py','gapResponse':'gap_response.py','atomPimd':'atom_pimd.py','dmrg':'dmrg.py','targetGrid':'target_grid.py','nuclearPath':'nuclear_path.py','wannierEph':'wannier_eph.py','mlpSearch':'mlp_search.py','observableStudy':'observable_study.py','abinitioSOC':'abinitio_soc.py','latticeResponse':'lattice_response.py','salmon':'salmon.py','localNEO':'local_neo.py','periodicNEO':'periodic_neo.py','vibronic':'vibronic.py',
         'opticalBulk':'optical_bulk.py','solidProperties':'solid_properties.py',
@@ -18,11 +19,20 @@ ROUTES={'crystalSymmetry':'crystal_symmetry.py','materialResponse':'material_res
         'mp2Derivatives':'mp2_derivatives.py','tunnelDynamics':'tunnel_dynamics.py'}
 
 
+@lru_cache(maxsize=1)
+def _nuclear_driver(file,source_version):
+    # Reuse the module's bounded eigensystem cache within one study process.
+    # The source bytes are part of the key so an edited driver loads afresh.
+    return runpy.run_path(str(file))['calculate']
+
+
 def calculate(spec):
     job=deepcopy(spec)
     if not isinstance(job,dict) or job.get('kind') not in ROUTES:
         raise ValueError('Choose '+', '.join(ROUTES))
     file=Path(__file__).with_name(ROUTES[job['kind']])
+    if job['kind']=='nuclearPath' and job.get('mode','pimd')=='pimd':
+        return _nuclear_driver(file,file.read_bytes())(job)
     return runpy.run_path(str(file))['calculate'](job)
 
 

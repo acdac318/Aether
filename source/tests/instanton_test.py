@@ -21,6 +21,45 @@ EXAMPLE = json.loads((ROOT/'examples'/'instanton.json').read_text(encoding='utf8
 
 
 class Instanton(unittest.TestCase):
+    def test_continuation_rechecks_forces_and_falls_back(self):
+        j = dict(EXAMPLE, seedOffsetsFs=[{}], beadCounts=[33, 65, 129])
+        result = calculate(j)
+        _, surface = engine['inputs'](j)
+        for label in ('H', 'D'):
+            state = result[label]
+            info = state['refinements'][-1]
+            self.assertEqual(info['optimizerMessage'], 'Banded Newton continuation')
+            self.assertLessEqual(info['newtonSteps'], 5)
+            self.assertTrue(info['curvatureOK'])
+            masses = np.asarray(state['massesU'])*engine['U']
+            q = np.array(state['pathA'])
+            value, grad, _, _ = engine['action'](surface, q, masses, info['dtFs'])
+            self.assertEqual(info['actionOverHbar'], value)
+            self.assertLessEqual(np.max(np.abs(grad)), 1.e-10)
+            engine['factor_hessian'](surface, q, masses, info['dtFs'])
+        def reject(*args):
+            raise np.linalg.LinAlgError('unusable trial factorization')
+        with patch.dict(calculate.__globals__, _continue_path=reject):
+            retry = calculate(j)
+        self.assertTrue(retry['converged'])
+        for label in ('H','D'):
+            self.assertAlmostEqual(result[label]['actionOverHbar'], retry[label]['actionOverHbar'], places=10)
+            self.assertNotIn('Banded',retry[label]['refinements'][-1]['optimizerMessage'])
+        with patch.dict(calculate.__globals__, _continue_path=None):
+            self.assertFalse(calculate(dict(j, maxIterations=1))['converged'])
+
+    def test_continuation_rejects_saddle_even_at_zero_force(self):
+        # A zero gradient alone cannot certify a minimum.
+        j, s = engine['inputs'](dict(kind='instanton', durationFs=500, beadCounts=[5,9],
+            coordinates=[dict(label='q', massU=1., startA=-.4, endA=.4, barrierEV=.18),
+                         dict(label='R', massU=12, startA=0, endA=0, forceEVPerA2=8)]))
+        path = np.array([s.start, s.center, s.end])
+        masses = s.mass*engine['U']
+        initial = engine['action'](s, path, masses, 250.)
+        self.assertEqual(np.max(np.abs(initial[1])), 0.)
+        with self.assertRaises(np.linalg.LinAlgError):
+            engine['_continue_path'](s, masses, path, initial, 250., 1.e-6, lambda: None)
+
     def test_independent_quartic_long_time(self):
         # Integral from -a to a of sqrt(2 m B) (1-q²/a²) dq.
         r = calculate(dict(kind='instanton', durationFs=120, beadCounts=[129, 257, 513],

@@ -37,16 +37,78 @@ def _probability_logs(count, mass, donor, acceptor, distance):
     """Return log |<n_D|m_A>|² for displaced harmonic wells.
 
     donor/acceptor are angular frequencies (s⁻¹), mass in kg and distance in m.
-    Complete the square in the Gaussian envelope. The remaining integrand is
-    a polynomial of degree at most 2*(count-1), so count Hermite nodes suffice.
+    Equal frequencies use the displaced oscillator matrix elements directly.
+    For concentric unequal wells expand the Gaussian generating function.
+    For displaced unequal wells complete the square in the Gaussian envelope.
+    The remaining degree is at most 2*(count-1), so count Hermite nodes suffice.
     """
     import numpy as np
     from scipy.constants import hbar
-    from scipy.special import roots_hermite
+    from scipy.special import roots_hermite, eval_genlaguerre, gammaln
     a, b = mass*donor/hbar, mass*acceptor/hbar
-    if distance == 0 and donor == acceptor:
-        result = np.full((count, count), -np.inf)
-        np.fill_diagonal(result, 0.)
+    # Exchange the wells and reflect x. Squaring removes the parity signs.
+    # Use the very same weak channels in the forward and reverse reactions.
+    if donor < acceptor:
+        return _probability_logs(count, mass, acceptor, donor, distance).T
+    if donor == acceptor:
+        if distance == 0:
+            result = np.full((count, count), -np.inf)
+            np.fill_diagonal(result, 0.)
+        else:
+            # S = m omega d^2 / (2 hbar). Quadrature loses small matrix
+            # elements to cancellation long before their squares underflow.
+            s = (.5*a*distance)*distance
+            log_s = math.log(s) if s else math.log(.5*a)+2*math.log(distance)
+            i, j = np.triu_indices(count)
+            gap = j-i
+            log_factorial = gammaln(np.arange(1,count+1))
+            with np.errstate(divide='ignore'):
+                upper = (-s + gap*log_s + (log_factorial[i]-log_factorial[j])
+                         + 2*np.log(np.abs(eval_genlaguerre(i,gap,s))))
+            result = np.empty((count,count))
+            result[i,j] = result[j,i] = upper
+            check(np.max(np.sum(np.exp(result),axis=1)) < 1+1.e-8,
+                  'Numerical overlap check failed for these parameters')
+        result.flags.writeable = False
+        return result
+    # Close frequencies and coincident centres make quadrature subtract
+    # O(1) terms to recover exponentially small even transitions. Expand
+    # exp(r(u²-v²)/2 + t*u*v) instead, with r²+t²=1. Factor out the
+    # leading power of r in log space so tiny allowed channels survive.
+    r = (donor-acceptor)/(donor+acceptor)
+    if distance == 0:
+        i,j = np.triu_indices(count)
+        allowed = (j-i)%2 == 0
+        i,j = i[allowed],j[allowed]
+        gap = (j-i)//2
+        log_t = .5*math.log1p(-r*r)
+        lf = gammaln(np.arange(1,count+1))
+        if r > .01:
+            # Pfaff transformation of the terminating oscillator sum.
+            # Avoid alternating terms growing with level or frequency ratio.
+            from scipy.special import eval_jacobi
+            n = i//2
+            parity = i%2
+            poly = eval_jacobi(n,gap,parity-.5,1-2*r*r)
+            with np.errstate(divide='ignore'):
+                log_weight = ((1+2*parity)*log_t + (lf[j]-lf[i])
+                              + 2*(lf[n]-lf[n+gap]+gap*math.log(.5*r)
+                                   + np.log(np.abs(poly))))
+        else:
+            log_weight = ((1+2*i)*log_t + (lf[j]-lf[i])-2*lf[gap]
+                          + 2*gap*math.log(.5*r))
+            term = np.ones(i.size)
+            correction = np.zeros_like(term)
+            ratio = -.25*r*r/(1-r*r)
+            for d in range(1,(count-1)//2+1):
+                p = i-2*(d-1)
+                term *= ratio*p*(p-1)/(d*(gap+d))
+                correction += term
+            log_weight += 2*np.log1p(correction)
+        result = np.full((count,count),-np.inf)
+        result[i,j] = result[j,i] = log_weight
+        check(np.max(np.sum(np.exp(result),axis=1)) < 1+1.e-8,
+              'Numerical overlap check failed for these parameters')
         result.flags.writeable = False
         return result
     nodes, weights = roots_hermite(count + 4)
@@ -61,9 +123,6 @@ def _probability_logs(count, mass, donor, acceptor, distance):
     right = polynomials((axis - distance*a/(a+b))*math.sqrt(b))
     prefactor = math.log(2*math.sqrt(a*b)/(a+b)) - distance**2*a*b/(a+b)
     amplitude = (left*(weights/math.sqrt(math.pi))) @ right.T
-    if distance == 0:
-        # Parity-forbidden transitions vanish even for unequal frequencies.
-        amplitude[np.indices(amplitude.shape).sum(axis=0) % 2 == 1] = 0.
     with np.errstate(divide='ignore'):
         result = prefactor + 2*np.log(np.abs(amplitude))
     check(np.isfinite(result[0, 0]) and np.max(np.sum(np.exp(result), axis=1)) < 1+1e-8,
@@ -77,7 +136,55 @@ def _probability_logs(count, mass, donor, acceptor, distance):
 def _finite_exp(x):
     if x == -math.inf:
         return 0.
-    return math.exp(x) if -744 < x < 709 else None
+    try:
+        value = math.exp(x)
+    except OverflowError:
+        return None
+    return value if value > 0 and math.isfinite(value) else None
+
+
+def _logsum(values):
+    """Log sum of positive weights, over all entries of a real log array."""
+    import numpy as np
+    peak = int(values.argmax())
+    largest = float(values.flat[peak])
+    if largest == -math.inf:
+        return largest
+    # Sum the remaining weights separately. This retains e.g. a 1e-25
+    # correction to log(1) without dispatching a general signed reduction.
+    rest = values-largest
+    rest.flat[peak] = -math.inf
+    with np.errstate(under='ignore'):
+        np.exp(rest,out=rest)
+    return largest + math.log1p(float(rest.sum()))
+
+
+def _truncation(log_k, levels, total):
+    """Missing fraction in the enlarged basis without subtracting close logs."""
+    # Only the last eight rows and columns are outside the retained
+    # square. Preserve the original row order and count each corner once.
+    import numpy as np
+    omitted = np.concatenate((log_k[:levels,levels:].ravel(),log_k[levels:].ravel()))
+    excess = _logsum(omitted)-total
+    if excess > 0:
+        return 1/(1+math.exp(-excess))
+    ratio = math.exp(excess)
+    return ratio/(1+ratio)
+
+
+@lru_cache(maxsize=16)
+def _harmonic_tables(count, donor, acceptor, dg, lam):
+    """Thermal sweeps reuse fixed level gaps and barrier numerators, never rates."""
+    import numpy as np
+    from scipy.constants import hbar, elementary_charge
+    hbar_ev = hbar/elementary_charge
+    n = np.arange(count)
+    energies = n*donor*hbar_ev
+    gaps = dg+hbar_ev*((n[None,:]+.5)*acceptor - (n[:,None]+.5)*donor)
+    barrier = (gaps+lam)**2
+    for a in (energies,gaps,barrier):
+        a.flags.writeable = False
+    return energies,gaps,barrier
 
 
 def _validate_potential(spec, levels):
@@ -99,22 +206,20 @@ def _validate_potential(spec, levels):
     number(spec.get('intervals',256), max(64,2*(levels+9)), 1024, 'intervals', True)
 
 
-@lru_cache(maxsize=8)
-def _proton_spectrum(x, donor, acceptor, intervals, count, mass):
-    """Hard-wall sine DVR. Cache spectra for temperature series, never full matrices."""
+@lru_cache(maxsize=4)
+def _well_states(x, energies, intervals, count, mass):
+    """Reuse one immutable well across partners, including reverse reactions."""
     import numpy as np
     from scipy.constants import hbar, elementary_charge
     from scipy.interpolate import CubicSpline
     from scipy.fft import dct
     from scipy.linalg import eigh
-    wells = []
-    for energies in (donor,acceptor):
-        curve = CubicSpline(x, np.subtract(energies,min(energies)), extrapolate=False)
-        extrema = curve.derivative().roots(extrapolate=False)
-        candidates = np.r_[x, extrema[np.isfinite(extrema)]]
-        values = curve(candidates)
-        index = int(np.argmin(values))
-        wells.append((curve, float(candidates[index]), float(values[index])))
+    curve = CubicSpline(x, np.subtract(energies,min(energies)), extrapolate=False)
+    extrema = curve.derivative().roots(extrapolate=False)
+    candidates = np.r_[x, extrema[np.isfinite(extrema)]]
+    values = curve(candidates)
+    index = int(np.argmin(values))
+    center, shift = float(candidates[index]), float(values[index])
 
     def solve(n, crop):
         pad = (x[-1]-x[0])*crop
@@ -122,52 +227,80 @@ def _proton_spectrum(x, donor, acceptor, intervals, count, mass):
         grid = np.linspace(x[0]+pad,x[-1]-pad,n+1)
         index = np.arange(1,n)
         kinetic = (hbar*np.pi/(width*1.e-10))**2/(2*mass*elementary_charge)*index**2
-        def states(well):
-            curve, _, shift = well
-            # sin(i x) sin(j x) = [cos((i-j)x) - cos((i+j)x)]/2.
-            # Endpoint terms cancel, so DCT-I gives the hard-wall DVR.
-            v = curve(grid) - shift
-            coeff = dct(v,type=1)/(2*n)
-            coeff = np.r_[coeff,coeff[-2:0:-1]]
-            h = coeff[np.subtract.outer(index,index)] - coeff[np.add.outer(index,index)]
-            h[np.diag_indices_from(h)] += kinetic
-            e,u = eigh(h,subset_by_index=(0,count-1),overwrite_a=True)
-            check(e[0]>0 and np.all(np.diff(e)>0),
-                  'Unresolved proton energies. Inspect the wells, level spacings and grid.')
-            return e,u
-        a,ua = states(wells[0])
-        b,ub = states(wells[1])
-        overlap = ua.T@ub
+        # sin(i x) sin(j x) = [cos((i-j)x) - cos((i+j)x)]/2.
+        # DCT-I endpoints cancel. The even extension makes H symmetric.
+        coeff = dct(curve(grid)-shift,type=1)/(2*n)
+        coeff = np.r_[coeff,coeff[-2:0:-1]]
+        h = coeff[np.subtract.outer(index,index)] - coeff[np.add.outer(index,index)]
+        h[np.diag_indices_from(h)] += kinetic
+        e,u = eigh(h.T,subset_by_index=(0,count-1),overwrite_a=True)
+        check(e[0]>0 and np.all(np.diff(e)>0),
+              'Unresolved proton energies. Inspect the wells, level spacings and grid.')
+        if u.base is not None:
+            u = u.copy(order='F')
+        e.flags.writeable = u.flags.writeable = False
+        return e,u,n
+    return (solve(intervals,0.),solve(intervals//2,0.),solve(intervals,.05)),center,shift
+
+
+@lru_cache(maxsize=8)
+def _proton_spectrum(x, donor, acceptor, intervals, count, mass):
+    """Hard-wall sine DVR. Keep small spectra, never full Hamiltonians."""
+    import numpy as np
+    left,xa,va = _well_states(x,donor,intervals,count,mass)
+    identical = donor == acceptor
+    mirror = (not identical and donor == acceptor[::-1]
+              and all(a == -b for a,b in zip(x,reversed(x))))
+    # Reflection reverses a hard-wall sine mode by (-1)^(i+1).
+    # Keep independent minimum selection when the lowest samples tie.
+    if mirror and acceptor.count(min(acceptor))>1:
+        mirror = False
+    if mirror:
+        right,xb,vb = left,-xa,va
+    else:
+        right,xb,vb = _well_states(x,acceptor,intervals,count,mass)
+    spectra = []
+    for (a,ua,n),(b,ub,_) in zip(left,right):
+        if identical:
+            overlap = np.eye(count)
+        elif mirror:
+            reflected = ua.copy()
+            reflected[1::2] *= -1
+            overlap = ua.T@reflected
+        else:
+            overlap = ua.T@ub
         check(np.max(np.sum(overlap**2,axis=1))<=1+1.e-10, 'Invalid DVR normalization')
         with np.errstate(divide='ignore'):
-            return a,b,2*np.log(np.abs(overlap)),n
-    # A stricter box supplies a separate diagnostic for boundary sensitivity.
-    return ([solve(intervals,0.),solve(intervals//2,0.),solve(intervals,.05)],
-            [w[1] for w in wells],[w[2] for w in wells])
+            spectra.append((a,b,2*np.log(np.abs(overlap)),n))
+    return spectra,[xa,xb],[va,vb]
 
 
-def _anharmonic(data, isotope, mass, kT, log_pref):
+def _anharmonic(data, isotope, mass, kT, log_pref, detailed=True):
     import numpy as np
-    from scipy.special import logsumexp
     from scipy.constants import h, c, elementary_charge
     p, levels = data['protonPotential'],data['levels']
     lam = data['lambdaEV']
     spectra,minima,shifts = _proton_spectrum(
         tuple(p['positionA']),tuple(p['donorEV']),tuple(p['acceptorEV']),
         p.get('intervals',256),levels+8,mass)
-    def evaluate(spectrum):
+    def evaluate(spectrum, diagnostic=False):
         ea,eb,log_s2,n = spectrum
         population = -(ea-ea[0])/kT
-        log_p = population-logsumexp(population)
+        log_p = population-_logsum(population)
+        if diagnostic:
+            # Preserve all populations in the partition function. Grid and
+            # box comparisons use only the retained channel square.
+            ea, eb = ea[:levels], eb[:levels]
+            log_p,log_s2 = log_p[:levels],log_s2[:levels,:levels]
         gaps = data['deltaGEV'] + eb[None,:] - ea[:,None]
         barrier = (gaps+lam)**2/(4*lam*kT)
         log_k = log_pref + log_p[:,None]+log_s2-barrier
-        total = float(logsumexp(log_k[:levels,:levels]))
+        total = _logsum(log_k[:levels,:levels])
         check(math.isfinite(total),'No resolved vibronic overlap in the supplied box')
         return total,log_k,log_p,log_s2,gaps,barrier
     total,log_k,log_p,log_s2,gaps,barrier = evaluate(spectra[0])
     ea,eb,_,n = spectra[0]
-    grid_change, box_change = [abs(total-evaluate(s)[0]) for s in spectra[1:]]
+    grid_change, box_change = [abs(total-evaluate(s,True)[0]) for s in spectra[1:]]
     # The uncomputed N-L-1 donor states of this finite DVR all have E >= E_L.
     # Bound missing population against the known partition sum.
     tail = min(1.,float((n-1-levels)*np.exp(log_p[levels])))
@@ -176,12 +309,12 @@ def _anharmonic(data, isotope, mass, kT, log_pref):
     residual = np.maximum(0.,1.-np.exp(log_s2[:levels,:levels]).sum(axis=1))
     first = gaps[:levels,levels]
     bound = -np.maximum(first+lam,0.)**2/(4*lam*kT)
-    log_tail = float(logsumexp(np.r_[np.log(n-1-levels)+log_p[levels],
-        log_p[:levels]+np.log(residual+1.e-13)+bound]))
+    log_tail = _logsum(np.r_[np.log(n-1-levels)+log_p[levels],
+        log_p[:levels]+np.log(residual+1.e-13)+bound])
     relative_tail = log_pref+log_tail-total
-    change = float(-math.expm1(min(0.,total-float(logsumexp(log_k)))))
+    change = _truncation(log_k,levels,total)
     check(math.isfinite(float(log_k[0,0])), 'Ground-state overlap unresolved')
-    channels, factors = _terms(levels,log_k,total,log_p,log_s2,gaps,barrier)
+    channels, factors = _terms(levels,log_k,total,log_p,log_s2,gaps,barrier,detailed)
     cm = elementary_charge/(h*c*100)
     data_out = dict(massKg=mass, donorCm=float((ea[1]-ea[0])*cm),
         acceptorCm=float((eb[1]-eb[0])*cm), donorZpeEV=float(ea[0]),acceptorZpeEV=float(eb[0]),
@@ -196,16 +329,14 @@ def _anharmonic(data, isotope, mass, kT, log_pref):
     return data_out,factors
 
 
-def _rate(data, isotope):
-    import numpy as np
+def _rate(data, isotope, detailed=True):
     from scipy.constants import c, hbar, elementary_charge, k, physical_constants
-    from scipy.special import logsumexp
     mass = physical_constants['proton mass' if isotope == 'H' else 'deuteron mass'][0]
     if 'protonPotential' in data:
         kT = k*data['temperature']/elementary_charge
         pref = (math.log(2*math.pi*elementary_charge/hbar)+2*math.log(data['couplingEV'])
                 -.5*math.log(4*math.pi*data['lambdaEV']*kT))
-        return _anharmonic(data,isotope,mass,kT,pref)
+        return _anharmonic(data,isotope,mass,kT,pref,detailed)
     scale = math.sqrt(physical_constants['proton mass'][0]/mass)
     cm_to_omega = 2*math.pi*c*100*scale
     donor = data['donorCm']*cm_to_omega
@@ -215,23 +346,25 @@ def _rate(data, isotope):
     lam, dg, levels = data['lambdaEV'], data['deltaGEV'], data['levels']
     # Use the exact thermal normalization, without re-normalizing finite levels.
     count = levels+8
-    n = np.arange(count)
-    log_p = math.log(-math.expm1(-donor*hbar_ev/kT)) - n*donor*hbar_ev/kT
-    gaps = dg + hbar_ev*((n[None, :]+.5)*acceptor - (n[:, None]+.5)*donor)
+    energies,gaps,barrier_sq = _harmonic_tables(count,donor,acceptor,dg,lam)
+    spacing = donor*hbar_ev/kT
+    log_ground = (math.log1p(-math.exp(-spacing)) if spacing>math.log(2)
+                  else math.log(-math.expm1(-spacing)))
+    log_p = log_ground - energies/kT
     log_s2 = _probability_logs(count, mass, donor, acceptor, data['displacementA']*1e-10)
-    barrier = (gaps+lam)**2/(4*lam*kT)
+    barrier = barrier_sq/(4*lam*kT)
     log_pref = (math.log(2*math.pi/hbar_ev)+2*math.log(data['couplingEV'])
                 -.5*math.log(4*math.pi*lam*kT))
     log_k = log_pref + log_p[:, None] + log_s2 - barrier
-    log_total = float(logsumexp(log_k[:levels, :levels]))
+    log_total = _logsum(log_k[:levels, :levels])
     check(math.isfinite(log_total), 'No finite PCET contribution')
-    change = float(-math.expm1(min(0., log_total-float(logsumexp(log_k)))))
+    change = _truncation(log_k,levels,log_total)
     # An independent conservative bound: replace the missing states' Marcus
     # factors by their upper bound of 1. It may be very loose far from resonance.
-    retained_weight = float(logsumexp(log_p[:levels, None]+log_s2[:levels, :levels]))
-    missing_weight = max(0., -math.expm1(min(0., retained_weight)))
+    retained_weight = _logsum(log_p[:levels, None]+log_s2[:levels, :levels])
     tail = math.exp(-levels*donor*hbar_ev/kT)
-    terms, factors = _terms(levels,log_k,log_total,log_p,log_s2,gaps,barrier)
+    missing_weight = max(tail, -math.expm1(min(0., retained_weight)))
+    terms, factors = _terms(levels,log_k,log_total,log_p,log_s2,gaps,barrier,detailed)
     return dict(massKg=mass, donorCm=data['donorCm']*scale, acceptorCm=data['acceptorCm']*scale,
                 donorZpeEV=.5*hbar_ev*donor, acceptorZpeEV=.5*hbar_ev*acceptor,
                 deltaG00EV=float(gaps[0, 0]), overlap00Squared=math.exp(float(log_s2[0, 0])),
@@ -241,10 +374,11 @@ def _rate(data, isotope):
                 channels=terms, listedFraction=math.fsum(t['fraction'] for t in terms)), factors
 
 
-def _terms(levels,log_k,log_total,log_p,log_s2,gaps,barrier):
+def _terms(levels,log_k,log_total,log_p,log_s2,gaps,barrier,detailed=True):
     import numpy as np
     terms = []
-    for index in np.argsort(-log_k[:levels, :levels].ravel())[:32]:
+    ranked = np.argsort(-log_k[:levels, :levels].ravel())[:32] if detailed else ()
+    for index in ranked:
         i, j = divmod(int(index), levels)
         z = float(log_k[i, j])
         if z == -math.inf or z-log_total < -40:
@@ -255,8 +389,15 @@ def _terms(levels,log_k,log_total,log_p,log_s2,gaps,barrier):
                           deltaGEV=float(gaps[i, j]), ratePerSecond=_finite_exp(z)))
     # Factor the closed expression for the ground-state contribution, then
     # report enhancement from all excited-state channels without double counting.
+    ground = float(log_k[0, 0])
+    enhancement = log_total-ground
+    if enhancement < 1.e-6:
+        # Subtracting the ground log-rate can erase a weak excited channel.
+        excited = log_k[:levels,:levels].copy()
+        excited[0,0] = -math.inf
+        enhancement = math.log1p(math.exp(_logsum(excited)-ground))
     factors = dict(zeroPoint=float(-barrier[0, 0]), overlap=float(log_s2[0, 0]),
-                   population=float(log_p[0]), excitedChannels=log_total-float(log_k[0, 0]))
+                   population=float(log_p[0]), excitedChannels=enhancement)
     return terms,factors
 
 
@@ -294,7 +435,7 @@ def _diabatic_inputs(options):
     return options,sources
 
 
-def pcet_rate(options):
+def pcet_rate(options, *, summary_only=False):
     """Golden-rule fixed-distance rate with thermal proton states and classical solvent."""
     import numpy as np
     from scipy import __version__
@@ -319,8 +460,13 @@ def pcet_rate(options):
     else:
         check(.25 <= data['donorCm']/data['acceptorCm'] <= 4,
               'Use comparable harmonic wells with frequency ratio between 0.25 and 4')
-    h, fh = _rate(data, 'H')
-    d, fd = _rate(data, 'D')
+    h, fh = _rate(data, 'H', not summary_only)
+    d, fd = _rate(data, 'D', not summary_only)
+    if summary_only:
+        # A temperature series needs the full sum and all diagnostics,
+        # but only a single-point report consumes the ranked channel list.
+        for row in (h,d):
+            del row['channels'],row['listedFraction']
     log_kie = h['log10Rate']-d['log10Rate']
     logs = {key: (value-fd[key])/math.log(10) for key, value in fh.items()}
     check(abs(math.fsum(logs.values())-log_kie) < 1e-6, 'KIE factor accounting failed')
@@ -363,23 +509,26 @@ def _harmonic(mol, mf, solve, sites, warnings):
     from pyscf.hessian.thermo import harmonic_analysis
     from scipy.constants import Avogadro, atomic_mass, c, elementary_charge, epsilon_0, h, pi, physical_constants
     from scipy.optimize import linear_sum_assignment
-    hess = mf.Hessian().kernel()
+    hess, jac = _engine('jobs')['dipole_hessian'](mf)
     check(np.isfinite(hess).all(), 'Non-finite Cartesian Hessian')
     # Cartesian dipole derivatives in e. Normal-coordinate derivatives in e/sqrt(u).
     factor = Avogadro*elementary_charge**2/(12*c**2*epsilon_0*atomic_mass*1000)
-    step = .002
-    xyz, dm = mol.atom_coords(), mf.make_rdm1()
-    def dip(displacement):
-        displaced = mol.set_geom_(xyz+displacement, unit='Bohr', inplace=False)
-        return np.asarray(solve(displaced, dm)[0].dip_moment(unit='AU', verbose=0))
-    jac = np.empty((xyz.size, 3))
-    for k in range(xyz.size):
-        dx = np.zeros_like(xyz)
-        dx.flat[k] = step
-        jac[k] = (dip(dx)-dip(-dx))/(2*step)
+    step = None
+    if jac is None:
+        step = .002
+        xyz, dm = mol.atom_coords(), mf.make_rdm1()
+        def dip(displacement):
+            displaced = mol.set_geom_(xyz+displacement, unit='Bohr', inplace=False)
+            return np.asarray(solve(displaced, dm)[0].dip_moment(unit='AU', verbose=0))
+        jac = np.empty((xyz.size, 3))
+        for k in range(xyz.size):
+            dx = np.zeros_like(xyz)
+            dx.flat[k] = step
+            jac[k] = (dip(dx)-dip(-dx))/(2*step)
     check(np.isfinite(jac).all(), 'Non-finite Cartesian dipole derivatives')
     ha_per_cm = h*c*100/physical_constants['Hartree energy'][0]
-    out = dict(dipoleStepBohr=step, intensityFactor=factor)
+    out = dict(dipoleStepBohr=step, intensityFactor=factor,
+               dipoleDerivative='analytic-CPHF' if step is None else 'central-cartesian')
     vectors = {}
     for isotope in ('H', 'D'):
         masses = np.asarray(mol.atom_mass_list(isotope_avg=True), dtype=float)
@@ -518,12 +667,19 @@ def _molecular(spec, warnings, deadline, scan=None):
         engine = _engine('multicomponent')
         try:
             mode = spec.get('predictor', 'auto')
+            # Private to this scan chunk. Only geometry-independent, one-centre
+            # basis data and exact fixed-centre integral blocks cross points.
+            relax = mode=='relaxed' or (mode=='auto' and integrals is not None and n>=36)
+            templates = (scan.setdefault('_site_templates', {})
+                         if spec.get('integral_reuse') and (len(sites)>1 or relax) else None)
             trial = engine['energy_path'](mol, sites, symbols, cycles, scan.get('product'), deadline,
-                      integrals=integrals, relax=mode=='relaxed' or (mode=='auto' and integrals is not None and n>=36),
+                      integrals=integrals, relax=relax,
+                      _site_templates=templates, _fixed_count=scan.get('fixed',0),
                       **spec.get('energy_options', {}))
         except (np.linalg.LinAlgError, FloatingPointError):
             trial = None
         if trial is None:
+            scan.pop('_site_templates', None)
             scan.pop('product', None)
             warnings.append('Energy-only predictor was rejected. Recomputed with the full reference.')
             check(time.perf_counter() < deadline, 'Time budget exhausted before clamped restart')

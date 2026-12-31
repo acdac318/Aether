@@ -8,6 +8,7 @@ import json
 import math
 from pathlib import Path
 import runpy
+from functools import lru_cache
 
 
 def require(ok, message):
@@ -97,6 +98,11 @@ def model(q, table, isotope, grid, levels, bath=True):
     return spec, info
 
 
+@lru_cache(maxsize=1)
+def _solver():
+    return runpy.run_path(str(Path(__file__).with_name('observation_open.py')))
+
+
 def compute(job):
     """One engine evaluation includes all numerical controls and both masses."""
     q, table = job['settings'], job['table']
@@ -107,24 +113,42 @@ def compute(job):
             'Need ordered, finite [r in angstrom, energy in Ha, signed axial dipole in D] for every point')
     require(min(r[1] for r in table) < min(table[0][1],table[-1][1]),
             'No interior minimum. Check the scan range or dissociation.')
-    evolve = runpy.run_path(str(Path(__file__).with_name('observation_open.py')))['evolve']
+    solver = _solver()
+    evolve = solver['evolve']
     light = dict(pulses=[dict(**q['pulse'], axis=[0,0,1])])
     grid, levels = q['grid'], q['levels']
     warnings = []
     out = {}
+    cores = job.get('cores')
+    require(cores is None or type(cores) is int and cores >= 1, 'Invalid CPU budget')
+    steps, dt = solver['time_grid'](q['durationFs'], q['dtFs'])
+    pool = solver['_pool'](14, cores) if steps >= 256 and solver['_library']() else None
+    jobs = {}
+    def submit(label, key, spec, drive, info):
+        result = pool.submit(evolve, spec, drive) if pool else evolve(spec, drive)
+        jobs[label, key] = (result, info)
+
+    def collect(label, key):
+        result, info = jobs.pop((label, key))
+        return (result.result() if pool else result), info
+
     for label in ('H','D'):
         base, info = model(q, table, label, grid, levels)
-        coarse_t = evolve(base, light)
-        fine = dict(base, dt=coarse_t['metadata']['dt']/2, stride=2*base['stride'])
-        ref = evolve(fine, light)
-        dark = evolve(fine)
-        closed = evolve(dict(fine, jumps=[]), light)
-        controls = {'time': (coarse_t, info)}
+        fine = dict(base, dt=dt/2, stride=2*base['stride'])
+        submit(label, 'ref', fine, light, info)
+        submit(label, 'closed', dict(fine, jumps=[]), light, info)
+        submit(label, 'dark', fine, None, info)
+        submit(label, 'time', base, light, info)
         for key, data, n, size in [('grid', table, 2*grid+1, levels),
                                   ('samples', table[::2], grid, levels),
                                   ('levels', table, grid, levels-2)]:
             other, levels_info = model(q, data, label, n, size)
-            controls[key] = (evolve(dict(other, dt=fine['dt'], stride=fine['stride']), light), levels_info)
+            submit(label, key, dict(other, dt=fine['dt'], stride=fine['stride']), light, levels_info)
+    for label in ('H','D'):
+        ref, info = collect(label, 'ref')
+        closed, _ = collect(label, 'closed')
+        dark, _ = collect(label, 'dark')
+        controls = {key:collect(label,key) for key in ('time','grid','samples','levels')}
         differences = {}
         for key, (test, aux) in controls.items():
             pairs = list(zip(ref['trace'],test['trace'],strict=True))

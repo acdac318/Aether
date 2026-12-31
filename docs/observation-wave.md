@@ -36,12 +36,17 @@ This partitions overlapping losses without double counting. Physically distinct 
 
 Use `convergence(model, light, sample, refined)` with a second model evaluated independently at twice the number of grid points along every axis. The check compares both timesteps on both grids, verifies shared inputs and reports changes in endpoint populations and detector traces. Inspect `initialAbsorberPopulation`, `maxEdgePopulation` and `maxHighKPopulation` (above 80% of any axis's Nyquist wave number). FFT boundaries are periodic. Test box size, absorber onset, strength, propagation duration and model validity separately.
 
+## Numerical implementation
+
+For a single separable Gaussian or harmonic preparation with spatially constant electronic matrices and no absorbing boundaries, the kinetic evolution separates along the axes and commutes with the electronic rotations. The solver evaluates the one-dimensional Fourier phases in time blocks, retaining all midpoint rotations in order. This avoids allocating a full product grid. The edge diagnostic still considers every propagation step. The high-momentum probability is invariant in this case.
+
+A coordinate-dependent surface, an arbitrary supplied wavefunction, competing products or a mixture of preparations uses the coupled grid. Spatial planes are contiguous for the FFTs. When the channel weights fit in 16 MiB, the two adjacent absorber losses share one density evaluation. The checkpoint between them includes only the first loss. Larger weight arrays use the individual half steps. The algorithm pools centered second moments across batches to keep a narrow packet's width stable when the coordinate origin is shifted.
+
 ## Reproducible two-coordinate H/D example
 
-Run [examples/observation_packet.py](../source/examples/observation_packet.py) from a checkout with NumPy and SciPy installed. To use the local Python package from the project root in PowerShell, run
+Run [examples/observation_packet.py](../source/examples/observation_packet.py) from a checkout with NumPy and SciPy installed. Install the Python package at the repository root, then run these PowerShell commands in the source directory.
 
 ```powershell
-$env:PYTHONPATH = "python/src"
 $env:OPENBLAS_NUM_THREADS = "1"
 $env:OMP_NUM_THREADS = "1"
 python examples/observation_packet.py

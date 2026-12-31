@@ -1,5 +1,60 @@
 """Conservative CAS memory preflight shared by molecular PySCF workflows."""
 import math
+from contextlib import contextmanager
+from functools import lru_cache
+from pathlib import Path
+import runpy
+
+
+@lru_cache(maxsize=1)
+def _surface_seed():
+    """Use the existing indexed atomic records when packaged with the worker."""
+    file = Path(__file__).with_name("aether_scf.py")
+    if file.is_file() and file.with_name("scf_control.py").is_file():
+        return runpy.run_path(str(file)).get("_indexed_minao")
+
+
+@contextmanager
+def surface_reference(mf):
+    """One fixed-geometry RHF + multiroot calculation. Never share a density.
+
+    The active orbitals change during the macroiterations, the AO Hamiltonian
+    and overlap do not. Return private copies as in an independent build.
+    """
+    import pyscf
+    from pyscf import gto, scf
+    fixed = mol = mf.mol
+    if (pyscf.__version__ != "2.15.1" or type(mf) is not scf.hf.RHF
+            or type(mol) is not gto.Mole or mol._ecp or mol._pseudo
+            or mol.symmetry or mol.cart or mol.nao > 192
+            or any(name in vars(mf) for name in ("get_hcore","get_ovlp","get_init_guess"))
+            or 2*8*mol.nao**2 > .01*mol.max_memory*1.e6):
+        yield None
+        return
+
+    def cached(build):
+        value = None
+        def matrix(mol=None):
+            nonlocal value
+            if mol is not None and mol is not fixed:
+                return build(mol)
+            if value is None:
+                value = build(fixed)
+            # Preserve storage order as well as elements. Changing an F-order
+            # matrix to C order can change the rounding in later products.
+            return value.copy(order="K")
+        return matrix
+
+    seed = _surface_seed() if not mol.charge else None
+    dm = seed(mf) if seed else None
+    mf.get_hcore = cached(mf.get_hcore)
+    mf.get_ovlp = cached(mf.get_ovlp)
+    try:
+        yield dm
+    finally:
+        del mf.get_hcore, mf.get_ovlp
+
+
 
 
 def estimate(orbitals, electrons, spin, memory_mb, *, roots=1, mode='casci', nao=None):

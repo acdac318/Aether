@@ -2,6 +2,7 @@
 import json
 import math
 import os
+from functools import lru_cache
 from pathlib import Path
 import runpy
 import sys
@@ -15,7 +16,6 @@ if __name__ == "__main__":
 import numpy as np
 import pyscf
 from pyscf import lib, mp, scf
-from pyscf.grad import mp2 as mp2_grad
 from scipy.sparse.linalg import LinearOperator, gmres
 
 SCF_TOL = 1e-12
@@ -27,25 +27,131 @@ def _scf_converged(env):
     return abs(env["e_tot"] - env["last_hf_e"]) < SCF_TOL and env["norm_gorb"] < GRAD_TOL
 
 
+@lru_cache(maxsize=1)
+def _gradient_helper():
+    if __package__:
+        from .jobs import _run_gradient, _molecular_scf
+        return _run_gradient, _molecular_scf
+    module = runpy.run_path(str(Path(__file__).with_name("jobs.py")))
+    return module["_run_gradient"], module["_molecular_scf"]
+
+
+@lru_cache(maxsize=1)
+def _molecule_type():
+    if __package__:
+        from .electronic import Molecule
+        return Molecule
+    return runpy.run_path(str(Path(__file__).with_name("electronic.py")))["Molecule"]
+
+
 class _Response:
-    """Solve the single static MP2 Z-vector equation and check its true residual."""
+    """One static R/U-MP2 Z-vector, verified with the original response map."""
     residual = None
+    post = None
+    path = "gmres"
+    products = 0
+
+    def _direct(self, shapes, gap, rhs):
+        """Small real references only. Transform symmetric AO pairs, not full ERIs."""
+        from inspect import getattr_static
+        if self.post is None:
+            return None
+        mf = self.post._scf
+        n = mf.mol.nao
+        p = n*(n+1)//2
+        d = gap.size
+        spin = len(shapes) == 2
+        eri = getattr(mf, "_eri", None)
+        # Small two-channel references can exceed the restricted cutoff.
+        # The scratch estimate and original response product still guard
+        # every direct solve, including frozen-core gradients.
+        limit = (200 if 160 < d <= 200 and spin and n <= 20 and sys.platform == "win32"
+                 and pyscf.__version__ == "2.15.1"
+                 and lib.num_threads() == 1 and os.getenv("AETHER_UMP2_RESPONSE") != "iterative"
+                 else 160)
+        if (n > 24 or d > limit or getattr_static(mf, "with_df", None) is not None
+                or not isinstance(eri, np.ndarray) or eri.dtype != np.float64
+                or eri.shape != (p*(p+1)//2,) or getattr_static(mf, "xc", None) is not None
+                or getattr_static(mf, "with_solvent", None) is not None):
+            return None
+        # Maps, transformation products, LAPACK copies and packing temporaries.
+        budget = float(self.post.max_memory)
+        if 8*(4*p*p + 6*p*d + 5*d*d + 6*n**3) > 1e6*min(16, .08*budget, budget-lib.current_memory()[0]):
+            return None
+        coeffs = self.post.mo_coeff if spin else (self.post.mo_coeff,)
+        row, col = np.tril_indices(n)
+        t = np.empty((d, p))
+        start = 0
+        for coeff, (nv, no) in zip(coeffs, shapes):
+            if coeff.shape != (n, no+nv) or coeff.dtype != np.float64:
+                return None
+            v, o = coeff[:, no:], coeff[:, :no]
+            block = t[start:start+nv*no].reshape(nv, no, p)
+            block[:] = v[row].T[:, None, :] * o[col].T[None, :, :]
+            block += v[col].T[:, None, :] * o[row].T[None, :, :]
+            block[:, :, row == col] *= .5
+            start += nv*no
+        # C = J-K/2, S = K/2. A restricted perturbation moves both spins.
+        # The unrestricted charge couples alpha and beta with the same sign,
+        # magnetization with opposite signs. T includes the AO off-diagonals.
+        charge, magnetic = self.pair_maps(eri, n, spin)
+        a = (t @ charge) @ t.T
+        if spin:
+            t[shapes[0][0]*shapes[0][1]:] *= -1
+            a -= (t @ magnetic) @ t.T
+        a *= 2 if spin else 4
+        a.flat[::d+1] += gap
+        return np.linalg.solve(a, -rhs)
 
     def solve(self, fvind, mo_energy, mo_occ, h1, max_cycle=30):
-        gap = mo_energy[mo_occ == 0, None] - mo_energy[mo_occ > 0]
-        _require(h1.shape == gap.shape, "Expected one restricted MP2 response vector.")
+        spin = isinstance(h1, (tuple, list))
+        blocks = h1 if spin else (h1,)
+        _require(len(blocks) == (2 if spin else 1), "Invalid MP2 response channels.")
+        shapes = [b.shape for b in blocks]
+        gaps = []
+        for s, shape in enumerate(shapes):
+            occ = mo_occ[s] if spin else mo_occ
+            e = mo_energy[s] if spin else mo_energy
+            no = np.count_nonzero(occ > 0)
+            _require(0 < no < e.size and shape == (e.size-no, no)
+                     and np.all(occ[:no] == (1 if spin else 2)) and np.all(occ[no:] == 0),
+                     "Expected occupied-first orbitals and full MP2 response dimensions.")
+            gaps.append((e[no:, None] - e[:no]).ravel())
+        gap = np.concatenate(gaps)
+        rhs = np.concatenate([b.ravel() for b in blocks])
+        _require(np.isfinite(gap).all() and np.all(gap > 0) and np.isfinite(rhs).all(),
+                 "Invalid MP2 response gap or right-hand side.")
+
+        last = None
 
         def product(x):
-            return gap.ravel()*x + fvind(x.reshape(gap.shape)).ravel()
+            nonlocal last
+            self.products += 1
+            value = gap*x + fvind(x.reshape((1, -1) if spin else shapes[0])).ravel()
+            # GMRES can overwrite either vector during orthogonalization.
+            last = (x.copy(), value.copy())
+            return value
 
-        size = gap.size
-        matrix = LinearOperator((size, size), matvec=product, dtype=float)
-        precond = LinearOperator((size, size), matvec=lambda x: x / gap.ravel(), dtype=float)
-        x, info = gmres(matrix, -h1.ravel(), M=precond, atol=1e-11, rtol=1e-11, maxiter=max_cycle)
-        self.residual = float(np.linalg.norm(product(x) + h1.ravel()))
+        try:
+            x = self._direct(shapes, gap, rhs)
+        except (MemoryError, np.linalg.LinAlgError):
+            x = None
+        if x is not None and np.isfinite(x).all() and np.linalg.norm(product(x)+rhs) <= 1e-11:
+            self.path = "ao-pair"
+            info = 0
+        else:
+            size = gap.size
+            matrix = LinearOperator((size, size), matvec=product, dtype=float)
+            precond = LinearOperator((size, size), matvec=lambda x: x / gap, dtype=float)
+            x, info = gmres(matrix, -rhs, M=precond, atol=1e-11, rtol=1e-11, maxiter=max_cycle)
+        ax = last[1] if last is not None and np.array_equal(x, last[0]) else product(x)
+        self.residual = float(np.linalg.norm(ax + rhs))
         if info or not self.residual <= 1e-9:
             raise RuntimeError("MP2 orbital response failed the residual check.")
-        return x.reshape(gap.shape), None
+        if spin:
+            a = blocks[0].size
+            return (x[:a].reshape(shapes[0]), x[a:].reshape(shapes[1])), None
+        return x.reshape(shapes[0]), None
 
 
 def _require(condition, message):
@@ -357,7 +463,10 @@ def _point(mol, seed, label, work, images=None, key=None, integrals=None):
         mf.chkfile = None
         mf.conv_tol, mf.conv_tol_grad, mf.max_cycle = SCF_TOL, GRAD_TOL, 100
         mf.check_convergence = _scf_converged
-        mf.kernel(dm0=dm)
+        initial = dm
+        if initial is None and not mol.charge:
+            initial = _gradient_helper()[1]()["_indexed_minao"](mf)
+        mf.kernel(dm0=initial)
         work["scfCycles"] += int(mf.cycles)
         if mf.converged and np.isfinite(mf.e_tot):
             work["seededSCF"] += int(dm is not None)
@@ -380,28 +489,26 @@ def _point(mol, seed, label, work, images=None, key=None, integrals=None):
         if g is not None:
             return float(post.e_tot), g, dm, gap
     # Keep the full response at each point that needs a new gradient.
-    # PySCF 2.15.1 hardcodes its response solver in grad.mp2. The Krylov
-    # subspace can close before the requested residual is reached. Replace
-    # only that module's local binding for this serial gradient calculation.
+    # Bind the residual-checked solver only to this gradient.
     response = _Response()
-    with lib.temporary_env(mp2_grad, cphf=response):
-        if integrals is None or not integrals.enabled:
-            gradient = post.nuc_grad_method().kernel()
-        else:
-            # Restore the class descriptor, not a bound instance method
-            # that could remain attached to a copied displaced molecule.
-            previous = vars(mol).get("intor")
-            mol.intor = integrals.reader(mol)
-            try:
-                gradient = post.nuc_grad_method().kernel()
-            finally:
-                if previous is None:
-                    del mol.intor
-                else:
-                    mol.intor = previous
+    evaluate, _ = _gradient_helper()
+    if integrals is None or not integrals.enabled:
+        gradient = evaluate(post.nuc_grad_method(), response)
+    else:
+        previous = vars(mol).get("intor")
+        mol.intor = integrals.reader(mol)
+        try:
+            gradient = evaluate(post.nuc_grad_method(), response)
+        finally:
+            if previous is None:
+                del mol.intor
+            else:
+                mol.intor = previous
     if response.residual is None:
         raise RuntimeError("PySCF MP2 gradient did not use the checked orbital response.")
     work["maxResponseResidual"] = max(response.residual, work["maxResponseResidual"])
+    work["responseProducts"] = work.get("responseProducts", 0) + response.products
+    work["directResponses"] = work.get("directResponses", 0) + int(response.path == "ao-pair")
     if not np.isfinite(gradient).all():
         raise RuntimeError(f"Non-finite MP2 energy or gradient at {label}.")
     work["gradientEvaluations"] += 1
@@ -441,7 +548,7 @@ def _stencil(mol, ids, step, seed, energy, work, images=None, integrals=None):
 def calculate(job):
     start = perf_counter()
     keys = {"kind", "molecule", "coordinates", "stepBohr", "toleranceHaBohr2", "reuseDensity", "threads",
-            "cartesianSymmetry", "reuseGradientIntegrals", "reuseSymmetryPoints"}
+            "cartesianSymmetry", "reuseGradientIntegrals", "reuseSymmetryPoints", "maxRefinements"}
     _require(type(job) is dict and job.get("kind") == "mp2Derivatives" and set(job) <= keys,
              "Use a conventional mp2Derivatives job with supported options.")
     spec = job.get("molecule")
@@ -462,12 +569,14 @@ def calculate(job):
     _require(not points or (symmetry and reuse), "Point reuse requires cartesianSymmetry and reuseDensity.")
     threads = job.get("threads", 1)
     _require(type(step) in (int, float) and .0001 <= step <= .1, "stepBohr must be 0.0001–0.1.")
+    refinements = job.get("maxRefinements", 0)
+    _require(type(refinements) is int and 0 <= refinements <= 4, "maxRefinements must be an integer from 0 to 4.")
     _require(type(tol) in (int, float) and math.isfinite(tol) and tol > 0,
              "toleranceHaBohr2 must be finite and positive.")
     _require(type(reuse) is bool, "reuseDensity must be boolean.")
     _require(type(threads) is int and 1 <= threads <= 64, "threads must be an integer from 1 to 64.")
 
-    Molecule = runpy.run_path(str(Path(__file__).with_name("electronic.py")))["Molecule"]
+    Molecule = _molecule_type()
     molecule = Molecule(**{k:v for k,v in spec.items() if k != "multiplicity"})
     coords, ids = _selection(job, len(molecule.xyz))
     k = len(ids)
@@ -478,18 +587,33 @@ def calculate(job):
         _require(0 < mol.nelectron//2 < mol.nao, "MP2 needs occupied and virtual orbitals.")
         integrals = _GradientIntegrals(mol, work) if cache and mol.natm>=6 else None
         energy, grad, dm, gap = _point(mol, None, "center", work, integrals=integrals)
-        images = _GradientImages(molecule, mol, dm, grad, tol, step, work, points) if symmetry else None
+        strict_step = max(.0001, step / 2**refinements)
+        images = _GradientImages(molecule, mol, dm, grad, tol, strict_step, work, points) if symmetry else None
         seed = dm if reuse else None
         coarse, diag1, gap1 = _stencil(mol, ids, step, seed, energy, work, images, integrals)
-        fine, diag2, gap2 = _stencil(mol, ids, step/2, seed, energy, work, images, integrals)
-
-    # Audit unsymmetrized blocks to avoid hiding inconsistent cross derivatives.
-    rich = (4*fine - coarse) / 3
-    energy_diag = (4*diag2 - diag1) / 3
-    delta = float(np.max(np.abs(coarse - fine)))
-    asym = float(np.max(np.abs(rich - rich.T)))
-    disagreement = float(np.max(np.abs(energy_diag - np.diag(rich))))
-    ok = max(delta, asym, disagreement) <= tol
+        for i in range(refinements + 1):
+            fine, diag2, gap2 = _stencil(mol, ids, step/2, seed, energy, work, images, integrals)
+            # Audit unsymmetrized blocks before accepting any refinement.
+            rich = (4*fine - coarse) / 3
+            energy_diag = (4*diag2 - diag1) / 3
+            delta = float(np.max(np.abs(coarse - fine)))
+            asym = float(np.max(np.abs(rich - rich.T)))
+            disagreement = float(np.max(np.abs(energy_diag - np.diag(rich))))
+            ok = max(delta, asym, disagreement) <= tol
+            if refinements:
+                work.setdefault("stepChecks", []).append(dict(
+                    stepBohr=step, maxChangeHaBohr2=delta, maxAsymmetryHaBohr2=asym,
+                    maxDiagonalErrorHaBohr2=disagreement, minGapHa=min(gap, gap1, gap2), passed=ok))
+            # Only a truncation failure warrants a smaller step. Do not
+            # try to shrink away inconsistent electronic states or noise.
+            if (ok or i == refinements or step/2 < .0001 or max(asym, disagreement) > tol
+                    or (i and delta >= work["stepChecks"][-2]["maxChangeHaBohr2"])):
+                break
+            step /= 2
+            coarse, diag1, gap1 = fine, diag2, gap2
+        if refinements:
+            work["fullGradientEvaluations"] += i*6*mol.natm
+            work["energyStencilPoints"] += i*2*k*k
     warnings = ["Numerical derivative checks do not establish basis convergence or RHF state stability."]
     if points and images.audit["reused"]:
         warnings.append("Exact symmetry images share MP2 energies and gradients. Target RHF states passed a fresh Fock check. Equivalent displacements are not independent checks.")

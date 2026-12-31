@@ -7,11 +7,6 @@ import unittest
 import numpy as np
 
 root=Path(__file__).resolve().parents[1]
-# Test this checkout with the package mapping declared in pyproject.toml.
-import importlib.util
-spec = importlib.util.spec_from_file_location('aether_research', root/'bridge/__init__.py')
-module = sys.modules['aether_research'] = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(module)
 sys.path.insert(0,str(root/'python/src'))
 import aether
 from aether_research.isotope_audit import sensitivity, density_check, projected_frequencies

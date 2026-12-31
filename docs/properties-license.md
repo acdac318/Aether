@@ -2,6 +2,8 @@
 
 Qiming Sun and PySCF contributors. The pyscf/prop/nmr/rhf.py is redistributed as bridge/prop_nmr_rhf.py. Aether changed the CPHF response reshape to support PySCF’s variable vector batch size. Source https://pypi.org/project/pyscf-properties/0.1.0/ (sdist SHA-256 1d0f371aac915b8aecdb107ebea56773e1008280bc8f0d38dbfbbf1c48f88a45).
 
+Aether also added a direct solver for small real RHF magnetic response equations, validation via the original induced potential, an exact zero-drive check, and a narrower lookup of environment flags for plain RHF. The upstream iterative solver remains the fallback.
+
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/

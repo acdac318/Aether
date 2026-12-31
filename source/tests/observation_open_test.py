@@ -27,6 +27,58 @@ def density(result):
 
 
 class OpenTests(unittest.TestCase):
+    def test_free_branching_against_independent_master_equation(self):
+        # Competing exits, complex phases and dephasing on a product state.
+        h = np.diag([0., .31, .1])
+        psi = np.array([.5j, .5, np.sqrt(.5)])
+        initial = np.outer(psi, psi.conj())
+        zero, one, two = np.eye(3)
+        ops = [np.diag([.5j, .3, 1.]), np.diag([0, 0, 1.]),
+               np.outer(zero, one), np.outer(two, one)]
+        rates = [.07, .12, .05, .1]
+        model = system(hamiltonian=h, initial=dict(density=initial), duration=6., dt=.01, stride=71,
+                       jumps=[dict(operator=op, rate=k, name=str(i))
+                              for i, (op, k) in enumerate(zip(ops, rates))])
+        result = evolve(model)
+        self.assertEqual(result['metadata']['method'], 'field-free-exact')
+        times = np.array([row['time'] for row in result['trace']])
+        np.testing.assert_allclose(times, np.r_[np.arange(0, 600, 71)*.01, 6.], atol=1e-15, rtol=0)
+
+        def rhs(t, y):
+            rho = y[:9].reshape(3, 3)
+            drho = -1j/HBAR*(h @ rho-rho @ h)
+            counts = []
+            for op, k in zip(ops, rates):
+                q = op.conj().T @ op
+                drho += k*(op @ rho @ op.conj().T-.5*(q @ rho+rho @ q))
+                counts.append(k*np.trace(q @ rho))
+            return np.r_[drho.ravel(), counts]
+
+        solution = solve_ivp(rhs, (0., 6.), np.r_[initial.ravel(), np.zeros(4)], method='DOP853',
+                             t_eval=times, atol=1e-15, rtol=1e-13)
+        self.assertTrue(solution.success)
+        np.testing.assert_allclose(density(result), solution.y[:9, -1].reshape(3, 3), atol=1e-13, rtol=0)
+        for row, ref in zip(result['trace'], solution.y.T):
+            np.testing.assert_allclose(row['populations'], ref[:9].reshape(3, 3).diagonal(), atol=1e-13, rtol=0)
+            np.testing.assert_allclose(list(row['jumpCounts'].values()), ref[9:], atol=1e-13, rtol=0)
+
+    def test_small_product_residence_and_phase_stability(self):
+        jumps = [{'name':'decay','from':1,'to':0,'rate':1e-12},
+                 {'name':'phase','from':0,'to':0,'rate':1.}]
+        result = evolve(system(jumps=jumps, duration=1., dt=.001))
+        self.assertAlmostEqual(result['jumpCounts']['phase'], .5e-12-1e-24/6, delta=1e-27)
+        coherent = system(hamiltonian=[[1e9, .125j], [-.125j, 1e9]], duration=100., dt=.01, stride=103)
+        for row in evolve(coherent)['trace']:
+            self.assertAlmostEqual(row['populations'][0], math.sin(.125*row['time']/HBAR)**2, delta=1e-14)
+
+    def test_no_silent_drop_of_feedback_or_coherent_coupling(self):
+        jumps = [{'name':'decay','from':1,'to':0,'rate':.1}]
+        reverse = {'name':'reverse','from':0,'to':1,'rate':1e-16}
+        for model in (system(jumps=jumps+[reverse]),
+                      system(jumps=jumps, hamiltonian=[[0., 1e-15], [1e-15, 0.]]),
+                      system(jumps=[dict(name='mix',operator=[[0, 1], [1, 0]],rate=.12)])):
+            self.assertEqual(evolve(model)['metadata']['method'], 'lindblad-strang-midpoint')
+
     def test_exact_concentration_dependent_jump_counts(self):
         jumps = [{"name": "return", "from": 1, "to": 0, "rate": .035},
                  {"name": "quench", "from": 1, "to": 0, "perMolar": .1, "species": "Q"}]

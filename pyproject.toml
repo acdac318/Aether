@@ -30,7 +30,7 @@ packages = ["aether_research", "aether_research.fitted", "aether"]
 version = {file = ["source/bridge/VERSION"]}
 
 [tool.setuptools.package-data]
-aether_research = ["VERSION", "research_examples.json", "gamma_radial.c", "observation_core.cjs", "hybrid_plot.html"]
+aether_research = ["VERSION", "research_examples.json", "gamma_radial.c", "open_steps.c", "esipt_steps.c", "orca-native.js", "observation_core.cjs", "hybrid_plot.html"]
 "aether_research.fitted" = ["*.so", "*.dll", "*.dylib"]
 
 [project.urls]

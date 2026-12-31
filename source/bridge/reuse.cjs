@@ -41,7 +41,7 @@ function driverDigest(){
     }
   }
   const fitted=fs.readdirSync(path.join(__dirname,'fitted')).filter(f=>f.endsWith('.py')).sort().map(f=>'fitted/'+f);
-  ['jobs.py','../src/pyscf-options.js','../src/external.js','reuse.cjs',...fitted].forEach(add);
+  ['jobs.py','internal_opt.py','../src/pyscf-options.js','../src/external.js','reuse.cjs',...fitted].forEach(add);
   return sha(canon(hashes));
 }
 async function probe(engine){

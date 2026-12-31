@@ -21,7 +21,7 @@ TARGETS = {
 SOURCES = ('rust/lib.rs', 'bridge/gamma_radial.c')
 EXPORTS = ('aether_rust_axial_v1', 'aether_rust_density_v1', 'aether_fock_v1', 'aether_exchange_s8_v1',
            'aether_vwn_args_v1', 'aether_vwn_sum_v1', 'aether_lc_plane_v1',
-           'aether_spin_pair_v1', 'aether_diis_fock_v1', 'aether_rhf_s8_v1')
+           'aether_spin_pair_v1', 'aether_diis_fock_v1', 'aether_rhf_s8_v1', 'aether_gamma_sp_v1')
 
 
 def libraries(target):

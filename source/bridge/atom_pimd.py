@@ -5,9 +5,16 @@ calculate is JSON-only. trusted_ase is a separate, local Python entry point.
 import hashlib
 import math
 import time
+from functools import lru_cache
 from pathlib import Path
 import numpy as np
-from scipy.spatial import cKDTree
+
+
+@lru_cache(maxsize=1)
+def _tree_class():
+    """Small molecular paths do not usually require the spatial tree."""
+    from scipy.spatial import cKDTree
+    return cKDTree
 
 KB, HBAR, U = 8.617333262145e-5, .6582119569, 103.64269653
 ELEMENTS = set(('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn '
@@ -159,10 +166,11 @@ class PairForces:
         for a,frame in enumerate(x):
             if a==0 or not np.array_equal(frame,x[0]):
                 wrapped=frame if self.box is None else np.mod(np.mod(frame,self.box),self.box)
-                tree=cKDTree(wrapped,boxsize=self.box)
+                tree=_tree_class()(wrapped,boxsize=self.box)
                 radius=self.rc+self.skin
-                size=(int(tree.count_neighbors(tree,radius))-n)//2
-                check(count+size<=self.limit,'Neighbor list exceeds memory budget')
+                if count+n*(n-1)//2>self.limit:
+                    size=(int(tree.count_neighbors(tree,radius))-n)//2
+                    check(count+size<=self.limit,'Neighbor list exceeds memory budget')
                 selected=tree.query_pairs(radius,output_type='ndarray')
                 if a==0:
                     tree_pairs=selected
@@ -171,7 +179,7 @@ class PairForces:
             count+=len(selected)
             check(count<=self.limit,'Neighbor list exceeds memory budget')
             pairs.append(selected+a*n)
-        self.pairs=np.concatenate(pairs).T
+        self.pairs=np.concatenate(pairs).T.copy()
         self.max_pairs=max(self.max_pairs,count)
 
     def __call__(self,x,*,monitor=None,step=0):
@@ -186,11 +194,16 @@ class PairForces:
             self.reference=True
         i,j=self.pairs
         flat=x.reshape(-1,3)
-        delta=image(flat[i]-flat[j],self.box)
+        if self.lj:
+            delta=image(np.take(flat,i,axis=0)-np.take(flat,j,axis=0),self.box)
+        else:
+            delta=image(flat[i]-flat[j],self.box)
         r2=np.einsum('ij,ij->i',delta,delta)
         if self.lj:
             active=r2<self.rc**2
-            i,j,delta,r2=i[active],j[active],delta[active],r2[active]
+            if not active.all():
+                live=np.flatnonzero(active)
+                i,j,delta,r2=i[live],j[live],np.take(delta,live,axis=0),r2[live]
             if monitor is not None:
                 monitor.pair_contacts(step,x,i,j,r2)
         check(np.all(r2>1e-10),'Coincident atoms')
@@ -206,6 +219,14 @@ class PairForces:
             e=d*(1-z)**2
             f=2*d*a*z*(z-1)
         pair=delta*(f/r)[:,None]
+        if not self.lj and n==2 and len(self.spec['bonds'])==1:
+            # The one bond is evaluated once per frame. Respect either
+            # orientation and avoid six scatter reductions on disjoint pairs.
+            left,right=self.spec['bonds'][0]
+            force=np.empty_like(x)
+            force[:,left]=pair
+            force[:,right]=-pair
+            return e,force
         force=np.empty_like(flat)
         for k in range(3):
             force[:,k]=np.bincount(i,pair[:,k],len(flat))-np.bincount(j,pair[:,k],len(flat))
@@ -237,6 +258,20 @@ def ase_forces(calculator,names,box,pool=None):
     return evaluate
 
 
+@lru_cache(maxsize=1)
+def _bead_kernels():
+    """Load the molecular SCF helpers only when using electronic forces."""
+    if __package__:
+        from .aether_scf import grid_kernel, _indexed_minao
+        return grid_kernel, _indexed_minao
+    source=Path(__file__).with_name('aether_scf.py')
+    if source.is_file() and source.with_name('scf_control.py').is_file():
+        import runpy
+        scf=runpy.run_path(str(source))
+        return scf['grid_kernel'],scf['_indexed_minao']
+    return None,None
+
+
 class ElectronicForces:
     """Closed-shell Born–Oppenheimer bead forces, with optional cold-start checks."""
     EV, BOHR = 27.211386245981, .529177210903
@@ -262,6 +297,9 @@ class ElectronicForces:
               'Reduce basis or number of PySCF bead states')
         self.guess=[None]*frames
         self.factory=scf.RHF if self.grid is None else dft.RKS
+        # A warm RHF trajectory often needs just one MINAO guess. Avoid
+        # loading the SCF helpers when there is no repeated setup to save.
+        self.grid_kernel,self.seed=(None,None) if self.reuse and self.grid is None else _bead_kernels()
         self.method=method
         self.metrics=dict(version=__version__,beadWorkers=workers,threadsPerWorker=j['cores']//workers,method=method,basis=spec['basis'],charge=self.mol.charge,
                           gridLevel=self.grid,toleranceHa=self.tol,maxCycles=self.maxCycles,
@@ -269,7 +307,7 @@ class ElectronicForces:
                           geometryEvaluations=0,duplicateGeometries=0,scfCalls=0,scfCycles=0,warmStarts=0,
                           coldRetries=0,coldChecks=0,maxAuditEnergyEV=None,maxAuditForceEVPerA=None)
 
-    def solve(self,mol,dm,counts):
+    def solve(self,mol,dm,counts,*,plain=False):
         check(time.perf_counter()<self.deadline,'atomPimd electronic time budget exceeded')
         mf=self.factory(mol)
         mf.chkfile=None
@@ -282,12 +320,22 @@ class ElectronicForces:
             mf.xc=self.method
             mf.grids.level=self.grid
         counts['scfCalls']+=1
-        energy=mf.kernel(dm0=dm)
+        # Reproject MINAO for this geometry. Only atomic records persist.
+        guess=dm
+        if not plain and dm is None and self.seed is not None and mol.charge==0:
+            guess=self.seed(mf)
+        # Each SCF owns its AO tiles. Release them before differentiating
+        # the moving grid. Audits and cold retries use the stock driver.
+        # Tiny level-zero grids do not reliably amortize copying tiles.
+        if not plain and self.grid and self.grid_kernel is not None:
+            energy=self.grid_kernel(mf,dm0=guess)
+        else:
+            energy=mf.kernel(dm0=guess)
         counts['scfCycles']+=mf.cycles
         if not mf.converged:
             if dm is not None:
                 counts['coldRetries']+=1
-                return self.solve(mol,None,counts)
+                return self.solve(mol,None,counts,plain=True)
             raise ValueError('Unconverged electronic bead. No force used.')
         grad=mf.nuc_grad_method()
         if self.grid is not None:
@@ -302,7 +350,7 @@ class ElectronicForces:
         energy,force,density=self.solve(mol,dm,counts)
         errors=None
         if audit:
-            ref,g,_=self.solve(mol,None,counts)
+            ref,g,_=self.solve(mol,None,counts,plain=True)
             de=abs(energy-ref)
             df=float(np.max(abs(force-g)))
             check(de<=max(1.e-7,100*self.EV*self.tol) and df<=1.e-4,
@@ -458,6 +506,9 @@ class SiteMonitor:
         self.cap=self.settings.get('maxForceEVPerA',math.inf)
         self.beats=0
         self.shared=0
+        self.contact_origin=None
+        self.contact_buffer=None
+        self.buffer_disabled=False
 
     def _record(self,step,flat,peer=None):
         closest=peer is not None
@@ -486,36 +537,218 @@ class SiteMonitor:
         np.minimum.at(nearest,j,r2)
         if not np.isfinite(nearest).all():
             return self.contacts(step,x)
-        peer=np.empty(len(nearest),int)
-        for a,b in ((i,j),(j,i)):
-            closest=nearest[a]==r2
-            peer[a[closest]]=b[closest]%n
         self.shared+=1
-        self._record(step,np.sqrt(nearest).reshape(-1,n),peer.reshape(-1,n))
+        lengths=np.sqrt(nearest).reshape(-1,n)
+        # An identity is needed only when this step sets a new record.
+        # Still check all distances, including the safety threshold.
+        if (lengths.min(axis=0)<self.distance).any():
+            peer=np.empty(len(nearest),int)
+            for a,b in ((i,j),(j,i)):
+                closest=nearest[a]==r2
+                peer[a[closest]]=b[closest]%n
+            self._record(step,lengths,peer.reshape(-1,n))
         if self.distance.min()<self.limit:
             check(False,'Contact below minContactA '+str(self.worst()['closestPair']))
+
+    def _tree_contact(self,points):
+        tree=_tree_class()(points,boxsize=self.box)
+        d,which=tree.query(points,k=2,workers=1)
+        # Duplicate positions can swap the identity of the first neighbor.
+        return d[:,1],np.where(which[:,0]==self.indices,which[:,1],which[:,0])
+
+    def _contact_squared(self,block):
+        for k in range(3):
+            d=block[:,:,k,None]-block[:,None,:,k]
+            if self.box is not None:
+                np.abs(d,out=d)
+                np.minimum(d,self.box[k]-d,out=d)
+            np.square(d,out=d)
+            if k==0:
+                sq=d
+            else:
+                sq+=d
+        sq[:,self.indices,self.indices]=np.inf
+        return sq
+
+    def _batch_contacts(self,z):
+        # Each frame is independent. Bound transient square arrays even
+        # with many beads. Keep the tree's wrapped coordinates, x/y/z
+        # summation order, and choice of partner for exact ties.
+        n=self.n
+        batch=max(1,32768//(n*n))
+        dist=np.empty(z.shape[:2])
+        peer=np.empty(z.shape[:2],int)
+        for start in range(0,len(z),batch):
+            block=z[start:start+batch]
+            if self.box is not None:
+                block=np.mod(np.mod(block,self.box),self.box)
+            sq=self._contact_squared(block)
+            nearest=sq.argmin(axis=2)
+            minimum=np.take_along_axis(sq,nearest[...,None],axis=2)
+            ties=((sq==minimum).sum(axis=2)>1).any(axis=1)
+            end=start+len(block)
+            peer[start:end]=nearest
+            np.sqrt(minimum[...,0],out=dist[start:end])
+            for i in np.flatnonzero(ties):
+                dist[start+i],peer[start+i]=self._tree_contact(block[i])
+        return dist,peer
+
+    def _update_contact_records(self,step,z):
+        # Only records and breaches of the fixed safety threshold are reported.
+        # At the first complete pass keep a small set of possible record setters.
+        # A displacement of at most m on each axis reduces any pair separation
+        # by at most 2 sqrt(3) m, including under the minimum image convention.
+        if self.contact_origin is None:
+            self.contact_origin=z[0].copy()
+            points=self.contact_origin
+            if self.box is not None:
+                points=np.mod(np.mod(points,self.box),self.box)
+            if self.n<=128:
+                offset=points[:,None,:]-points[None,:,:]
+                if self.box is not None:
+                    np.abs(offset,out=offset)
+                    np.minimum(offset,self.box-offset,out=offset)
+                sq=np.sum(offset*offset,axis=2)
+                np.fill_diagonal(sq,np.inf)
+                which=np.argpartition(sq,8,axis=1)
+                self.neighbors=which[:,:8].copy()
+                bound=np.sqrt(sq[self.indices,which[:,8]])
+            else:
+                tree=_tree_class()(points,boxsize=self.box)
+                d,i=tree.query(points,k=10,workers=1)
+                if not np.array_equal(i[:,0],self.indices):
+                    self.margin=0.
+                    return False
+                self.neighbors=i[:,1:-1].copy()
+                bound=d[:,-1]
+            self.margin=float(np.min(bound-self.distance))*.25
+        # Extra guard for wrapping and distance roundoff within the input limits.
+        if self.margin<=1.e-7 or np.max(np.abs(z-self.contact_origin))+1.e-7>=self.margin:
+            return False
+        if self.box is not None:
+            z=np.mod(np.mod(z,self.box),self.box)
+        for k in range(3):
+            axis=z[:,:,k]
+            delta=axis[:,:,None]-np.take(axis,self.neighbors,axis=1)
+            if self.box is not None:
+                np.abs(delta,out=delta)
+                np.minimum(delta,self.box[k]-delta,out=delta)
+            np.square(delta,out=delta)
+            if k==0:sq=delta
+            else:sq+=delta
+        minimum=sq.min(axis=2)
+        dist=np.sqrt(minimum)
+        winning=dist.argmin(axis=0)
+        idx=self.indices[dist[winning,self.indices]<self.distance]
+        if not len(idx):
+            return True
+        frame=winning[idx]
+        rows=sq[frame,idx]
+        # Let the full search resolve ties in exactly the original order.
+        ties=(rows==minimum[frame,idx,None]).sum(axis=1)>1
+        if ties.any():return False
+        self.distance[idx]=dist[frame,idx]
+        self.r_event[idx,0]=step
+        self.r_event[idx,1],self.r_event[idx,2]=np.divmod(frame,self.j['beads'])
+        self.r_event[idx,3]=self.neighbors[idx,rows.argmin(axis=1)]
+        return True
+
+    def _buffered_records(self, step, z):
+        """Reuse frame-local neighbors when the common eight-neighbor bound fails."""
+        # Per-frame directed lists. A partner beyond a site's lifetime
+        # minimum + skin cannot improve the record until the two atoms
+        # have moved by at least skin in total. This remains true under
+        # minimum image wrapping, even when a point crosses a box face.
+        if self.buffer_disabled or not np.isfinite(z).all():
+            return False
+        if self.contact_buffer is not None:
+            origin,skin,src,dst = self.contact_buffer
+            # 2 sqrt(3) < 4. Allow a further guard for roundoff.
+            if origin.shape != z.shape or np.max(np.abs(z-origin))+1.e-7 >= .25*skin:
+                self.contact_buffer = None
+        points = z if self.box is None else np.mod(np.mod(z,self.box),self.box)
+        n = self.n
+        if self.contact_buffer is None:
+            skin = min(.8, max(.1, .28*float(np.mean(self.distance))))
+            cutoff = (self.distance+skin)**2
+            batch = max(1,32768//(n*n))
+            pairs = []
+            count = 0
+            for start in range(0,len(points),batch):
+                block = points[start:start+batch]
+                sq = self._contact_squared(block)
+                frame,i,j = np.nonzero(sq <= cutoff[None,:,None])
+                count += len(i)
+                # Bound retained memory and bail out for dense neighborhoods.
+                if count > min(65536, 16*len(z)*n):
+                    self.buffer_disabled = True
+                    return False
+                base = (frame+start)*n
+                pairs.append((base+i,base+j))
+            src,dst = np.concatenate(pairs,axis=1)
+            self.contact_buffer = z.copy(),skin,src,dst
+        flat = points.reshape(-1,3)
+        dx = np.take(flat,src,axis=0)-np.take(flat,dst,axis=0)
+        if self.box is not None:
+            np.abs(dx,out=dx)
+            np.minimum(dx,self.box-dx,out=dx)
+        np.square(dx,out=dx)
+        sq = dx[:,0]+dx[:,1]+dx[:,2]
+        best = np.full(len(flat),np.inf)
+        np.minimum.at(best,src,sq)
+        dist = np.sqrt(best.reshape(-1,n))
+        frame = dist.argmin(axis=0)
+        idx = self.indices[dist[frame,self.indices]<self.distance]
+        if len(idx):
+            fr = frame[idx]
+            selected = fr*n+idx
+            # The tree decides exact ties. Resolve them before changing
+            # any event or value, including those on other replicas.
+            is_min = best[src] == sq
+            hits = src[is_min]
+            if np.any(np.bincount(hits,minlength=len(flat))[selected]>1):
+                return False
+            peer = np.empty(len(flat),int)
+            peer[hits] = dst[is_min]
+            self.distance[idx] = dist[fr,idx]
+            self.r_event[idx,0] = step
+            self.r_event[idx,1],self.r_event[idx,2] = np.divmod(fr,self.j['beads'])
+            self.r_event[idx,3] = peer[selected]%n
+        return True
 
     def contacts(self,step,x):
         if self.n<2:
             return
         z=x.reshape(-1,self.n,3)
-        if self.n<=8:
+        if (48<=self.n<=512 and 4<=len(z) and len(z)*self.n<=8192 and step
+                and np.isfinite(self.distance).all() and (self._update_contact_records(step,z)
+                    or (65<=self.n<=128 and self._buffered_records(step,z)))):
+            if self.distance.min()<self.limit:
+                check(False,'Contact below minContactA '+str(self.worst()['closestPair']))
+            return
+        if self.n==2:
+            delta=image(z[:,0]-z[:,1],self.box)
+            lengths=np.sqrt(np.einsum('ij,ij->i',delta,delta))
+            dist=np.broadcast_to(lengths[:,None],z.shape[:2])
+            peer=np.broadcast_to(self.indices[::-1],z.shape[:2])
+        elif self.n<=8:
             # Tiny molecules avoid constructing thousands of small trees.
             delta=image(z[:,:,None,:]-z[:,None,:,:],self.box)
             sq=np.einsum('...i,...i->...',delta,delta)
             sq[:,self.indices,self.indices]=np.inf
             peer=np.argmin(sq,axis=2)
             dist=np.sqrt(np.take_along_axis(sq,peer[...,None],axis=2)[...,0])
+        elif 9<=self.n<=128 and len(z)>=4 and step==0 and np.all(z==z[0]):
+            # All identical initial replicas select the first frame.
+            dist,peer=self._batch_contacts(z[:1])
+        elif self.n<=64 and len(z)>=4:
+            dist,peer=self._batch_contacts(z)
         else:
             dist=np.empty(z.shape[:2])
             peer=np.empty(z.shape[:2],int)
             for i,frame in enumerate(z):
                 points=frame if self.box is None else np.mod(np.mod(frame,self.box),self.box)
-                tree=cKDTree(points,boxsize=self.box)
-                d,which=tree.query(points,k=2,workers=1)
-                # Duplicate positions can swap the identity of the first neighbor.
-                peer[i]=np.where(which[:,0]==self.indices,which[:,1],which[:,0])
-                dist[i]=d[:,1]
+                dist[i],peer[i]=self._tree_contact(points)
         self._record(step,dist,peer)
         if self.distance.min()<self.limit:
             check(False,'Contact below minContactA '+str(self.worst()['closestPair']))
@@ -600,7 +833,7 @@ def simulate(prepared,calculator=None,*,on_sample=None,pool=None):
             e,f=evaluate(frames)
         check(np.isfinite(f).all(),'Non-finite forces')
         sites.forces(step,f)
-        check(np.isfinite(e).all() and np.isfinite(f).all() and np.max(np.abs(f)*h*h/m)<10,
+        check(np.isfinite(e).all() and np.max(np.abs(f)*h*h/m)<10,
               'Force or step too large. Check geometry and reduce dtFs.')
         return e.reshape(r,p),f.reshape(q.shape)
 
@@ -610,14 +843,28 @@ def simulate(prepared,calculator=None,*,on_sample=None,pool=None):
     count=0
     trace=[]
     monitor=math.ceil(j['steps']/j['stride']/240)
-    distance=0.
-    distance2=0.
+    distance=distance2=0.
+    # Reuse both stacks while preserving the transform axis and draw order.
+    if p>1:
+        phase=np.empty((3,)+x.shape)
+        modes=np.empty((2,r,len(w),n,3),complex)
     for step in range(j['burnIn']+j['steps']):
         v+=half*forces
-        q,b,g=np.fft.rfft(np.stack((x,v,rng.normal(size=x.shape))),axis=2)
-        q,b=c*q+s*b,c*b-d*q
-        b=decay*b+noise*g
-        x,v=np.fft.irfft(np.stack((c*q+s*b,c*b-d*q)),n=p,axis=2)
+        if p==1:
+            # Only the zero-frequency centroid exists: both FFTs are identity.
+            x+=s*v
+            v=decay*v+noise*rng.normal(size=x.shape)
+            x+=s*v
+        else:
+            phase[0]=x
+            phase[1]=v
+            rng.standard_normal(out=phase[2])
+            q,b,g=np.fft.rfft(phase,axis=2)
+            q,b=c*q+s*b,c*b-d*q
+            b=decay*b+noise*g
+            modes[0]=c*q+s*b
+            modes[1]=c*b-d*q
+            x,v=np.fft.irfft(modes,n=p,axis=2)
         energy,forces=force(x,step+1)
         v+=half*forces
         prod=step-j['burnIn']
@@ -626,13 +873,22 @@ def simulate(prepared,calculator=None,*,on_sample=None,pool=None):
             offset=x-x.mean(axis=1,keepdims=True)
             virial=1.5*n*kt-.5*np.einsum('rpij,rpij->r',offset,forces)/p
             potential=energy.mean(axis=1)
-            means+=np.column_stack([potential,virial,potential+virial])
+            means[:,0]+=potential
+            means[:,1]+=virial
+            means[:,2]+=potential+virial
             spread+=np.einsum('rpij,rpij->i',offset,offset)/(r*p)
             if 'probe' in j:
                 ia,ib=j['probe']
                 dist=np.linalg.norm(image(x[:,:,ia]-x[:,:,ib],box),axis=-1)
-                distance+=dist.mean()
-                distance2+=(dist*dist).mean()
+                # Pool equal-sized bead/replica batches around a local origin.
+                # Subtracting raw second moments loses narrow fluctuations.
+                if count==1:origin=float(dist.flat[0])
+                centered=dist-origin
+                batch=float(centered.mean())
+                gap=batch-distance
+                distance+=gap/count
+                centered-=batch
+                distance2+=float(np.mean(centered*centered))+gap*gap*((count-1)/count)
             if on_sample is not None:
                 on_sample(dict(productionStep=prod+1,energyEV=float((potential+virial).mean()),
                                meanEnergyEV=float(means[:,2].mean()/count),sites=sites.worst()))
@@ -647,7 +903,7 @@ def simulate(prepared,calculator=None,*,on_sample=None,pool=None):
                configurationsEvaluated=(1+j['steps']+j['burnIn'])*r*p,
                rmsGyrationA=float(np.sqrt(spread.mean()/count)))
     if 'probe' in j:
-        stats.update(pairMeanA=float(distance/count),pairStdA=math.sqrt(max(0,distance2/count-(distance/count)**2)))
+        stats.update(pairMeanA=origin+distance,pairStdA=math.sqrt(distance2/count))
     if isinstance(evaluate,PairForces):
         stats.update(neighborRebuilds=evaluate.rebuilds,maxBufferedPairs=evaluate.max_pairs)
         if kind=='lj':

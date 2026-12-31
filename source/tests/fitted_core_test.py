@@ -164,9 +164,25 @@ class Jobs(unittest.TestCase):
         self.assertGreater(min(np.subtract([f["energy"] for f in b["trajectory"][:-1]], b["energy"])), -1e-6)
 
     def test_failed_optimization_falls_back_to_conventional_integrals(self):
-        with mock.patch.object(fitted, "optimise", side_effect=RuntimeError("test")):
+        with mock.patch.object(fitted, "solve", side_effect=RuntimeError("test")) as failing:
+            a, b = self.both(task="opt", basis="sto-3g")
+        failing.assert_called_once()
+        self.assertIn("integralFallback", b["execution"])
+        self.assertEqual(len(a["trajectory"]), len(b["trajectory"]))
+        self.assertAlmostEqual(a["energy"], b["energy"], places=9)
+
+    def test_retry_never_splices_force_surfaces(self):
+        real = fitted.solve
+        calls = []
+        def stop_at_second_geometry(*args, **kwargs):
+            calls.append(True)
+            if len(calls) == 2:
+                raise RuntimeError("failed trial point")
+            return real(*args, **kwargs)
+        with mock.patch.object(fitted, "solve", side_effect=stop_at_second_geometry):
             a, b = self.both(task="opt", basis="sto-3g")
         self.assertEqual(b["electronicSettings"]["integrals"], "conventional")
+        self.assertEqual(len(calls), 2)
         self.assertNotIn("fitted", b["execution"])
         self.assertEqual(a["execution"]["scfCalls"], b["execution"]["scfCalls"])
         self.assertAlmostEqual(a["energy"], b["energy"], places=9)

@@ -2,6 +2,8 @@
 
 Use the RHF response panel with a closed-shell molecule. It generates a Python script with the current coordinates and settings. The script runs locally in a Python environment containing PySCF, NumPy and SciPy. The HTML file itself submits no job and does not execute Python.
 
+For small closed-shell systems (3–19 atomic orbitals) the in-memory solver now batches the 18 finite fields with a refined zero-field state. It reuses the index permutations of the packed two-electron integrals and rebuilds the Coulomb and exchange map for each displaced geometry. Ordinary J/K builds check each solution. A failed check sends the entire field stencil back to conventional RHF. Raman displacements can fall back individually. The field step, normal-coordinate step and electronic convergence targets are unchanged. Small differences in the converged dipoles can be amplified in the second derivative, so check the field-step dependence of β before interpreting it.
+
 1. 同じ RHF 基底で構造最適化した後、最終構造を開きます。**ラマン・光学応答**で基底を選び、電場刻み、波長、ラマン測定条件を設定します。
 2. **計算用 Python を保存**を押し、保存先で次を実行します。Windows PowerShell 7 では Python 環境の `python.exe` を指定できます。
 

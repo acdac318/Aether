@@ -1339,7 +1339,7 @@
     // Nonzero components in every symmetry sector, including the spin-odd sector.
     let x=diag.map((d,i)=>Math.sin((i+1)*13.7643)/Math.max(.15,Math.abs(d)));
     x[small]+=1;
-    let value,residual,direction;
+    let value,residual,direction,previousRitz;
     for(let it=0;it<budget;it++){
       for(let pass=0;pass<2;pass++)for(const q of subspace){
         const c=dot(x,q);
@@ -1350,7 +1350,12 @@
       for(let j=0;j<dim;j++)x[j]/=norm;
       subspace.push(x);images.push(action(x));
       const m=images.length,ritz=new Float64Array(m*m);
-      for(let j=0;j<m;j++)for(let k=0;k<=j;k++)ritz[j*m+k]=ritz[k*m+j]=dot(subspace[j],images[k]);
+      // Davidson appends one immutable vector at a time. Only the last
+      // row is new. Keep the same lower-triangle dot products and order.
+      const last=m-1;
+      for(let j=0;j<last;j++)ritz.set(previousRitz.subarray(j*last,(j+1)*last),j*m);
+      for(let k=0;k<m;k++)ritz[last*m+k]=ritz[k*m+last]=dot(subspace[last],images[k]);
+      previousRitz=ritz;
       const {vectors,values}=eigen(ritz);
       value=values[0];direction=new Float64Array(dim);
       const r=new Float64Array(dim);
@@ -1439,6 +1444,14 @@
     return (args,progress)=>run(args,progress,cache);
   }
   function run(input,onProgress,cache) {
+    return solveSCF(input,onProgress,cache,true);
+  }
+  // A force evaluation consumes only the UHF state. Keep its full stability
+  // search. The independent ROHF comparison belongs to single-point reports.
+  function uhfGradientReference(input){
+    return solveSCF({...input,method:'uhf'},null,null,false);
+  }
+  function solveSCF(input,onProgress,cache,reportSpinPair) {
     const tuning=validateTuning(input.tuning);
     const {method='rhf',multiplicity=1,maxIterations=tuning.maxIterations,frozenCore=false,custom,restart}=input;
     const mode=typeof method==='string'?method.toLowerCase():'';
@@ -1478,11 +1491,72 @@
     const cacheable=sessions.has(cache)&&!input.includeIntegrals&&!setup.external.length;
     const cacheKey=cacheable&&JSON.stringify([basisSet,nuclei,input.charge||0,tuning.screening,tuning.symmetry]);
     const cacheHit=cacheable&&cache.key===cacheKey;
-    if(cacheable&&!cacheHit){delete cache.data;delete cache.key}
+    if(cacheable&&!cacheHit){delete cache.data;delete cache.key;delete cache.reference}
     const data=cacheHit?cache.data:buildIntegrals(setup,tuning);
     if(cacheable&&!cacheHit){cache.key=cacheKey;cache.data=data}
     const scfStart=clock();
     const {overlap:S,core:H,dipole:D,eri}=data;
+    // A worker session holds at most one closed-shell reference. An RHF
+    // determinant does not depend on the subsequent frozen-core partition.
+    // Restarts, embedding, custom models and state searches never use it.
+    const reusable=cacheable&&!previous&&!custom&&!unrestricted&&!lda;
+    const referenceKey=reusable&&JSON.stringify([key,tuning]);
+    const saved=reusable&&cacheHit&&cache.reference;
+    if(saved&&saved.key===referenceKey&&saved.backend===globalThis.AetherRust){
+      const {diagnostics,energies}=saved.state;
+      const info={...diagnostics,symmetryOperations:[...diagnostics.symmetryOperations],
+        integralCacheHit:true,integralMs:scfStart-integralStart,referenceCacheHit:true,scfMs:0,totalCycles:0};
+      return report({...saved.state,diagnostics:info,energies:energies.slice()},saved);
+    }
+    function report({ro,matrices,mos,energy,electronicEnergy,diagnostics,energies,iteration,xc},saved){
+      const P=unrestricted?matrices[0].map((v,i)=>v+matrices[1][i]):matrices[0];
+      const spin=unrestricted?matrices[0].map((v,i)=>v-matrices[1][i]):null;
+      const charges=populations(P,S,basis,nuclei).map((p,i)=>nuclei[i].Z-p);
+      const spinPopulations=spin?populations(spin,S,basis,nuclei):nuclei.map(()=>0);
+      const spinSquared=unrestricted?spinSquare(mos,S,nAlpha,nBeta):0;
+      const dipole=D.map((M,k)=>DEBYE*(nuclei.reduce((s,a)=>s+a.Z*a.r[k],0)-dot(P,M)));
+      const orbitals=mos.flatMap((mo,s)=>mo.values.map((e,k)=>({
+        energy:e,occupation:k<occupancy[s]?(unrestricted?1:2):0,
+        ...(unrestricted?{spin:s?'beta':'alpha'}:{}),
+        coefficients:Array.from({length:n},(_,i)=>mo.C[i*n+k])
+      })));
+      if(unrestricted) orbitals.sort((a,b)=>b.occupation-a.occupation || a.energy-b.energy);
+      const fields={};
+      if(data.embedding) {
+        fields.embeddingNuclearEnergy=data.embeddingNuclearEnergy;
+        fields.embeddingEnergy=data.embeddingNuclearEnergy+dot(P,data.embedding);
+        // Hellmann–Feynman derivatives at stationary SCF density. MP2
+        // gradients require a relaxed correlated density not available here.
+        if(!correlated) {
+          const esp=makePotentialEvaluator({atoms:input.atoms,basis,orbitals});
+          fields.pointChargeGradients=input.pointCharges.map(({x,y,z,q})=>esp.gradient(x,y,z).map(v=>q*v));
+        }
+      }
+      let contributions={};
+      if(correlated){
+        // The spin components are independent of the SCS weights.
+        if(saved?.mp2?.frozen===frozen){
+          contributions=saved.mp2.components;
+          diagnostics.correlationCacheHit=true;
+        }else{
+          contributions=mp2(eri,mos[0],nAlpha,frozen);
+          if(saved)saved.mp2={frozen,components:contributions};
+        }
+      }
+      const correction=correlated?contributions.sameSpinEnergy*(scs?1/3:1)+
+        contributions.oppositeSpinEnergy*(scs?1.2:1):0;
+      const result={
+        energy:energy+correction,scfEnergy:energy,correlationEnergy:correlated?correction:null,
+        ...fields,tuning,diagnostics,
+        ...(xc?{functional:'LDA_X',exchangeEnergy:xc.exchangeEnergy,gridElectrons:xc.gridElectrons,gridPoints:xc.gridPoints}:{}),
+        ...contributions,frozenCore:frozen,energies,nuclearEnergy,electronicEnergy:electronicEnergy+correction,
+        orbitals,charges,basis,basisSet,electrons,nAlpha,nBeta,spinSquared,spinPopulations,
+        iterations:iteration,converged:true,dipole,dipoleDebye:Math.hypot(...dipole),
+        restart:{format:'aether.density.v1',key:ro?key.replace(/^UHF/,'ROHF'):key,matrices:matrices.map(p=>Array.from(p))},
+        ...(input.includeIntegrals?{integrals:data}:{})
+      };
+      return result;
+    }
     const X=orthogonalizer(S),native=globalThis.AetherRust?.scf?.(n,X,S);
     const exchange=lda?exchangeGrid(setup):null;
     const nativeFock=globalThis.AetherRust?.prepare(data);
@@ -1547,42 +1621,18 @@
             diagnostics.energyResidual=Math.abs(delta);
             diagnostics.densityResidual=maxDelta;
             if(xc&&Math.abs(xc.gridElectrons-electrons)>1e-4) throw Error(message(`LDA integration failed the accuracy check. Check the distances between atoms.`,'LDA の積分精度が不十分です。原子間距離を確認してください。'));
-            const P=unrestricted?matrices[0].map((v,i)=>v+matrices[1][i]):matrices[0];
-            const spin=unrestricted?matrices[0].map((v,i)=>v-matrices[1][i]):null;
-            const charges=populations(P,S,basis,nuclei).map((p,i)=>nuclei[i].Z-p);
-            const spinPopulations=spin?populations(spin,S,basis,nuclei):nuclei.map(()=>0);
-            const spinSquared=unrestricted?spinSquare(mos,S,nAlpha,nBeta):0;
-            const dipole=D.map((M,k)=>DEBYE*(nuclei.reduce((s,a)=>s+a.Z*a.r[k],0)-dot(P,M)));
-            const orbitals=mos.flatMap((mo,s)=>mo.values.map((e,k)=>({
-              energy:e,occupation:k<occupancy[s]?(unrestricted?1:2):0,
-              ...(unrestricted?{spin:s?'beta':'alpha'}:{}),
-              coefficients:Array.from({length:n},(_,i)=>mo.C[i*n+k])
-            })));
-            if(unrestricted) orbitals.sort((a,b)=>b.occupation-a.occupation || a.energy-b.energy);
-            const fields={};
-            if(data.embedding) {
-              fields.embeddingNuclearEnergy=data.embeddingNuclearEnergy;
-              fields.embeddingEnergy=data.embeddingNuclearEnergy+dot(P,data.embedding);
-              // Hellmann–Feynman derivatives at stationary SCF density. MP2
-              // gradients require a relaxed correlated density not available here.
-              if(!correlated) {
-                const esp=makePotentialEvaluator({atoms:input.atoms,basis,orbitals});
-                fields.pointChargeGradients=input.pointCharges.map(({x,y,z,q})=>esp.gradient(x,y,z).map(v=>q*v));
-              }
+            const args={ro,matrices,mos,energy,electronicEnergy,diagnostics,energies,iteration,xc};
+            if(reusable&&cache.data===data){
+              // Own every array that might be transferred to the UI or backed
+              // by a temporary native solver buffer. Never retain a result object.
+              cache.reference={
+                key:referenceKey,backend:globalThis.AetherRust,
+                state:{...args,diagnostics:{...diagnostics,symmetryOperations:[...diagnostics.symmetryOperations]},
+                  energies:energies.slice(),matrices:[matrices[0].slice()],
+                  mos:[{C:mos[0].C.slice(),values:mos[0].values.slice()}]}
+              };
             }
-            const contributions=correlated?mp2(eri,mos[0],nAlpha,frozen):{};
-            const correction=correlated?contributions.sameSpinEnergy*(scs?1/3:1)+
-              contributions.oppositeSpinEnergy*(scs?1.2:1):0;
-            const result={
-              energy:energy+correction,scfEnergy:energy,correlationEnergy:correlated?correction:null,
-              ...fields,tuning,diagnostics,
-              ...(xc?{functional:'LDA_X',exchangeEnergy:xc.exchangeEnergy,gridElectrons:xc.gridElectrons,gridPoints:xc.gridPoints}:{}),
-              ...contributions,frozenCore:frozen,energies,nuclearEnergy,electronicEnergy:electronicEnergy+correction,
-              orbitals,charges,basis,basisSet,electrons,nAlpha,nBeta,spinSquared,spinPopulations,
-              iterations:iteration,converged:true,dipole,dipoleDebye:Math.hypot(...dipole),
-              restart:{format:'aether.density.v1',key:ro?key.replace(/^UHF/,'ROHF'):key,matrices:matrices.map(p=>Array.from(p))},
-              ...(input.includeIntegrals?{integrals:data}:{})
-            };
+            const result=report(args,reusable&&cache.data===data?cache.reference:null);
             return {result,mos,F};
           }
         }
@@ -1736,7 +1786,7 @@
     const r=solveState(restrictedOpen,base,previous?'restart':tuning.guess);
     if(checkState){
       const sz=(nAlpha-nBeta)/2;
-      if(!restrictedOpen&&r.spinSquared-sz*(sz+1)>.05){
+      if(reportSpinPair&&!restrictedOpen&&r.spinSquared-sz*(sz+1)>.05){
         try{
           const pure=solveState(true,[initialDensity(nuclei,basis,S)],'spin-pure');
           r.spinPureReference={method:'rohf',converged:true,energy:pure.energy,spinSquared:pure.spinSquared,
@@ -1758,7 +1808,7 @@
     const {sameSpinEnergy,oppositeSpinEnergy}=mp2(r.integrals.eri,{C,values:r.orbitals.map(o=>o.energy)},r.nAlpha,0);
     return r.energy+sameSpinEnergy+oppositeSpinEnergy;
   }
-  globalThis.Chem=Object.freeze({run,mp2FromReference,singlePoints,evaluate,density,spinDensity,makeDensityEvaluator,makePotentialEvaluator,integrals,countBasis,atomicNumbers,eigen,
+  globalThis.Chem=Object.freeze({run,uhfGradientReference,mp2FromReference,singlePoints,evaluate,density,spinDensity,makeDensityEvaluator,makePotentialEvaluator,integrals,countBasis,atomicNumbers,eigen,
     // Shared FP64 kernels for the coupled browser NEO-HF solver. Build the
     // clamped reference first, which also initializes the Boys table.
     neo:Object.freeze({BOHR,makePair,repulsion,orthogonalizer,solveOrbitals,matmul,fock,extrapolate,dot,

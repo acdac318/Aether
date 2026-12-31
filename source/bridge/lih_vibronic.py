@@ -74,7 +74,8 @@ class Crystal:
               'Only the three-electron Li and one-electron H local potentials are supported')
         self._ewald()
         self.c=gto.M(atom=list(zip(['Li','H']*self.ncells,self.xyz)),a=self.a,
-                    basis=basis,pseudo='gth-pade',unit='Bohr',precision=1e-8,verbose=0)
+                    basis=basis,pseudo={'Li':self.pp[0],'H':self.pp[1]},
+                    unit='Bohr',precision=1e-8,verbose=0)
         self.cut=cut
         r=np.sqrt(2*cut)
         self.shape=tuple(fft.next_fast_len(math.floor(x*4*r/(2*np.pi))+1) for x in np.linalg.norm(self.a,axis=1))
@@ -98,6 +99,7 @@ class Crystal:
         offsets=[]
         phases=[]
         transforms=[]
+        fixed_origin=self.tag=='G' and not self.xyz[0].any()
         for perm in itertools.permutations(range(3)):
             for signs in itertools.product((-1,1),repeat=3):
                 rot=np.eye(3)[list(perm)]*signs
@@ -111,12 +113,17 @@ class Crystal:
                     if not match.any(axis=1).all():continue
                     transforms.append(np.linalg.inv(op).T.round().astype(int))
                     offsets.append(lr['indices'](self.index[used]@op.T,self.shape))
-                    phases.append(np.exp(-1j*(self.g[used]@t)))
+                    if not fixed_origin:
+                        phases.append(np.exp(-1j*(self.g[used]@t)))
         offsets=np.asarray(offsets)
         phases=np.asarray(phases)
         def sym(rho):
             out=np.zeros_like(rho)
-            out[used]=(rho[offsets]*phases).mean(axis=0)
+            # At Γ with the sole Li at the origin all translations vanish.
+            terms=rho[offsets]
+            if phases.size:
+                terms*=phases
+            out[used]=terms.mean(axis=0)
             return out
         reps={}
         for k,m,weight in self.klist:
@@ -188,15 +195,23 @@ class Crystal:
             a=a.real
         return np.ascontiguousarray(a.T),kinetic,float(sv[-1]/sv[0])
 
-    def solve(self,fast=True,tol=1e-10,symmetry=True,initial=None):
+    def solve(self,fast=True,tol=1e-10,symmetry=True,initial=None,*,keep_occupied=False):
         from pyscf.dft import libxc
         start=time.perf_counter()
         blocks=[]
         klist,project=self.symmetry() if symmetry else (self.klist,None)
+        # Optional short-lived handoff to the Γ polarization derivative.
+        # Retain just the occupied space of the last SCF iteration.
+        self.occupied={}
+        self.field_grid=(klist,project) if keep_occupied else None
+        keep_occupied=keep_occupied and self.ng*self.no*len(klist)*16<=64*2**20
         check(self.ng*self.c.nao_nr()*(len(klist)+5)*16<1.6e9,
               'Reduce cutoff, basis or k grid for the local memory limit')
         for k,m,weight in klist:
             a,t,sv=self.make_orbitals(k,fast)
+            if fast and np.iscomplexobj(a):
+                # Store separate real blocks once, without a conjugate copy.
+                a=(np.ascontiguousarray(a.real),np.ascontiguousarray(a.imag))
             blocks.append((a,t,sv,m,weight))
         orbital_seconds=time.perf_counter()-start
         if initial is None:
@@ -212,12 +227,32 @@ class Crystal:
             vbm=-np.inf
             cbm=np.inf
             separation=np.inf
-            for a,t,_,m,w in blocks:
-                h=t+a.conj().T@(a*potential[:,None])
+            for j,(a,t,_,m,w) in enumerate(blocks):
+                if isinstance(a,tuple):
+                    # A=R+iI. For a real diagonal V, IᵀVR=(RᵀVI)ᵀ.
+                    # Evaluate A†VA with three real products.
+                    re,im=a
+                    wi=im*potential[:,None]
+                    mix=re.T@wi
+                    h=t+(re.T@(re*potential[:,None])+im.T@wi+1j*(mix-mix.T))
+                    del wi
+                else:
+                    h=t+a.conj().T@(a*potential[:,None])
                 e,c=np.linalg.eigh(h)
                 no=self.no
                 occ=c[:,:no]
-                density+=2*w*np.sum(abs(a@occ)**2,axis=1)
+                if isinstance(a,tuple):
+                    cr,ci=occ.real.copy(),occ.imag.copy()
+                    psi=(re@cr-im@ci)+1j*(re@ci+im@cr)
+                else:
+                    psi=a@occ
+                if keep_occupied:
+                    self.occupied[tuple(klist[j][0])]=psi
+                if fast:
+                    components=psi.view(float)
+                    density+=2*w*np.einsum('ij,ij->i',components,components)
+                else:
+                    density+=2*w*np.sum(abs(psi)**2,axis=1)
                 ke+=2*w*np.sum(occ.conj()*(t@occ)).real
                 vbm=max(vbm,e[no-1])
                 cbm=min(cbm,e[no])
@@ -363,41 +398,54 @@ def polar_response(settings,dk=.002):
     x=settings
     h=x['stepA']/BOHR
     axis=np.array([1.,0.,0.])
-    def make(u,initial=None,mirror=None):
+    def make(u,initial=None,keep=False):
         c=Crystal(x['latticeA'],'G',0,0.,u,x['basis'],x['kMesh'],x['cutoffHa'])
-        if mirror is not None:
-            # At Γ the opposite displacement is obtained by inversion
-            # around Li (the undistorted H maps onto a lattice replica).
-            c.potential=mirror.potential[lr['indices'](-c.index,c.shape)]
-            return c,dict(energyHa=rp['energyHa'],source='inverted positive displacement')
-        result=c.solve(x['realTRIM'],x['toleranceHa'],x['symmetry'],initial=initial)
+        result=c.solve(x['realTRIM'],x['toleranceHa'],x['symmetry'],initial=initial,keep_occupied=keep)
         return c,result
     c,r=make(0.)
     seed=c.rec(c.potential)-c.ext if x.get('reuse') else None
-    plus,rp=make(h,initial=seed)
-    minus,rm=make(-h,initial=seed,mirror=plus if x.get('inversion') else None)
+    invert=x.get('inversion')
+    plus,rp=make(h,initial=seed,keep=invert)
+    if invert:
+        reverse=lr['indices'](-c.index,c.shape)
+        rm=dict(energyHa=rp['energyHa'],source='inverted positive displacement')
+    else:
+        minus,rm=make(-h,initial=seed)
     force=(rp['energyHa']+rm['energyHa']-2*r['energyHa'])/h**2
     check(force>0,'Imaginary TO mode: refine k basis and grid')
-    def bands(cell,k,dq=None):
+    def bands(cell,k,dq=None,count=None):
         a,t,_=cell.make_orbitals(k,False,dq)
         e,u=np.linalg.eigh(t+a.conj().T@(cell.potential[:,None]*a))
-        return e,a@u
+        return e,a@u[:,:count] if count!=0 else None
     # The field transforms as a displacement along x. Reduce on its
     # little group only. This retains both longitudinal and transverse k.
-    ks,project=plus.symmetry() if x['symmetry'] else (plus.klist,None)
+    ks,project=plus.field_grid if invert else (plus.symmetry() if x['symmetry'] else (plus.klist,None))
+    kx=np.array([0.,-.5,-.5])
+    edge=None
     blocks=[]
     z=1.
     for k,_,w in ks:
         e,psi=bands(c,k)
+        if np.array_equal(k,kx):
+            edge=e
         no=c.no
         occ=psi[:,:no]
-        def projected(cell,offset=None):
-            wf=bands(cell,k,offset)[1][:,:no]
+        def projected(wf):
             return wf@(wf.conj().T@occ)
         # dP/dk and dP/du are independent of eigensolver phase and any
         # unitary rotation of the occupied states.
-        position=1j*(projected(c,dk*axis)-projected(c,-dk*axis))/(2*dk)
-        du=(projected(plus)-projected(minus))/(2*h)
+        position=1j*(projected(bands(c,k,dk*axis,no)[1])-projected(bands(c,k,-dk*axis,no)[1]))/(2*dk)
+        positive=plus.occupied.pop(tuple(k),None)
+        if positive is None:
+            positive=bands(plus,k,count=no)[1]
+        elif np.isrealobj(positive):
+            # Undo the Bloch phase that made the TRIM columns real.
+            positive=positive*np.exp(-2j*np.pi*(c.index@(k/np.array(c.shape))))[:,None]
+        # Inversion through Li swaps ±h and reverses k. Time reversal
+        # restores k, giving u_{-h,k}(r)=conj(u_{+h,k}(-r)) up to an
+        # occupied-space unitary. The projector removes this gauge.
+        negative=positive[reverse].conj() if invert else bands(minus,k,count=no)[1]
+        du=(projected(positive)-projected(negative))/(2*h)
         z-=4*w*np.vdot(position,du).real
         blocks.append((psi,psi[:,no:].conj().T@position,
                        e[no:,None]-e[None,:no],w))
@@ -425,11 +473,11 @@ def polar_response(settings,dk=.002):
     else:raise ValueError('Electronic dielectric response failed to converge')
     eps=1+4*np.pi*alpha/c.vol
     check(eps>1,'Invalid clamped dielectric response')
-    kx=np.array([0.,-.5,-.5])
+    if edge is None:
+        edge=bands(c,kx,count=0)[0]
     masses={}
     for name,d in [('longitudinal',axis),('transverse',np.roll(axis,1))]:
-        e=bands(c,kx)[0]
-        curv=(bands(c,kx,dk*d)[0]+bands(c,kx,-dk*d)[0]-2*e)/dk**2
+        curv=(bands(c,kx,dk*d,0)[0]+bands(c,kx,-dk*d,0)[0]-2*edge)/dk**2
         check(curv[no]>0 and curv[no-1]<0,'X is not an extremum')
         masses[name]=dict(electron=1/curv[no],hole=-1/curv[no-1])
     del blocks

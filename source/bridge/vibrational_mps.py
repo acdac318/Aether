@@ -91,22 +91,116 @@ def extend(env,local,grid,coupling,left):
     # Sparse MPO channel order is I, boundary coordinate, accumulated H.
     # Identity stays implicit because the preceding MPS block is isometric.
     previous,boundary=env
-    block=np.kron(previous,np.eye(len(grid)))+np.kron(np.eye(len(previous)),local)
+    k,d=len(previous),len(grid)
+    if k==1:
+        block=local.copy()
+        idx=np.arange(d)
+        block[idx,idx]+=previous[0,0]
+        if coupling:
+            block[idx,idx]+=coupling*(boundary[0,0]*grid)
+        return block,grid
+    # Fill only the two families of diagonal blocks in final memory order.
+    shape=(k,d) if left else (d,k)
+    buf=np.zeros(shape+shape)
+    x=buf if left else buf.transpose(1,0,3,2)
+    a,b=np.arange(k),np.arange(d)
+    x[:,b,:,b]=previous
+    x[a,:,a,:]+=local
     if coupling:
-        block+=coupling*np.kron(boundary,np.diag(grid))
-    q=np.tile(grid,len(previous))
-    if not left:
-        k=len(previous)
-        block=block.reshape(k,len(grid),k,len(grid)).transpose(1,0,3,2).reshape(block.shape)
-        q=np.repeat(grid,k)
-    return block,q
+        x[:,b,:,b]+=coupling*(grid[:,None,None]*boundary)
+    return buf.reshape(k*d,k*d),np.tile(grid,k) if left else np.repeat(grid,k)
 
 
 def project(block,q,iso):
     return iso.T@block@iso,iso.T@(q[:,None]*iso)
 
 
-def solve(j,clock):
+def _pair_root(a,b,ql,qr,g,start,matvec,tol,action):
+    """Small-space preconditioned Ritz trial, certified in the original basis.
+
+    H >= (A-|g|Q_l²/2) ⊕ (B-|g|Q_r²/2) by completing a square.
+    The second eigenvalue of this separable lower bound excludes an
+    excited-state solution even when its residual is zero.
+    """
+    l,r=len(a),len(b)
+    aa=a.copy()
+    bb=b.copy()
+    aa.flat[::l+1]-=(abs(g)*.5)*ql**2
+    bb.flat[::r+1]-=(abs(g)*.5)*qr**2
+    u=np.linalg.eigvalsh(aa)
+    v=np.linalg.eigvalsh(bb)
+    beta=min(u[1]+v[0],u[0]+v[1])
+    scale=max(1.,abs(u[0]),abs(u[-1]),abs(v[0]),abs(v[-1]),np.max(abs(ql))*np.max(abs(qr))*abs(g))
+    margin=64*np.finfo(float).eps*(l+r)*scale
+    if (not math.isfinite(beta) or beta<=u[0]+v[0]+margin
+            or max(np.max(abs(a-a.T)),np.max(abs(b-b.T)))>margin/(l+r)):
+        return None
+    # Also limit the error relative to the certified gap for small
+    # splittings and large potential offsets. Never relax localTolerance.
+    def target(e):
+        return min(tol*abs(e),max(1.e-14,16*np.finfo(float).eps*scale),
+                   2.e-12*(beta-e-margin))
+
+    def verify(vec):
+        vec=vec/np.linalg.norm(vec)
+        h=matvec(vec)
+        e=vec@h
+        res=np.linalg.norm(h-e*vec)
+        if e+margin+res<beta and res<=target(e):
+            return vec,float(res)
+        return None
+    u,x=np.linalg.eigh(a)
+    v,y=np.linalg.eigh(b)
+    if not g:
+        return verify((x[:,0,None]*y[:,0]).ravel())
+    if np.linalg.norm(start)==0:
+        return None
+    # The exact separable eigenbasis turns A X + X Bᵀ into one elementwise
+    # multiplication. Keep the entire bilinear coupling in every action.
+    diag=(u[:,None]+v).ravel()
+    z=(x.T@start.reshape(l,r)@y).ravel()
+    if abs(z[0])<.5:
+        return None
+    z/=np.linalg.norm(z)
+    qx=x.T@(ql[:,None]*x)
+    qy=y.T@(qr[:,None]*y)
+    dim=min(22,l*r)
+    basis=np.empty((dim,l*r))
+    images=np.empty_like(basis)
+    small=np.empty((dim,dim))
+    for i in range(dim):
+        action()
+        w=z.reshape(l,r)
+        basis[i]=z
+        images[i]=diag*z+g*(qx@w@qy).ravel()
+        sub=basis[:i+1]
+        small[i,:i+1]=small[:i+1,i]=sub@images[i]
+        if i:
+            levels,vec=np.linalg.eigh(small[:i+1,:i+1])
+            e=levels[0]
+            c=vec[:,0]
+            psi=c@sub
+            rhs=c@images[:i+1]-e*psi
+        else:
+            e=small[0,0]
+            psi=z
+            rhs=images[0]-e*z
+        if e+margin>=beta:
+            return None
+        if np.linalg.norm(rhs)<=.4*target(e):
+            return verify((x@psi.reshape(l,r)@y.T).ravel())
+        rhs[0]=0.
+        rhs[1:]/=diag[1:]-e
+        rhs-=(sub@rhs)@sub
+        rhs-=(sub@rhs)@sub
+        length=np.linalg.norm(rhs)
+        if not length>1.e-20:
+            return None
+        z=rhs/length
+    return None
+
+
+def solve(j,clock,*,allow_pair=True):
     grid,h,edges=operators(j)
     d,n=len(grid),len(h)
     tensors=[np.linalg.eigh(local)[1][:,0].reshape(1,d,1) for local in h]
@@ -118,7 +212,14 @@ def solve(j,clock):
         right[i]=project(block,q,tensors[i].reshape(-1,1))
     rng=np.random.default_rng(42)
     rows=[]
-    calls=largest=0
+    calls=largest=trials=accepted=reused=0
+    fast=allow_pair and os.environ.get('AETHER_MPS_PAIR','').lower() not in ('0','off','false')
+    declined=set()
+    cached=None
+    def action():
+        nonlocal calls
+        calls+=1
+        clock()
     for cap in j['bondDimensions']:
         for _ in range(j['sweeps']):
             drop=residual=0.
@@ -132,20 +233,48 @@ def solve(j,clock):
                     largest=max(largest,l*r)
 
                     def matvec(v):
-                        nonlocal calls
-                        calls+=1
-                        clock()
+                        action()
                         x=v.reshape(l,r)
                         return (a@x+x@b.T+interaction*x).ravel()
 
                     # Only the two-site vector is parameterized. No pair
                     # Hamiltonian or tensor-product Hamiltonian is constructed.
-                    op=LinearOperator((l*r,l*r),dtype=float,matvec=matvec)
                     start=np.tensordot(tensors[i],tensors[i+1],axes=1).ravel()
-                    start+=1e-8*rng.standard_normal(l*r)
-                    eig,vec=eigsh(op,k=1,which='SA',v0=start,tol=j['localTolerance'],ncv=min(24,l*r),maxiter=800)
-                    residual=max(residual,float(np.linalg.norm(matvec(vec[:,0])-eig[0]*vec[:,0])))
-                    u,s,vt=np.linalg.svd(vec[:,0].reshape(l,r),full_matrices=False)
+                    noise=rng.standard_normal(l*r)
+                    tol=j['localTolerance']
+                    # Consecutive visits to the same bond can only occur
+                    # at sweep reversal. Neither outside environment changed.
+                    # Keep the untruncated SVD, then split again for this
+                    # direction and cap, even when the cap just increased.
+                    if cached is not None and i==cached[0]:
+                        _,u,s,vt,res=cached
+                        reused+=1
+                    else:
+                        cached=None
+                        root=None
+                        if fast and i not in declined and max(l,r)<=200:
+                            trials+=1
+                            try:
+                                root=_pair_root(a,b,ql,qr,edges[i],start,matvec,tol,action)
+                            except (np.linalg.LinAlgError,FloatingPointError):
+                                root=None
+                            if root is None:
+                                # Weak separation or a difficult local problem.
+                                # Do not pay for failed trials on every sweep.
+                                declined.add(i)
+                        if root is None:
+                            op=LinearOperator((l*r,l*r),dtype=float,matvec=matvec)
+                            start+=1e-8*noise
+                            eig,vec=eigsh(op,k=1,which='SA',v0=start,tol=tol,ncv=min(24,l*r),maxiter=800)
+                            pair=vec[:,0]
+                            res=float(np.linalg.norm(matvec(pair)-eig[0]*pair))
+                        else:
+                            pair,res=root
+                            accepted+=1
+                        u,s,vt=np.linalg.svd(pair.reshape(l,r),full_matrices=False)
+                        if root is not None and i in (0,n-2):
+                            cached=(i,u,s,vt,res)
+                    residual=max(residual,res)
                     rank=min(cap,len(s))
                     drop=max(drop,float(s[rank:]@s[rank:]))
                     u,vt=u[:,:rank],vt[:rank]
@@ -175,6 +304,7 @@ def solve(j,clock):
         marginal.append(dict(probability=prob.tolist(),meanA=float(prob@grid),
                              rmsA=float(np.sqrt(prob@(grid**2))),edgeWeight=float(prob[0]+prob[-1])))
     return rows,grid,marginal,dict(matvecs=calls,largestLocalVector=largest,
+        pairTrials=trials,verifiedPairs=accepted,reusedPairs=reused,
         productDimension=str(d**n),mpsElements=sum(t.size for t in tensors))
 
 
@@ -183,9 +313,12 @@ def calculate(job):
     j=prepare(job)
     def clock():
         check(time.perf_counter()-start<j['maxSeconds'],'Time budget exceeded')
-    rows,grid,marginal,stats=solve(j,clock)
-    last=rows[-1]
     ref=harmonic_limit(j)
+    # An unconfined quadratic chain can have nearly degenerate box-edge
+    # states. Stay with the original Lanczos search throughout that job.
+    nonlinear=any(m['localEV'][3] or m['localEV'][4] for m in j['modes'])
+    rows,grid,marginal,stats=solve(j,clock,allow_pair=bool(ref or nonlinear))
+    last=rows[-1]
     if ref:
         ref['differenceEV']=last['energyEV']-ref['energyEV']
     tol=j['toleranceEV']

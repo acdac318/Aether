@@ -143,7 +143,7 @@ def _ensemble(initial, temperature, masses):
     return [initial], 1, "pure", omitted
 
 
-def _packet(p, axes, n):
+def _packet(p, axes, n, *, factors=False):
     """Normalized in the grid-site convention, including sqrt(cell volume)."""
     dim = len(axes)
     shape = tuple(len(x) for x in axes)
@@ -159,14 +159,14 @@ def _packet(p, axes, n):
         _require(np.all(sigma > 0), "sigma is a positive position standard deviation")
         levels = p.get("levels", [0] * dim)
         _require(len(levels) == dim, "Missing oscillator levels")
-        envelope = 1.
+        lines = []
         for j, x in enumerate(axes):
             _require(x[0] <= center[j] < x[0] + len(x) * (x[1] - x[0]), "Initial center outside grid")
             z = (x - center[j]) / sigma[j]
             prev, phi = 0., np.exp(-z*z/4 + 1j * wave_number[j] * (x - center[j]))
             for k in range(_int(levels[j], 0, "oscillator level")):
                 prev, phi = phi, (z * phi - math.sqrt(k) * prev) / math.sqrt(k + 1)
-            envelope = np.multiply.outer(envelope, phi)
+            lines.append(phi)
         if "amplitudes" in p:
             a = np.asarray(p["amplitudes"], dtype=np.complex128)
             _require(a.shape == (n,), "Invalid electronic amplitudes")
@@ -174,6 +174,15 @@ def _packet(p, axes, n):
             state = _int(p.get("state", 0), 0, "initial state")
             _require(state < n, "Unknown initial state")
             a = np.eye(n)[state]
+        if factors:
+            electronic = np.linalg.norm(a)
+            norms = [np.linalg.norm(line) for line in lines]
+            _require(all(math.isfinite(s) and s > 0 for s in [electronic, *norms]),
+                     "Initial packet is not normalizable")
+            return [line / s for line, s in zip(lines, norms)], a / electronic
+        envelope = lines[0]
+        for line in lines[1:]:
+            envelope = np.multiply.outer(envelope, line)
         psi = envelope[..., None] * a
     norm = np.sum(np.abs(psi)**2)
     _require(np.isfinite(norm) and norm > 0, "Initial packet is not normalizable")
@@ -261,7 +270,119 @@ def _detectors(model, axes, n):
     return detectors
 
 
-def propagate(model, light=None, sample=None):
+def _real_doublet(v, dipole, angle):
+    """Build spatial planes directly for a driven, real symmetric pair."""
+    def symmetric(h):
+        return not np.any(h.imag) and np.array_equal(h[..., 0, 1], h[..., 1, 0])
+
+    if not (symmetric(v) and symmetric(dipole)):
+        return None
+
+    def entries(h):
+        a = h.real.reshape(-1, 2, 2)
+        return tuple(np.ascontiguousarray(a[:, i, j]) for i, j in ((0, 0), (1, 1), (0, 1)))
+
+    a, b, c = entries(v)
+    da, db, dc = entries(dipole)
+
+    def rotation(field):
+        f = DEBYE * field
+        x, y, z = a - f * da, b - f * db, c - f * dc
+        center = .5 * (x + y)
+        delta = .5 * (x - y)
+        r = angle * np.hypot(delta, z)
+        phase = np.exp(-1j * angle * center)
+        diag = phase * np.cos(r)
+        coeff = -1j * angle * phase * np.sinc(r / np.pi)
+        diff = coeff * delta
+        u = np.empty((2, 2, len(r)), dtype=np.complex128)
+        u[0, 0], u[1, 1] = diag + diff, diag - diff
+        u[0, 1] = u[1, 0] = coeff * z
+        return u
+    return rotation
+
+
+def _free_marginals(lines, amplitude, dispersion, steps, dt, field, v, dipole,
+                    local, checkpoints, boundary, tail):
+    """Product packet, spatially uniform electronics, no sink.
+
+    The kinetic phases commute with every electronic kick, even if the
+    kicks do not commute with one another. Keep all midpoint samples.
+    Return only the one-axis marginals needed for the requested observables.
+    """
+    spectra = [fft.fft(line, norm="ortho", workers=1) for line in lines]
+    # Disjoint union over axes, avoiding cancellation for negligible tails.
+    high = 0.
+    for coeff, (_, mask) in zip(spectra, dispersion):
+        high += (1. - high) * np.sum(np.abs(coeff[mask])**2)
+    tail += high * np.sum(np.abs(amplitude)**2)
+    idx = 0
+    block = max(1, min(256, (4 << 20) // (16 * (sum(map(len, lines)) + v.size))))
+    for start in range(0, steps + 1, block):
+        times = np.arange(start, min(start + block, steps + 1))
+        densities = []
+        edge = np.zeros(len(times))
+        for coeff, (angle, _) in zip(spectra, dispersion):
+            phases = np.exp(-1j * times[:, None] * angle)
+            phases *= coeff
+            density = np.abs(fft.ifft(phases, axis=1, workers=1, norm="ortho", overwrite_x=True))**2
+            densities.append(density)
+            edge += (1. - edge) * (density[:, 0] + density[:, -1])
+        if dipole is not None:
+            strengths = np.array([field((int(t) - .5) * dt) if t else 0. for t in times])
+            rotations = _unitary(v - DEBYE * strengths[:, None, None] * dipole, dt / (2 * HBAR))
+        for i, step in enumerate(times):
+            if step:
+                u = rotations[i] if dipole is not None else local
+                amplitude = u @ (u @ amplitude)
+            boundary[step] += edge[i]
+            if step == checkpoints[idx]:
+                yield idx, np.abs(amplitude)**2, [d[i] for d in densities]
+                idx += 1
+
+
+def _regions(regions, shape):
+    """A real, exhaustive partition; complex values must not silently lose phase."""
+    _require(isinstance(regions, dict) and regions, "Supply named coordinate regions")
+    masks = {}
+    total = np.zeros(shape)
+    for name, value in regions.items():
+        _require(isinstance(name, str) and name.strip() and not np.iscomplexobj(value),
+                 "Regions require names and real masks")
+        mask = np.broadcast_to(np.asarray(value, dtype=float), shape)
+        _require(np.isfinite(mask).all() and np.all(mask >= 0), "Invalid region weights")
+        masks[name] = mask
+        total += mask
+    _require(np.max(abs(total-1)) <= 1.e-12, "Region weights must sum to one at every site")
+    return masks
+
+
+def _add_currents(result, psi, masks, kinetic_ev, spatial, h, width):
+    """Instantaneous commutators on the same periodic grid as the split step."""
+    # Weighted state amplitudes have shape (electronic, preparation, *grid).
+    # Sum incoherently, preserving electronic phases inside each preparation.
+    t = fft.fftn(psi, axes=spatial, workers=1)
+    t *= kinetic_ev
+    t = fft.ifftn(t, axes=spatial, workers=1, overwrite_x=True)
+    pop = np.sum(abs(psi)**2, axis=1)
+    transport = (2/HBAR) * np.einsum('ib...,ib...->i...', psi.conj(), t).imag
+    n = len(psi)
+    for name, weight in masks.items():
+        region = result[name]
+        region[:,0] += (pop*weight).reshape(n,-1).sum(axis=1)
+        region[:,1] += (transport*weight).reshape(n,-1).sum(axis=1)
+        region[:,2] -= (2/HBAR) * (pop*weight*np.moveaxis(width,-1,0)).reshape(n,-1).sum(axis=1)
+    for i in range(n):
+        for j in range(i):
+            cross = np.einsum('b...,b...->...', psi[i].conj(), psi[j])
+            current = (2/HBAR)*(cross*h[..., i,j]).imag
+            for name, weight in masks.items():
+                flow = np.sum(weight*current)
+                result[name][i,3+j] += flow
+                result[name][j,3+i] -= flow
+
+
+def propagate(model, light=None, sample=None, *, checkpoint=None, regions=None):
     """Propagate a normalized ensemble. All outputs are JSON serializable.
 
     model.axes: [{min, max, points, mass}, ...], states: integer, potential
@@ -282,6 +403,14 @@ def propagate(model, light=None, sample=None):
     local Hamiltonian/2, CAP/2. Traces are interval averages for the flux
     (probability per fs), instantaneous for populations and cumulative yields.
     No normalization is applied after time zero.
+
+    For Python callers checkpoint(time_fs, component_start, psi, weights)
+    receives a private complex copy with shape (batch, *grid, states), already
+    multiplied by sqrt(component weight). Each batch starts at time zero.
+    regions maps names to real masks broadcastable to the spatial grid, summing
+    to one pointwise. The returned currents are instantaneous signed rates
+    (fs^-1), including the separate negative CAP term. electronic[i][j] is
+    inflow to i from j. Optional monitors do not retain complex frames here.
     """
     sample = sample or {}
     axes, masses = _geometry(model, sample)
@@ -303,28 +432,51 @@ def propagate(model, light=None, sample=None):
     # On a spatially uniform doublet, the field-dependent rotation is common
     # to every grid point and preparation. Batch it across adjacent steps.
     uniform_pulse = bool(pulses and n == 2 and v.ndim == 2 and dipole.ndim == 2)
-    channels, width, scale, attenuation = _sinks(model.get("products", []), axes, n, dt)
     detectors = _detectors(model, axes, n)
     preparations, size, kind, omitted = _prepared(model["initial"], temperature, masses)
+    initial = model["initial"]
+    _require(checkpoint is None or callable(checkpoint), "checkpoint must be a callable")
+    masks = _regions(regions, shape) if regions is not None else {}
+    factorable = (not masks and checkpoint is None and size == 1 and not model.get("products") and v.ndim == 2
+                  and (not pulses or dipole.ndim == 2) and "wavefunction" not in initial
+                  and not any("wavefunction" in p for p in initial.get("components", [])))
+    channels = {}
+    if not factorable:
+        channels, width, scale, attenuation = _sinks(model.get("products", []), axes, n, dt)
     # Work in batches, never construct a grid-by-grid density matrix.
     target = max(1, (32 * 2**20) // (16 * n * math.prod(shape)))
     batch = _int(model.get("batchSize", target), 1, "batchSize")
-    spatial = tuple(range(1, dim + 1))
-    kinetic = np.zeros(shape)
-    edge = np.zeros(shape, dtype=bool)
-    high_k = np.zeros(shape, dtype=bool)
+    spatial = tuple(range(2, dim + 2))
+    dispersion = []
+    if not factorable:
+        kinetic = np.zeros(shape)
+        edge = np.zeros(shape, dtype=bool)
+        high_k = np.zeros(shape, dtype=bool)
     for j, (x, mass) in enumerate(zip(axes, masses)):
         line = tuple(len(x) if i == j else 1 for i in range(dim))
         k = 2*np.pi*fft.fftfreq(len(x), d=x[1]-x[0])
-        kinetic += KINETIC / mass * k.reshape(line)**2
+        energy = KINETIC / mass * k**2
+        if factorable:
+            dispersion.append((dt/HBAR * energy, np.abs(k) >= .8*np.pi/(x[1]-x[0])))
+            continue
+        kinetic += energy.reshape(line)
         high_k |= np.abs(k.reshape(line)) >= .8*np.pi/(x[1]-x[0])
         edge |= ((x == x[0]) | (x == x[-1])).reshape(line)
-    kinetic = np.exp(-1j*dt/HBAR * kinetic)[..., None]
-    # Flatten the static masks only once. Indexing the original arrays with
-    # boolean masks searched the entire grid twice at every time step.
-    edge_sites, tail_sites = np.flatnonzero(edge), np.flatnonzero(high_k)
+    if not factorable:
+        if masks:
+            kinetic_ev = kinetic
+        kinetic = np.exp(-1j*dt/HBAR * kinetic)
+        edge_sites, tail_sites = np.flatnonzero(edge), np.flatnonzero(high_k)
     checkpoints = list(range(0, steps, stride)) + [steps]
+    if masks:
+        _require(len(checkpoints)*len(masks)*n*(n+3)*8 <= 128 << 20,
+                 "Current history exceeds 128 MiB; increase stride or stream checkpoints")
+    currents = {name: np.zeros((len(checkpoints),n,n+3)) for name in masks}
     populations = np.zeros((len(checkpoints), n))
+    # Store centered coordinates for the pooled second moment. Direct
+    # subtraction of raw moments can erase the width of a translated packet.
+    origin = np.array([x[len(x)//2] for x in axes])
+    offsets = [x - c for x, c in zip(axes, origin)]
     means = np.zeros((len(checkpoints), dim))
     seconds = np.zeros_like(means)
     yields = np.zeros((len(checkpoints), len(channels)))
@@ -335,82 +487,160 @@ def propagate(model, light=None, sample=None):
     initial_sink = 0.
     weights = []
 
+    def moments(i, previous, mass, marginals):
+        if mass > 0:
+            share = mass / (previous + mass)
+            for j, (x, marginal) in enumerate(zip(offsets, marginals)):
+                center = np.dot(x, marginal) / mass
+                delta = center - means[i, j]
+                means[i, j] += share * delta
+                seconds[i, j] += np.dot((x - center)**2, marginal) + previous * share * delta**2
+
+    def record(i, density):
+        previous = populations[i].sum()
+        populations[i] += density.sum(axis=tuple(range(dim)))
+        nuclear = density.sum(axis=-1)
+        marginals = [np.moveaxis(nuclear, j, 0).reshape(len(x), -1).sum(axis=1)
+                     for j, x in enumerate(offsets)]
+        moments(i, previous, nuclear.sum(), marginals)
+        for k, (j, state, response) in enumerate(detectors.values()):
+            marginal = (marginals[j] if state is None else
+                        np.moveaxis(density[..., state], j, 0).reshape(len(response), -1).sum(axis=1))
+            signals[i, k] += np.dot(response, marginal)
+
+    # Store contiguous spatial planes for both FFTs and the electronic
+    # contraction. A constant local matrix broadcasts along the last index.
+    def planes(matrix):
+        return np.ascontiguousarray(matrix.reshape(-1, n, n).transpose(1, 2, 0))
+
+    static = planes(local)
+    drive = (_real_doublet(v, dipole, angle)
+             if pulses and n == 2 and not uniform_pulse else None)
+    # Adjacent absorber half steps act on the same unrotated density.
+    # Evaluate both losses together, keeping a separate checkpoint between them.
+    losses = None
+    if channels and 2 * scale.nbytes * len(channels) <= 16 << 20:
+        losses = np.empty((2, len(channels), scale.size))
+        for j, w in enumerate(channels.values()):
+            weights_half = scale * w
+            losses[0, j] = np.moveaxis(weights_half, -1, 0).ravel()
+            losses[1, j] = np.moveaxis(weights_half * attenuation**2, -1, 0).ravel()
+        losses = losses.reshape(-1, scale.size)
+    if channels:
+        attenuation = np.ascontiguousarray(np.moveaxis(attenuation, -1, 0))[:, None]
+    def monitor(idx, psi, start, chunk):
+        time_fs = checkpoints[idx]*dt
+        if masks:
+            h = v-DEBYE*field(time_fs)*dipole if pulses else v
+            _add_currents({k:a[idx] for k,a in currents.items()}, psi, masks, kinetic_ev, spatial, h, width)
+        if checkpoint is not None:
+            checkpoint(time_fs, start, np.moveaxis(psi,0,-1).copy(), tuple(float(p["weight"]) for p in chunk))
+
+    component_start = 0
     for chunk in iter(lambda: list(islice(preparations, batch)), []):
-        psi = np.empty((len(chunk),) + shape + (n,), dtype=np.complex128)
+        if factorable:
+            weights.append(float(chunk[0]["weight"]))
+            lines, amplitude = _packet(chunk[0], axes, n, factors=True)
+            amplitude *= math.sqrt(weights[0])
+            frames = _free_marginals(lines, amplitude, dispersion, steps, dt, field, v,
+                                     dipole if pulses else None, local, checkpoints, boundary, tail)
+            for idx, electronic, marginal in frames:
+                norms = [m.sum() for m in marginal]
+                populations[idx] = electronic * math.prod(norms)
+                mass = populations[idx].sum()
+                moments(idx, 0., mass, [m * (mass / z) for m, z in zip(marginal, norms)])
+                for k, (j, state, response) in enumerate(detectors.values()):
+                    pop = mass if state is None else populations[idx, state]
+                    signals[idx, k] = np.dot(response, marginal[j]) * (pop / norms[j])
+            continue
+        psi = np.empty((n, len(chunk)) + shape, dtype=np.complex128)
         for i, p in enumerate(chunk):
             w = float(p["weight"])
             if len(weights) < 128:
                 weights.append(w)
-            psi[i] = math.sqrt(w) * _packet(p, axes, n)
+            psi[:, i] = math.sqrt(w) * np.moveaxis(_packet(p, axes, n), -1, 0)
         lost = np.zeros(len(channels))
-        flat = (len(chunk),math.prod(shape),n)
-        if channels:
+        flat = (n, len(chunk), math.prod(shape))
+        if channels and losses is None:
             probability = np.empty(shape+(n,))
             partial = np.empty_like(probability)
 
         def absorb():
             if len(chunk)==1:
-                np.abs(psi[0],out=probability)
+                np.abs(np.moveaxis(psi[:, 0], 0, -1),out=probability)
                 np.square(probability,out=probability)
             else:
-                np.sum(np.abs(psi)**2, axis=0, out=probability)
+                np.sum(np.abs(psi)**2, axis=1, out=np.moveaxis(probability, -1, 0))
             np.multiply(probability,scale,out=probability)
             for i, w in enumerate(channels.values()):
                 lost[i] += np.multiply(probability,w,out=partial).sum()
             np.multiply(psi,attenuation,out=psi)
 
-        def record(i):
-            density = np.sum(np.abs(psi)**2, axis=0)
-            populations[i] += density.sum(axis=tuple(range(dim)))
-            nuclear = density.sum(axis=-1)
-            for j, x in enumerate(axes):
-                marginal = np.moveaxis(nuclear, j, 0).reshape(len(x), -1).sum(axis=1)
-                means[i, j] += np.dot(x, marginal)
-                seconds[i, j] += np.dot(x*x, marginal)
-            for k, (j, state, response) in enumerate(detectors.values()):
-                data = nuclear if state is None else density[..., state]
-                marginal = np.moveaxis(data, j, 0).reshape(len(response), -1).sum(axis=1)
-                signals[i, k] += np.dot(response, marginal)
-            yields[i] += lost
-            return density
+        def density():
+            return np.moveaxis(np.sum(np.abs(psi)**2, axis=1), 0, -1)
 
-        rho = record(0)
+        rho = density()
+        record(0, rho)
+        if masks or checkpoint is not None:
+            monitor(0, psi, component_start, chunk)
         boundary[0] += rho[edge].sum()
         initial_sink += float(rho[width > 0].sum())
         for i, w in enumerate(channels.values()):
             initial_flux[i] += 2/HBAR * np.sum(rho * w)
+        if losses is not None:
+            lost += losses[:len(channels)] @ np.moveaxis(rho, -1, 0).ravel()
+            psi *= attenuation
         idx = 1
         for step in range(1, steps + 1):
             if uniform_pulse:
                 if (step-1)%256==0:
                     block = np.array([field((s-.5)*dt) for s in range(step,min(step+256,steps+1))])
                     ops = _unitary(v-DEBYE*block[:,None,None]*dipole,angle)
-                u = ops[(step-1)%256]
+                op = planes(ops[(step-1)%256])
             else:
                 strength = field((step-.5) * dt) if pulses else 0
-                u = _unitary(v - DEBYE * strength * dipole,angle) if strength else local
-            if channels:
+                if not strength:
+                    op = static
+                elif drive is not None:
+                    op = drive(strength)
+                else:
+                    op = planes(_unitary(v - DEBYE * strength * dipole, angle))
+            if channels and losses is None:
                 absorb()
-            if u is not local or not no_local:
-                psi = np.einsum("...ij,b...j->b...i", u, psi)
+            if op is not static or not no_local:
+                psi = np.einsum("ijp,jbp->ibp", op, psi.reshape(flat), order="C").reshape(psi.shape)
             if dim==1:
-                psi = fft.fft(psi, axis=1, norm="ortho", workers=1, overwrite_x=True)
+                psi = fft.fft(psi, axis=2, norm="ortho", workers=1, overwrite_x=True)
             else:
                 psi = fft.fftn(psi, axes=spatial, norm="ortho", workers=1, overwrite_x=True)
-            tail[step - 1] += (np.abs(psi.reshape(flat)[:, tail_sites, :])**2).sum()
+            tail[step - 1] += (np.abs(psi.reshape(flat)[:, :, tail_sites])**2).sum()
             psi *= kinetic
             if dim==1:
-                psi = fft.ifft(psi, axis=1, norm="ortho", workers=1, overwrite_x=True)
+                psi = fft.ifft(psi, axis=2, norm="ortho", workers=1, overwrite_x=True)
             else:
                 psi = fft.ifftn(psi, axes=spatial, norm="ortho", workers=1, overwrite_x=True)
-            if u is not local or not no_local:
-                psi = np.einsum("...ij,b...j->b...i", u, psi)
-            if channels:
+            if op is not static or not no_local:
+                psi = np.einsum("ijp,jbp->ibp", op, psi.reshape(flat), order="C").reshape(psi.shape)
+            if losses is not None:
+                prob = np.abs(psi)**2
+                if len(chunk) > 1:
+                    prob = prob.sum(axis=1)
+                pair = losses @ prob.ravel()
+                lost += pair[:len(channels)]
+                psi *= attenuation
+            elif channels:
                 absorb()
-            boundary[step] += (np.abs(psi.reshape(flat)[:, edge_sites, :])**2).sum()
+            boundary[step] += (np.abs(psi.reshape(flat)[:, :, edge_sites])**2).sum()
             if step == checkpoints[idx]:
-                record(idx)
+                record(idx, density())
+                if masks or checkpoint is not None:
+                    monitor(idx, psi, component_start, chunk)
+                yields[idx] += lost
                 idx += 1
+            if losses is not None and step < steps:
+                lost += pair[len(channels):]
+                psi *= attenuation
+        component_start += len(chunk)
 
     def by_product(values):
         return dict(zip(channels, map(float, values)))
@@ -423,14 +653,18 @@ def propagate(model, light=None, sample=None):
         _require(math.isfinite(balance) and abs(balance) < 1e-7, "Wavepacket probability balance lost")
         center = spread = None
         if remaining > 0:
-            mean = means[i] / remaining
-            center = mean.tolist()
-            spread = np.sqrt(np.maximum(seconds[i]/remaining - mean**2, 0.)).tolist()
+            center = (means[i] + origin).tolist()
+            spread = np.sqrt(seconds[i]/remaining).tolist()
         trace.append(dict(time=step*dt, field=field(step*dt), populations=populations[i].tolist(),
                           survival=remaining, products=by_product(yields[i]), flux=by_product(flux),
                           detectors=dict(zip(detectors, map(float, signals[i]))),
                           meanPosition=center, positionStd=spread,
                           balanceError=balance))
+        if masks:
+            trace[-1]["currents"] = {
+                name:dict(populations=a[i,:,0].tolist(), kinetic=a[i,:,1].tolist(),
+                          absorber=a[i,:,2].tolist(), electronic=a[i,:,3:].tolist())
+                for name,a in currents.items()}
     total = float(yields[-1].sum())
     floor = 100 * np.finfo(float).eps
     branches = by_product(yields[-1]/total) if total > floor else dict.fromkeys(channels)

@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -23,6 +24,30 @@ def atom(el,x=0,y=0,z=0):
 
 
 class ObservationPES(unittest.TestCase):
+    def test_batch_lookup_preserves_scalar_order_and_validates_every_point(self):
+        axes=[dict(kind="distance",values=[1.,2.]),dict(kind="angle",values=[90.,120.,150.])]
+        points=[[2.,150.],[1.2,111.],[1.,90.],[1.2,111.]]
+        x,y=np.meshgrid([1.,2.],[90.,120.,150.],indexing="ij")
+        diagonal=x*y
+        for key,representation,data in (
+            ("energiesEV","adiabatic",np.stack((diagonal,diagonal+1),axis=-1)),
+            ("potentialEV","diabatic",diagonal[...,None,None]*np.array([[1.,-.25],[-.25,2.]]))):
+            table=dict(axes=axes,representation=representation,**{key:data.tolist()})
+            with patch.object(pes,"_table_arrays",wraps=pes._table_arrays) as parse:
+                result=pes.interpolate_many(table,points)
+                parse.assert_called_once()
+            self.assertEqual(result["representation"],representation)
+            self.assertEqual(result[key],[pes.interpolate(table,p)[key] for p in points])
+            diagonal_values=np.asarray(result[key])[...,0]
+            if key=="potentialEV":
+                diagonal_values=diagonal_values[:,0]
+            np.testing.assert_allclose(diagonal_values,[a*b for a,b in points],rtol=2.e-15,atol=0.)
+            for bad in ([], points[0], points+[[1.,151.]], [[np.nan,120.]], [[1.]], [[[1.,90.]]]):
+                with self.assertRaises(ValueError):
+                    pes.interpolate_many(table,bad)
+            with self.assertRaises(ValueError):
+                pes.interpolate(table,points)
+
     def test_signed_dihedral_and_fragment(self):
         atoms=[atom("H",0,1),atom("C"),atom("C",1.3),atom("H",1.3,1),atom("H",1.3,1,1)]
         axes=[dict(kind="dihedral",atoms=[1,2,3,4],move=[4,5],values=[-90,0,90])]
@@ -96,12 +121,16 @@ class ObservationPES(unittest.TestCase):
         self.assertEqual(len(coarse["trackingPoints"]),0)
         # Tighten the threshold above the observed coarse overlap to require refinement.
         thresh=(1.+min(coarse["frames"][-1]["overlapSquared"]))/2
-        fine=pes.calculate(dict(q,maxTrackingPoints=3,minOverlapSquared=thresh))
+        with patch.object(pes,"_model",wraps=pes._model) as model:
+            fine=pes.calculate(dict(q,maxTrackingPoints=3,minOverlapSquared=thresh),reuse_basis=True)
+            model.assert_called_once()
         self.assertEqual(len(fine["frames"]),2)
         self.assertTrue(1<=len(fine["trackingPoints"])<=3)
         self.assertTrue(fine["trackingReliable"])
         np.testing.assert_allclose(fine["energiesEV"],coarse["energiesEV"],atol=1.e-9,rtol=0.)
         self.assertEqual(len(fine["trackingPoints"]),len(fine["refinedLinks"]))
+        self.assertIsNot(fine["frames"][0]["resources"], fine["frames"][1]["resources"])
+        self.assertIsNot(fine["frames"][0]["initialActiveMOs"], fine["frames"][1]["initialActiveMOs"])
 
     @unittest.skipUnless(find_spec("pyscf"),"PySCF needed for the real electronic calculation")
     def test_lih_core_and_multistate(self):

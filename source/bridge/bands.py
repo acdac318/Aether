@@ -19,6 +19,171 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def _distance_cutoff(radius):
+    # Preserve the reference test sqrt(min r^2) < radius at the last bit.
+    boundary=radius*radius
+    while math.sqrt(boundary)<radius:
+        boundary=math.nextafter(boundary,math.inf)
+    while math.sqrt(math.nextafter(boundary,0.))>=radius:
+        boundary=math.nextafter(boundary,0.)
+    return boundary
+
+def _sp_shells(cell):
+    import numpy as np
+    if cell.cart or cell.dimension!=3:return None
+    result=[]
+    for first,last,lo,hi in cell.aoslice_by_atom():
+        first,last,lo,hi=map(int,(first,last,lo,hi))
+        if lo<0 or hi>cell.nao or last-first not in (1,2) or hi-lo!=(1 if last-first==1 else 4):return None
+        ex=cell.bas_exp(first)
+        if np.shape(ex)!=(4,):return None
+        par=np.zeros(12)
+        par[:4]=ex
+        for i in range(first,last):
+            l=i-first
+            if (cell.bas_angular(i)!=l or cell.bas_nctr(i)!=1 or
+                    not np.array_equal(cell.bas_exp(i),ex)):return None
+            par[4+4*l:8+4*l]=cell._libcint_ctr_coeff(i).ravel()*math.sqrt((2*l+1)/(4*math.pi))
+        if not np.isfinite(par).all() or np.min(ex)<=0:return None
+        result.append((first,last,lo,hi,par))
+    return result
+
+def _gamma_sp_callback(cell,original,kernel):
+    """Specialize the real Gamma grid for four-primitive s or s+p shells."""
+    import ctypes
+    import numpy as np
+    from pyscf.pbc.gto.eval_gto import BLKSIZE,_estimate_rcut,get_lattice_Ls
+    from pyscf import lib
+    shells=_sp_shells(cell)
+    if BLKSIZE!=56 or not shells:return None
+    p,n,r=ctypes.c_void_p,ctypes.c_size_t,ctypes.c_double
+    kernel.argtypes=[p,n,p,n,p,r,r,p,p,p]
+    kernel.restype=ctypes.c_int
+    rc=_estimate_rcut(cell,0)
+    if rc.shape!=(cell.nbas,) or not np.isfinite(rc).all() or min(rc)<1.e-6 or max(rc)>1000:return None
+    ls=get_lattice_Ls(cell,rcut=rc.max())
+    if ls.ndim!=2 or ls.shape[1]!=3 or not len(ls):return None
+    ls=ls[np.argsort(lib.norm(ls,axis=1),kind='stable')]
+    cut=[_distance_cutoff(float(x)) for x in rc]
+    with np.errstate(under="ignore"):
+        table=np.exp(np.arange(746*32+1,dtype=np.float64)*(-1./32.))
+    def call(name,coords,*args,**kw):
+        if len(args)!=2 or not isinstance(coords,np.ndarray):return original(name,coords,*args,**kw)
+        comp,kpts=args
+        size=len(coords)
+        mask=kw.get('non0tab')
+        blocks=(size+55)//56
+        if (size==0 or name!='GTOval_sph_deriv0' or comp!=1 or np.shape(kpts)!=(1,3) or np.any(kpts)
+                or np.shape(coords)!=(size,3) or any(k!='non0tab' and v is not None for k,v in kw.items())
+                or mask is not None and (not isinstance(mask,np.ndarray) or mask.dtype!=np.uint8
+                                          or mask.ndim!=2 or mask.shape[0]<blocks or mask.shape[1:]!=(cell.nbas,))):
+            return original(name,coords,comp,kpts,**kw)
+        xyz=np.require(coords.T,dtype=np.float64,requirements=["C","A"])
+        out=np.zeros((cell.nao,size))
+        limits=np.full((blocks,2),255,dtype=np.uint8)
+        for first,last,lo,hi,par in shells:
+            centers=np.ascontiguousarray(ls+cell.bas_coord(first),dtype=np.float64)
+            if mask is not None:limits[:,:last-first]=mask[:blocks,first:last]
+            status=kernel(xyz.ctypes.data,size,centers.ctypes.data,len(ls),par.ctypes.data,
+                          cut[first],cut[first+1] if last-first==2 else 0.,limits.ctypes.data,
+                          table.ctypes.data,out[lo:hi].ctypes.data)
+            if status:return original(name,coords,comp,kpts,**kw)
+        # Confirm the installed driver's normalization and shell convention
+        # on a complete screening block before accepting any fast samples.
+        if not call.points:
+            check=dict(kw)
+            if mask is not None:check['non0tab']=mask[:1]
+            expected=original(name,coords[:56],comp,kpts,**check)[0]
+            if not np.allclose(expected,out[:,:56].T,rtol=0.,atol=2.e-14):
+                return original(name,coords,comp,kpts,**kw)
+        call.points+=size
+        return [out.T]
+    call.points=0
+    return call
+
+
+def _native_sp(cell,original):
+    """Get a cell-local AO evaluator, leaving unsupported installations alone."""
+    from pathlib import Path
+    import runpy
+    backend=Path(__file__).with_name('desktop_native.py')
+    if (os.environ.get('AETHER_RUST_GAMMA_SP','auto')=='off' or not backend.is_file()
+            or not (os.environ.get('AETHER_RUST_LIBRARY') or (backend.parent.parent/'native').is_dir())
+            or any(cell.atom_pure_symbol(i) not in ('H','C','N','O','F') for i in range(cell.natm))):
+        return None
+    try:
+        library=runpy.run_path(str(backend))['kernel_library']()
+        kernel=getattr(library,'aether_gamma_sp_v1',None)
+        if kernel is not None:return _gamma_sp_callback(cell,original,kernel)
+    except (ImportError,AttributeError,KeyError,TypeError,ValueError):
+        # Older PySCF or native bindings may not provide these helpers.
+        return None
+
+
+@contextlib.contextmanager
+def _fixed_cell_ao(cell, memory_mb, *, enabled=True, spare_mb=None, native_sp=False):
+    """Reuse identical AO requests within a single fixed-geometry KRKS.
+
+    Compare the actual coordinates, k points and screening masks. Hand
+    mutable arrays back to PySCF without exposing the stored copies.
+    """
+    import numpy as np
+    limit=min(96*2**20,int(memory_mb*2**20)//8)
+    if spare_mb is not None:
+        limit=min(limit,int(spare_mb*2**20))
+    original=getattr(cell,'pbc_eval_gto',None)
+    stats=dict(hits=0,entries=0,bytes=0)
+    if (not enabled or limit<=0 or not callable(original)
+            or 'pbc_eval_gto' in vars(cell)
+            or os.environ.get('AETHER_PBC_AO_CACHE','').lower() in ('0','off','false')):
+        yield stats
+        return
+    nao=cell.nao_nr()
+    cache={}
+    fast=_native_sp(cell,original) if native_sp else None
+
+    def sig(x):
+        return None if x is None else (x.shape,x.dtype.str,x.tobytes())
+
+    def block(eval_name,coords,*args,**kw):
+        if (len(args)!=2 or eval_name not in ('GTOval_sph_deriv0','GTOval_sph_deriv1')
+                or any(k!='non0tab' and v is not None for k,v in kw.items())):
+            return original(eval_name,coords,*args,**kw)
+        comp,kpts=args
+        mask=kw.get('non0tab')
+        if (not isinstance(coords,np.ndarray) or not isinstance(kpts,np.ndarray)
+                or kpts.ndim!=2 or comp not in (1,4)
+                or (mask is not None and not isinstance(mask,np.ndarray))):
+            return original(eval_name,coords,*args,**kw)
+        # PySCF PBC initializes an omitted image-count table with 0xff.
+        # Partially screened tables must still match byte for byte.
+        if mask is not None and mask.dtype==np.uint8 and np.all(mask==255):
+            mask=None
+        key_size=coords.nbytes+kpts.nbytes+(0 if mask is None else mask.nbytes)
+        if key_size+16*len(coords)*len(kpts)*comp*nao>limit:
+            return original(eval_name,coords,*args,**kw)
+        key=(eval_name,comp,sig(kpts),sig(mask),sig(coords))
+        if key in cache:
+            stats['hits']+=1
+            return [a.copy(order='K') for a in cache[key]]
+        result=(fast or original)(eval_name,coords,*args,**kw)
+        if type(result) is list and all(type(a) is np.ndarray for a in result):
+            size=key_size+sum(a.nbytes for a in result)
+            if stats['bytes']+size<=limit and len(cache)<128:
+                cache[key]=[a.copy(order='K') for a in result]
+                stats['entries']+=1
+                stats['bytes']+=size
+        return result
+
+    cell.pbc_eval_gto=block
+    try:
+        yield stats
+    finally:
+        del cell.pbc_eval_gto
+        if fast is not None and fast.points:stats['nativeGammaSPPoints']=fast.points
+        cache.clear()
+
+
 def compute_threads(cores):
     """Never request more OMP workers than this process can actually schedule."""
     available=len(os.sched_getaffinity(0)) if hasattr(os,'sched_getaffinity') else (os.cpu_count() or 1)
@@ -173,6 +338,18 @@ def plan(p,nb,fft_mesh):
     need=math.ceil((fixed+grid)*1.25/mib)
     spare=max(0,p['memoryMB']-need)*mib
     batch=min(8,line,1+spare//(16*nb*nb*8)) if line else 0
+    # Avoid rebuilding the same Kohn-Sham potential for a short tail.
+    # Reserve space for complex AO values, GGA derivatives, scratch arrays
+    # and the bounded cache before increasing the usual eight-point block.
+    if batch==8 and line>8 and p['integration']=='fft' and p['xc'] in ('lda,vwn','pbe'):
+        target=min(line,16)
+        components=4 if p['xc']=='pbe' else 1
+        workspace=16*ng*nb*(nk+target)*(components+3)+128*nb*nb*target
+        # A final Gamma-only block uses real arithmetic. Preserve that
+        # boundary so degenerate orbitals keep their projection convention.
+        gamma_tail=line%16==9 and not any(p['path'][-1]['k'])
+        if not gamma_tail and spare>=96*mib+workspace:
+            batch=target
     weights=(nk+line)*nb*ns if p['pdos'] else 0
     payload=26*((nk+line)*nb+weights)+nk*nb*5+len(json.dumps(p))+65536
     errors=[]
@@ -246,7 +423,14 @@ def calculate(job):
         mf.max_cycle=p["maxCycles"]
         mf.conv_tol=min(1e-7,p["precision"]/10)
         mf.callback=deadline
-        total=float(mf.kernel())
+        # Only JSON is returned. No subsequent step reads the scratch HDF5.
+        mf.chkfile=None
+        with _fixed_cell_ao(cell,p['memoryMB'],spare_mb=p['memoryMB']-resources['estimatedMiB'],
+                            native_sp=(p['cores']==1 and p['mesh']==[1,1,1] and nb<=32 and p['xc']=='lda,vwn'),
+                            enabled=p['integration']=='fft' and p['xc'] in ('lda,vwn','pbe')) as ao_stats:
+            total=float(mf.kernel())
+        if 'nativeGammaSPPoints' in ao_stats:
+            resources['nativeGammaSPPoints']=ao_stats['nativeGammaSPPoints']
         require(mf.converged and math.isfinite(total),"KRKS did not converge. No gap reported.")
         deadline()
         def rows(coords,k,energies,coefficients):
@@ -273,12 +457,18 @@ def calculate(job):
             k=cell.get_abs_kpts(np.array([v["k"] for v in path]))
             distance=np.r_[0,np.cumsum(np.linalg.norm(np.diff(k,axis=0),axis=1))]/BOHR_A
             batch=resources['pathBatch']
-            for i in range(0,len(path),batch):
-                deadline()
-                sample=k[i:i+batch]
-                entries=rows([v["k"] for v in path[i:i+batch]],sample,*mf.get_bands(sample))
-                for j,entry in enumerate(entries,i):
-                    path[j].update(entry,distance=float(distance[j]))
+            # The SCF density is fixed for every path block. Start a fresh
+            # cache so mesh entries do not crowd out repeated path requests.
+            dm=mf.make_rdm1()
+            spare=p['memoryMB']-resources['estimatedMiB']-128*nb*nb*(batch-1)/2**20
+            with _fixed_cell_ao(cell,p['memoryMB'],spare_mb=spare,
+                                enabled=p['integration']=='fft' and p['xc'] in ('lda,vwn','pbe')):
+                for i in range(0,len(path),batch):
+                    deadline()
+                    sample=k[i:i+batch]
+                    entries=rows([v["k"] for v in path[i:i+batch]],sample,*mf.get_bands(sample,dm_kpts=dm))
+                    for j,entry in enumerate(entries,i):
+                        path[j].update(entry,distance=float(distance[j]))
         deadline()
         mesh_summary=explain(points,edge)
         summary=explain(points+path,edge)

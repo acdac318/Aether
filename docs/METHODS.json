@@ -1,6 +1,6 @@
 {
   "format": "aether.ai.methods.v1",
-  "version": "0.5.1rc3",
+  "version": "0.5.1rc4",
   "interpretation": "Study jobs use kind. Example fields are observed, not a complete validation schema. Templates are examples, not preapproved runs. Solver checks still apply. Imports are observed in the route source, not a complete dependency list.",
   "jobs": [
     {
@@ -97,9 +97,9 @@
         ],
         "basis": "sto-3g",
         "xc": "lda,vwn",
-        "precision": 0.000001,
+        "precision": 1e-06,
         "gridLevel": 2,
-        "toleranceHa": 1e-9,
+        "toleranceHa": 1e-09,
         "cores": 2,
         "memoryMB": 2048,
         "maxSeconds": 720
@@ -501,8 +501,8 @@
                 14.003074,
                 14.003074
               ],
-              "forceResidualHaBohr": 1.256687198747386e-9,
-              "refinementCm1": 0.000001196497123601148
+              "forceResidualHaBohr": 1.256687198747386e-09,
+              "refinementCm1": 1.196497123601148e-06
             }
           },
           {
@@ -534,8 +534,8 @@
                 14.003074,
                 14.003074
               ],
-              "forceResidualHaBohr": 1.256687198747386e-9,
-              "refinementCm1": 0.000001196497123601148
+              "forceResidualHaBohr": 1.256687198747386e-09,
+              "refinementCm1": 1.196497123601148e-06
             }
           },
           {
@@ -570,7 +570,7 @@
                 14.003074
               ],
               "forceResidualHaBohr": 6.414726527737002e-10,
-              "refinementCm1": 0.000013810973541694693
+              "refinementCm1": 1.3810973541694693e-05
             }
           },
           {
@@ -605,7 +605,7 @@
                 14.003074
               ],
               "forceResidualHaBohr": 6.414726527737002e-10,
-              "refinementCm1": 0.000013810973541694693
+              "refinementCm1": 1.3810973541694693e-05
             }
           },
           {
@@ -638,7 +638,7 @@
                 15.994915
               ],
               "forceResidualHaBohr": 3.0535574069290305e-12,
-              "refinementCm1": 0.000017266802842641482
+              "refinementCm1": 1.7266802842641482e-05
             }
           },
           {
@@ -671,7 +671,7 @@
                 15.994915
               ],
               "forceResidualHaBohr": 3.0535574069290305e-12,
-              "refinementCm1": 0.000017266802842641482
+              "refinementCm1": 1.7266802842641482e-05
             }
           },
           {
@@ -705,8 +705,8 @@
                 12,
                 15.994915
               ],
-              "forceResidualHaBohr": 1.4576038154245907e-9,
-              "refinementCm1": 0.000006776138434361201
+              "forceResidualHaBohr": 1.4576038154245907e-09,
+              "refinementCm1": 6.776138434361201e-06
             }
           },
           {
@@ -740,8 +740,8 @@
                 12,
                 15.994915
               ],
-              "forceResidualHaBohr": 1.4576038154245907e-9,
-              "refinementCm1": 0.000006776138434361201
+              "forceResidualHaBohr": 1.4576038154245907e-09,
+              "refinementCm1": 6.776138434361201e-06
             }
           },
           {
@@ -773,8 +773,8 @@
                 1.007825,
                 18.998403
               ],
-              "forceResidualHaBohr": 1.7180359357382713e-9,
-              "refinementCm1": 0.00001555989820190007
+              "forceResidualHaBohr": 1.7180359357382713e-09,
+              "refinementCm1": 1.555989820190007e-05
             }
           },
           {
@@ -806,8 +806,8 @@
                 1.007825,
                 18.998403
               ],
-              "forceResidualHaBohr": 1.7180359357382713e-9,
-              "refinementCm1": 0.00001555989820190007
+              "forceResidualHaBohr": 1.7180359357382713e-09,
+              "refinementCm1": 1.555989820190007e-05
             }
           },
           {
@@ -842,7 +842,7 @@
                 18.998403
               ],
               "forceResidualHaBohr": 2.5757174171303632e-14,
-              "refinementCm1": 0.000014351810932566877
+              "refinementCm1": 1.4351810932566877e-05
             }
           },
           {
@@ -877,7 +877,7 @@
                 18.998403
               ],
               "forceResidualHaBohr": 2.5757174171303632e-14,
-              "refinementCm1": 0.000014351810932566877
+              "refinementCm1": 1.4351810932566877e-05
             }
           }
         ],
@@ -979,7 +979,7 @@
           0,
           0
         ],
-        "toleranceA": 0.00001,
+        "toleranceA": 1e-05,
         "timeReversal": true,
         "crossCheck": "auto"
       },
@@ -1106,7 +1106,7 @@
           16
         ],
         "sweeps": 2,
-        "toleranceHa": 1e-8,
+        "toleranceHa": 1e-08,
         "exactCheck": true,
         "cores": 1,
         "memoryMB": 1024,
@@ -1189,7 +1189,7 @@
         "fft": 52,
         "isotopes": true,
         "edgeSteps": 0,
-        "toleranceHa": 1e-8,
+        "toleranceHa": 1e-08,
         "maxCycles": 80,
         "cores": 1,
         "memoryMB": 2048,
@@ -5293,7 +5293,7 @@
         "temperatureK": 300,
         "populationTolerance": 0.01,
         "energyToleranceKJMol": 0.2,
-        "noiseEV": 0.00001,
+        "noiseEV": 1e-05,
         "priorSigmaEV": 0.015,
         "budgetCPUHours": 16,
         "batchSize": 6,
@@ -6433,7 +6433,7 @@
           "basis": "gth-szv",
           "pseudo": "gth-pade",
           "xc": "lda,vwn",
-          "precision": 0.00001,
+          "precision": 1e-05,
           "mesh": [
             2,
             1,
@@ -6662,7 +6662,7 @@
             2
           ],
           "basis": "gth-szv",
-          "precision": 0.00001
+          "precision": 1e-05
         },
         "sites": [
           2
@@ -6676,7 +6676,7 @@
           64,
           128
         ],
-        "toleranceHa": 1e-8,
+        "toleranceHa": 1e-08,
         "maxCycles": 80,
         "cores": 2,
         "memoryMB": 1024,
@@ -7457,7 +7457,7 @@
         "xc": "PZ",
         "nstates": 6,
         "nscf": 300,
-        "threshold": 1e-9,
+        "threshold": 1e-09,
         "steps": 5000,
         "dtFs": 0.00125,
         "polarization": [
@@ -8187,7 +8187,7 @@
           ],
           "pdos": false,
           "cores": 2,
-          "precision": 0.00001
+          "precision": 1e-05
         },
         "massesU": [
           1.007825,
@@ -11268,7 +11268,7 @@
           1
         ],
         "basis": "gth-dzvp-molopt",
-        "precision": 0.00001,
+        "precision": 1e-05,
         "kind": "bands",
         "crystalName": "H2 · LibXC",
         "xc": "0.5*PBE+0.5*BLYP",
@@ -11621,7 +11621,7 @@
     "grid": 3,
     "roots": 5,
     "maxCycle": 100,
-    "convTol": 1e-9,
+    "convTol": 1e-09,
     "levelShift": 0,
     "damping": 0,
     "newton": false,
@@ -11638,7 +11638,11 @@
     "basisMap": {},
     "ecpMap": {},
     "masses": [],
+    "massSets": [],
+    "optGradientTol": 3e-05,
     "numericalHessian": false,
+    "hessianSCFGradTol": 0,
+    "hessianPredict": false,
     "activeElectrons": 2,
     "activeOrbitals": 2,
     "activeIndices": [],

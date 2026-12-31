@@ -13,6 +13,7 @@ function plan(m,o={}){
   const p={format:'aether.adaptive.v1',engine:o.engine||'pyscf',method:o.method||'HF',basis:o.basis||'sto-3g',
     atoms:m.atoms.map(a=>[a.el,a.x,a.y,a.z]),charge:m.charge??0,multiplicity:m.multiplicity??1,
     coordinate:o.coordinate||[0,1],targets:o.targets||[],frozen:o.frozen||[],charges:o.charges||[],mirror:o.mirror===true,
+    optimizer:o.optimizer??'steepest',reuseWorker:o.reuseWorker??true,
     gradient:o.gradient??.001,trust:o.trust??.04,maxSteps:o.maxSteps??80,minOverlap:o.minOverlap??.9,
     ...Object.fromEntries(Object.keys(preset).map(k=>[k,o[k]??structuredClone(preset[k])]))};
   const int=(x,a,b)=>Number.isSafeInteger(x)&&x>=a&&x<=b;
@@ -20,12 +21,21 @@ function plan(m,o={}){
   check(p.atoms.length>=2&&p.atoms.length<=5000&&p.atoms.every(([s,...r])=>/^[A-Z][a-z]?$/.test(s)&&r.every(x=>Number.isFinite(x)&&Math.abs(x)<1e5))&&int(p.charge,-99,99)&&int(p.multiplicity,1,100),'Geometry, spin or charge');
   const indices=a=>new Set(a).size===a.length&&a.every(x=>int(x,0,m.atoms.length-1));
   check([2,3].includes(p.coordinate.length)&&indices(p.coordinate)&&indices(p.frozen)&&p.coordinate.some(i=>!p.frozen.includes(i)),'Use distinct atoms and at least one mobile coordinate atom.');
+  check(o.followSurface===undefined||typeof o.followSurface==='boolean','Check surface continuation setting.');
+  if(o.followSurface){
+    check(p.engine==='pyscf'&&p.method==='HF'&&p.multiplicity===1&&p.coordinate.length===2&&!p.mirror&&!p.charges.length,
+      'Surface continuation needs singlet HF in PySCF, one distance and no external charges.');
+    p.followSurface=true;
+  }
   check(!p.mirror||p.coordinate.length===3&&p.multiplicity===1&&!p.charges.length,'Mirror pairs require a singlet r(A,B) − r(C,B) without external charges.');
   check(p.charges.length<=100000&&p.charges.every(a=>a.length===4&&a.every(Number.isFinite)),'Use charge, x, y, z per line.');
   check(int(p.targets.length,1,4096)&&new Set(p.targets).size===p.targets.length&&p.targets.every(x=>Number.isFinite(x)&&Math.abs(x)<=500&&(p.coordinate.length===3||x>=.1)),'Target coordinates · Å');
   check(int(p.cpus,1,65536)&&int(p.slots,1,1024)&&int(p.workerMiB,512,p.memoryMiB)&&int(p.memoryMiB,512,2**31)&&[1,2].includes(p.widths.length)&&p.widths.every((w,i)=>int(w,1,p.cpus)&&(!i||w>p.widths[0])),'Check CPU widths, slots and memory.');
   check(p.engine!=='orca'||p.widths.at(-1)<=256&&p.workerMiB*.75>=64*p.widths.at(-1),'Check ORCA rank count and memory.');
   check(['fixed','learn'].includes(p.policy)&&p.widths.every(w=>{const rows=p.times[w]||[];return (rows.length||p.policy==='learn')&&rows.length<=1024&&rows.every(x=>Number.isFinite(x)&&x>0)}),'Enter positive seconds for each CPU width.');
+  check(['auto','steepest','lbfgs'].includes(p.optimizer)&&typeof p.reuseWorker==='boolean','Check optimizer and worker settings.');
+  // In a v1 input an absent optimizer lets the worker choose from the actual geometry.
+  if(p.optimizer==='auto')delete p.optimizer;
   check(int(p.maxSteps,1,10000)&&p.gradient>0&&p.gradient<=1&&p.minOverlap>0&&p.minOverlap<=1&&p.trust>=.00001&&p.trust<=.25,'Check relaxation settings.');
   return p;
 }
@@ -61,7 +71,9 @@ actions.adaptive=()=>{
     sel('Type','q / Å',{pair:'r(A,B)',transfer:'r(A,B) − r(C,B)'})+pair(sel('A','A',atoms),sel('B','B',atoms),sel('C','C',atoms))+
     pair(num('Start','From / Å',0),num('End','To / Å',0),num('N',t('Points','点数'),6))+
     fold(t('Relaxation & state checks','緩和と状態の判定'),pair(num('Grad','Max |∇⊥E| · Ha/Å',.001),num('Steps','Steps',80))+
+      sel('Optimizer',t('Optimizer','最適化法'),{auto:t('Auto','自動'),steepest:t('Steepest descent','最急降下法'),lbfgs:t('Projected L-BFGS','射影 L-BFGS')})+
       pair(num('Trust','Trust / Å',.04),num('Overlap','Min. overlap',.9))+field('Frozen atom numbers','aqFrozen')+'<label class="row"><input type="checkbox" id="aqMirror">'+t('Equivalent electronic states at ±q · require exact A ↔ C reflection','±q の電子状態が等価で A ↔ C の鏡映対称性がある場合のみ省略')+'</label>'+
+      '<label class="row"><input type="checkbox" id="aqFollow">'+t('Continue from adjacent minima · PySCF singlet HF distance scan','隣接点から緩和を続ける · PySCF 一重項 HF の距離走査')+'</label>'+
       '<label>Point charges · e, x, y, z / Å<textarea rows="2" id="aqCharges"></textarea></label>')+
     '</div><div class="labCol">'+sel('Policy',t('Allocation','配分'),{learn:t('Learn on real steps','実計算から学習'),fixed:t('Reference · 64 CPU','参考記録 · 64 CPU')})+
     pair(num('CPU','CPUs',4),num('Slots','Slots',4))+pair(num('Small','CPU / point · A',1),num('Large','CPU / point · B',2))+
@@ -92,8 +104,8 @@ actions.adaptive=()=>{
       const count=n('N'),a=n('Small'),b=n('Large'),fixed=v('Policy')==='fixed';
       check(Number.isSafeInteger(count)&&count>0&&count<=4096,'1–4096 points');
       const p=plan(m,{engine:v('Engine'),method:v('Method'),basis:v('Basis'),coordinate:['A','B',...(v('Type')==='pair'?[]:['C'])].map(k=>+v(k)),
-        targets:Array.from({length:count},(_,i)=>n('Start')+(n('End')-n('Start'))*i/Math.max(1,count-1)),gradient:n('Grad'),maxSteps:n('Steps'),trust:n('Trust'),minOverlap:n('Overlap'),
-        mirror:el('Mirror').checked,frozen:list(v('Frozen')).map(i=>i-1),charges:v('Charges').trim()?v('Charges').trim().split(/\r?\n/).map(list):[],
+        targets:Array.from({length:count},(_,i)=>n('Start')+(n('End')-n('Start'))*i/Math.max(1,count-1)),gradient:n('Grad'),maxSteps:n('Steps'),optimizer:v('Optimizer'),trust:n('Trust'),minOverlap:n('Overlap'),
+        mirror:el('Mirror').checked,followSurface:el('Follow').checked,frozen:list(v('Frozen')).map(i=>i-1),charges:v('Charges').trim()?v('Charges').trim().split(/\r?\n/).map(list):[],
         policy:v('Policy'),cpus:n('CPU'),slots:n('Slots'),widths:a===b?[a]:[a,b],memoryMiB:n('Mem'),workerMiB:n('Worker'),
         times:fixed?{[a]:[n('First')],...(a!==b?{[b]:[n('Last')]}:{})}:{}});
       el('Preview').innerHTML=fixed?'<table class="labTable"><tr><th>q</th><th>CPU × slots</th><th>Est. / h</th></tr>'+[4,3,2,1].map(k=>{const z=preview(p,k);return '<tr><td>'+k+'</td><td>'+z.width+' × '+z.slots+'</td><td>'+z.rate.toFixed(2)+'</td></tr>'}).join('')+'</table>':'<p>'+t('Two observations per width, then the latest 24. Only accepted steps count.','各配分で2件ずつ測定後、直近24件から採用数と所要時間で配分します。')+'</p>';

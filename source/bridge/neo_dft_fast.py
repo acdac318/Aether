@@ -18,10 +18,13 @@ def _inverse_root(metric):
 def _minimize(h, y, phi, w, rho, fn, evaluate):
     """Shift the tangent Hessian until positive and backtrack before accepting."""
     n = len(y)
+    # Within this line search phi, rho, fn and the field are fixed.
+    # An accepted normalized trial is exactly the next orbital. Retain
+    # that trial's grid values only until the next step of this solve.
+    amp = phi @ y
+    arg = rho * amp**2
+    value, derivative = evaluate(arg, functional=fn)
     for iteration in range(24):
-        amp = phi @ y
-        arg = rho * amp**2
-        value, derivative = evaluate(arg, functional=fn)
         weighted = w * derivative
         f = h @ y + phi.T @ (weighted * rho * amp)
         residual = f - (y @ f) * y
@@ -39,9 +42,12 @@ def _minimize(h, y, phi, w, rho, fn, evaluate):
         for _ in range(16):
             trial = y - direction
             trial /= np.linalg.norm(trial)
-            v, _ = evaluate(rho * (phi @ trial)**2, functional=fn)
+            trial_amp = phi @ trial
+            trial_arg = rho * trial_amp**2
+            v, dv = evaluate(trial_arg, functional=fn)
             if trial @ h @ trial + w @ v <= current + 8e-15 * max(1., abs(current)):
-                y = trial
+                y, amp, arg = trial, trial_amp, trial_arg
+                value, derivative = v, dv
                 break
             direction *= .5
         else:
@@ -59,18 +65,28 @@ def _xc_cache(mf, grids):
         ao = ni.eval_ao(mf.mol, grids.coords[cut], deriv=1)
         tiles.append((np.ascontiguousarray(ao.transpose(0, 2, 1)), grids.weights[cut]))
 
+    # Only the pointwise GGA call is grouped. The AO projections,
+    # reduction lengths and order of tile accumulation remain unchanged.
+    width = 4 if mf.max_memory >= 512 else 1
+    groups = [tiles[i:i+width] for i in range(0, len(tiles), width)]
     def apply(density):
         xcmat = np.zeros((size, size))
         energy = 0.
-        for ao, weight in tiles:
-            projected = density @ ao[0]
-            rho = np.einsum("kij,ij->kj", ao, projected)
-            rho[1:] *= 2.
-            exc, deriv = ni.eval_xc_eff(mf.xc, rho, deriv=1, xctype="GGA", spin=0)[:2]
-            energy += (weight * rho[0]) @ exc
-            coeff = deriv * weight
-            coeff[0] *= .5
-            xcmat += ao[0] @ np.einsum("kij,kj->ij", ao, coeff).T
+        for block in groups:
+            batch = np.empty((4, sum(len(w) for _, w in block)))
+            for i, (ao, weight) in enumerate(block):
+                section = slice(2048*i, 2048*i+len(weight))
+                projected = density @ ao[0]
+                rho = np.einsum("kij,ij->kj", ao, projected)
+                rho[1:] *= 2.
+                batch[:, section] = rho
+            exc, deriv = ni.eval_xc_eff(mf.xc, batch, deriv=1, xctype="GGA", spin=0)[:2]
+            for i, (ao, weight) in enumerate(block):
+                section = slice(2048*i, 2048*i+len(weight))
+                energy += (weight * batch[0, section]) @ exc[section]
+                coeff = deriv[:, section] * weight
+                coeff[0] *= .5
+                xcmat += ao[0] @ np.einsum("kij,kj->ij", ao, coeff).T
         return energy, xcmat + xcmat.T
 
     return apply

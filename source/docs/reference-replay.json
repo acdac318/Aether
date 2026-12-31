@@ -1,0 +1,16 @@
+{
+  "format": "aether.reference-replay.v1",
+  "databaseSHA256": "b6129321aaa98d7068275b00a48ad71d8fd8c50fe14819fc03c51ef7df8cae53",
+  "archivedSource": "f566b509631f59e4a31110e70dc22f6540e817087b4a063d89021c90420489cc",
+  "currentSource": "8c8fa534970de998509c3d851cc5700ec897547a097b8802d2fb04e1d934e4a3",
+  "records": 1098,
+  "checks": [
+    "fresh",
+    "shared"
+  ],
+  "exact": [
+    "inputs",
+    "energyHa",
+    "iterations"
+  ]
+}

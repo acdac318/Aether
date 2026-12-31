@@ -65,7 +65,39 @@ def _positive_with_margin(matrix, threshold, scale):
         return False
 
 
-def _response_tensor(a, b, d, omega_max):
+def _response_modes(plus, inverse, d, omega_max):
+    """Factor the full response pencil once for a long sub-resonant sweep.
+
+    V.T @ plus @ V = I and V.T @ inverse @ V = diag(mu).
+    No modes are dropped. Check each solution in the original occupied-virtual
+    equations, including entries in the upper triangles unused by eigh.
+    """
+    import numpy as np
+    from scipy.linalg import eigh
+    eps = np.finfo(float).eps
+    for matrix in (plus, inverse):
+        if np.max(abs(matrix-matrix.T)) > 64*eps*max(1.,np.max(abs(matrix))):
+            return None
+    try:
+        mu, vectors = eigh(inverse, plus)
+    except (np.linalg.LinAlgError, MemoryError, ValueError):
+        return None
+    if not (mu[0]>0 and omega_max**2*mu[-1]<.9):
+        return None
+    projected = vectors.T @ d
+    tol = 128*eps*np.max(abs(d))
+    def solve(omega):
+        w2 = omega**2
+        x = vectors @ (projected/(1-w2*mu[:,None]))
+        residual = d-(plus@x-w2*(inverse@x))
+        if not np.max(abs(residual)) <= tol:
+            return None
+        # The stationary form cancels first-order error in the trial solution.
+        return 4*(d.T@x+x.T@residual)
+    return solve
+
+
+def _response_tensor(a, b, d, omega_max, frequency_count=0):
     """Exact TDHF equations with a common sub-resonance interval check."""
     import numpy as np
     minus, plus = a-b, a+b
@@ -76,10 +108,11 @@ def _response_tensor(a, b, d, omega_max):
             "Unstable RHF singlet response")
     inverse = None
     interval = False
+    modes = None
     scale0 = bound(plus)
     stable = _positive_with_margin(plus,1e-6,scale0)
     def tensor(omega=0.):
-        nonlocal inverse,interval
+        nonlocal inverse,interval,modes
         mat = plus
         checked = stable
         if omega:
@@ -92,25 +125,49 @@ def _response_tensor(a, b, d, omega_max):
                     scale = scale0+bound(correction)
                     interval = (_positive_with_margin(plus,1e-6,scale) and
                                 _positive_with_margin(plus-correction,1e-6,scale))
-            mat = plus-omega**2*inverse
+                    if interval and frequency_count>=60 and len(plus)>=32:
+                        modes = _response_modes(plus,inverse,d,omega_max)
             checked = interval and abs(omega)<=omega_max
+            if checked and modes is not None:
+                result = modes(omega)
+                if result is not None:
+                    return result
+                modes = None
+            mat = plus-omega**2*inverse
         require(checked or np.linalg.eigvalsh(mat)[0]>1e-6,
                 "Response pole or instability. Try longer wavelengths")
         return 4*d.T@np.linalg.solve(mat,d)
     return tensor
 
 
-def _field_state(ref, h, overlap, trial, nocc, cycles):
+def _field_solver(ref):
+    """Reuse the RHF configuration without creating a temp file for every field."""
+    from pyscf import scf
+    if type(ref) is scf.hf.RHF and ref.chkfile is None:
+        # PySCF's public copy() returns a shallow view. Only the molecule
+        # and the in-core ERIs should be shared between field calculations.
+        mf = ref.copy()
+        mf.__dict__.pop("_chkfile",None)
+        mf._opt = {None:None}
+        mf.scf_summary = {}
+        mf.mo_energy = mf.mo_coeff = mf.mo_occ = None
+        mf.cycles, mf.e_tot, mf.converged = 0, 0., False
+    else:
+        mf = scf.RHF(ref.mol)
+        mf.chkfile = None
+        mf._eri = ref._eri
+        mf.conv_tol, mf.conv_tol_grad = ref.conv_tol, ref.conv_tol_grad
+    return mf
+
+
+def _field_state(ref, h, overlap, trial, nocc, cycles, v0=None):
     """Rebuild J/K twice using the ordinary solver, independently of the pair map."""
     import numpy as np
-    from pyscf import scf
     mol = ref.mol
-    mf = scf.RHF(mol)
-    mf._eri = ref._eri
-    mf.chkfile = None
-    mf.conv_tol, mf.conv_tol_grad = ref.conv_tol, ref.conv_tol_grad
+    mf = _field_solver(ref)
     mf.get_hcore = lambda *args: h
-    v0 = mf.get_veff(mol,trial)
+    if v0 is None:
+        v0 = mf.get_veff(mol,trial)
     f0 = h + v0
     eps, c = mf.eig(f0,overlap)
     occ = mf.get_occ(eps,c)
@@ -147,8 +204,30 @@ def _pair_backend(path):
     return module.get('_pair_maps'), module.get('_native_module')
 
 
+@lru_cache(maxsize=2)
+def _small_pair_indices(n):
+    """Index the three RHF contractions directly in an eightfold packed ERI."""
+    import numpy as np
+    require(3<=n<20, "Small response map requires 3 to 19 AOs")
+    def packed(i,j):
+        hi=np.maximum(i,j)
+        return hi*(hi+1)//2+np.minimum(i,j)
+    i,j=np.tril_indices(n)
+    p=np.arange(len(i))
+    # Column kl is the coefficient of Dkl (twice Dkl for k != l).
+    coul=packed(p[:,None],p)
+    first=packed(packed(i[:,None],i),packed(j[:,None],j))
+    second=packed(packed(i[:,None],j),packed(j[:,None],i))
+    for index in (coul,first,second):index.flags.writeable=False
+    return coul,first,second
+
+
 def _response_charge(path, eri, n, scratch_bytes):
     """Form J-K/2 once, then retain the dense map for batched products."""
+    if 3<=n<20:
+        # Retain only index permutations. Displacements use their own ERIs.
+        j,k1,k2=_small_pair_indices(n)
+        return eri[j]-.25*(eri[k1]+eri[k2])
     build, load = _pair_backend(path)
     if load and scratch_bytes >= eri.nbytes:
         exchange = load().get("half_exchange")
@@ -176,7 +255,8 @@ def _field_batch(ref, cores, curvature, factor=None):
     path = Path(__file__).resolve().with_name("aether_scf.py")
     empty = [None]*len(cores)
     memory = 8*(p*(p+1)//2+p*p+5*n**3+14*len(cores)*n*n+3*curvature.size)
-    if (n<20 or ref._eri is None or ref._eri.shape!=(p*(p+1)//2,)
+    if n<20:memory+=8*10*p*p
+    if (n<3 or ref._eri is None or ref._eri.shape!=(p*(p+1)//2,)
             or ref._eri.dtype!=np.float64 or memory>ref.max_memory*1e6*.25
             or (factor is None and ref.mo_energy[nocc]-ref.mo_energy[nocc-1]<.05) or not path.is_file()
             or getattr(ref,"with_df",None) is not None or hasattr(ref,"xc")):
@@ -211,7 +291,11 @@ def _field_batch(ref, cores, curvature, factor=None):
             residual = (xt@fock@y).reshape(len(t),-1)
             norm = np.linalg.norm(residual,axis=1)
             if np.max(norm)<5.e-13:
-                return [_field_state(ref,h,overlap,d,nocc,cycle) for h,d in zip(cores,density)]
+                # Evaluate all trial J/K matrices with the standard integral
+                # backend, independently of the iterative pair map.
+                v0 = ref.get_veff(ref.mol,density) if len(cores)>1 else [None]
+                return [_field_state(ref,h,overlap,d,nocc,cycle,v)
+                        for h,d,v in zip(cores,density,v0)]
             if not np.all(norm<np.maximum(5.e-13,previous*.85)):
                 return empty
             t -= cho_solve(factor,residual.T).T.reshape(t.shape)
@@ -321,7 +405,7 @@ def _calculate(jobs):
     def solve(m,guess=None,field=None):
         nonlocal calls
         calls+=1
-        mf=scf.RHF(m)
+        mf=_field_solver(ref) if field is not None and m is mol else scf.RHF(m)
         mf.chkfile=None
         mf.conv_tol=1.e-13
         mf.conv_tol_grad=1.e-10
@@ -382,9 +466,11 @@ def _calculate(jobs):
         dipoles=np.einsum("xij,ip,jq->pqx",r,c[:,:nocc],c[:,nocc:],optimize=True)
         d=dipoles.reshape(ntr,3)
         omega_max=1e7/min(frequencies)/hartree_cm if frequencies and mf is ref else 0.
-        if mf is ref and ref._eri is not None and n>=20:
+        # Even small matrices benefit from sharing the RHF response among
+        # all 19 electric fields. Leave minimal two-AO calculations alone.
+        if mf is ref and ref._eri is not None and n>=3:
             curvature=a+b
-        return _response_tensor(a,b,d,omega_max)
+        return _response_tensor(a,b,d,omega_max,len(frequencies) if mf is ref else 0)
 
     polar=response(ref)
     static=polar()

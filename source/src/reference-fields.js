@@ -24,7 +24,7 @@ const ReferenceFields=(()=>{
   }
   function open(record){
     const {base64,atoms,delta,origin,counts,minIso}=record.grid;
-    const raw=atob(base64),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+    const bytes=aetherResourceBytes(base64);
     const field=new Float32Array(bytes.buffer);
     if(new Uint8Array(new Uint16Array([1]).buffer)[0]!==1){
       const dv=new DataView(bytes.buffer);

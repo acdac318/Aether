@@ -1,0 +1,16 @@
+{
+ "kind":"periodicNEO",
+ "bands":{
+   "atoms":[{"el":"H","x":0,"y":0,"z":0},{"el":"H","x":0,"y":0,"z":0.76}],
+   "cell":[[4,0,0],[0,4,0],[0,0,4]],
+   "mesh":[1,1,1],"basis":"gth-szv","precision":0.00001
+ },
+ "sites":[1],
+ "epc":"epc17-2","epcGrid":"standard",
+ "exponents":[2,6,16,42,100],
+ "angular":{"p":[10],"d":[15],"f":[20]},
+ "gradient":true,
+ "toleranceHa":1e-9,
+ "maxCycles":80,
+ "cores":2,"memoryMB":1536,"maxSeconds":720
+}

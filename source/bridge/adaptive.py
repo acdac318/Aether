@@ -59,10 +59,41 @@ def digest(p):
 def atomic(p, obj):
     tmp = p.with_suffix(".tmp")
     with tmp.open("w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, allow_nan=False, indent=2)
+        # Preserve every field and float. Bound the size of the temporary
+        # JSON string for long histories without splitting a checkpoint.
+        codec = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(",",":"))
+        if p.name == "state.json" and isinstance(obj, dict) and len(obj.get("events", ())) > 256:
+            f.write("{")
+            for i,(key,value) in enumerate(obj.items()):
+                if i:
+                    f.write(",")
+                f.write(codec.encode(key)+":")
+                if key != "events":
+                    f.write(codec.encode(value))
+                    continue
+                f.write("[")
+                for start in range(0, len(value), 256):
+                    if start:
+                        f.write(",")
+                    f.write(codec.encode(value[start:start+256])[1:-1])
+                f.write("]")
+            f.write("}")
+        else:
+            f.write(codec.encode(obj))
         f.flush()
         os.fsync(f.fileno())
-    tmp.replace(p)
+    # A reader can briefly hold a Windows file without FILE_SHARE_DELETE.
+    # Retry only the atomic rename of the already flushed bytes. Never
+    # remove the previous checkpoint or run a second electronic step.
+    for attempt in range(7):
+        try:
+            tmp.replace(p)
+            return
+        except PermissionError as exc:
+            if (os.name != "nt" or getattr(exc, "winerror", None) not in (5, 32, 33)
+                    or attempt == 6):
+                raise
+            time.sleep(.005 * 2**attempt)
 
 
 def integer(x, a, b):
@@ -79,6 +110,8 @@ def validate(p):
     require(p["method"] in ("HF", "BP86", "PBE0", "B3LYP", "PBE") and
             p["basis"] in ("sto-3g", "6-31g", "def2-SVP", "def2-TZVP", "cc-pVDZ"), "Method/basis")
     require(integer(p["charge"], -99, 99) and integer(p["multiplicity"], 1, 100), "Charge/spin")
+    require(type(p.get("reuseWorker", True)) is bool, "Worker reuse must be boolean")
+    require(p.get("optimizer","steepest") in ("steepest","lbfgs"), "Unknown constrained optimizer")
     atoms = p["atoms"]
     require(2 <= len(atoms) <= 5000 and all(len(a) == 4 and re.fullmatch("[A-Z][a-z]?", a[0])
             and all(finite(x) and abs(x) < 1e5 for x in a[1:]) for a in atoms), "Atoms")
@@ -94,6 +127,11 @@ def validate(p):
     q = p["targets"]
     require(1 <= len(q) <= 4096 and all(finite(x) and abs(x) <= 500 and (len(idx) == 3 or x >= .1)
             for x in q) and len(set(q)) == len(q), "Invalid or repeated target")
+    require(type(p.get("followSurface", False)) is bool, "Use a boolean for followSurface")
+    if p.get("followSurface"):
+        require(p["engine"] == "pyscf" and not p.get("charges") and not p.get("mirror")
+                and p["multiplicity"] == 1 and p["method"] == "HF" and len(idx) == 2,
+                "Surface continuation needs singlet HF, one distance and no external charges")
     require(integer(p["cpus"], 1, 65536) and integer(p["slots"], 1, 1024)
             and integer(p["memoryMiB"], 512, 2**31) and integer(p["workerMiB"], 512, p["memoryMiB"]), "CPU, slots or memory")
     require(len(p["widths"]) in (1, 2) and all(integer(w, 1, p["cpus"]) for w in p["widths"])
@@ -155,22 +193,94 @@ def check_allocation(p):
     return ids[:p["cpus"]]
 
 
-def worker(task, folder):
-    # One separate process per point and step. Never change the parent process's mask.
-    atomic(folder / "task.json", task)
+def _environment(task, folder):
     env = dict(os.environ, OMP_NUM_THREADS=str(len(task["cpus"])), MKL_NUM_THREADS="1",
                OPENBLAS_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1", OMP_DYNAMIC="FALSE",
                OMP_PROC_BIND="FALSE", TMPDIR=str(folder))
     for key in ("GOMP_CPU_AFFINITY", "KMP_AFFINITY", "OMP_PLACES"):
         env.pop(key, None)
+    return env
+
+
+def _result(task, folder):
+    result = json.loads((folder/"result.json").read_text())
+    require(result["cpus"] == task["cpus"], "Worker CPU mask mismatch")
+    return result
+
+
+def worker(task, folder):
+    atomic(folder / "task.json", task)
+    env = _environment(task, folder)
     with (folder/"worker.log").open("w") as log:
         r = subprocess.run([sys.executable, "-I", "-B", str(HERE/"relax.py")],
                            cwd=folder, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
     if r.returncode:
         raise RuntimeError("Worker failed. Read " + folder.name + "/worker.log")
-    result = json.loads((folder/"result.json").read_text())
-    require(result["cpus"] == task["cpus"], "Worker CPU mask mismatch")
-    return result
+    return _result(task, folder)
+
+
+class _Workers:
+    """Keep imports warm for PySCF. One isolated process per executor thread.
+
+    A changed CPU assignment starts a fresh process before importing libraries.
+    A worker never carries a density or optimizer history between calls.
+    """
+    def __init__(self, run):
+        self.run = run
+        self.sessions = {}
+
+    def __enter__(self):
+        return self
+
+    def _close(self, key):
+        row = self.sessions.pop(key, None)
+        if row is not None:
+            child = row[1]
+            try:
+                child.stdin.close()
+            except BrokenPipeError:
+                pass
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+            finally:
+                child.stdout.close()
+
+    def __exit__(self, *exc):
+        # Called only after all executor threads have joined.
+        for key in list(self.sessions):
+            self._close(key)
+
+    def __call__(self, task, folder):
+        import threading
+        p = task["plan"]
+        if self.run is not worker or p["engine"] != "pyscf" or not p.get("reuseWorker", True):
+            return self.run(task, folder)
+        atomic(folder/"task.json", task)
+        key = threading.current_thread()
+        cpus = tuple(task["cpus"])
+        saved, child = self.sessions.get(key, (None, None))
+        if saved != cpus or child.poll() is not None:
+            self._close(key)
+            env = _environment(task, folder.resolve())
+            env.update(OMP_WAIT_POLICY="PASSIVE", KMP_BLOCKTIME="0")
+            with (folder/"worker.log").open("ab") as log:
+                child = subprocess.Popen([sys.executable, "-I", "-B", str(HERE/"relax.py"), "--session"],
+                                         cwd=folder.parent, env=env, stdin=subprocess.PIPE,
+                                         stdout=subprocess.PIPE, stderr=log)
+            self.sessions[key] = cpus, child
+        try:
+            token = folder.name.encode("ascii") + b"\n"
+            child.stdin.write(token)
+            child.stdin.flush()
+            if child.stdout.readline() != token:
+                raise RuntimeError("Worker failed. Read " + folder.name + "/worker.log")
+            return _result(task, folder)
+        except Exception:
+            self._close(key)
+            raise
 
 
 def mirror_pairs(p):
@@ -221,14 +331,30 @@ def evaluate(lane, result, p, folder):
     reason = None
     if result["overlap"] < p["minOverlap"]:
         reason = "Electronic continuity"
+    elif result.get("axialRestoring") is False:
+        reason = "No restoring transverse force"
     elif lane["steps"] and result["energy"] > lane["energy"] + 1e-9:
         reason = "Uphill step"
     if reason:
         lane["rejected"] += 1
         lane["trust"] *= .5
+        # The proposed length is min(trust, scale * max_projected_force).
+        # If the reduced radius still encloses exactly the rejected step,
+        # shrink the other bound too. Keep it local to this constraint.
+        if (lane["steps"] and lane.get("gradient") is not None
+                and p.get("optimizer") != "lbfgs" and "secants" not in result):
+            scale = lane.get("descentScale", .35)
+            if scale * lane["gradient"] <= lane["trust"]:
+                lane["descentScale"] = .5 * scale
         if lane["rejected"] >= 5 or lane["trust"] < 1e-6:
             lane.update(status="hold", reason=reason + " after backtracking")
         return False, reason
+    # Only accepted points supply a secant. A rejected point must never
+    # overwrite the independently backtracked radius or step length.
+    if "descentScale" in result and p.get("optimizer") != "lbfgs":
+        scale = result["descentScale"]
+        require(finite(scale) and .05 <= scale <= 4., "Invalid steepest descent scale")
+        lane["descentScale"] = scale
     files = {name:digest(folder/name) for name in result["files"]}
     lane.update(steps=lane["steps"]+1, rejected=0, energy=result["energy"], gradient=result["gradient"],
                 overlap=result["overlap"], folder=folder.name, files=files)
@@ -241,14 +367,44 @@ def evaluate(lane, result, p, folder):
     return True, lane["status"]
 
 
+def _chains(p, points):
+    """Fixed contiguous segments retain parallelism and reproducible seed indices."""
+    if not p.get("followSurface"):
+        return {}
+    n = len(points)
+    count = min(n, capacity(p, min(p["widths"])))
+    starts = {j*n//count for j in range(count)}
+    return {i:i-1 for i in range(1,n) if i not in starts}
+
+
+def _neighbours(p, points, links, i):
+    """Only neighbouring converged same-plan points. Never bridge a failed step."""
+    sources = []
+    target = points[i]["q"]
+    while i in links and len(sources) < 2:
+        i = links[i]
+        prev = points[i]
+        delta = target-prev["q"]
+        if (prev["status"] != "converged" or not 1.e-7 < abs(delta) <= min(.1,p["trust"])
+                or (sources and not 0. < step/delta <= 1.5)):
+            break
+        sources.append({k:prev[k] for k in ("index","q","folder","files")})
+        step, target = delta, prev["q"]
+    return sources
+
+
 def schedule(p, ids, root, state, orca=None, run=worker):
     from collections import deque
     free, active = set(ids), {}
     history = {w:[] for w in p["widths"]}
     for e in state["events"]:
         history[e["width"]].append((e["seconds"], e["accepted"]))
-    queue = deque(i for i,lane in enumerate(state["points"]) if lane["status"] == "ready")
-    with futures.ThreadPoolExecutor(max_workers=min(p["slots"], len(queue) or 1)) as pool:
+    points = state["points"]
+    links = _chains(p, points)
+    queue = deque(i for i,lane in enumerate(points) if lane["status"] == "ready"
+                  and (i not in links or points[links[i]]["status"] != "ready"))
+    with _Workers(run) as execute, futures.ThreadPoolExecutor(
+            max_workers=min(capacity(p, min(p["widths"])), len(queue) or 1)) as pool:
         while queue or active:
             while queue and len(active) < min(p["slots"], p["memoryMiB"] // p["workerMiB"]):
                 remaining = len(queue) + len(active)
@@ -263,8 +419,10 @@ def schedule(p, ids, root, state, orca=None, run=worker):
                 folder = root / ("p%04d-%04d-%s" % (index, lane["attempts"]+1, uuid.uuid4().hex[:10]))
                 folder.mkdir()
                 task = dict(plan=p, lane=copy.deepcopy(lane), cpus=cpus, orca=orca)
+                if index in links and not lane["steps"]:
+                    task["sources"] = _neighbours(p, points, links, index)
                 started = time.time()
-                fut = pool.submit(run, task, folder)
+                fut = pool.submit(execute, task, folder)
                 active[fut] = dict(index=index, cpus=cpus, folder=folder.name, start=started,
                                    scores=rates, width=width, remaining=remaining)
                 print("start", index, lane["q"], width, cpus, flush=True)
@@ -280,6 +438,16 @@ def schedule(p, ids, root, state, orca=None, run=worker):
                     r = f.result()
                     accepted, reason = evaluate(lane, r, p, root / event["folder"])
                     event.update({k:r[k] for k in ("energy","gradient","overlap")})
+                    if "surfaceSeed" in r:
+                        event["surfaceSeed"] = r["surfaceSeed"]
+                        if accepted:
+                            lane["surfaceSeed"] = r["surfaceSeed"]
+                        else:
+                            # A failed first overlap cannot improve by shrinking a
+                            # step from a different constraint. Never cross roots.
+                            lane.update(status="hold", reason=reason + " at surface entry")
+                    if "scfCycles" in r:
+                        event["scfCycles"] = r["scfCycles"]
                 except Exception as exc:
                     accepted, reason = False, str(exc)
                     lane.update(status="hold", reason=reason)
@@ -288,6 +456,9 @@ def schedule(p, ids, root, state, orca=None, run=worker):
                 state["events"].append(event)
                 if lane["status"] == "ready":
                     queue.append(lane["index"])
+                elif (links.get(lane["index"]+1) == lane["index"]
+                      and points[lane["index"]+1]["status"] == "ready"):
+                    queue.append(lane["index"]+1)
                 atomic(root/"state.json", state)
                 print("finish", lane["index"], reason, flush=True)
     for lane in state["points"]:

@@ -1,5 +1,6 @@
 """One-dimensional, anharmonic quantum nuclei and user-defined PCET scans."""
 from pathlib import Path
+from functools import lru_cache
 import math
 import time
 import runpy
@@ -15,19 +16,63 @@ def check(ok,message):
     if not ok:raise ValueError(message)
 
 
-def reference(c,m,kt,radius,n):
+def _grid(c,m,radius,n):
     x=np.linspace(-radius,radius,n+2)[1:-1]
     dx=x[1]-x[0]
     t=HBAR**2/(2*m*dx**2)
     v=np.polynomial.polynomial.polyval(x,c)
     e,u=eigh_tridiagonal(v+2*t,np.full(n-1,-t),select='i',select_range=(0,min(n-1,79)))
+    density=u**2
+    for array in (x,e,density):array.flags.writeable=False
+    return x,e,density
+
+
+# Only cache the two production grids (at most 9 MiB). Temperature and
+# sampling settings are deliberately absent from the Hamiltonian.
+_cached_grid=lru_cache(maxsize=12)(_grid)
+
+
+def reference(c,m,kt,radius,n):
+    solve=_cached_grid if n in (600,1201) else _grid
+    x,e,density=solve(tuple(c),m,radius,n)
     prob=np.exp(-(e-e[0])/kt)
     check(prob[-1]<1e-8,'Too many thermally occupied states. Lower the temperature or tighten the potential.')
-    p=u**2@(prob/prob.sum())
+    p=density@(prob/prob.sum())
     check(p[abs(x)>.92*radius].sum()<1e-7,'Increase extentA. Probability at box boundary is too large.')
-    return x,p,dict(energyEV=float(prob@e/prob.sum()),rmsA=float(np.sqrt(p@(x*x))),
+    return x.copy(),p,dict(energyEV=float(prob@e/prob.sum()),rmsA=float(np.sqrt(p@(x*x))),
                meanA=float(p@x),groundEV=float(e[0]),splittingMeV=float(1000*(e[1]-e[0])),
                levelsEV=e[:8].tolist())
+
+
+def _blocking(history,base,count,dt):
+    """Uncertainty from nonoverlapping time blocks, separately per replica."""
+    size,replicas,_=history.shape
+    rows=[]
+    width=1
+    while size//width>=8:
+        blocks=size//width
+        prefix=history[:blocks*width]
+        estimates=prefix.reshape(blocks,width,replicas,2).mean(axis=1) if width>1 else prefix
+        variance=estimates.var(axis=0,ddof=1).mean(axis=0)
+        se=np.sqrt(variance/(replicas*blocks))
+        rows.append(dict(blockFrames=width*base,blocksPerReplica=blocks,
+                         excludedFramesPerReplica=count-blocks*width*base,
+                         energySEEV=float(se[0]),centroidSEA=float(se[1])))
+        width*=2
+    return dict(frameSpacingFs=4*dt,withinReplica=rows)
+
+
+def _harmonic_beads(c,quantum,kt,beads,energy):
+    # Closed form of the finite-ring normal mode sum. Keep the offset
+    # separate so that a large energy zero cannot erase the bead bias.
+    shift=-c[1]/(2*c[2])
+    minimum=c[0]-c[1]**2/(4*c[2])
+    z=quantum/(2*kt*beads)
+    thermal=.5*quantum/(math.hypot(1,z)*math.tanh(beads*math.asinh(z)))
+    return dict(energyEV=minimum+thermal,meanA=shift,
+                rmsA=math.hypot(shift,math.sqrt(thermal/(2*c[2]))),
+                discretizationEV=thermal-.5*quantum/math.tanh(.5*quantum/kt),
+                sampledMinusFiniteEV=(energy-minimum)-thermal)
 
 
 def sample(c,m,kt,j,bins,rng,deadline):
@@ -41,33 +86,80 @@ def sample(c,m,kt,j,bins,rng,deadline):
     x0=0. if c[2]>=0 else math.sqrt(-c[2]/(2*c[4]))
     x=np.ones((r,n))*np.where(np.arange(r)%2,-x0,x0)[:,None]
     v=rng.normal(size=x.shape)*np.sqrt(n*kt/m)
-    def force(x):return -c[1]-x*(2*c[2]+x*(3*c[3]+4*c[4]*x))
+    f1,f2,f3,f4=-c[1],2*c[2],3*c[3],4*c[4]
+    if f3==0 and f4==0:
+        def force(x):return f1-f2*x
+    else:
+        def force(x):return f1-x*(f2+x*(f3+f4*x))
     means=np.zeros((r,3))
     hist=np.zeros(len(bins)-1)
+    # Retain the estimator's frame order while reducing dispatch overhead.
+    expected=(j['burnIn']+j['steps']+3)//4-(j['burnIn']+3)//4
+    # At most 16 MiB, independent of trajectory length. Pre-average only
+    # the diagnostics for long jobs. All samples enter the raw statistics.
+    base=1
+    while (expected//base)*r>1048576:base*=2
+    history=np.empty((expected//base,r,2))
+    block=base*max(1,min(64,16384//(n*r))//base)
+    frames=np.empty((block,r,n))
+    gradients=np.empty_like(frames)
+    filled=0
+    def observe(q,gradient):
+        center=q.mean(axis=2)
+        pot=c[0]+q*(c[1]+q*(c[2]+q*(c[3]+q*c[4])))
+        virial=.5*kt+(pot-.5*(q-center[:,:,None])*gradient).mean(axis=2)
+        start=(count-len(q))//base
+        length=len(q)//base
+        for col,values in enumerate((virial,center)):
+            history[start:start+length,:,col]=(values if base==1 else
+                values[:length*base].reshape(length,base,r).mean(axis=1))
+        for i,values in enumerate((virial,(q*q).mean(axis=2),center)):
+            values[0]+=means[:,i]
+            np.add.accumulate(values,axis=0,out=values)
+            means[:,i]=values[-1]
+        hist[:]+=np.histogram(q,bins)[0]
+    if n>1:
+        phase=np.empty((3,r,n))
+        modes=np.empty((2,r,len(omega)),complex)
+        restoring=omega**2*s
+    kick=.5*h/m
     count=0
     f=force(x)
     for it in range(j['steps']+j['burnIn']):
         if it%200==0:
             check(time.perf_counter()<deadline,'PIMD deadline exceeded')
             check(np.max(abs(x))<10*bins[-1],'PIMD instability. Reduce dtFs.')
-        v+=f*(.5*h/m)
-        a,b,noise=np.fft.rfft(np.stack((x,v,rng.normal(size=x.shape))),axis=-1)
-        b=b*damp+thermal*noise
-        x,v=np.fft.irfft(np.stack((a*cos+s*b,b*cos-omega**2*s*a)),n=n,axis=-1)
+        v+=f*kick
+        if n==1:
+            v=v*damp+thermal*rng.normal(size=x.shape)
+            x+=s*v
+        else:
+            phase[0]=x
+            phase[1]=v
+            rng.standard_normal(out=phase[2])
+            a,b,noise=np.fft.rfft(phase,axis=-1)
+            b=b*damp+thermal*noise
+            modes[0]=a*cos+s*b
+            modes[1]=b*cos-restoring*a
+            x,v=np.fft.irfft(modes,n=n,axis=-1)
         f=force(x)
-        v+=f*(.5*h/m)
+        v+=f*kick
         if it>=j['burnIn'] and it%4==0:
-            centroid=x.mean(axis=1)
-            potential=c[0]+x*(c[1]+x*(c[2]+x*(c[3]+x*c[4])))
-            virial=.5*kt+(potential-.5*(x-centroid[:,None])*f).mean(axis=1)
-            means+=np.stack((virial,(x*x).mean(axis=1),centroid),axis=1)
-            hist+=np.histogram(x,bins)[0]
+            frames[filled]=x
+            gradients[filled]=f
+            filled+=1
             count+=1
+            if filled==block:
+                observe(frames,gradients)
+                filled=0
+    if filled:
+        observe(frames[:filled],gradients[:filled])
     means/=count
     check(hist.sum()>=.999*count*r*n and np.isfinite(means).all(),'Sample outside box. Reduce dtFs or increase extentA.')
     energy,var,center=means.mean(axis=0)
     return hist/(hist.sum()*np.diff(bins)),dict(energyEV=float(energy),rmsA=math.sqrt(var),meanA=float(center),
-        energySE=float(means[:,0].std(ddof=1)/math.sqrt(r)),replicaMeansA=means[:,2].tolist(),framesPerReplica=count)
+        energySE=float(means[:,0].std(ddof=1)/math.sqrt(r)),replicaMeansA=means[:,2].tolist(),framesPerReplica=count,
+        blocking=_blocking(history,base,count,h))
 
 
 def calculate(job):
@@ -115,6 +207,26 @@ def calculate(job):
         _,_,coarse=reference(c,m*MASS,kt,j['extentA'],600)
         x,p,ref=reference(c,m*MASS,kt,j['extentA'],1201)
         ref['gridEnergyChangeEV']=abs(coarse['energyEV']-ref['energyEV'])
+        # The mean energy can look converged even when a small doublet
+        # splitting is grid-sensitive. Report the change in the gap itself.
+        ref['gridSplittingChangeMeV']=abs(coarse['splittingMeV']-ref['splittingMeV'])
+        # 600 and 1201 interior points give a spacing ratio of exactly 2.
+        # Cancel the leading h² term of the centered stencil. This is an
+        # optional estimate on the same box, never the convergence test.
+        def estimate(key):
+            return ref[key]+(ref[key]-coarse[key])/3
+        gap=estimate('splittingMeV')
+        resolved=(gap>0 and coarse['splittingMeV']>0 and
+                  ref['gridSplittingChangeMeV']<ref['splittingMeV'])
+        ref['gridExtrapolation']=dict(method='Richardson',assumedOrder=2,
+            interiorPoints=[600,1201],energyEV=estimate('energyEV'),
+            splittingMeV=gap if resolved else None,orderVerified=False)
+        if c[4]==0:
+            # Unbounded harmonic well, including any linear displacement.
+            quantum=HBAR*math.sqrt(2*c[2]/(m*MASS))
+            minimum=c[0]-c[1]**2/(4*c[2])
+            ref['harmonicLimitEV']=minimum+.5*quantum/math.tanh(.5*quantum/kt)
+            ref['harmonicSpacingMeV']=1000*quantum
         hist,r=sample(c,m*MASS,kt,j,bins,np.random.default_rng(j['seed']+i),deadline)
         truth=np.histogram(x,bins,weights=p)[0]/np.diff(bins)
         label=f'{m:.4g} u'
@@ -128,6 +240,8 @@ def calculate(job):
         err=r['energyEV']-ref['energyEV']
         tv=float(.5*np.abs(hist-truth)@np.diff(bins))
         states.append(dict(massU=m,reference=ref,pimd=r,rawTotalVariation=rawTV,totalVariation=tv,energyErrorEV=err))
+        if c[4]==0:
+            states[-1]['harmonicBeads']=_harmonic_beads(c,quantum,kt,j['beads'],r['energyEV'])
         rows.append([m,1000*r['energyEV'],1000*ref['energyEV'],1000*r['energySE'],r['rmsA'],ref['splittingMeV'],tv])
         curves.extend([dict(label=label,values=hist.tolist()),dict(label=f'Ref {i+1}',values=truth.tolist())])
         if tv>.05 or abs(err)>max(.001,3*r['energySE']) or ref['gridEnergyChangeEV']>1e-4:

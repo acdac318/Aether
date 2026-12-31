@@ -2,6 +2,18 @@
 
 Use `kind: "atomPimd"` for Cartesian nuclei with explicit masses. [Run the example](../source/examples/atom-pimd.json) for a short periodic fcc test in a 10.8 Å cubic cell. The 32 atoms use an illustrative, short-cutoff pair potential. Do not treat its energy as a prediction for crystalline argon. The older `nuclearPath` route still supplies the one-coordinate Schrödinger grid and PCET scans.
 
+The one-coordinate example [nuclear-path.json](../source/examples/nuclear-path.json) reports the thermal energy and first level spacing from 1,201 interior points. The two raw mesh changes are `gridEnergyChangeEV` and `gridSplittingChangeMeV`. The separate `reference.gridExtrapolation` estimate uses the 600 and 1,201 point grids in the same box. It assumes second-order error and adds one third of the fine-minus-coarse difference to the fine value. A single pair of grids cannot verify that order. A nonpositive or poorly resolved gap can return null. Repeat with a larger box and finer grids before interpreting a small splitting. Harmonic inputs also return the analytic infinite-domain energy and spacing in `harmonicLimitEV` and `harmonicSpacingMeV`. None of these estimates alters a trajectory, a convergence decision or the raw table.
+
+For a two-atom `probe`, `pairStdA` is the population standard deviation over all sampled replicas and beads. The running calculation merges centered moments to preserve small fluctuations around a large mean. This quantity measures the spread of distances. Estimating a standard error of the mean also requires accounting for correlated samples.
+
+For moderate batches of 48–512 sites, the contact monitor can retain eight possible partners per site. The reference separation of the ninth neighbor and the maximum Cartesian displacement bound whether any omitted partner could set a new record. If the bound fails or a winning contact is tied, the monitor uses the full search. The bound controls only site diagnostics. It never screens forces. Spatial trees load on demand, including for Lennard-Jones lists and unresolved ties.
+
+For one-coordinate `nuclearPath` runs, each `states[].pimd.blocking.withinReplica` row gives an energy and centroid standard error using successive nonoverlapping blocks of saved frames. One frame spans four integration steps. Each replica is blocked separately. Row estimates use the average within-replica variance of the block means divided by the total number of blocks, followed by a square root. At least eight full blocks per replica are required. Consult `excludedFramesPerReplica` for diagnostic tails. All samples enter the original estimates. The original `energySE` uses independent replica means. An increase across block sizes suggests temporal correlations. Small errors within replicas can still hide trapping in different wells.
+
+For harmonic potentials, `states[].harmonicBeads` reports the analytic equilibrium energy, mean and RMS for the selected finite ring. The signed `discretizationEV` compares it with the infinite-bead limit. The separate `sampledMinusFiniteEV` includes sampling, equilibration and timestep effects. These are diagnostics only. No correction is applied to the reported energies.
+
+In one Python process, repeated calls through the same materials study driver can reuse the last twelve fixed-grid eigensystems for identical mass, potential, extent and grid size. Each call recomputes the thermal weights and checks, and draws the requested trajectory. No data is cached across processes.
+
 ## First run
 
 From the repository root in an environment containing NumPy and SciPy, run the following Python.
@@ -48,6 +60,8 @@ With `potential.type="pyscf"`, each distinct configuration gets a restricted Bor
 
 The default reuses each bead's last density only as an initial guess and coalesces identical coordinates in a force batch. A failed warm start gets one cold retry. If SCF still fails, sampling stops before applying the force. Set `auditEvery=N` to recompute every Nth warm start independently at the same geometry (0 disables checks). A discrepancy above max(1e−7, 100 × 27.211386245981 × toleranceHa) eV or 1e−4 eV/Å per force component stops sampling. The statistics record calls, cycles, retries, checks and maxima. Agreement between starts cannot exclude competing states, basis errors or insufficient sampling.
 
+For neutral DFT runs and neutral RHF runs with `reuseDensity=false`, cold starts can reuse the atomic records for the PySCF MINAO guess. The solver projects these records onto the current geometry each time. At DFT grid levels 1–5, the solver can also keep basis values and derivatives for repeated integrations within one SCF, subject to the worker's memory budget. It releases these arrays before the analytical gradient, including the grid response. Level 0 uses ordinary integration. Cold retries and audits always use PySCF's original initial guess and integration path, independently of both optimizations.
+
 The water example has two beads, one burn-in step and three production steps. The saved PBE/STO-3G run used 11 SCF calls including two independent checks. Maximum energy and force differences were 1.59e−12 eV and 5.53e−7 eV/Å. A separate central difference of the energy at ±10⁻⁴ Å along the first H atom's x axis agreed with analytical forces to within 2.68e−7 eV/Å for RHF, PBE, PBE0 and B3LYP with independent starts. This is a software check. The basis, grid and run length are deliberately small.
 
 ## Parallel bead evaluation
@@ -91,7 +105,7 @@ Windows x64 Python 3.13.12 with native numerical thread counts limited to one. M
 
 ### Same-seed CPU comparison
 
-Run `python tools/pimd_reuse.py > ab-ba.json`. Each row compares two reference runs with two optimized runs in A–B–B–A order using the solver timer. Setup of the Python environment is excluded. On dense Lennard-Jones systems the Verlet list contains every pair inside the force cutoff. If every site has such a neighbor, each site's global minimum must occur on this list. Otherwise a separate all-site search still runs. This preserves the contact guard even outside the interaction radius. The control builds independent nearest-neighbor trees. Water compares independent SCF starts with bead-specific reuse at the same convergence thresholds. Both timing paths disable extra audit calls.
+Each row compares two reference runs with two optimized runs in A–B–B–A order using the solver timer. Setup of the Python environment is excluded. On dense Lennard-Jones systems the Verlet list contains every pair inside the force cutoff. If every site has such a neighbor, each site's global minimum must occur on this list. Otherwise a separate all-site search still runs. This preserves the contact guard even outside the interaction radius. The control builds independent nearest-neighbor trees. Water compares independent SCF starts with bead-specific reuse at the same convergence thresholds. Both timing paths disable extra audit calls.
 
 | Case | Reference mean s | Reuse mean s | Ratio | Max running energy change (meV/atom) |
 |---|---:|---:|---:|---:|
@@ -103,13 +117,8 @@ Ar timings cover the entire short path, including every site check. The largest 
 
 ### Locally trained MACE and NequIP
 
-Run the three commands in order with separate environments where indicated. This reproducer uses model-training APIs pinned to the tested versions. Use PySCF 2.15.1 for the first command. Both training environments used Python 3.12, CPU Torch 2.8.0 and ASE 3.30.0. Use mace-torch 0.3.17 with e3nn 0.4.4 for MACE and NequIP 0.12.1 with e3nn 0.5.8 for NequIP. The two packages need different e3nn versions.
+The labels used PySCF 2.15.1. Both training environments used Python 3.12, CPU Torch 2.8.0 and ASE 3.30.0. Use mace-torch 0.3.17 with e3nn 0.4.4 for MACE and NequIP 0.12.1 with e3nn 0.5.8 for NequIP. The two packages need different e3nn versions.
 
-```sh
-python tools/pimd_model_trial.py labels --out work/pimd-trials
-python tools/pimd_model_trial.py mace --out work/pimd-trials
-python tools/pimd_model_trial.py nequip --out work/pimd-trials
-```
 
 The 25 H₂ points span 0.56–1.04 Å at RHF/6-31G. Use the 13 even indices for fitting and the 12 odd indices for interpolation diagnostics. These diagnostics informed model development. They cannot establish generalization beyond this H₂ curve. Each two-layer network uses seed 711, 300 Adam updates and an L-BFGS refinement. We reload its temporary checkpoint through ASE, compare reported forces to central differences (10⁻⁵ Å), then invoke Aether's hash-checked loader for a 4-bead, 44-configuration trial. A checkpoint hash identifies that serialization. Retraining can change it.
 

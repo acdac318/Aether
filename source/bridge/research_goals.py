@@ -180,7 +180,10 @@ def compile_goal(spec,env):
         if action in ('pcet','kie'):
             need(isinstance(q.get('pcet'),dict) and q['pcet'].get('protonPotential'),
                  'Provide an anharmonic PCET potential, coupling and thermal parameters')
-        if action=='periodic':need(q.get('bands') and q.get('sites'),'Provide crystal and quantum sites')
+        if action=='periodic':
+            need(q.get('bands') and q.get('sites'),'Provide crystal and quantum sites')
+            need('smearingHa' not in q and 'smearingHa' not in q['bands'],
+                 'A band-gap isotope shift requires insulating occupations. Use periodicNEO directly for finite-width free energies.')
         if action=='open':
             need(q.get('engine')=='open' and type(q.get('model'))==dict and q['model'].get('jumps'),'Supply an open-system model with jumps and times')
             need(q.setdefault('refineTime',True) is True,'Enable refineTime to verify the evolution')
@@ -214,6 +217,8 @@ def research_output(action,row):
                 obs['reference']={k:r[k]['spectralCheck'] for k in ('H','D')}
             return obs
     if action=='periodic':
+        if r.get('occupationModel')=='fermi-dirac' or 'smearingHa' in row.get('input',{}):
+            return dict(status='withheld',reason='Fermi-Dirac occupations do not define an insulating gap shift')
         return dict(status='matched',value=m['deltaGapMeV'],unit='meV',formula='1000 * (gap(D) - gap(H))',
                     hGapEV=m['H.gapEV'],dGapEV=m['D.gapEV'],scope=METHODS[action])
     if action=='excitation':

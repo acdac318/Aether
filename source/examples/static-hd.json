@@ -1,0 +1,13 @@
+{
+  "molecule": [
+    {"el":"H", "x":0, "y":0, "z":0},
+    {"el":"H", "x":0, "y":0, "z":0.74}
+  ],
+  "sites":[2],
+  "method":"NEO-HF",
+  "basis":["sto-3g","6-31g","cc-pvdz"],
+  "target_accuracy":"0.1 meV",
+  "reuse":true,
+  "auto_recovery":true,
+  "max_seconds":600
+}

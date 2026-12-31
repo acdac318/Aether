@@ -7,6 +7,7 @@ if __name__=='__main__':
 import sys
 import json
 import math
+import hashlib
 import time
 import itertools
 import contextlib
@@ -181,11 +182,17 @@ def truncate(x,rowq,colq,bond):
     return a,sv,b,np.array(q),discarded
 
 
-def optimize(w,charges,initial,offset,j,clock,room,sites=None):
+def optimize(w,charges,initial,offset,j,clock,room,sites=None,audit=None):
     n=len(w);d=len(charges)
     a=[np.eye(d)[p].reshape(1,d,1) for p in initial]
     q=[np.array([0])]
     for p in initial:q.append(q[-1]+charges[p])
+    previous=None
+    first=0
+    if audit and 'initialMPS' in j:
+        a,q=audit.restore(j['initialMPS'],w,charges)
+        first=audit.saved['sweep']
+        previous=audit.saved['energyHa']
     L=[None]*(n+1);R=L.copy()
     L[0]=R[n]=np.ones((1,1,1))
     for k in range(n-1,0,-1):R[k]=environment(R[k+1],a[k],w[k],False)
@@ -213,10 +220,14 @@ def optimize(w,charges,initial,offset,j,clock,room,sites=None):
             energy=float(environment(R[1],a[0],w[0],False).item()+offset)
             norm=float(np.linalg.norm(a[0]))
             check(math.isfinite(energy) and abs(norm-1)<1e-8,'Invalid final canonical state')
-            diff=abs(rows[-1]['energyHa']-energy) if rows else None
-            rows.append(dict(sweep=len(rows)+1,bondLimit=cap,bondUsed=max(map(len,q)),
+            diff=abs(previous-energy) if previous is not None else None
+            previous=energy
+            rows.append(dict(sweep=first+len(rows)+1,bondLimit=cap,bondUsed=max(map(len,q)),
                              energyHa=energy,changeHa=diff,maxDiscardedWeight=loss,maxLocalResidualHa=residual,
                              peakEntropyNats=entropy,centerNorm=norm))
+            if audit:
+                clock()
+                rows[-1].update(audit.record(a,q,energy,rows[-1]['sweep']))
     if sites is not None:sites.extend(a)
     return rows
 
@@ -255,6 +266,108 @@ def mps_vector(sites,pair):
             vector[i,j]=(-1)**swaps*value.item()
     check(abs(np.linalg.norm(vector)-1)<1.e-8,'Invalid MPS projection')
     return vector
+
+
+def _mps_digest(*arrays):
+    """Canonical numerical encodings, independent of platform endianness."""
+    digest=hashlib.sha256()
+    for x in arrays:
+        a=np.ascontiguousarray(x,dtype='<f8')
+        digest.update(str(a.shape).encode('ascii'))
+        digest.update(a.tobytes())
+    return digest.hexdigest()
+
+
+class _MPSAudit:
+    """Validate a full reverse-sweep boundary, never serialized environments."""
+    schema='aether.dmrg.integrals.right.v1'
+
+    def __init__(self,h,eri,pair,offset):
+        from pyscf import fci
+        self.n=len(h)
+        self.pair=pair
+        self.offset=offset
+        self.key=_mps_digest(h,eri,pair,offset)
+        self.eff=fci.direct_spin1.absorb_h1e(h,eri,self.n,pair,.5)
+        self.previous=None
+        self.saved=None
+
+    def record(self,a,q,energy,sweep):
+        from pyscf import fci
+        ci=mps_vector(a,self.pair)
+        norm=float(np.linalg.norm(ci))
+        ci=ci/norm
+        hc=fci.direct_spin1.contract_2e(self.eff,ci,self.n,self.pair)
+        e=float(np.vdot(ci,hc))
+        residual=float(np.linalg.norm(hc-e*ci))
+        sc=fci.spin_op.contract_ss(ci,self.n,self.pair)
+        ss=float(np.vdot(ci,sc))
+        sr=float(np.linalg.norm(sc-ss*ci))
+        reconstructed=e+self.offset
+        check(abs(reconstructed-energy)<=max(1e-9,8*math.ulp(energy)),
+              'Reconstructed MPS energy differs from the MPO expectation')
+        check(math.isfinite(residual) and math.isfinite(sr),'Non-finite MPS diagnostics')
+        overlap=None if self.previous is None else abs(float(np.vdot(self.previous,ci)))
+        self.previous=ci
+        state=dict(stateNorm=norm,reconstructedEnergyHa=reconstructed,residualHa=residual,
+                   spinSquared=ss,spinResidual=sr,stateSha256=_mps_digest(*q,*a))
+        # Keep only the last boundary. Convert the tensors to JSON once at return.
+        self.saved=dict(format=self.schema,hamiltonianSha256=self.key,sweep=sweep,
+                        nAlpha=self.pair[0],nBeta=self.pair[1],coreEnergyHa=self.offset,
+                        energyHa=energy,**state)
+        self.saved['checkpointSha256']=hashlib.sha256(
+            (self.key+state['stateSha256']+str(sweep)).encode('ascii')).hexdigest()
+        self.a,self.q=a,q
+        return dict(state,previousOverlapAbs=overlap)
+
+    def export(self):
+        return dict(self.saved,sites=[x.tolist() for x in self.a],
+                    bondCharges=[x.tolist() for x in self.q])
+
+    def restore(self,s,w,charges):
+        n=self.n
+        check(type(s)==dict and s.get('format')==self.schema,'Expected an integral MPS checkpoint')
+        check(s.get('hamiltonianSha256')==self.key and s.get('coreEnergyHa')==self.offset and
+              (s.get('nAlpha'),s.get('nBeta'))==self.pair,'Checkpoint Hamiltonian or spin sector mismatch')
+        step=integer(s.get('sweep'),1,2**53-161)
+        labels,blocks=s.get('bondCharges'),s.get('sites')
+        check(type(blocks)==list and len(blocks)==n and type(labels)==list and len(labels)==n+1,
+              'Incomplete checkpoint chain')
+        q=[]
+        for i,x in enumerate(labels):
+            check(type(x)==list and 1<=len(x)<=min(128,4**min(i,n-i)) and
+                  all(type(t)==int and 0<=t<=(n+1)**2-1 for t in x),'Invalid bond dimensions or charges')
+            qi=np.array(x,dtype=np.int64)
+            for number,total in zip(np.divmod(qi,n+1),self.pair):
+                check(np.all((number<=min(i,total))&(number>=max(0,total+i-n))),
+                      'Incompatible MPS particle numbers')
+            q.append(qi)
+        a=[]
+        for k,block in enumerate(blocks):
+            l,r=len(q[k]),len(q[k+1])
+            check(type(block)==list and len(block)==l and
+                  all(type(p)==list and len(p)==4 and all(type(row)==list and len(row)==r and
+                      all(type(v) in (int,float) and -1.00000001<=v<=1.00000001 for v in row)
+                      for row in p) for p in block),'Invalid MPS tensor shape or value')
+            x=np.asarray(block,dtype=float).copy()
+            valid=(q[k][:,None,None]+charges[None,:,None]==q[k+1][None,None,:])
+            check(not np.any(x[~valid]),'MPS violates particle conservation')
+            v=x.reshape(l,-1)
+            check(np.max(abs(v@v.T-np.eye(l)))<=1e-10,'MPS is not right canonical at a sweep boundary')
+            a.append(x)
+        check(s.get('stateSha256')==_mps_digest(*q,*a),'Checkpoint tensor checksum mismatch')
+        env=np.ones((1,1,1))
+        for site,op in zip(reversed(a),reversed(w)):
+            env=environment(env,site,op,False)
+        energy=float(env.item()+self.offset)
+        self.record(a,q,energy,step)
+        check(s.get('checkpointSha256')==self.saved['checkpointSha256'],'Checkpoint boundary mismatch')
+        for key in ('energyHa','stateNorm','reconstructedEnergyHa','residualHa','spinSquared','spinResidual'):
+            value=s.get(key)
+            check(type(value) in (float,int) and
+                  abs(value-self.saved[key])<=max(1e-10,8*math.ulp(self.saved[key])),
+                  'Checkpoint diagnostic mismatch: '+key)
+        return a,q
 
 
 def relaxed(mf,n,ne,j,clock,room):
@@ -379,6 +492,8 @@ def solve(j,clock,room):
         charges=np.array([0,n+1,1,n+2])
         initial=occupied(n,pair,model=='hubbard')
         dimension=math.comb(n,pair[0])*math.comb(n,pair[1])
+        if j.get('checkpoint'):
+            check(dimension<=2500,'Checkpoint verification requires a sector of at most 2500 determinants')
         info.update(nAlpha=pair[0],nBeta=pair[1],coreEnergyHa=offset)
         if model=='hubbard':
             hop=scalar(j.get('hopping',1.),1.e-9,1.e4);u=scalar(j.get('repulsion',4.),-1.e4,1.e4)
@@ -387,9 +502,21 @@ def solve(j,clock,room):
             w=electronic_mpo(h,eri,clock,room)
     space=sum(t.nbytes for t in w)
     maxw=max(max(t.shape[:2]) for t in w)
-    room(space+8*(n+1)*max(j['bondDimensions'])**2*(2*maxw+4))
+    audit=None
+    bond=max(j['bondDimensions'])
+    if j.get('checkpoint'):
+        # Include charge-labelled tensors, the small-sector verification and JSON output.
+        if 'initialMPS' in j:
+            labels=j['initialMPS'].get('bondCharges')
+            check(type(labels)==list and len(labels)==n+1 and all(type(x)==list for x in labels),
+                  'Invalid checkpoint bond charges')
+            bond=max(bond,max(map(len,labels)))
+        room(space+8*(n+1)*bond**2*(2*maxw+32)+8*dimension*(n**2+16))
+        audit=_MPSAudit(h,eri,pair,offset)
+    room(space+8*(n+1)*bond**2*(2*maxw+4))
     info.update(sites=n,sectorDimension=dimension,maxOperatorBond=maxw,localDimension=len(charges))
-    rows=optimize(w,charges,initial,offset,j,clock,room)
+    rows=optimize(w,charges,initial,offset,j,clock,room,audit=audit)
+    if audit:info['checkpoint']=audit.export()
     clock()
     if j['exactCheck']:
         if spin and dimension<=16000:
@@ -417,12 +544,16 @@ def calculate(job):
     defaults=dict(cores=1,memoryMB=1024,maxSeconds=180,sweeps=2,bondDimensions=[4,8,16,32],
                   toleranceHa=1.e-8,localTolerance=1.e-11,discardedTolerance=1.e-9,exactCheck=True)
     fields=dict(molecule='atoms charge basis activeOrbitals activeElectrons orbitalMethod',
-                integrals='h1 eri electrons twiceSz coreEnergyHa',hubbard='sites hopping repulsion electrons twiceSz',
+                integrals='h1 eri electrons twiceSz coreEnergyHa checkpoint initialMPS',hubbard='sites hopping repulsion electrons twiceSz',
                 heisenberg='sites exchange up')
     check(type(job)==dict and job.get('kind')=='dmrg' and job.get('model') in fields,'Select a dmrg model')
     model=job['model']
     check(set(job)<=set(defaults)|{'kind','model'}|set(fields[model].split()),'Unexpected input key')
     j={**defaults,**job}
+    check(type(j.get('checkpoint',False))==bool,'checkpoint must be boolean')
+    if 'initialMPS' in j:
+        check(type(j['initialMPS'])==dict,'Expected an integral MPS checkpoint')
+        j['checkpoint']=True
     integer(j['cores'],1,16);integer(j['memoryMB'],256,8192);integer(j['maxSeconds'],1,2**53-1)
     integer(j['sweeps'],1,16)
     scalar(j['toleranceHa'],1.e-12,1.e-2);scalar(j['localTolerance'],1.e-13,1.e-6)
@@ -435,7 +566,7 @@ def calculate(job):
     def clock():
         if time.perf_counter()-start>j['maxSeconds']:raise TimeoutError('DMRG time budget exceeded')
     threads=contextlib.nullcontext()
-    if model=='molecule' or (model!='heisenberg' and j['exactCheck']):
+    if model=='molecule' or (model!='heisenberg' and j['exactCheck']) or j.get('checkpoint'):
         from pyscf import lib
         threads=lib.with_omp_threads(j['cores'])
     with threads:
@@ -447,6 +578,15 @@ def calculate(job):
                last['maxLocalResidualHa']<=max(j['toleranceHa'],1e-9) and
                (error is None or abs(error)<=j['toleranceHa']))
     warnings=['Finite two-site DMRG. Convergence applies to this Hamiltonian and spin projection only. Confirm orbital order, bond schedule and sector.']
+    state={}
+    if j.get('checkpoint'):
+        converged=converged and last['residualHa']<=j['toleranceHa']
+        ss=last['spinSquared']
+        s2=round(math.sqrt(max(0,1+4*ss))-1)
+        resolved=converged and last['spinResidual']<=1e-8 and abs(ss-s2*(s2+2)/4.)<=1e-8
+        state=dict(checkpoint=info.pop('checkpoint'),spinResolved=resolved,totalSpin=s2/2 if resolved else None,
+                   spinSquared=ss,residualHa=last['residualHa'])
+        if not resolved:warnings.append('Total spin unresolved. Inspect spinSquared, spinResidual and convergence.')
     if exact is None:warnings.append('No independent exact diagonalization. A local energy plateau can miss a lower state.')
     if 'orbitalMethod' in info:
         check(abs(info['dmrgScfEnergyHa']-energy)<max(1.e-7,j['toleranceHa']),'Final orbital verification mismatch')
@@ -461,7 +601,7 @@ def calculate(job):
                     series=[dict(label='DMRG',values=[r['energyHa'] for r in rows])]),
                 table=dict(columns=['Sweep','Limit','Used','E (Ha)','Discarded','Residual (Ha)'],
                     rows=[[r[k] for k in ('sweep','bondLimit','bondUsed','energyHa','maxDiscardedWeight','maxLocalResidualHa')] for r in rows]),
-                elapsedSeconds=time.perf_counter()-start)
+                elapsedSeconds=time.perf_counter()-start,**state)
 
 
 if __name__=='__main__':

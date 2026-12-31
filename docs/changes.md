@@ -1,6 +1,10 @@
 # Aether releases
 
-## Unreleased · fitted integrals for HF and DFT
+## 0.5.1rc4 · molecular and periodic calculations
+
+- Geometry optimization now uses a shared coordinate solver, accepted-step tracking and force checks. Browser calculations can use WebAssembly gradients. The research worker reuses checked electronic states across compatible geometries.
+- Molecular NEO reuses accepted EPC evaluations. Periodic NEO reuses response information across compatible strains and supports explicit fractional occupations.
+- The molecular job driver retries a failed fitted SCF or gradient from the original geometry with conventional integrals when no external checkpoint session is active. It records the actual integral method.
 
 - Adds `"integrals":"fitted"` for RHF, UHF, RKS, UKS and MP2 jobs. Single points, gradients, geometry optimization, frequencies and excited states share one set of three-index integrals. See [timings, agreement and limits](fitted-core.md). The default keeps conventional integrals.
 - Optional [Rust kernels](fitted-core.md#optional-native-kernels) speed up the integrals and the DFT grid. The route also runs with NumPy alone.

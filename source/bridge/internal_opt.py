@@ -11,6 +11,24 @@ ALPHA = np.array([[1., .3949, .3949], [.3949, .28, .28], [.3949, .28, .28]])
 RREF = np.array([[1.35, 2.10, 2.53], [2.10, 2.87, 3.40], [2.53, 3.40, 3.40]])
 
 
+class InvalidChart(Exception):
+    """No reliable full internal chart. Continue from the accepted geometry."""
+
+
+def _eigh(a):
+    try:
+        return np.linalg.eigh(a)
+    except np.linalg.LinAlgError as error:
+        raise InvalidChart from error
+
+
+def _cross3(a, b):
+    """Only 3-component vectors occur in the internal-coordinate Jacobian."""
+    return np.array((a[1]*b[2] - a[2]*b[1],
+                     a[2]*b[0] - a[0]*b[2],
+                     a[0]*b[1] - a[1]*b[0]))
+
+
 class Internals:
     """Bonds, angles, linear bends, proper torsions and out-of-plane coordinates."""
     def __init__(self, symbols, x):
@@ -18,20 +36,17 @@ class Internals:
         r = np.linalg.norm(x[:, None]-x[None], axis=2)
         cov = np.array([COV.get(s, 1.4) for s in symbols])/BOHR
         bond = (r < 1.3*(cov[:, None]+cov[None])) & ~np.eye(n, dtype=bool)
-        # connect separate fragments through their closest contacts
-        while True:
-            lab = np.arange(n)
-            for _ in range(n):
-                new = np.array([min([lab[i]]+[lab[j] for j in range(n) if bond[i, j]]) for i in range(n)])
-                if (new == lab).all():
-                    break
-                lab = new
-            if len(set(lab)) == 1:
-                break
-            d = np.where(lab[:, None] != lab[None], r, np.inf)
-            dmin = d.min()
-            for i, j in zip(*np.where(d < 1.15*dmin)):
-                bond[i, j] = bond[j, i] = True
+        # Only connected, lightly coordinated molecules are supported.
+        # Do not invent bonds between fragments, or allocate dense, high-rank
+        # coordinate spaces on congested contact graphs.
+        if (np.any(r + np.eye(n)*10 < .72*(cov[:, None]+cov[None]))
+                or np.max(bond.sum(axis=1)) > 4):
+            raise InvalidChart
+        connected = np.arange(n) == 0
+        for _ in range(n):
+            connected |= bond[connected].any(axis=0)
+        if not connected.all():
+            raise InvalidChart
         self.nb = [list(np.where(b)[0]) for b in bond]
         self.build(x)
 
@@ -64,8 +79,8 @@ class Internals:
                 i, j, k = q[1:4]
                 u = (x[k]-x[i])/np.linalg.norm(x[k]-x[i])
                 e = np.eye(3)[np.argmin(abs(u))]
-                a = np.cross(u, e); a /= np.linalg.norm(a)
-                self.axes[q] = a if q[4] == 0 else np.cross(u, a)
+                a = _cross3(u, e); a /= np.linalg.norm(a)
+                self.axes[q] = a if q[4] == 0 else _cross3(u, a)
 
     @staticmethod
     def angle(x, i, j, k):
@@ -97,24 +112,32 @@ class Internals:
             elif c[0] == "t":
                 _, i, j, k, l = c
                 b1, b2, b3 = x[j]-x[i], x[k]-x[j], x[l]-x[k]
-                n1, n2, r2 = np.cross(b1, b2), np.cross(b2, b3), np.linalg.norm(b2)
+                n1, n2, r2 = _cross3(b1, b2), _cross3(b2, b3), np.linalg.norm(b2)
                 q[m] = np.arctan2(r2*(b1 @ n2), n1 @ n2)
                 gi, gl = -r2*n1/(n1 @ n1), r2*n2/(n2 @ n2)
                 s, t = (b1 @ b2)/r2**2, (b3 @ b2)/r2**2
                 row[i], row[l] = gi, gl
                 row[j] = -gi*(1+s)+gl*t
                 row[k] = -gl*(1+t)+gi*s
-            else:  # sin of the angle between bond j-i and the plane j,k,l, by central differences of a closed form
+            else:  # sine of the out-of-plane angle, with its exact Jacobian
                 _, j, i, k, l = c
-                def f(y):
-                    e = [(y[t]-y[j])/np.linalg.norm(y[t]-y[j]) for t in (i, k, l)]
-                    w = np.cross(e[1], e[2])
-                    return e[0] @ w/np.linalg.norm(w)
-                q[m] = f(x)
-                for t in (i, j, k, l):
-                    for z in range(3):
-                        y = x.copy(); y[t, z] += 1e-5; p = f(y); y[t, z] -= 2e-5
-                        row[t, z] = (p-f(y))/2e-5
+                vectors = x[[i,k,l]] - x[j]
+                lengths = np.linalg.norm(vectors, axis=1)
+                unit = vectors/lengths[:,None]
+                w = _cross3(unit[1], unit[2])
+                norm = np.linalg.norm(w)
+                if norm < 1e-8:
+                    raise InvalidChart
+                normal = w/norm
+                q[m] = unit[0] @ normal
+                tangent = (unit[0] - q[m]*normal)/norm
+                deriv = np.array([normal, _cross3(unit[2], tangent),
+                                  _cross3(tangent, unit[1])])
+                deriv -= (deriv*unit).sum(axis=1)[:,None]*unit
+                row[[i,k,l]] = deriv/lengths[:,None]
+                row[j] = -row[[i,k,l]].sum(axis=0)
+        if not np.isfinite(B).all() or not np.isfinite(q).all():
+            raise InvalidChart
         return q, B
 
     def diff(self, a, b):
@@ -141,8 +164,15 @@ class Internals:
         return np.maximum(np.array(h), .002)
 
 
-def minimise(symbols, x, fun, gmax=3e-5, maxiter=200, trust=.3, callback=None, hess=None, state=None):
-    """fun(x[natm,3] bohr) -> energy, gradient. Returns the last accepted point and the trace."""
+def minimise(symbols, x, fun, gmax=3e-5, maxiter=200, trust=.3, callback=None, hess=None, state=None,
+             trial_ok=None, trial_feasible=None):
+    """fun(x[natm,3] bohr) -> energy, gradient. Returns the last accepted point and the trace.
+
+    Optional trial_feasible(z) can veto a proposal before the electronic
+    solve. It cannot approve a step or bypass the subsequent state checks.
+    Optional trial_ok() inspects the just-solved electronic state. A veto
+    shortens the step without updating the geometry, Hessian or callback.
+    """
     x = np.array(x, float)
     ic = Internals(symbols, x) if state is None or "ic" not in state else state["ic"]
     e, g = fun(x)
@@ -151,15 +181,24 @@ def minimise(symbols, x, fun, gmax=3e-5, maxiter=200, trust=.3, callback=None, h
         callback(x, e, g)
     H = None if state is None else state.get("H")
     rebuilt = 0
+    # Reuse only the accepted geometry's chart, within this invocation.
+    # A rejected trial must never advance the BFGS reference.
+    accepted = None
     for it in range(maxiter):
         if state is not None:
             state.update(ic=ic, H=H)
-        if abs(g).max() < gmax:
+        if abs(g).max() <= gmax:
             return x, e, g, trace, True
-        q, B = ic.eval(x)
-        G = B @ B.T
-        w, u = np.linalg.eigh(G)
-        k = w > 1e-7*w[-1]
+        if accepted is None or not np.array_equal(x, accepted[0]):
+            q, B = ic.eval(x)
+            G = B @ B.T
+            w, u = _eigh(G)
+            k = w > 1e-7*w[-1]
+        else:
+            _, q, B, G, w, u, k = accepted
+            accepted = None
+        if np.count_nonzero(k) < x.size-6:
+            raise InvalidChart
         Gi = (u[:, k]/w[k]) @ u[:, k].T
         P = G @ Gi
         gq = Gi @ (B @ g.ravel())
@@ -168,7 +207,7 @@ def minimise(symbols, x, fun, gmax=3e-5, maxiter=200, trust=.3, callback=None, h
         # rational function step in the non-redundant space
         V = u[:, k]
         h, y = V.T @ H @ V, V.T @ gq
-        ew, ev = np.linalg.eigh(h)
+        ew, ev = _eigh(h)
         gy = ev.T @ y
         lam = 0.
         for _ in range(60):
@@ -192,30 +231,39 @@ def minimise(symbols, x, fun, gmax=3e-5, maxiter=200, trust=.3, callback=None, h
         dq = V @ (ev @ step)
         for attempt in range(12):
             # back transformation to Cartesians
-            z, left, best = x.copy(), dq.copy(), np.inf
-            for _ in range(30):
-                qz, Bz = ic.eval(z)
-                left = dq-ic.diff(qz, q)
-                left = P @ left
-                Gz = Bz @ Bz.T
-                wz, uz = np.linalg.eigh(Gz); kz = wz > 1e-7*wz[-1]
+            z, best = x, np.inf
+            for iteration in range(30):
+                if iteration == 0:
+                    # Every attempt starts at x. Preserve the order of the
+                    # two projections rather than using a rounded inverse.
+                    Bz, wz, uz, kz = B, w, u, k
+                    left = P @ dq
+                else:
+                    qz, Bz = ic.eval(z)
+                    left = P @ (dq-ic.diff(qz, q))
+                    wz, uz = _eigh(Bz @ Bz.T)
+                    kz = wz > 1e-7*wz[-1]
                 dx = Bz.T @ ((uz[:, kz]/wz[kz]) @ (uz[:, kz].T @ left))
                 z = z+dx.reshape(-1, 3)
                 if abs(dx).max() < 1e-9:
                     break
-                if np.linalg.norm(dx) > 4*best:
+                displacement = np.linalg.norm(dx)
+                if displacement > 4*best:
                     z = x+(B.T @ (Gi @ dq)).reshape(-1, 3); break
-                best = min(best, np.linalg.norm(dx))
-            real = ic.diff(ic.eval(z)[0], q)
+                best = min(best, displacement)
+            qn, Bn = ic.eval(z)
+            real = ic.diff(qn, q)
             predicted = gq @ real+.5*real @ H @ real
-            try:
+            if (np.linalg.norm(z-x,axis=1).max() <= .5
+                    and (trial_feasible is None or trial_feasible(z))):
+                # Let SCF, resource and cancellation errors reach the caller.
+                trial = z.copy()
                 en, gn = fun(z)
-            except Exception:
-                en = np.inf
-            if en <= e+1e-9*max(1, abs(e))*1e-2 or (en-e < 2e-7 and abs(gn).max() < abs(g).max()):
-                break
-            dq = dq*.35 if np.isfinite(en) else dq*.25
-            trust = max(.35*np.linalg.norm(dq)/.35, 1e-3)*.5
+                if ((en < e or (en == e and abs(gn).max() < abs(g).max()))
+                        and (trial_ok is None or trial_ok())):
+                    break
+            dq *= .35
+            trust = max(np.linalg.norm(dq), 1e-3)*.5
         else:
             return x, e, g, trace, False
         ratio = (en-e)/predicted if predicted < 0 else 1.
@@ -224,9 +272,11 @@ def minimise(symbols, x, fun, gmax=3e-5, maxiter=200, trust=.3, callback=None, h
             trust = min(2*trust, 1.0)
         elif ratio < .25:
             trust = max(.5*size, 1e-3)
-        qn, Bn = ic.eval(z)
+        if not np.array_equal(z, trial):
+            qn, Bn = ic.eval(z)
+            trial = z.copy()
         Gn = Bn @ Bn.T
-        wn, un = np.linalg.eigh(Gn); kn = wn > 1e-7*wn[-1]
+        wn, un = _eigh(Gn); kn = wn > 1e-7*wn[-1]
         gqn = (un[:, kn]/wn[kn]) @ (un[:, kn].T @ (Bn @ gn.ravel()))
         s, y = ic.diff(qn, q), gqn-gq
         sy, Hs = s @ y, H @ s
@@ -243,4 +293,7 @@ def minimise(symbols, x, fun, gmax=3e-5, maxiter=200, trust=.3, callback=None, h
         bad = any((c[0] == "a" and qn[m] > 3.05) for m, c in enumerate(ic.c))
         if bad and rebuilt < 3:
             ic.build(x); H = None; rebuilt += 1
-    return x, e, g, trace, abs(g).max() < gmax
+            accepted = None
+        else:
+            accepted = trial, qn, Bn, Gn, wn, un, kn
+    return x, e, g, trace, abs(g).max() <= gmax

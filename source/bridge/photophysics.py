@@ -44,7 +44,7 @@ def _trace(a, b):
     return np.einsum('...ij,ji->...', a, b)
 
 
-def _singlet(mf, orbitals, metric):
+def _singlet(mf, orbitals, metric, *, fixed=None):
     """PAV singlet projector for M_s=0, using one spin rotation integral.
 
     The matrix elements of scalar operators are polynomials in cos(beta)
@@ -57,8 +57,14 @@ def _singlet(mf, orbitals, metric):
     bra = np.block([[a, zero], [zero, b]])
     metric_bra = np.kron(np.eye(2), metric) @ bra
     grid = max(2, (occ+2)//2)
-    points, weights = np.polynomial.legendre.leggauss(grid)
-    hcore = mf.get_hcore()
+    if fixed is None:
+        points, weights = np.polynomial.legendre.leggauss(grid)
+        hcore = mf.get_hcore()
+    else:
+        if grid not in fixed:
+            fixed[grid] = np.polynomial.legendre.leggauss(grid)
+        points, weights = fixed[grid]
+        hcore = fixed['core']
     norm, electronic = 0., 0.
     dm = np.zeros_like(metric)
     for x, w in zip(points, weights):
@@ -160,7 +166,7 @@ def _share_integrals(mf, uhf):
         uhf._eri = eri
 
 
-def _solve(mol, mf, hole, particle, cycles):
+def _solve(mol, mf, hole, particle, cycles, *, fixed=None, jobs=None):
     """Optimize a single alpha promotion relative to the initial RHF orbitals."""
     coeff = np.stack((mf.mo_coeff, mf.mo_coeff))
     occ = np.stack((mf.mo_occ, mf.mo_occ))*.5
@@ -171,16 +177,31 @@ def _solve(mol, mf, hole, particle, cycles):
     uhf.conv_tol_grad = 2e-6
     uhf.max_cycle = cycles
     uhf.chkfile = None
+    if jobs is not None:
+        jobs['_declare_scf_defaults'](uhf,False)
     _share_integrals(mf, uhf)
     scf.addons.mom_occ_(uhf, coeff, occ)
-    uhf.kernel(dm0=uhf.make_rdm1(coeff, occ))
+    # PySCF IMOM queries S separately for each spin on every iteration.
+    # Restrict reuse to the fresh solver during its fixed-geometry kernel.
+    reuse = (fixed is not None and type(uhf) is scf.uhf.UHF
+             and not {'get_ovlp', 'get_hcore'}.intersection(vars(uhf)))
+    if reuse:
+        overlap, core = uhf.get_ovlp, uhf.get_hcore
+        geom = mol
+        uhf.get_ovlp = lambda mol=None: fixed['metric'] if mol is None or mol is geom else overlap(mol)
+        uhf.get_hcore = lambda mol=None: fixed['core'] if mol is None or mol is geom else core(mol)
+    try:
+        uhf.kernel(dm0=uhf.make_rdm1(coeff, occ))
+    finally:
+        if reuse:
+            del uhf.get_ovlp, uhf.get_hcore
     _require(uhf.converged and math.isfinite(uhf.e_tot), 'IMOM-UHF did not converge.')
     _require(all(np.count_nonzero(o > .5) == mol.nelectron//2 for o in uhf.mo_occ),
              'Unexpected excited-state occupation.')
     return uhf, _occupied(coeff, occ)
 
 
-def calculate(mol, mf, spec):
+def calculate(mol, mf, spec, *, jobs=None):
     """Calculate vertical absorption from one occupied orbital to successive virtuals.
 
     occupied = 0 selects HOMO, virtual = 0 selects LUMO. Output orbital
@@ -205,6 +226,11 @@ def calculate(mol, mf, spec):
     metric = mf.get_ovlp()
     _require(np.max(np.abs(coeff.T @ metric @ coeff-np.eye(no+nv))) < 1e-7,
              'The reference orbitals are not orthonormal in the AO metric.')
+    fixed = None
+    if (not {'get_ovlp', 'get_hcore'}.intersection(vars(mf))
+            and scf.hf.RHF.get_ovlp is scf.uhf.UHF.get_ovlp
+            and scf.hf.RHF.get_hcore is scf.uhf.UHF.get_hcore):
+        fixed = dict(metric=metric, core=mf.get_hcore())
     d0 = mf.make_rdm1()
     ground = (coeff[:, :no],)*2
     e0 = float(mf.e_tot)
@@ -229,9 +255,9 @@ def calculate(mol, mf, spec):
                 warnings.append('Degenerate target orbitals. Results can depend on their orientation.')
                 break
         try:
-            excited, initial = _solve(mol, mf, hole, particle, cycles)
+            excited, initial = _solve(mol, mf, hole, particle, cycles, fixed=fixed, jobs=jobs)
             ket = _occupied(excited.mo_coeff, excited.mo_occ)
-            s2 = float(excited.spin_square()[0])
+            s2 = float(excited.spin_square(s=metric if fixed is not None else None)[0])
             projection = coeff.T @ metric @ ket[0]
             loss = 1.-float(projection[hole] @ projection[hole])
             gain = float(projection[particle] @ projection[particle])
@@ -253,7 +279,7 @@ def calculate(mol, mf, spec):
             row['converged'] = True
             accepted.append(ket)
             try:
-                weight, energy, dm, grid = _singlet(mf, ket, metric)
+                weight, energy, dm, grid = _singlet(mf, ket, metric, fixed=fixed)
                 issues = []
                 singlet = _moments(energy, e0, overlap/math.sqrt(weight), d0, dm, t/math.sqrt(weight),
                                    metric, r, issues)

@@ -1,0 +1,12 @@
+{
+  "site": 2,
+  "cluster": {
+    "basis": "6-31g",
+    "atoms": [{"el":"Li","x":0,"y":0,"z":0},{"el":"H","x":2.04,"y":0,"z":0}]
+  },
+  "bulk": {
+    "cell":[[0,2.04,2.04],[2.04,0,2.04],[2.04,2.04,0]],
+    "atoms":[{"el":"Li","x":0,"y":0,"z":0},{"el":"H","x":2.04,"y":0,"z":0}],
+    "mesh":[2,2,2],"integration":"multigrid","cores":2,"memoryMB":1024,"precision":0.00001
+  }
+}

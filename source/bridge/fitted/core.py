@@ -472,7 +472,7 @@ def start(field, dm):
 
 
 @small_alone
-def solve(mf, dm0=None, tight=True, tol=1e-5, cycles=80, coarse=0, small=SMALL, large=LARGE, switch=2e-3, moved=None, virtuals=False, log=None):
+def solve(mf, dm0=None, tight=True, tol=1e-5, cycles=80, coarse=0, small=SMALL, large=LARGE, switch=2e-3, moved=None, virtuals=False, log=None, *, energy_tol=None):
     """Converge mf. tight=True removes the fitting error of the small set. Kohn-Sham always ends on mf.grids.
     virtuals=True makes the unoccupied levels as accurate as the occupied ones (MP2, coupled cluster).
     moved is the density change after which the grid correction is taken again. Meta-GGA potentials differ so much between
@@ -521,14 +521,19 @@ def solve(mf, dm0=None, tight=True, tol=1e-5, cycles=80, coarse=0, small=SMALL, 
             big = error()
             note(f"grid correction repeated, E {cost():.10f}  error {big:.1e}")
         trace.append(cost())
-        if it and big < tol and stage:
+        # A residual alone does not certify the user-requested energy tolerance.
+        if it and big < tol and stage and (energy_tol is None or abs(trace[-1]-trace[-2]) < energy_tol):
             break
         history = history[-7:]+[[fock, dens, None]]
         for q in history if fresh else history[-1:]:
             g = [x.T @ ((f+a+b) @ (d @ sx)) for f, a, b, d in zip(q[0], fit[0], grid[0], q[1])]
             q[2] = np.concatenate([(a-a.T).ravel() for a in g])
         com, m, fresh = np.array([q[2] for q in history]), len(history), False
-        b = np.ones((m+1, m+1)); b[m, m] = 0; b[:m, :m] = com @ com.T/(com[-1] @ com[-1])
+        # A zero commutator may still require one more energy check.
+        scale = float(com[-1] @ com[-1])
+        if scale == 0.:
+            continue
+        b = np.ones((m+1, m+1)); b[m, m] = 0; b[:m, :m] = com @ com.T/scale
         co = np.linalg.lstsq(b, np.eye(m+1)[m], rcond=1e-14)[0][:m]
         for i, n in enumerate(ne):
             f = sum(a*q[0][i] for a, q in zip(co, history))+fit[0][i]+grid[0][i]
@@ -764,7 +769,11 @@ def optimise(mf, gmax=3e-5, maxiter=200, callback=None, log=None):
     constant force until both agree. Returns the solver at the minimum, its energy and gradient, the surface and the path
     [(x, energy)], whose energies are all on the scale of the accurate surface. The gradient leaves out the net torque of
     the finite grid where that alone exceeds gmax, 1.5e-4 Ha/bohr for M06-L on grid level 3."""
-    from .internal_opt import minimise
+    # The direct Python API and the Aether worker share one coordinate solver.
+    if "." in __package__:
+        from ..internal_opt import minimise
+    else:
+        from internal_opt import minimise
     mol, f = mf.mol, Surface(mf)
     symbols, x = [mol.atom_pure_symbol(i) for i in range(mol.natm)], mol.atom_coords()
     pull, base, state, path = 0., x, {}, []

@@ -3,7 +3,7 @@ import time
 
 import numpy as np
 from scipy.fft import dst
-from scipy.linalg import cholesky_banded, cho_solve_banded
+from scipy.linalg import cholesky_banded, cho_solve_banded, solve_banded
 from scipy.optimize import minimize
 
 
@@ -227,7 +227,7 @@ def _fill_bands(bands, surface, interior, weighted=None, deadline=None):
     """Write lower Hessian blocks in bounded batches for both factorizations."""
     d = interior.shape[1]
     row, col = np.tril_indices(d)
-    batch = min(64, max(1, 65536//(d*d)))
+    batch = min(512, max(1, 65536//(d*d)))
     for i in range(0, len(interior), batch):
         if deadline is not None:
             check(time.perf_counter()<deadline,'Instanton deadline exceeded')
@@ -238,18 +238,77 @@ def _fill_bands(bands, surface, interior, weighted=None, deadline=None):
         bands[row-col, offsets+col] = h[:,row,col]
 
 
-def factor_hessian(surface, path, masses, dt, shift=0.):
-    """Cholesky of the block-tridiagonal interior Hessian in lower band storage."""
+def _hessian_bands(surface, path, masses, dt, shift=0.):
+    """Block-tridiagonal interior Hessian in LAPACK lower band storage."""
     d = masses.size
     diagonal = 2*masses/dt**2 + shift
-    bands = np.zeros((d+1, d*(len(path)-2)))
+    bands = np.zeros((d+1, d*(len(path)-2)), order='F')
     _fill_bands(bands, surface, path[1:-1])
     bands[0].reshape(-1, d)[:] += diagonal
     bands[d, :-d].reshape(-1, d)[:] = -masses/dt**2
+    return bands
+
+
+def factor_hessian(surface, path, masses, dt, shift=0.):
+    """Cholesky of the block-tridiagonal interior Hessian in lower band storage."""
+    bands = _hessian_bands(surface, path, masses, dt, shift)
     return cholesky_banded(bands, lower=True, overwrite_ab=True)
 
 
-def refine(surface, masses, path, n, j, deadline):
+def _continue_path(surface, masses, seed, initial, dt, tolerance, check_time):
+    """Try local Newton steps only on refinement of a stationary coarser grid.
+
+    Interpolation can make the near-zero translation mode slightly negative.
+    Permit a pivoted band solve for the proposal only. The usual curvature
+    test on the full, unconstrained interior is mandatory before acceptance.
+    """
+    q, state = seed, initial
+    d = masses.size
+    for steps in range(6):
+        check_time()
+        value, gradient, _, _ = state
+        residual = np.max(np.abs(gradient))
+        if residual <= min(1.e-10, .1*tolerance):
+            try:
+                factor_hessian(surface, q, masses, dt)
+            except np.linalg.LinAlgError:
+                factor_hessian(surface, q, masses, dt, shift=1.e-8)
+            return q, state, steps
+        if steps == 5:
+            return
+        lower = _hessian_bands(surface, q, masses, dt)
+        try:
+            factor = cholesky_banded(lower, lower=True)
+            delta = cho_solve_banded((factor, True), gradient.ravel())
+            del factor
+        except np.linalg.LinAlgError:
+            # Bound the extra general-band LU work arrays for wide paths.
+            if d > 16:
+                return
+            bands = np.zeros((2*d+1, lower.shape[1]), order='F')
+            bands[d:] = lower
+            for i in range(1, d+1):
+                bands[d-i, i:] = lower[i, :-i]
+            delta = solve_banded((d, d), bands, gradient.ravel())
+            del bands
+        del lower
+        if not np.isfinite(delta).all():
+            return
+        trial = q.copy()
+        trial[1:-1] -= delta.reshape(gradient.shape)
+        # Bound cumulative motion from the interpolant, including small wells.
+        displacement = trial - seed
+        if (np.max(np.abs(displacement)) > .02 or
+                np.max(np.abs(displacement[:, surface.t]/surface.scale)) > .05):
+            return
+        proposed = action(surface, trial, masses, dt)
+        if (not proposed[0] <= value + 1.e-13*max(1., value)
+                or not np.max(np.abs(proposed[1])) < residual):
+            return
+        q, state = trial, proposed
+
+
+def refine(surface, masses, path, n, j, deadline, *, continuation=False):
     """Minimize after diagonal scaling of the fixed-endpoint sine modes."""
     def check_time():
         check(time.perf_counter() < deadline, 'Instanton deadline exceeded')
@@ -259,7 +318,22 @@ def refine(surface, masses, path, n, j, deadline):
     old = np.linspace(0., 1., len(path))
     seed = np.column_stack([np.interp(grid, old, column) for column in path.T])
     seed[0], seed[-1] = surface.start, surface.end
-    start_action = action(surface, seed, masses, dt)[0]
+    initial = action(surface, seed, masses, dt)
+    start_action = initial[0]
+    if continuation and len(path) < n and masses.size <= 36 and j['maxIterations'] >= 32:
+        try:
+            fast = _continue_path(surface, masses, seed, initial, dt, j['gradientToleranceEVPerA'], check_time)
+        except np.linalg.LinAlgError:
+            fast = None
+        if fast is not None:
+            check_time()
+            path, (value, gradient, kinetic, v), steps = fast
+            residual = float(np.abs(gradient).max())
+            check(np.isfinite(value) and np.isfinite(residual), 'Nonfinite path solution')
+            info = dict(beads=n, dtFs=dt, initialActionOverHbar=start_action, actionOverHbar=value,
+                        maxResidualEVPerA=residual, curvatureOK=True, optimizerMessage='Banded Newton continuation',
+                        iterations=steps, newtonSteps=steps, stationary=True)
+            return info, path, kinetic, v
     spring = 4*np.sin(.5*np.pi*np.arange(1, n-1)[:, None]/(n-1))**2 * masses/dt**2
     curvature = np.empty_like(masses)
     curvature[surface.t] = 4*surface.barrier/surface.scale**2
@@ -274,15 +348,27 @@ def refine(surface, masses, path, n, j, deadline):
         q[1:-1] += transform(z.reshape(scale.shape)*scale)
         return q
 
+    last_z = np.zeros(scale.size)
+    last_path, last_state = seed, initial
+
     def objective(z):
+        nonlocal last_z, last_path, last_state
         check_time()
-        value, grad, _, _ = action(surface, coordinates(z), masses, dt)
+        if last_path is not seed or not np.array_equal(z, last_z):
+            last_z = z.copy()
+            last_path = coordinates(z)
+            last_state = action(surface, last_path, masses, dt)
+        value, grad, _, _ = last_state
         return value, (transform(grad)*scale*(dt/HBAR)).ravel()
 
     opt = minimize(objective, np.zeros(scale.size), jac=True, method='L-BFGS-B',
                    options=dict(maxiter=j['maxIterations'], ftol=1.e-15, gtol=1.e-11))
-    path = coordinates(opt.x)
-    value, gradient, kinetic, v = action(surface, path, masses, dt)
+    if np.array_equal(opt.x, last_z):
+        path = last_path
+        value, gradient, kinetic, v = last_state
+    else:
+        path = coordinates(opt.x)
+        value, gradient, kinetic, v = action(surface, path, masses, dt)
     # Relative function changes can stall before the physical force tolerance.
     # For a long path the translation mode is nearly flat. Small residuals
     # can therefore make an otherwise converged path appear weakly unstable.
@@ -462,7 +548,9 @@ def solve(surface, masses_u, j, deadline):
         refinements = []
         for n in j['beadCounts']:
             previous = path
-            info, path, kinetic, v = refine(surface, masses, path, n, j, deadline)
+            info, path, kinetic, v = refine(surface, masses, path, n, j, deadline,
+                continuation=bool(refinements and refinements[-1]['stationary']
+                                  and refinements[-1]['maxProgressStep'] <= .25))
             info['maxProgressStep'] = float(np.abs(np.diff(progress(surface, path), axis=0)).max())
             if refinements:
                 info['actionChange'] = abs(info['actionOverHbar']-refinements[-1]['actionOverHbar'])
@@ -560,48 +648,135 @@ def calculate(job):
                 elapsedSeconds=time.perf_counter()-start)
 
 
-def spectral_doublet(surface, masses_u, deadline):
-    """Independent Hamiltonian for a quartic transfer plus an even harmonic spectator.
-
-    In dimensionless transfer position x and spectator displacement y, the
-    potential is B(1-x²)² + k[y-b(1-x²)]²/2. Projection of the polynomial
-    must follow taking its powers, or the top basis functions see a false wall.
-    """
-    from scipy.sparse import diags, eye, kron
-    from scipy.sparse.linalg import eigsh
-
+def _doublet_terms(surface, masses_u, nx, ny):
+    """Exact oscillator diagonals. Keep the excursion through levels nx and nx+1."""
     a = abs(float(surface.scale[0]))
     B = float(surface.barrier[0])
     b = float(surface.shifts[0,0])
     k = float(surface.force[0])
     m = masses_u[surface.t[0]]*U
     M = masses_u[surface.m[0]]*U
-    # Reference oscillators centered at the symmetry point. The transfer
-    # frequency is a basis choice, half the uncoupled well frequency.
     omega = np.sqrt(2*B/(m*a*a))
     nu = np.sqrt(k/M)
-    def position(n):
-        v = np.sqrt(np.arange(1,n,dtype=float))
-        return diags([v,v],[-1,1],format='csr')
+    # x changes n by one, f = 1 - x² by zero or two. Square f before
+    # projection, including the upper edge contribution to the diagonal.
+    i = np.arange(nx)
+    q = np.sqrt(np.arange(1,nx+2))*np.sqrt(HBAR/(2*m*omega))/a
+    x2 = q[:nx]**2
+    x2[1:] += q[:nx-1]**2
+    f0 = 1.-x2
+    f2 = -q[:-1]*q[1:]
+    square = f0*f0 + f2*f2
+    square[2:] += f2[:-2]**2
+    c = B+.5*k*b*b
+    t = .5*m*omega**2*a**2
+    h0 = HBAR*omega*(i+.5) - t*x2 + c*square
+    h2 = t*f2[:-2] + c*f2[:-2]*(f0[:-2]+f0[2:])
+    h4 = c*f2[:-4]*f2[2:-2]
+    hy = HBAR*nu*(np.arange(ny)+.5)
+    coupling = -k*b*np.sqrt(np.arange(1,ny))*np.sqrt(HBAR/(2*M*nu))
+    return h0,h2,h4,f0,f2,hy,coupling,(HBAR*omega,B,b*np.sqrt(.5*k))
+
+
+def _doublet_band(terms,nx,ny,parity):
+    """Symmetric lower bands in transfer-major, spectator-minor order."""
+    h0,h2,h4,f0,f2,hy,coupling,_ = terms
+    n = nx//2
+    p = slice(parity,nx,2)
+    bands = np.zeros((2*ny+1,n*ny),order='F')
+    bands[0].reshape(n,ny)[:] = h0[p,None]+hy[None,:ny]
+    bands[ny].reshape(n,ny)[:-1] = h2[p][:n-1,None]
+    bands[2*ny].reshape(n,ny)[:-2] = h4[p][:n-2,None]
+    y = coupling[None,:ny-1]
+    bands[1].reshape(n,ny)[:,:-1] = f0[p,None]*y
+    cross = f2[p][:n-1,None]*y
+    bands[ny+1].reshape(n,ny)[:-1,:-1] = cross
+    bands[ny-1].reshape(n,ny)[:-1,1:] = cross
+    return bands
+
+
+def _doublet_energy(terms,parity,psi):
+    """Rayleigh quotient as positive squares, before taking a small parity gap."""
+    _,_,_,f0,f2,hy,_,(hw,B,shift) = terms
+    n,ny = psi.shape
+    p = slice(parity,2*n,2)
+    levels = np.arange(parity,2*n,2)
+    # Transfer momentum in the opposite parity basis. Include the
+    # oscillator level above the truncated expansion in both squares.
+    momentum = np.zeros((n+1,ny))
+    momentum[:-1] = np.sqrt(levels)[:,None]*psi
+    momentum[1:] -= np.sqrt(levels+1)[:,None]*psi
+    f = np.zeros_like(momentum)
+    f[:-1] = f0[p,None]*psi
+    f[1:] += f2[p,None]*psi
+    f[:n-1] += f2[p][:-1,None]*psi[1:]
+    # Complete the displaced harmonic oscillator with its lowering
+    # operator. Only its zero-point term is independent of the state.
+    lowering = -shift*f
+    lowering[:-1,:-1] += np.sqrt(2*hy[0]*np.arange(1,ny))*psi[:,1:]
+    return hy[0]+(.25*hw*np.sum(momentum**2)+B*np.sum(f**2)
+                  +np.sum(lowering**2))/np.sum(psi**2)
+
+
+def _doublet_roots(terms,nx,ny,parity):
+    from scipy.linalg.blas import dsbmv
+    h0,h2,h4,_,_,hy,coupling,_ = terms
+    if not coupling[0]:
+        # Separable tensor sum. The second level may be a spectator
+        # excitation, even below the odd transfer ground state.
+        from scipy.linalg import eig_banded
+        n = nx//2
+        p = slice(parity,nx,2)
+        bands = np.zeros((3,n),order='F')
+        bands[0] = h0[p]
+        bands[1,:-1] = h2[p][:n-1]
+        bands[2,:-2] = h4[p][:n-2]
+        val,vec = eig_banded(bands,lower=True,select='i',select_range=(0,1))
+        # The coupled-coordinate residual reduces exactly to that of
+        # the transfer root when the spectator is an oscillator eigenstate.
+        energies = np.array([_doublet_energy(terms,parity,v[:,None]) for v in vec.T])
+        val = energies-hy[0]
+        modes = (0,1)
+        if val[0]+hy[1] < energies[1]:
+            energies[1] = val[0]+hy[1]
+            modes = (0,0)
+        residual = max(np.linalg.norm(dsbmv(2,1.,bands,vec[:,i],lower=1)-vec[:,i]*val[i])
+                       for i in modes)
+        return energies,float(residual)
+    from scipy.sparse.linalg import LinearOperator,eigsh
+    bands = _doublet_band(terms,nx,ny,parity)
+    n = bands.shape[1]
+    sigma = -1.e-7
+    shifted = bands.copy(order='F')
+    shifted[0] -= sigma
+    fac = cholesky_banded(shifted,lower=True,overwrite_ab=True,check_finite=False)
+    op = LinearOperator((n,n),dtype=float,
+                        matvec=lambda x: dsbmv(2*ny,1.,bands,x,lower=1))
+    from scipy.linalg.lapack import dpbtrs
+    def invert(x):
+        solved,info = dpbtrs(fac,x.reshape(n,1),lower=1)
+        if info:
+            raise np.linalg.LinAlgError('Banded oscillator solve failed')
+        return solved[:,0]
+    inv = LinearOperator((n,n),dtype=float,matvec=invert)
+    val,vec = eigsh(op,k=2,sigma=sigma,which='LM',OPinv=inv,tol=1e-13,
+                    v0=np.random.default_rng(48).normal(size=n))
+    val = np.array([_doublet_energy(terms,parity,v.reshape(nx//2,ny)) for v in vec.T])
+    residual = max(np.linalg.norm(dsbmv(len(bands)-1,1.,bands,v,lower=1)-v*e)
+                   for e,v in zip(val,vec.T))
+    return val,float(residual)
+
+
+def spectral_doublet(surface, masses_u, deadline):
+    """Independent parity-resolved Galerkin check for the two-coordinate model."""
+    terms = _doublet_terms(surface,masses_u,80,20)
     records = []
     for nx,ny in ((32,8),(48,12),(64,16),(80,20)):
-        check(time.perf_counter()<deadline,'Spectral reference deadline exceeded')
-        x = position(nx+4)*np.sqrt(HBAR/(2*m*omega))/a
-        x2 = x@x
-        f = eye(nx+4,format='csr')-x2
-        potential = (B+.5*k*b*b)*(f@f)[:nx,:nx]
-        kin = diags(HBAR*omega*(np.arange(nx)+.5))-.5*m*omega**2*a**2*x2[:nx,:nx]
-        y = position(ny)*np.sqrt(HBAR/(2*M*nu))
-        hy = diags(HBAR*nu*(np.arange(ny)+.5))
         roots, residuals = [], []
         for parity in (0,1):
-            p = slice(parity,nx,2)
-            op = (kron((kin+potential).tocsr()[p,p],eye(ny)) + kron(eye(nx//2),hy)
-                  - k*b*kron(f[p,p],y)).tocsc()
-            # Deterministic initial vector, shift below the nonnegative spectrum.
-            val, vec = eigsh(op,k=2,sigma=-1e-7,which='LM',tol=1e-13,
-                             v0=np.random.default_rng(48).normal(size=op.shape[0]))
-            residuals.append(float(np.max(np.linalg.norm(op@vec-vec*val,axis=0))))
+            check(time.perf_counter()<deadline,'Spectral reference deadline exceeded')
+            val,residual = _doublet_roots(terms,nx,ny,parity)
+            residuals.append(residual)
             roots.append(val)
         split = float(roots[1][0]-roots[0][0])
         records.append(dict(basis=[nx,ny],evenEV=float(roots[0][0]),oddEV=float(roots[1][0]),

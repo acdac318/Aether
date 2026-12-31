@@ -53,29 +53,54 @@ def _parameters(row, scale):
             row["dephasingPerS"] + (a+b)/2, a, b)
 
 
-def _transient(delta, bias, gamma, a, b):
+def _transients(params):
+    """Batch independent Lindblad evolutions, keeping each physical time grid."""
+    for start in range(0, len(params), 128):
+        block = params[start:start+128]
+        # An isotope label is not a kinetic parameter. Collapse only identical
+        # augmented generators, and give each caller independent output lists.
+        unique = list(dict.fromkeys(block))
+        index = {row:i for i,row in enumerate(unique)}
+        values = _propagate(unique)
+        for row in block:
+            t, p, gap, peak = values[index[row]]
+            yield dict(timeS=t.tolist(), probabilityB=p.tolist(), levelGapHz=gap,
+                       isolatedMaxProbabilityB=peak)
+
+
+def _propagate(params):
     # z = pA - pB. The last component of the augmented vector stays 1.
-    generator = np.array([[-gamma, -bias, 0, 0], [bias, -gamma, -delta, 0],
-                          [0, delta, -a-b, b-a], [0, 0, 0, 0]], dtype=float)
-    gap = math.hypot(delta, bias)
-    fastest = max(gap, gamma, a+b)
-    if not fastest:
-        return dict(timeS=[0.], probabilityB=[0.], levelGapHz=0., isolatedMaxProbabilityB=0.)
+    if len(params)==1 and not any(params[0]):
+        return [(np.zeros(1),np.zeros(1),0.,0.)]
+    generator = np.empty((len(params),4,4))
+    step = np.zeros(len(params))
+    levels = []
+    for i,(delta,bias,gamma,a,b) in enumerate(params):
+        generator[i] = [[-gamma,-bias,0,0], [bias,-gamma,-delta,0],
+                        [0,delta,-a-b,b-a], [0,0,0,0]]
+        gap = math.hypot(delta,bias)
+        fastest = max(gap,gamma,a+b)
+        if fastest:
+            step[i] = math.tau / (64 * fastest)
+        levels.append((gap/math.tau, (delta/gap)**2 if gap else 0.))
     # 64 steps per cycle of the fastest scale. ||G dt||inf <= 3 pi/32.
-    # Taylor on a bounded step also handles defective/critically damped generators.
-    step = math.tau / (64 * fastest)
+    # The same Horner polynomial handles critically damped generators.
     identity = np.eye(4)
     prop = identity
     for n in range(16, 0, -1):
-        prop = identity + (step/n) * (generator @ prop)
-    state = np.array([0., 0., 1., 1.])
-    p = []
-    for _ in range(129):
-        _check(np.linalg.norm(state[:3]) <= 1 + 1e-10, "Bloch vector lost positivity")
-        p.append(float(np.clip((1-state[2])/2, 0., 1.)))
-        state = prop @ state
-    return dict(timeS=[i*step for i in range(len(p))], probabilityB=p, levelGapHz=gap/math.tau,
-                isolatedMaxProbabilityB=(delta/gap)**2 if gap else 0.)
+        prop = identity + (step[:,None,None]/n) * (generator @ prop)
+    states = np.empty((129,len(params),4))
+    states[0] = [0.,0.,1.,1.]
+    for i in range(128):
+        np.matmul(prop, states[i,:,:,None], out=states[i+1,:,:,None])
+    _check(np.all(np.linalg.norm(states[:,:,:3],axis=2) <= 1 + 1e-10),
+           "Bloch vector lost positivity")
+    prob = np.clip((1-states[:,:,2])/2, 0., 1.).T
+    times = step[:,None]*np.arange(129)
+    _check(np.isfinite(times).all() and all(math.isfinite(g) and math.isfinite(p)
+                                           for g,p in levels), "Nonfinite transient")
+    return [(t if dt else t[:1], p if dt else p[:1], gap, peak)
+            for dt,t,p,(gap,peak) in zip(step,times,prob,levels)]
 
 
 def _kinetics(row, scale):
@@ -192,7 +217,77 @@ def _detector(stm, count):
     return setup
 
 
-def _stm(s, forward, reverse, index):
+def _sample_tail(hz, rc, jump, waiting, state, y, last, contrast, noise,
+                 apparent, counts, exposure, true_counts):
+    """Evaluate the continuous filter only at jumps and requested times.
+
+    The raw preview is already complete. Beyond it only hysteresis decisions
+    are observed. The one-pole map is contractive. If accumulating roundoff
+    could affect either threshold, request a scalar replay from the same seed.
+    """
+    guard = 64*np.finfo(float).eps*(len(noise)+250000)
+    intervals = [0,0]
+    for start in range(256,len(noise),16384):
+        stop = min(start+16384,len(noise))
+        t = np.arange(start,stop,dtype=float)/hz
+        jumps, states, initial = [last], [state], [y]
+        while jump <= t[-1]:
+            if len(jumps)>32768:
+                return None
+            y += (state-y)*(-math.expm1(-rc*(jump-last)))
+            true_counts[state] += 1
+            if sum(true_counts)>250000:
+                return False
+            state = 1-state
+            last = jump
+            jump += waiting(state)
+            jumps.append(last)
+            states.append(state)
+            initial.append(y)
+        # A jump at a sample time belongs to the new state. Anchor every
+        # interval at the most recent physical jump, including across tiles.
+        pos = np.searchsorted(jumps[1:],t,side='right')
+        z = np.asarray(initial)[pos]
+        dt = t-np.asarray(jumps)[pos]
+        signal = z+(np.asarray(states)[pos]-z)*(-np.expm1(-rc*dt))
+        signal += noise[start:stop]/contrast
+        if np.any((abs(signal-.6)<=guard) | (abs(signal-.4)<=guard)):
+            return None
+        # Between thresholds the last forced detector state persists.
+        forced = np.empty(len(t)+1,dtype=bool)
+        forced[0] = apparent
+        forced[1:] = signal>=.6
+        idx = np.where(forced[1:] | (signal<=.4),np.arange(1,len(t)+1),0)
+        np.maximum.accumulate(idx,out=idx)
+        detected = forced[idx]
+        flips = int(detected[0]!=apparent)+int(np.count_nonzero(detected[1:]!=detected[:-1]))
+        counts[apparent] += (flips+1)//2
+        counts[1-apparent] += flips//2
+        # The interval *ending* in a flip belongs to the old state.
+        b = apparent+int(np.count_nonzero(detected[:-1]))
+        intervals[0] += len(t)-b
+        intervals[1] += b
+        apparent = int(detected[-1])
+    # Retain the original left-to-right exposure sums down to the last bit.
+    for i,n in enumerate(intervals):
+        while n:
+            length = min(16384,n)
+            terms = np.full(length+1,1/hz)
+            terms[0] = exposure[i]
+            np.cumsum(terms,out=terms)
+            exposure[i] = float(terms[-1])
+            n -= length
+    return True
+
+
+def _alternating_waits(rng, first, second):
+    """Block draws in the same state order, keeping jump times sequential."""
+    scale = [1/first,1/second]
+    while True:
+        yield from rng.exponential(scale,size=(512,2)).ravel().tolist()
+
+
+def _stm(s, forward, reverse, index, *, batch=True):
     """Sample a continuous-time jump chain through a continuous one-pole filter."""
     total = forward + reverse
     if not total:
@@ -206,7 +301,11 @@ def _stm(s, forward, reverse, index):
     readout = np.random.default_rng([s["seed"], index, 1])
     state = int(rng.random() < forward/total)
     jump_rates = [forward, reverse]
+    waits = (_alternating_waits(rng,jump_rates[state],jump_rates[1-state])
+             if batch and expected>=512 else None)
     def waiting(i):
+        if waits is not None:
+            return next(waits)
         return rng.exponential(1/jump_rates[i]) if jump_rates[i] else math.inf
     rc = math.tau*s["bandwidthHz"]
     y, last, jump = float(state), 0., waiting(state)
@@ -215,7 +314,8 @@ def _stm(s, forward, reverse, index):
     noise = readout.normal(0., s["noisePa"], n+1)
     counts, exposure, true_counts = [0, 0], [0., 0.], [0, 0]
     apparent, preview = None, []
-    for i in range(n+1):
+    use_tail = batch and n>=1024 and expected<=n
+    for i in range(256 if use_tail else n+1):
         t = i/hz
         while jump <= t:
             y += (state-y)*(-math.expm1(-rc*(jump-last)))
@@ -237,6 +337,13 @@ def _stm(s, forward, reverse, index):
                 apparent = 1-apparent
         if i < 256:
             preview.append([t, state, baseline+contrast*signal, apparent])
+    if use_tail:
+        complete = _sample_tail(hz,rc,jump,waiting,state,y,last,contrast,noise,
+                                apparent,counts,exposure,true_counts)
+        if complete is None:
+            return _stm(s,forward,reverse,index,batch=False)
+        if not complete:
+            return dict(status="eventBudgetExceeded", expectedTransitions=expected)
     return dict(status="simulated", expectedTransitions=expected, trueCountsAB_BA=true_counts,
                 detectedCountsAB_BA=counts, apparentExposureS=exposure,
                 apparentForwardPerS=counts[0]/exposure[0] if exposure[0] else None,
@@ -334,15 +441,17 @@ def calculate(job):
     if stm and stm["sampleHz"] < 2*stm["bandwidthHz"]:
         warnings.append("STM sampling below twice the detector bandwidth risks severe aliasing.")
     cases, mismatches, scored, unscored = [], [], [], []
+    generators = [_parameters(r, scale) for r in rows]
+    dynamics = _transients(generators)
     for index, r in enumerate(rows):
-        delta, bias, gamma, a, b = params = _parameters(r, scale)
+        delta, bias, gamma, a, b = params = generators[index]
         rates = _kinetics(r, scale)
         regime = ("bathOnly" if not delta else "incoherent" if rates is not None else
                   "coherent" if gamma == 0 else "dissipativeTransient")
         result = dict(id=r["id"], isotope=r["isotope"], holdout=r["holdout"],
                       parameters={k: v for k, v in r.items() if k.endswith(("PerS", "Hz"))},
                       regime=regime, scaledSplittingHz=delta/math.tau, gamma2PerS=gamma,
-                      coherent=_transient(*params), forwardPerS=None, reversePerS=None)
+                      coherent=next(dynamics), forwardPerS=None, reversePerS=None)
         if rates is not None:
             forward, reverse = a+rates[0], b+rates[0]
             result.update(symmetricPerS=rates[0], symmetricRangePerS=list(rates[1:]),
@@ -375,5 +484,9 @@ def calculate(job):
                   warnings=warnings)
     if "alternatives" in job:
         report["challenge"] = _challenge(job, rows, calibration, threshold)
-    json.dumps(report, allow_nan=False)
+    # The propagation block already checks all state norms, time axes and
+    # level scalars. Validate the remaining fields without encoding every
+    # trajectory a second time before the caller serializes the report.
+    json.dumps({**report, "cases":[{k:v for k,v in case.items() if k!="coherent"}
+                                   for case in cases]}, allow_nan=False)
     return report

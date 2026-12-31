@@ -71,15 +71,20 @@ function databaseReader() {
     return rows.map(row=>{
       const title=t[row.formula]||row.name||t.molecule;
       const key=row.formula+'|'+(t[row.formula]?'':normalize(row.name||''));
-      const fields=[row.formula,title,row.name,row.input.method,row.input.basisSet,row.input.basis,row.input.task,
-        row.distance,row.energy,row.comparison?.engine,row.source?.page,row.localName,row.digest];
-      return {row,key,title,text:normalize(fields.join(' '))};
+      return {row,key,title,text:null};
     });
   }
   function search(indexed,query){
-    const words=normalize(query).trim().split(/\s+/),groups=new Map();
-    for(const {row,key,title,text} of indexed){
-      if(!words.every(w=>text.includes(w)))continue;
+    const words=normalize(query).trim().split(/\s+/).filter(Boolean),groups=new Map();
+    for(const item of indexed){
+      const {row,key,title}=item;
+      // Most visitors just expand one molecule. Materialise the search
+      // strings only for an actual query and reuse until the next refresh.
+      if(words.length){
+        item.text??=normalize([row.formula,title,row.name,row.input.method,row.input.basisSet,row.input.basis,row.input.task,
+          row.distance,row.energy,row.comparison?.engine,row.source?.page,row.localName,row.digest].join(' '));
+        if(!words.every(w=>item.text.includes(w)))continue;
+      }
       if(!groups.has(key))groups.set(key,{key,title,formula:row.formula,rows:[]});
       groups.get(key).rows.push(row);
     }

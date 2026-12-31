@@ -23,7 +23,7 @@
   const defaults={functional:'',ecp:'none',x2c:false,sgx:false,frozen:0,ri:false,grid:3,roots:5,maxCycle:100,convTol:1e-9,levelShift:0,damping:0,newton:false,solvent:'none',epsilon:78.3553,optSteps:60};
   const limits={frozen:[0,256,true],grid:[0,9,true],roots:[1,160,true],maxCycle:[5,10000,true],convTol:[1e-12,1e-4],levelShift:[0,5],damping:[0,.95],epsilon:[1,200],optSteps:[1,900,true]};
   Object.assign(defaults,{device:'cpu',integrals:'conventional',aetherSCF:'off',adaptiveSCF:false,autoRI:false,analyticGradient:false,
-    customBases:{},basisMap:{},ecpMap:{},masses:[],numericalHessian:false,activeElectrons:2,activeOrbitals:2,activeIndices:[],stateWeights:[],
+    customBases:{},basisMap:{},ecpMap:{},masses:[],massSets:[],optGradientTol:3e-5,numericalHessian:false,hessianSCFGradTol:0,hessianPredict:false,activeElectrons:2,activeOrbitals:2,activeIndices:[],stateWeights:[],
     stability:'none',guess:'minao',autoNewton:false,diisSpace:8,spinSeed:[],swapAlpha:[],swapBeta:[],soc:false,sameSpin:1/3,oppositeSpin:1.2});
   Object.assign(limits,{sameSpin:[0,3],oppositeSpin:[0,3],activeElectrons:[1,Number.MAX_SAFE_INTEGER,true],activeOrbitals:[1,Number.MAX_SAFE_INTEGER,true],diisSpace:[2,32,true]});
   function atomSettings(atoms,basis,o){
@@ -141,10 +141,21 @@
     if(excited&&method==='uhf'&&multiplicity===1)throw Error('Use RHF for closed-shell response.');
     if(typeof o.autoNewton!=='boolean'||typeof o.numericalHessian!=='boolean'||o.numericalHessian&&!freq)
       throw Error('Check adaptive SCF and numerical Hessian settings.');
+    const strict=o.hessianSCFGradTol;
+    if(typeof o.hessianPredict!=='boolean'||!Number.isFinite(strict)||o.hessianPredict&&!strict||
+       strict&&(strict<1e-10||strict>1e-6||!o.numericalHessian||!['rhf','uhf'].includes(method)||
+         o.solvent!=='none'||o.device!=='cpu'||o.aetherSCF!=='off'||o.newton||o.autoNewton||
+         o.adaptiveSCF||o.levelShift||o.damping||o.x2c||o.ri||o.autoRI||o.sgx||spec.autoRetry||spec.recovered))
+      throw Error('Use hessianSCFGradTol 1e-10 to 1e-6 with numerical vacuum CPU RHF/UHF and plain CDIIS.');
     if(o.solvent!=='none'&&(corr||excited&&(multiplicity!==1||o.ri)||!excited&&!['sp','opt'].includes(task)&&!(freq&&o.numericalHessian)))
       throw Error('For ddCOSMO use HF/DFT. Frequencies require the numerical Hessian.');
     for(const k of ['spinSeed','masses','activeIndices','stateWeights','swapAlpha','swapBeta'])if(!Array.isArray(o[k]))throw Error('Expected array for '+k);
     if(o.masses.length&&(!freq||o.masses.length!==atoms.length||o.masses.some(x=>!Number.isFinite(x)||x!==0&&(x<.5||x>350))))throw Error('Invalid isotope masses.');
+    if(!Array.isArray(o.massSets)||o.massSets.length&&(!freq||atoms.length<2||o.massSets.length>256||
+        o.massSets.length*atoms.length>65536||o.massSets.some(row=>!Array.isArray(row)||row.length!==atoms.length||
+        row.some(x=>!Number.isFinite(x)||x!==0&&(x<.5||x>350)))))throw Error('Invalid isotope mass series.');
+    if(!Number.isFinite(o.optGradientTol)||o.optGradientTol<1e-7||o.optGradientTol>3e-5||
+        o.optGradientTol!==3e-5&&!['opt','optfreq'].includes(task))throw Error('Invalid optimization gradient tolerance.');
     if(!['minao','hcore','atom','huckel','sap'].includes(o.guess))throw Error('Unsupported initial guess.');
     if(!['none','internal','both'].includes(o.stability)||o.stability!=='none'&&(!['sp','opt','optfreq'].includes(task)||corr||o.sgx||
         o.solvent!=='none'||o.stability==='both'&&!['rhf','uhf'].includes(method)))throw Error('Stability requires vacuum HF/DFT. External tests require RHF/UHF.');
@@ -185,6 +196,9 @@
     if(o.device!=='cpu'&&(task!=='sp'||!standard&&method!=='mp2'||o.solvent!=='none'||o.newton||o.autoNewton||
       o.adaptiveSCF||o.sgx||o.x2c||o.spinSeed.length||swap||spec.recovered||spec.autoRetry))
       throw Error('GPU SCF requires vacuum RHF/UHF, DFT or MP2 single point without custom SCF strategies or retry.');
+    // Keep an automatic start distinct from an explicit MINAO request.
+    // The solver and reuse key both consume this object after validation.
+    if(!Object.hasOwn(pyscf,'guess'))delete o.guess;
     return o;
   }
   function calculation(input){

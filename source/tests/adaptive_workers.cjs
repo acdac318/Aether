@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict');
+require('../src/adaptive.js');
+const m={atoms:[{el:'O',x:0,y:0,z:0},{el:'H',x:1,y:0,z:0},{el:'H',x:0,y:1,z:0}]};
+const defaults=Adaptive.plan(m,{targets:[1.]});
+assert.equal(defaults.optimizer,'steepest');
+assert.equal(defaults.reuseWorker,true);
+const auto=Adaptive.plan(m,{targets:[1.],optimizer:'auto'});
+assert.equal(Object.hasOwn(auto,'optimizer'),false);
+assert.equal(Adaptive.plan(m,{targets:[1.],optimizer:'steepest'}).optimizer,'steepest');
+const opt=Adaptive.plan(m,{targets:[1.],optimizer:'lbfgs',reuseWorker:false});
+assert.equal(opt.optimizer,'lbfgs');
+assert.equal(opt.reuseWorker,false);
+assert.throws(()=>Adaptive.plan(m,{targets:[1.],optimizer:'invalid'}));
+assert.throws(()=>Adaptive.plan(m,{targets:[1.],reuseWorker:1}));
+assert.equal(Object.hasOwn(defaults,'followSurface'),false);
+const chain={targets:[1.,1.02],optimizer:'auto',followSurface:true};
+assert.equal(Adaptive.plan(m,chain).followSurface,true);
+for(const bad of [{followSurface:1},{method:'PBE0'},{engine:'orca'},{coordinate:[0,1,2]},{charges:[[1,0,0,9]]}])
+  assert.throws(()=>Adaptive.plan(m,{...chain,...bad}));
+console.log('Plan defaults, opt-in and rejection passed.');

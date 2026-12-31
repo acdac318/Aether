@@ -37,3 +37,7 @@ The input coordinates are in ångströms. Zero offsets select the highest occupi
 - `couplingEV` estimates a two-state generalized Mulliken–Hush coupling. A missing value means the dipoles do not support this estimate. A coupling alone does not determine a reaction rate.
 
 Inspect the [occupation constraints](../source/bridge/theory.py) and [property implementation](../source/bridge/photophysics.py). For the separate periodic calculation of a gap along a phonon displacement, see [frozen phonons](vibronic.md).
+
+## Reusing integrals at fixed geometry
+
+For several excitations at the same geometry, standard RHF and UHF references using the same integrals can share the overlap matrix, core Hamiltonian and singlet projection quadrature. Each candidate retains its own occupancy, SCF, spin and state checks. These matrices are never carried to another molecule or displacement.

@@ -4,6 +4,8 @@ The backend supplies integrals, XC and the unshifted final eigenproblem.
 Imported by path in the isolated local worker and Python kit.
 """
 from concurrent.futures import ThreadPoolExecutor
+import contextlib
+from inspect import getattr_static
 from functools import lru_cache
 import mmap
 from pathlib import Path
@@ -67,6 +69,14 @@ def _seed_template(labels,records,optimize,normalize):
     return atm,bas,env,ptr,np.concatenate([occ[label] for label in labels])
 
 
+def _plain_reference(mf):
+    from pyscf import scf
+    if type(mf) in (scf.hf.RHF, scf.uhf.UHF):
+        return True
+    from pyscf import dft
+    return type(mf) in (dft.rks.RKS, dft.uks.UKS)
+
+
 def _indexed_minao(mf,metric=None,vertical=None):
     """Build the same all-electron MINAO density from indexed atomic records.
 
@@ -74,11 +84,11 @@ def _indexed_minao(mf,metric=None,vertical=None):
     Reproject at the actual geometry and current AO basis every time. Leave
     custom guess providers, external basis aliases, ECP and ghosts to PySCF.
     """
-    from pyscf import scf,dft
+    from pyscf import scf
     from pyscf.scf import addons
     mol=mf.mol
     if (type(mol) is not gto.Mole or not mol.natm or mol._ecp or mol._pseudo
-            or type(mf) not in (scf.hf.RHF,scf.uhf.UHF,dft.rks.RKS,dft.uks.UKS)
+            or not _plain_reference(mf)
             or 'get_init_guess' in vars(mf) or 'init_guess_by_minao' in vars(mf)
             or not isinstance(mf.init_guess,str) or mf.init_guess!='minao'
             or gto.basis.ALIAS.get('ano')!='ano.dat'
@@ -251,12 +261,14 @@ class PathMemory:
     """Use one instance for one method, basis, spin branch and atom order."""
     def __init__(self):
         api=runpy.run_path(str(Path(__file__).with_name('predictive_scf.py')))
+        self.geometry_response=False
         self.history=api['History']('ridge')
         self.maps=api['overlap_maps']
+        self._base_maps=self.maps
         self.last=None
         self.signature=None
 
-    def guess(self, mf):
+    def guess(self, mf, *, _trial=None):
         m=mf.mol
         tag=(tuple(m.atom_charges()),m.charge,m.spin,repr(m._basis),repr(m._ecp),m.cart,
              type(mf).__name__,getattr(mf,'xc',None),getattr(getattr(mf,'grids',None),'level',None))
@@ -264,10 +276,15 @@ class PathMemory:
             self.last=None
             self.history.entries.clear()
             self.signature=tag
-        _,inv=self.maps(mf.get_ovlp())
+        overlap=mf.get_ovlp()
+        root,inv=self.maps(overlap)
+        if _trial is not None:
+            # Local to one call to solve. Never keep a geometry's metric
+            # in the trajectory history or share it with another branch.
+            _trial.update(overlap=overlap, root=root)
         return self.history.guess(m.atom_coords(unit='Angstrom'),inv)
 
-    def commit(self, mf, result):
+    def commit(self, mf, result, *, _root=None):
         sub=occupied(mf.mo_coeff,mf.mo_occ)
         if self.last:
             old, before=self.last
@@ -280,7 +297,7 @@ class PathMemory:
             return
         self.last=(mf.mol.copy(),sub)
         if len(sub)==1:
-            root,_=self.maps(mf.get_ovlp())
+            root=_root if _root is not None else self.maps(mf.get_ovlp())[0]
             self.history.learn(mf.mol.atom_coords(unit='Angstrom'),root@sub[0],result['trace'][-1]['gapHa'])
 
 
@@ -343,6 +360,134 @@ def _real_eigh(original):
     return solve
 
 
+def _pulay_mix(history,h,w,v):
+    """PySCF 2.15.1 signed rank rule on a real in-core error history."""
+    rhs = np.zeros(len(w))
+    rhs[0] = 1.
+    if np.any(abs(w)<1.e-14):
+        keep = abs(w)>1.e-14
+        sub = v[:,keep]
+        coefficients = np.dot(sub*(1./w[keep]), np.dot(sub.T,rhs))
+    else:
+        coefficients = np.linalg.solve(h,rhs)
+    out = np.zeros(history.get_vec(0).size)
+    for i,c in enumerate(coefficients[1:]):
+        out += history.get_vec(i)*c
+    return out
+
+
+@lru_cache(maxsize=1)
+def _guarded_cdiis_type():
+    """Retry only a failed small, real PySCF Pulay eigensolve in this SCF."""
+    from pyscf import scf, __version__
+    if __version__ != "2.15.1":
+        return scf.diis.CDIIS
+
+    class GuardedCDIIS(scf.diis.CDIIS):
+        def extrapolate(self, nd=None):
+            try:
+                return super().extrapolate(nd)
+            except np.linalg.LinAlgError as error:
+                # A singular solve or a different failure must still propagate.
+                n = self.get_num_vec() if nd is None else nd
+                if (str(error) != "Internal Error." or not 1 <= n <= 12
+                        or self._diisfile is not None or self._H is None
+                        or self._H.dtype != np.float64):
+                    raise
+                h = self._H[:n+1,:n+1]
+                if (h.shape != (n+1,n+1) or not np.isfinite(h).all()
+                        or not np.array_equal(h,h.T)):
+                    raise
+                from scipy.linalg import eigh
+                # Retry the unaltered matrix with divide and conquer. The
+                # same criterion also applies to an already scaled history.
+                w,v = eigh(h, driver="evd")
+                norm = np.linalg.norm(h)
+                if not (np.isfinite(norm) and norm > 0
+                        and np.linalg.norm(h@v-v*w) <= 1.e-13*norm
+                        and np.linalg.norm(v.T@v-np.eye(n+1)) <= 1.e-13):
+                    raise
+                out = _pulay_mix(self,h,w,v)
+                if not np.isfinite(out).all():
+                    raise
+                lib.logger.warn(self,"Recovered CDIIS after EVR internal error using verified EVD")
+                return out
+
+    return GuardedCDIIS
+
+
+@lru_cache(maxsize=2)
+def _small_cdiis_type(local_eigh=False):
+    """Keep PySCF's DIIS solve and history. Avoid repeated tiny BLAS dispatches."""
+    import numpy as np
+    from pyscf import lib, scf
+
+    if local_eigh:
+        from scipy.linalg.lapack import dsyevr
+        workspace = _eigen_workspace
+
+    class SmallCDIIS(_guarded_cdiis_type()):
+        _metric = None
+        _fallback = False
+
+        def extrapolate(self, nd=None):
+            # With just one error, the affine constraint fixes its
+            # coefficient at exactly 1. Keep the history for later calls,
+            # and never alias its Fock vector. On this bounded interval
+            # both eigenvalues of [[0,1],[1,e]] are far above the cutoff
+            # in magnitude. Use the ordinary solve for unusual histories.
+            if (nd == 1 and not self._fallback and self._diisfile is None
+                    and self._H is not None and self._H.dtype == np.float64
+                    and self._H[0,0] == 0. and self._H[0,1] == self._H[1,0] == 1.
+                    and 0. <= self._H[1,1] <= 1.e4):
+                x = self.get_vec(0)
+                if type(x) is np.ndarray and x.dtype == np.float64:
+                    return x.copy()
+            # Leave custom and out-of-core histories to the ordinary
+            # extrapolator, including its pseudoinverse.
+            if (not local_eigh or nd is None or not 1 <= nd <= 12
+                    or self._H is None or self._H.dtype != np.float64
+                    or self._diisfile is not None or self._fallback):
+                return super().extrapolate(nd)
+            h = self._H[:nd+1, :nd+1]
+            if not np.isfinite(h).all():
+                return super().extrapolate(nd)
+            w, iw = workspace(nd+1)
+            levels, vectors, count, _, info = dsyevr(h, lower=True, lwork=w, liwork=iw)
+            if info or count != nd+1:
+                return super().extrapolate(nd)
+            # Even a rank-deficient history already has all eigenvectors.
+            return _pulay_mix(self,h,levels,vectors)
+
+        def update(self, s, d, f, *args, **kwargs):
+            c = self.Corth
+            if (self._fallback or self.damp or self.rollback or c is None
+                    or hasattr(c, "orbsym") or s.ndim != 2 or c.ndim != 2
+                    or f.shape != d.shape or f.shape not in (s.shape, (2, *s.shape))
+                    or any(x.dtype != np.float64 for x in (c, s, d, f))):
+                return super().update(s, d, f, *args, **kwargs)
+            # The left projection is constant only within this SCF stage.
+            first = self._metric is not s or self._orth is not c
+            if first:
+                self._metric, self._orth = s, c
+                self._left = c.T @ s
+            def residual(dm, field):
+                sdf = self._left @ dm @ field @ c
+                return (sdf.T - sdf).ravel()
+            error = (residual(d, f) if f.ndim == 2 else
+                     np.concatenate([residual(d[i], f[i]) for i in range(2)]))
+            if first:
+                # BLAS libraries can differ. Keep the original route if
+                # the first actual commutator differs even in its last bit.
+                ref = scf.diis.get_err_vec(s, d, f, c)
+                if not np.array_equal(error, ref):
+                    self._fallback = True
+                error = ref
+            return lib.diis.DIIS.update(self, f, xerr=error)
+
+    return SmallCDIIS
+
+
 def _pair_maps(eri,n,spin,compact=None):
     """Build J-K/2 and optionally K/2 in real symmetric AO-pair space.
 
@@ -388,7 +533,8 @@ def _packed_hf(mf,spin):
     n=mf.mol.nao_nr()
     p=n*(n+1)//2
     required=_pair_budget(n,spin)
-    if (getattr(mf,'with_df',None) is not None or hasattr(mf,'xc')
+    missing = object()
+    if (getattr_static(mf,'with_df',None) is not None or getattr_static(mf,'xc',missing) is not missing
             or not mf.istype('UHF' if spin else 'RHF') or mf.istype('ROHF')
             or required>mf.max_memory*1e6*.25):
         return None
@@ -412,6 +558,7 @@ def _compact_hf(eri,n,spin):
     def restricted(mol, dm, *args, **kwargs):
         return dspmv(p,1.,charge,weights*dm[i,j])[lookup]
     restricted.pair_matrix_bytes=charge.nbytes
+    restricted.response_maps=(charge,None)
     if not spin:
         return restricted
     transform=_hf_native()[1] if 12<=n<=36 else None
@@ -435,6 +582,7 @@ def _compact_hf(eri,n,spin):
         k=dspmv(p,1.,magnetic,weights*(a-b))
         return np.stack((v-k,v+k))[:,lookup]
     apply.pair_matrix_bytes=charge.nbytes+magnetic.nbytes
+    apply.response_maps=(charge,magnetic)
     apply.restricted=restricted
     return apply
 
@@ -510,6 +658,74 @@ def _grid_signature(mol,grids,nao,deriv,budget):
     return mol.cart,nao,deriv,grids.cutoff,frozen
 
 
+def _box_order(mol, coords):
+    """Stable lexicographic box order without factorizing N triples of ints."""
+    from pyscf.dft import gen_grid
+    xyz = mol.atom_coords()
+    low = xyz.min(axis=0) - gen_grid.GROUP_BOUNDARY_PENALTY
+    high = xyz.max(axis=0) + gen_grid.GROUP_BOUNDARY_PENALTY
+    # Match the reference reciprocal multiplications even on a box face.
+    extent = high - low
+    counts = np.rint(extent * (1. / gen_grid.GROUP_BOX_SIZE))
+    if not np.all((counts >= 1) & (counts <= 10000)):
+        return None
+    dims = counts.astype(np.intp)
+    if math.prod(map(int, dims + 2)) > np.iinfo(np.intp).max:
+        return None
+    scaled = (coords - low) * (1. / (extent / dims))
+    np.floor(scaled, out=scaled)
+    np.clip(scaled, -1, dims, out=scaled)
+    # Mixed-radix key including both exterior cells. Within a box the
+    # original atom/radial/angular order is part of the numerical result.
+    cells = scaled.astype(np.intp)
+    cells += 1
+    keys = np.ravel_multi_index(cells.T, dims + 2)
+    return np.argsort(keys, kind='stable')
+
+
+def _ordered_grid(mf):
+    """Build only the default, density-independent PySCF grid, preserving object identity."""
+    import sys
+    from copy import copy
+    from pyscf import __version__
+    from pyscf.dft import rks, gen_grid
+    if (sys.platform != 'win32' or __version__ != '2.15.1'
+            or type(mf) is not rks.RKS
+            or os.getenv('AETHER_GRID_ORDER') == 'off'):
+        return False
+    mol, grid = mf.mol, mf.grids
+    if (type(mol) is not gto.Mole or type(grid) is not gen_grid.Grids
+            or grid.mol is not mol or grid.coords is not None or grid.weights is not None
+            or grid.non0tab is not None or not isinstance(grid.atom_grid, dict)
+            or grid.atom_grid or grid.level not in (0, 1, 2, 3)
+            or mol.natm != 2 or mf.small_rho_cutoff > 1.e-20
+            or mol.symmetry or mf.max_memory < 256 or mol.atom_charges().max() > 10
+            or any(k in vars(grid) for k in ('build','gen_atomic_grids','get_partition',
+                                            '_select_grids','_add_padding','make_mask',
+                                            'radi_method','becke_scheme','prune','radii_adjust',
+                                            'atomic_radii'))
+            or any(k in vars(mf) for k in ('initialize_grids','kernel'))):
+        return False
+    work = copy(grid)
+    # Let PySCF construct the quadrature and all atom metadata. Padding
+    # belongs at the end, never in the permutation of physical points.
+    work.alignment = 1
+    work.build(with_non0tab=False, sort_grids=False)
+    order = _box_order(mol, work.coords)
+    if order is None:
+        return False
+    work._select_grids(order)
+    work.alignment = grid.alignment
+    work._add_padding()
+    mask = work.make_mask(mol, work.coords)
+    for name in ('coords', 'weights', 'atm_idx', 'quadrature_weights'):
+        setattr(grid, name, getattr(work, name))
+    grid.non0tab = grid.screen_index = mask
+    return True
+
+
+
+
 class GridCache:
     """One SCF, one grid. Copy each AO tile before PySCF reuses its buffer."""
     def __init__(self,mf,shared=None):
@@ -525,6 +741,7 @@ class GridCache:
         self.signature=None
         self.received=False
         self.vwn_blocks=0
+        self.numpy_vwn_blocks=0
         self.vwn_original=None
         self._enable_vwn()
 
@@ -558,7 +775,10 @@ class GridCache:
             if native is not None:
                 pair=native(rho)
                 if pair is not None:
-                    self.vwn_blocks+=1
+                    if getattr(native,'backend','rust')=='numpy':
+                        self.numpy_vwn_blocks+=1
+                    else:
+                        self.vwn_blocks+=1
                     return [pair[0],pair[1][None,:],None,None]
         return self.vwn_original(xc_code,rho,deriv=deriv,omega=omega,xctype=xctype,
                                  verbose=verbose,spin=spin)
@@ -647,6 +867,7 @@ def grid_kernel(mf, *, cache_stats=None, shared=None, **kwargs):
     on deadline exceptions. The caller owns an otherwise ordinary PySCF solver.
     """
     original = mf._numint
+    _ordered_grid(mf)
     cache = GridCache(mf,shared)
     mf._numint = cache.ni
     try:
@@ -663,7 +884,7 @@ def grid_kernel(mf, *, cache_stats=None, shared=None, **kwargs):
         cache.release()
         if cache_stats is not None:
             cache_stats.update(reusedGridPasses=cache.hits, cachedAOBytes=cache.size,
-                               rustVwnBlocks=cache.vwn_blocks)
+                               rustVwnBlocks=cache.vwn_blocks,numpyVwnBlocks=cache.numpy_vwn_blocks)
 
 
 class Koopman:
@@ -771,10 +992,10 @@ class Koopman:
             self.report['improved']+=1
 
 
-def verify_rebuild(mf, report, tol, grad):
+def verify_rebuild(mf, report, tol, grad, *, _local_core=None):
     """Independent of packed pair / grid cache, model and incremental Veff."""
     dm=mf.make_rdm1()
-    h=mf.get_hcore()
+    h=mf.get_hcore() if _local_core is None else _local_core
     v=mf.get_veff(mf.mol,dm)
     energy=float(mf.energy_tot(dm,h,v))
     gradient=float(np.linalg.norm(mf.get_grad(mf.mo_coeff,mf.mo_occ,h+v)))
@@ -784,7 +1005,7 @@ def verify_rebuild(mf, report, tol, grad):
     return passes
 
 
-def _hf_metric(mf,fast,vertical=None):
+def _hf_metric(mf,fast,vertical=None,local_overlap=None):
     """Prepare one S and one canonical orthogonalizer per ordinary HF solve."""
     from pyscf.scf import hf,uhf
     if (fast is None or type(mf) not in (hf.RHF,uhf.UHF)
@@ -806,7 +1027,9 @@ def _hf_metric(mf,fast,vertical=None):
         if vertical.get('orthogonalization')==policy:
             return vertical['metric']
         vertical.clear()
-    s=mf.get_ovlp()
+    # PathMemory already validated S for this very same geometry.
+    # Repeat the backend linear-dependency check with its own policy.
+    s=mf.get_ovlp() if local_overlap is None else local_overlap
     x=mf.check_linear_dependency(s)
     if vertical is not None:
         vertical.update(orthogonalization=policy,metric=(s,x))
@@ -878,8 +1101,155 @@ def _hf_loop(mf,initial,metric,fast,spin,fock,check,vertical=None):
     return True
 
 
+def _orbital_hessian(fast,coeff,occ,raw):
+    """Real HF occupied/virtual residual Jacobian (half the UHF energy Hessian).
+
+    In a moving orthonormal chart D(X)=(O+VX)(I+X'X)^-1(O+VX)'.
+    The derivative of the stationarity residual is Fvv X - X Foo
+    plus the two-electron response to the symmetric transition density.
+    Charge and magnetization maps already contain the exchange factors.
+    """
+    spin = coeff.ndim==3
+    n = coeff.shape[-2]
+    blocks = []
+    i,j=np.tril_indices(n)
+    w=np.where(i==j,1.,2.)[:,None]
+    for c,o,f in zip(coeff if spin else [coeff],np.atleast_2d(occ),raw if spin else [raw]):
+        no=np.count_nonzero(o)
+        if not 0<no<c.shape[1] or not np.all(o[:no]==(1 if spin else 2)):
+            return None
+        a,v=c[:,:no],c[:,no:]
+        t=(v[i,:,None]*a[j,None,:]+v[j,:,None]*a[i,None,:]).reshape(len(i),-1)*w
+        fmo=c.T@f@c
+        g=fmo[no:,:no]
+        blocks.append((a,v,t,g,fmo[:no,:no],fmo[no:,no:]))
+    charge,magnetic=fast.response_maps
+    t=np.hstack([b[2] for b in blocks])
+    H=t.T@(lib.unpack_tril(charge)@t)
+    if spin:
+        t[:,blocks[0][3].size:]*=-1
+        H-=t.T@(lib.unpack_tril(magnetic)@t)
+        H*=.5
+    start=0
+    for a,v,_,g,foo,fvv in blocks:
+        nv,no=g.shape
+        h=H[start:start+g.size,start:start+g.size].reshape(nv,no,nv,no)
+        p,q=np.arange(nv),np.arange(no)
+        h[:,q,:,q]+=fvv
+        h[p,:,p,:]-=foo
+        start+=g.size
+    return H,blocks
+
+
+def _orbital_update(mf,fast,coeff,occ,raw):
+    """Local HF occupied/virtual Newton step. Return only a Fock proposal."""
+    spin=coeff.ndim==3
+    n=coeff.shape[-2]
+    size=sum(int(k.sum()*(len(k)-k.sum())) for k in np.atleast_2d(occ>0))
+    if not 0<size<=96 or n>15 or 8*(6*n**4+8*size**2)>mf.max_memory*1.e6*.08:
+        return None
+    result=_orbital_hessian(fast,coeff,occ,raw)
+    if result is None:
+        return None
+    H,blocks=result
+    rhs=np.concatenate([b[3].ravel() for b in blocks])
+    try:
+        # Only follow a positive-curvature branch, without regularizing
+        # a zero/negative eigenvalue into an apparent stable direction.
+        from scipy.linalg import cho_factor,cho_solve
+        # Reject soft directions (e.g. the occupied pi manifold of OH).
+        # The margin is a test only. The linear solve uses the original H.
+        if not np.isfinite(H).all():
+            return None
+        cho_factor(H-.002*np.eye(size),check_finite=False)
+        dx=cho_solve(cho_factor(H,check_finite=False),-rhs,check_finite=False)
+    except np.linalg.LinAlgError:
+        return None
+    if not np.linalg.norm(dx)<.01:
+        return None
+    start=0
+    trials=[]
+    for a,v,_,g,foo,fvv in blocks:
+        x=dx[start:start+g.size].reshape(g.shape)
+        start+=g.size
+        u=a+v@x
+        trials.append((u,v-a@x.T,u@np.linalg.solve(np.eye(x.shape[1])+x.T@x,u.T)-a@a.T))
+    change=np.stack([d for _,_,d in trials]) if spin else 2*trials[0][2]
+    candidate=raw+fast(mf.mol,change)
+    residual=sum(np.linalg.norm(v.T@f@a)**2 for (a,v,_),f in
+                 zip(trials,candidate if spin else [candidate]))
+    if residual < .04*(rhs@rhs):
+        return candidate
+    return None
+
+
+def _small_uhf_mode(mf,fast):
+    """Lowest internal rotation of a plain UHF determinant, in the full tangent space."""
+    from pyscf.scf.uhf import UHF
+    if (type(mf) is not UHF or type(mf.mol) is not gto.Mole or mf.mol.symmetry
+            or fast is None or not hasattr(fast,'response_maps') or mf.mol.nao>20
+            or mf.mo_coeff.dtype!=np.float64 or not np.isin(mf.mo_occ,[0,1]).all()
+            or mf.mol._ecp or mf.mol._pseudo or not mf.mol.spin
+            or any(k in vars(mf) for k in ('stability','gen_response','get_jk','get_j','get_k',
+                'get_veff','get_fock','get_occ','get_hcore','make_rdm1','energy_elec','spin_square'))):
+        return None
+    n=mf.mol.nao
+    size=sum(no*(mf.mo_coeff.shape[-1]-no) for no in mf.nelec)
+    if not 0<size<=192 or 8*(6*n**4+8*size**2)>mf.max_memory*1.e6*.08:
+        return None
+    result=_orbital_hessian(fast,mf.mo_coeff,mf.mo_occ,mf.get_fock())
+    if result is None:
+        return None
+    H,blocks=result
+    from scipy.linalg import eigh
+    values,vectors=eigh(H+H.T,subset_by_index=(0,0))
+    value=float(values[0])
+    # Retain the backend decision at its classification boundary.
+    if not math.isfinite(value) or abs(value+1.e-5)<5.e-6:
+        return None
+    return value,vectors[:,0],blocks
+
+
+def _downhill_seed(mf,mode,fast):
+    """Test both signs before spending one additional independent SCF start."""
+    from scipy.linalg import expm
+    _,vec,blocks=mode
+    generators=[]
+    start=0
+    for a,v,_,g,*_ in blocks:
+        x=np.zeros((a.shape[1]+v.shape[1],)*2)
+        x[a.shape[1]:,:a.shape[1]]=vec[start:start+g.size].reshape(g.shape)
+        generators.append(x-x.T)
+        start+=g.size
+    h=mf.get_hcore()
+    def trial(transpose):
+        parts=[]
+        for c,u,occ in zip(mf.mo_coeff,rotations,mf.mo_occ):
+            occupied=c@(u.T if transpose else u)[:,occ>0]
+            parts.append(occupied@occupied.T)
+        d=np.asarray(parts)
+        energy=float(np.sum(d*(h+.5*fast(mf.mol,d)))+mf.energy_nuc())
+        return energy,d
+    # The curvature is local. A unit rotation may overshoot a shallow well.
+    for step in (.5,.25,.125,.0625,.03125,.015625):
+        rotations=[expm(step*x) for x in generators]
+        energy,density=min((trial(False),trial(True)),key=lambda t:t[0])
+        if energy<mf.e_tot:
+            return energy,density
+    raise ValueError('No downhill UHF rotation')
+
+
+def _reuse_metric(mf):
+    """Only a plain, memory-bounded, geometry-local PySCF overlap."""
+    return (_plain_reference(mf) and type(mf.mol) is gto.Mole
+            and not any(k in vars(mf) for k in ('get_ovlp','kernel','scf','build'))
+            and not any(k in vars(mf.mol) for k in ('intor','intor_symmetric'))
+            and 16*mf.mol.nao**2 <= min(16*1024**2, mf.max_memory*1.e6*.01))
+
+
 def run_branch(mf, initial, seed, verify, target, fast_pairs=True, koopman=False, shared_pairs=None,
-               shared_grid=None, metric_store=None, vertical=None):
+               shared_grid=None, metric_store=None, vertical=None, negative_modes=None,
+               geometry_response=False, local_overlap=None):
     started=time.perf_counter()
     if target not in ('energy','response','reference'):
         raise ValueError('Unknown SCF accuracy target')
@@ -902,13 +1272,36 @@ def run_branch(mf, initial, seed, verify, target, fast_pairs=True, koopman=False
     fast=shared_pairs
     if fast_pairs and fast is None:
         fast=packed_uhf(mf) if mf.istype('UHF') else packed_rhf(mf)
-    metric=_hf_metric(mf,fast,vertical) if (not verify and initial is None
+    warm=(initial is not None and not verify and fast is not None and
+          os.environ.get('AETHER_HF_RESPONSE','on' if geometry_response else '').lower() in ('on','1','true')
+          and hasattr(fast,'response_maps') and mf.mol.nao<=15
+          and isinstance(initial,np.ndarray) and initial.dtype==np.float64
+          and initial.shape==((2,) if mf.istype('UHF') else ())+ (mf.mol.nao,)*2
+          and (not hasattr(initial,'mo_occ') or np.all(np.isin(initial.mo_occ,[0.,1.,2.]))))
+    metric=_hf_metric(mf,fast,vertical,local_overlap) if (not verify and (initial is None or warm)
             and isinstance(mf.init_guess,str) and mf.init_guess=='minao') else None
+    if warm and metric is not None:
+        # Restrict the shortcut to near-projectors from nearby geometries.
+        # Keep arbitrary guesses, including fractional MINAO, on the driver.
+        d=np.asarray(initial)
+        scale=1. if d.ndim==3 else .5
+        defect=d@metric[0]@d*scale-d
+        if not (np.linalg.norm(defect)<.03*np.linalg.norm(d)
+                and np.max(abs(d-d.swapaxes(-1,-2)))<1.e-12):
+            metric=None
+    # Scratch for this one compact HF call only. The one-electron
+    # operator is independent of density. Never take it from a shared
+    # vertical workspace for the independent final Fock rebuild.
+    local_core={} if warm and metric is not None and vertical is None and not model else None
     compact_loop=False
+    proposal=None
+    attempts=0
+    rejected=False
     refining=False
     retry_overlap=None
+    keep_overlap=metric_store is not None and _reuse_metric(mf)
     def fock(h1e=None,s1e=None,vhf=None,dm=None,cycle=-1,diis=None,**kw):
-        nonlocal old, shift, pending
+        nonlocal old, shift, pending, proposal
         if cycle<0:
             return original(h1e,s1e,vhf,dm,**kw)
         raw=np.asarray(h1e+vhf)
@@ -920,6 +1313,14 @@ def run_branch(mf, initial, seed, verify, target, fast_pairs=True, koopman=False
         residuals.append(norm)
         gap=trace[-1]['gapHa'] if trace else .5
         cls,predict,risk=trend(residuals,angle,gap,grad)
+        if proposal is not None:
+            pending=dict(phase=cls,estimatedCycles=predict,risk=risk,
+                         history=0,shiftHa=0.,inputResidual=norm,errorCosine=angle,
+                         orbitalNewton=True)
+            update,proposal=proposal,None
+            mixer.rows.clear()
+            shift=0.
+            return update
         update,depth=mixer.update(raw,e,cls)
         danger=dict(oscillating=.14,diverging=.32,stalled=.0).get(cls,0.)
         gate=min(1.,residuals[-1]/.008)
@@ -936,7 +1337,7 @@ def run_branch(mf, initial, seed, verify, target, fast_pairs=True, koopman=False
         return update
 
     def check(env):
-        nonlocal state, count
+        nonlocal state, count, proposal, attempts, rejected
         count+=1
         coeff,occ=env['mo_coeff'],env['mo_occ']
         occupied_set=occupied(coeff,occ)
@@ -950,11 +1351,16 @@ def run_branch(mf, initial, seed, verify, target, fast_pairs=True, koopman=False
         overlap=match(state,occupied_set,env['s1e']) if state else None
         state=occupied_set
         final=bool(env.get('scf_conv',False))
+        if final and keep_overlap:
+            # The final SCF check already supplied the AO metric. Use this
+            # same matrix for occupation and electron-count checks.
+            metric_store[id(mf)]=env['s1e']
         record=dict(pending,iteration=count,energyHa=energy,gradient=norm,changeHa=delta,
                     overlap=overlap,gapHa=float(min(gaps,default=0.)),verification=final)
         if final:
             record.update(shiftHa=0.,history=0,phase='unshifted')
             record.pop('koopman',None)
+            record.pop('orbitalNewton',None)
         elif model and trace:
             model.observe(record['koopman'],norm,trace[-1]['gradient'],overlap)
         trace.append(record)
@@ -963,9 +1369,17 @@ def run_branch(mf, initial, seed, verify, target, fast_pairs=True, koopman=False
         if not np.isfinite(energy+norm+delta):
             raise RuntimeError('SCF returned a nonfinite residual')
         # A second pass starts its final check from a tighter mixed iterate.
-        return _reached(delta,norm,tol,grad*.25 if refining and not final else grad)
-    grid=GridCache(mf,shared_grid) if hasattr(mf,'_numint') else None
+        reached=_reached(delta,norm,tol,grad*.25 if refining and not final else grad)
+        if (warm and metric is not None and not final and not reached and not refining and not rejected
+                and attempts<3 and count+1<mf.max_cycle and grad<norm<.002
+                and record['gapHa']>.01 and (overlap is None or overlap>.999)):
+            attempts+=1
+            proposal=_orbital_update(mf,fast,coeff,occ,np.asarray(env['fock']))
+            rejected=proposal is None
+        return reached
+    grid=GridCache(mf,shared_grid) if getattr_static(mf,'_numint',None) is not None else None
     if grid:
+        _ordered_grid(mf)
         original_ni=mf._numint
         mf._numint=grid.ni
     try:
@@ -995,7 +1409,8 @@ def run_branch(mf, initial, seed, verify, target, fast_pairs=True, koopman=False
         if initial is None and isinstance(mf.init_guess,str) and mf.init_guess=='minao':
             initial=_indexed_minao(mf,metric,vertical)
         if metric is not None and initial is not None:
-            compact_loop=_hf_loop(mf,initial,metric,fast,mf.istype('UHF'),fock,check,vertical)
+            compact_loop=_hf_loop(mf,initial,metric,fast,mf.istype('UHF'),fock,check,
+                                  local_core if local_core is not None else vertical)
         if not compact_loop:
             mf.kernel(dm0=initial)
         elif metric_store is not None:
@@ -1037,9 +1452,17 @@ def run_branch(mf, initial, seed, verify, target, fast_pairs=True, koopman=False
         converged=verify_rebuild(mf,model.report,tol,grad)
         if not converged:
             warnings.append('rebuild-failed')
+    rebuilt={}
+    if converged and attempts and any(t.get('orbitalNewton') for t in trace):
+        h=local_core.get('hcore') if compact_loop and not refining and local_core else None
+        converged=verify_rebuild(mf,rebuilt,tol,grad,_local_core=h)
+        rebuilt['reusedLocalCore']=h is not None
+        if not converged:
+            warnings.append('rebuild-failed')
     if not converged:
         mf.converged=False
     internal=external=spin=None
+    mode=None
     if not converged:
         warnings.append('unconverged')
     else:
@@ -1048,14 +1471,27 @@ def run_branch(mf, initial, seed, verify, target, fast_pairs=True, koopman=False
         if trace[-1]['overlap'] is not None and trace[-1]['overlap']<.99:
             warnings.append('occupation-change')
         if len(state)==2:
-            spin=float((mf.spin_square(s=metric[0]) if compact_loop else mf.spin_square())[0])
+            # The occupied-space check has already used this branch's
+            # final metric. Do not rebuild it just to test spin.
+            spin_s = metric[0] if compact_loop else None
+            if (spin_s is None and keep_overlap and 'spin_square' not in vars(mf)
+                    and 'get_ovlp' not in vars(mf)):
+                spin_s = metric_store.get(id(mf))
+            spin=float((mf.spin_square(s=spin_s) if spin_s is not None else mf.spin_square())[0])
             ideal=mf.mol.spin/2
             if abs(spin-ideal*(ideal+1))>.1:
                 warnings.append('spin-contamination')
         if verify:
             both=not hasattr(mf,'xc') and len(state)==1
             try:
-                _,_,i,e=mf.stability(internal=True,external=both,return_status=True)
+                if not model and not both:
+                    mode=_small_uhf_mode(mf,fast)
+                if mode is None:
+                    _,_,i,e=mf.stability(internal=True,external=both,return_status=True)
+                else:
+                    i,e=mode[0]>=-1.e-5,None
+                    if not i and negative_modes is not None:
+                        negative_modes[id(mf)]=mode
                 internal=bool(i) if i is not None else None
                 external=bool(e) if both and e is not None else None
                 if internal is None or (both and external is None):
@@ -1071,11 +1507,16 @@ def run_branch(mf, initial, seed, verify, target, fast_pairs=True, koopman=False
               receivedGrid=bool(grid and grid.received),
               reusedGridPasses=grid.hits if grid else 0,gridBytes=grid.size if grid else 0,
               rustVwnBlocks=grid.vwn_blocks if grid else 0,
+              numpyVwnBlocks=grid.numpy_vwn_blocks if grid else 0,
               seconds=time.perf_counter()-started)
     if refining:
         data['verificationRetryOverlap']=retry_overlap
+    if mode is not None:
+        data['lowestInternalCurvatureHa']=mode[0]
     if model:
         data['koopman']=model.report
+    if attempts:
+        data['orbitalResponse']=dict(attempts=attempts,**rebuilt)
     return mf,hist,data
 
 def _reuse_search_eri(first, second):
@@ -1115,10 +1556,20 @@ def solve(mf, initial=None, *, mode='auto', target='energy', cores=1, memory=Non
         raise ValueError('Invalid electron count')
     started=time.perf_counter()
     source=mf.init_guess if initial is None else 'provided'
+    trial={}
     if memory is not None:
-        predicted,label=memory.guess(mf)
+        if (type(memory) is PathMemory and (not mf.istype('UHF') or memory.geometry_response)
+                and _reuse_metric(mf)
+                and 'guess' not in vars(memory) and 'commit' not in vars(memory)):
+            predicted,label=memory.guess(mf,_trial=trial)
+        else:
+            predicted,label=memory.guess(mf)
         if predicted is not None and not mf.istype('UHF') and (initial is None or label=='ridge'):
             initial,source=predicted,label
+    geometry_response=(mode=='auto' and target=='response' and type(memory) is PathMemory
+                       and memory.geometry_response and memory.last is not None
+                       and mf.mol.spin==1 and not mf.mol.charge
+                       and mf.istype('UHF') and _reuse_metric(mf) and mf.mol.nao<=15)
     branches=[(mf,initial,source)]
     if mode=='search':
         if mf.max_memory<512:
@@ -1148,14 +1599,22 @@ def solve(mf, initial=None, *, mode='auto', target='energy', cores=1, memory=Non
             alt._eri=mf._eri
     serial=False
     if serial_reuse and workers==1 and len(branches)>1 and shared is None:
-        from pyscf import scf,dft
-        serial=(type(mf) in (scf.hf.RHF,scf.uhf.UHF,dft.rks.RKS,dft.uks.UKS)
+        serial=(_plain_reference(mf)
                 and type(mf.mol) is gto.Mole and mf._eri is None
                 and not any(k in mf.__dict__ for k in ('get_jk','get_veff','get_j','get_k'))
-                and 'intor' not in mf.mol.__dict__ and getattr(mf,'with_df',None) is None)
-    shared_grid={} if serial and hasattr(mf,'_numint') else None
+                and 'intor' not in mf.mol.__dict__ and getattr_static(mf,'with_df',None) is None)
+    shared_grid={} if serial and getattr_static(mf,'_numint',None) is not None else None
     shared_eri=False
     metrics={}
+    negative_modes={} if mode=='search' and shared is not None and initial is None else None
+    # No third-party prediction hooks, search starts, shared vertical
+    # states or cross-geometry reuse. Only the built-in compact HF loop
+    # can consume this array; the regular driver computes its own S.
+    local_overlap=None
+    if (trial and mode=='auto' and pair_workspace is None
+            and memory.maps is memory._base_maps
+            and 'guess' not in vars(memory.history)):
+        local_overlap=trial['overlap']
     def execute(entry):
         nonlocal shared_eri
         sc,dm,name=entry
@@ -1167,38 +1626,170 @@ def solve(mf, initial=None, *, mode='auto', target='energy', cores=1, memory=Non
         vertical=pair_workspace._vertical if (type(pair_workspace) is PairWorkspace
                     and shared is not None and mode=='auto') else None
         return run_branch(sc,dm,name,mode!='auto',target,fast_pairs,mode=='koopman',
-                          shared,shared_grid,metrics,vertical)
+                          shared,shared_grid,metrics,vertical,negative_modes,
+                          geometry_response=geometry_response,local_overlap=local_overlap)
     if workers>1:
+        previous_threads = lib.num_threads()
         try:
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 results=list(pool.map(execute,branches))
         finally:
-            lib.num_threads(cores)
+            # Restore the caller, not the budget for this particular search.
+            # Otherwise a subsequent single-thread job can run multithreaded.
+            lib.num_threads(previous_threads)
     else:
         results=list(map(execute,branches))
     # Prefer a stationary, stable solution before comparing energies.
     chosen=min(results,key=lambda r:(not r[2]['converged'],bool(r[2]['warnings']),r[2]['energyHa']))
+    recovery=None
+    if (negative_modes and id(chosen[0]) in negative_modes
+            and all(not r['converged'] or r['internalStable'] is False for _,_,r in results)):
+        # An unstable UHF determinant is not a certified ground state. Keep
+        # the original solution when the downhill state fails the spin check.
+        parent=chosen[0]
+        direction=negative_modes[id(parent)]
+        recovery=dict(parent=chosen[2]['seed'],selected=False)
+        try:
+            energy,dm=_downhill_seed(parent,direction,shared)
+            if not math.isfinite(energy):
+                raise ValueError('Nonfinite trial energy')
+            recovery['trialEnergyHa']=energy
+            trial=parent.copy()
+            trial.chkfile=None
+            trial.scf_summary={}
+            trial._opt={None:None}
+            trial.mo_coeff=trial.mo_occ=trial.mo_energy=None
+            trial.converged=False
+            trial.e_tot=0.
+            candidate=run_branch(trial,dm,'negative-curvature',True,target,shared_pairs=shared)
+            row=candidate[2]
+            results.append(candidate)
+            if row['converged']:
+                verify_rebuild(trial,recovery,row['energyToleranceHa'],row['gradientTolerance'])
+            if (recovery.get('verified') and row['internalStable'] is True and not row['warnings']
+                    and row['energyHa']<chosen[2]['energyHa']-row['energyToleranceHa']):
+                chosen=candidate
+                recovery['selected']=True
+        except (ValueError,RuntimeError,IndexError,NotImplementedError,AssertionError,np.linalg.LinAlgError):
+            recovery['failed']=True
     solved,history,report=chosen
     solved.max_memory=budget
+    if recovery is not None:
+        report['instabilitySearch']=recovery
+    competing=False
     report.update(mode=mode,workers=workers,branches=[],sharedPairs=shared is not None and len(branches)>1,
                   reusedPairWorkspace=reused,
                   reusedSearchERI=shared_eri,reusedSearchGrid=any(row[2]['receivedGrid'] for row in results))
     for sc,_,row in results:
         item={key:row[key] for key in ('seed','energyHa','cycles','seconds','converged','internalStable','externalStable','spinSquare')}
         item['warnings']=list(row['warnings'])
+        if 'lowestInternalCurvatureHa' in row:
+            item['lowestInternalCurvatureHa']=row['lowestInternalCurvatureHa']
         if sc.converged and solved.converged:
             overlap=metrics[id(sc)] if id(sc) in metrics else sc.get_ovlp()
             item['overlap']=match(occupied(sc.mo_coeff,sc.mo_occ),occupied(solved.mo_coeff,solved.mo_occ),overlap)
             if item['overlap'] < .98 or abs(row['energyHa']-report['energyHa'])>max(1e-7,20*report['energyToleranceHa']):
-                report['warnings'].append('competing-solutions')
+                competing=True
         report['branches'].append(item)
+    if competing:
+        report['warnings'].append('competing-solutions')
     if memory is not None:
-        memory.commit(solved,report)
+        overlap=metrics.get(id(solved))
+        if (trial and solved is mf and overlap is not None
+                and overlap.dtype == trial['overlap'].dtype == np.float64
+                and np.array_equal(overlap.view(np.uint64),trial['overlap'].view(np.uint64))):
+            memory.commit(solved,report,_root=trial['root'])
+        else:
+            memory.commit(solved,report)
     if solved.converged:
         overlap=metrics[id(solved)] if id(solved) in metrics else solved.get_ovlp()
         if abs(float(np.sum(np.einsum('...ij,ji->...',solved.make_rdm1(),overlap)))-solved.mol.nelectron)>1.e-6:
             raise RuntimeError('Density trace failed to conserve electrons')
     report['state']='review' if report['warnings'] else ('unchecked' if mode=='auto' else 'tested')
+    report['wallSeconds']=time.perf_counter()-started
+    return solved,history,report
+
+
+@contextlib.contextmanager
+def _track_initial_pair(mf):
+    """Follow an isolated twofold-degenerate initial UKS frontier pair."""
+    from pyscf.dft.uks import UKS
+    if type(mf) is not UKS or not mf.mol.spin or 'get_occ' in vars(mf) or mf.mo_coeff is not None:
+        raise ValueError('Use a fresh, unmodified open-shell PySCF UKS solver')
+    select = mf.get_occ
+    s = mf.get_ovlp()
+    pairs, previous = {}, {}
+    log = dict(pairs=[], tracked=0)
+    calls = 0
+
+    def occupy(e, c):
+        nonlocal calls
+        occupations = select(e, c)
+        for i, (ei, ci, oi) in enumerate(zip(e, c, occupations)):
+            p = mf.nelec[i]
+            if not 0 < p < len(oi) or oi[p-1] != 1 or oi[p] != 0:
+                continue
+            if calls == 0:
+                # No rotation unless the pair is isolated and equal to roundoff.
+                tol = 128*np.finfo(float).eps*max(1., float(np.max(abs(ei))))
+                if (abs(ei[p]-ei[p-1]) > tol
+                        or (p > 1 and ei[p-1]-ei[p-2] <= tol)
+                        or (p+1 < len(ei) and ei[p+1]-ei[p] <= tol)):
+                    continue
+                if np.iscomplexobj(ci):
+                    raise ValueError("Pair tracking needs real orbitals")
+                pair = ci[:, p-1:p+1]
+                projections = s @ pair
+                weights = np.linalg.norm(projections, axis=1)/np.sqrt(s.diagonal())
+                best = int(np.flatnonzero(weights >= weights.max()*(1.-1e-12))[0])
+                cos, sin = projections[best]/np.linalg.norm(projections[best])
+                pair[:] = pair @ np.array([[cos, -sin], [sin, cos]])
+                pairs[i] = p
+                log['pairs'].append(dict(spin=i, frontier=p, pivotAO=best,
+                                         initialGapHa=float(ei[p]-ei[p-1])))
+            elif pairs.get(i) == p and abs(ei[p]-ei[p-1]) < .005:
+                # Preserve the old subspace only when occupations flip cleanly.
+                proj = previous[i] @ ci[:, p-1:p+1]
+                first, second = np.sum(proj**2, axis=0)
+                if first < .02 and second > .98:
+                    oi[p-1], oi[p] = 0., 1.
+                    log['tracked'] += 1
+            if i in pairs:
+                previous[i] = ci[:, oi > 0].T @ s
+        calls += 1
+        return occupations
+
+    mf.get_occ = occupy
+    try:
+        yield log
+    finally:
+        del mf.get_occ
+
+
+def solve_tracked_pair(mf, *, target='reference', cores=1):
+    """Opt-in UKS state following when an initial frontier doublet swaps.
+
+    Preserve integer occupations, rebuild the final potential and gradient
+    without the SCF workspace, and return the same tuple as solve(). This is a
+    stationary determinant search. It cannot identify the ground state.
+    """
+    started=time.perf_counter()
+    with _track_initial_pair(mf) as info:
+        solved,history,report=solve(mf,target=target,cores=cores)
+    report['orbitalTracking']=info
+    report['mode']='track-initial-pair'
+    if report['converged']:
+        info['rebuild']={}
+        if not verify_rebuild(solved,info['rebuild'],report['energyToleranceHa'],report['gradientTolerance']):
+            solved.converged=report['converged']=False
+            report['warnings'].append('rebuild-failed')
+        if report['trace'][-1]['gapHa']<0:
+            report['warnings'].append('non-aufbau')
+    if info['tracked']:
+        report['warnings'].append('state-following')
+    branch=report['branches'][0]
+    branch.update(warnings=list(report['warnings']),converged=report['converged'])
+    report['state']='review' if report['warnings'] else 'unchecked'
     report['wallSeconds']=time.perf_counter()-started
     return solved,history,report
 

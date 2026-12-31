@@ -80,7 +80,9 @@ light["pulses"].append(dict(amplitude=.08, energy=.9, center=4., delay=5.,
 
 ## Validation and scope
 
-The midpoint Hamiltonian rotates the state before and after the matrix exponential of the Lindblad dissipator. This symmetric splitting is second order for smooth drives. The solver checks trace, Hermiticity and the smallest eigenvalue throughout. It never projects an evolved density onto the positive cone. Measurement uses the Lüders instrument $K_j=\sqrt{E_j}$. The POVM alone does not determine the physical disturbance, so a detector with a different instrument requires another model.
+Without pulses or measurement events, the solver can evaluate the evolution directly from the initial density at every time. The `field-free-exact` method covers isolated systems and diagonal Hamiltonians with diagonal dephasing operators and independent single-transition decays. A decay source must receive no population from another jump. The solver integrates the occupation of each level to count dephasing events, including events on newly populated levels. Here “exact” describes the solution of the supplied finite model up to floating-point error.
+
+Driven systems, measurement events, cascades and more general couplings use `lindblad-strang-midpoint`. The midpoint Hamiltonian rotates the state before and after the matrix exponential of the Lindblad dissipator. This symmetric splitting is second order for smooth drives. Both methods check trace, Hermiticity and the smallest eigenvalue at every step. Neither projects an evolved density onto the positive cone. Measurement uses the Lüders instrument $K_j=\sqrt{E_j}$. The POVM alone does not determine the physical disturbance, so a detector with a different instrument requires another model.
 
 `convergence` halves the step while retaining the same comparison times. It reports maximum changes separately for populations, observables, jump counts and event probabilities, as well as the final trace distance. The example above gave a trace distance of $4.31\times10^{-5}$. Resolve the shortest optical period, fastest relaxation and narrowest pulse. Grid agreement alone does not validate rate data.
 

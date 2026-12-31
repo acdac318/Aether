@@ -119,7 +119,7 @@ class _System:
             raise RuntimeError('libxtb '+name+' failed: '+buf.value.decode('utf-8','replace').strip())
         return value
 
-    def solve(self, xyz=None, restart=False):
+    def solve(self, xyz=None, restart=False, *, energy_only=False):
         with ExitStack() as temporary:
             if xyz is None:
                 result = self.centre
@@ -136,7 +136,9 @@ class _System:
                 if not all(map(math.isfinite,a)):
                     raise ArithmeticError('Nonfinite GFN2-xTB '+key)
                 return list(a)
-            row = dict(energyHa=get('Energy',1)[0], gradientHaBohr=_rotate(get('Gradient',3*self.n),_INVERSE))
+            row = dict(energyHa=get('Energy',1)[0])
+            if not energy_only:
+                row['gradientHaBohr']=_rotate(get('Gradient',3*self.n),_INVERSE)
             if xyz is None:
                 row.update(chargesE=get('Charges',self.n),dipoleEBohr=_rotate(get('Dipole',3),_INVERSE))
             return row
@@ -166,7 +168,7 @@ def calculate(job):
         raise ValueError('Use a gfn2Xtb job for an isolated molecule with supported options')
     task = job.get('task','gradient')
     reuse,verify = job.get('reuse',True),job.get('verify','sample')
-    if task not in ('gradient','hessian','batch') or type(reuse)!=bool or verify not in ('sample','all','none'):
+    if task not in ('energy','gradient','hessian','batch') or type(reuse)!=bool or verify not in ('sample','all','none'):
         raise ValueError('Check task, reuse and verify settings')
     atoms = job.get('atoms')
     if not isinstance(atoms,list) or not atoms:
@@ -191,12 +193,12 @@ def calculate(job):
     if _integer(job.get('cores',1),'cores')!=1:
         raise ValueError('Use one CPU thread per GFN2 worker and distribute independent jobs with Study')
     step = _real(job.get('stepBohr',0.001),'stepBohr',1e-6,0.1)
-    if task=='gradient' and 'coordinates' in job:
+    if task in ('energy','gradient') and 'coordinates' in job:
         raise ValueError('Select hessian or batch to displace coordinates')
-    coords = job.get('coordinates') if task!='gradient' else []
+    coords = job.get('coordinates') if task not in ('gradient','energy') else []
     if coords is None:
         coords = [dict(atom=i,axis=k) for i in range(n) for k in 'xyz']
-    if not isinstance(coords,list) or (not coords and task!='gradient'):
+    if not isinstance(coords,list) or (not coords and task not in ('gradient','energy')):
         raise ValueError('Use a nonempty coordinate list')
     ids = []
     for a in coords:
@@ -216,7 +218,7 @@ def calculate(job):
     checks,rows,columns = [],[],[]
     with ExitStack() as stack:
         system = _System(stack,numbers,xyz,q,m,acc,cycles,temp)
-        centre = system.solve()
+        centre = system.solve(energy_only=True) if task=='energy' else system.solve()
         if abs(sum(centre['chargesE'])-q)>1.e-5:
             raise ArithmeticError('Partial charge sum mismatch')
         for col,j in enumerate(ids):
@@ -243,12 +245,15 @@ def calculate(job):
         calls = system.calls
     if time.monotonic()>=deadline:
         raise TimeoutError('GFN2 time budget exceeded')
-    maxg = max(map(abs,centre['gradientHaBohr']))
-    centre['gradientHaBohr'] = _triples(centre['gradientHaBohr'])
+    if task=='energy':
+        centre['gradientPolicy']='libxtb singlepoint may compute gradients internally; no gradient retrieval'
+    else:
+        centre['maxGradientHaBohr']=max(map(abs,centre['gradientHaBohr']))
+        centre['gradientHaBohr'] = _triples(centre['gradientHaBohr'])
     result = dict(format='aether.gfn2-xtb.v1',kind='gfn2Xtb',method='GFN2-xTB',engine='libxtb',
                   apiVersion=system.version,library=identity(),task=task,temperatureK=temp,
                   charge=q,multiplicity=m,accuracy=acc,maxCycles=cycles,converged=True,
-                  maxGradientHaBohr=maxg,coordinates=coords,evaluations=calls,
+                  coordinates=coords,evaluations=calls,
                   restartCount=2*nc if reuse else 0,restartChecks=checks,stepBohr=step if nc else None,
                   estimatedMemoryMB=estimate,warnings=[],**centre)
     if rows:

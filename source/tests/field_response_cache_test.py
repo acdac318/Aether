@@ -28,7 +28,10 @@ class FieldResponseCacheTest(unittest.TestCase):
             arrays.append(mf._eri)
             geometries.append(mf.mol.atom_coords().copy())
             return e
-        with patch.object(hf.SCF,"kernel",capture):
+        # Force the ordinary fallback path to inspect all 25 kernel calls.
+        def fallback(ref,cores,*args):
+            return [None]*len(cores)
+        with patch.dict(run.__globals__,_field_batch=fallback), patch.object(hf.SCF,"kernel",capture):
             result=run(dict(atoms=water,basis="sto-3g",wavelengthsNM=[532.,785.]))
         self.assertEqual(len(arrays),25)
         self.assertEqual(result["scfCalls"],25)
@@ -40,6 +43,33 @@ class FieldResponseCacheTest(unittest.TestCase):
             self.assertIsNot(arrays[0],arrays[i])
             self.assertFalse(np.array_equal(geometries[0],geometries[i]))
         self.assertLess(result["alphaRelativeMismatch"],.005)
+        fast=run(dict(atoms=water,basis="sto-3g",wavelengthsNM=[532.,785.]))
+        self.assertEqual(fast["fieldSCF"]["method"],"batchedRHF")
+        self.assertEqual(fast["ramanSCF"]["acceleratedDisplacements"],6)
+        self.assertEqual(result["dynamic"],fast["dynamic"])
+        np.testing.assert_allclose(result["alphaAU"],fast["alphaAU"],rtol=0,atol=1.e-6)
+        np.testing.assert_allclose(result["betaAU"],fast["betaAU"],rtol=0,atol=.001)
+        for a,b in zip(result["lines"],fast["lines"],strict=True):
+            self.assertEqual(a["frequency"],b["frequency"])
+            np.testing.assert_allclose(a["tensorA2perSqrtU"],b["tensorA2perSqrtU"],rtol=0,atol=1.e-7)
+            self.assertAlmostEqual(a["activityA4perU"],b["activityA4perU"],delta=1.e-5)
+
+    def test_packed_response_map(self):
+        from pyscf import ao2mo
+        rng=np.random.default_rng(164)
+        for n in (3,7,19):
+            i,j=np.tril_indices(n)
+            p=len(i)
+            for index in run.__globals__["_small_pair_indices"](n):
+                self.assertFalse(index.flags.writeable)
+            for _ in range(2):
+                eri=rng.normal(size=p*(p+1)//2)
+                mat=rng.normal(size=(n,n))
+                dm=mat+mat.T
+                full=ao2mo.restore(1,eri,n)
+                ref=np.einsum("ijkl,kl->ij",full,dm)-.5*np.einsum("ikjl,kl->ij",full,dm)
+                op=run.__globals__["_response_charge"](None,eri,n,0)
+                np.testing.assert_allclose(op@(dm[i,j]*np.where(i==j,1.,2.)),ref[i,j],rtol=0,atol=5.e-13)
 
     def test_direct_scf_no_incore_request(self):
         source=hf.SCF.kernel

@@ -26,14 +26,28 @@ class StudyCheckpointTest(unittest.TestCase):
         return result,calls.call_count
 
     def test_isotope_displacements(self):
-        out,count=self.run_study("isotope_pcet.py",dict(kind="ISOTOPE",atoms=water,sites=[2],
-                                 basis="sto-3g",optimize=False,neo=False,cores=1))
+        spec=dict(kind="ISOTOPE",atoms=water,sites=[2],basis="sto-3g",optimize=False,neo=False,cores=1)
+        with patch.dict(os.environ,AETHER_IR_RESPONSE="on"):
+            analytic,count=self.run_study("isotope_pcet.py",spec)
+        self.assertEqual(count,1)
+        self.assertEqual(analytic["harmonic"]["dipoleDerivative"],"analytic-CPHF")
+        self.assertLess(analytic["harmonic"]["deltaZpeHa"],0.)
+        with patch.dict(os.environ,AETHER_IR_RESPONSE="off"):
+            out,count=self.run_study("isotope_pcet.py",spec)
+        self.assertEqual(out["harmonic"]["dipoleDerivative"],"central-cartesian")
         self.assertEqual(count,1+6*len(water))
         self.assertLess(out["harmonic"]["deltaZpeHa"],0.)
 
     def test_ir_and_nmr(self):
         controls=dict(atoms=water,basis="sto-3g",method="rhf",cores=1)
-        ir,count=self.run_study("theory.py",dict(controls,kind="IR"))
+        with patch.dict(os.environ,AETHER_IR_RESPONSE="on"):
+            analytic,count=self.run_study("theory.py",dict(controls,kind="IR"))
+        self.assertEqual(count,1)
+        self.assertEqual(analytic["dipoleDerivative"],"analytic-CPHF")
+        self.assertEqual(len(analytic["modes"]),3)
+        with patch.dict(os.environ,AETHER_IR_RESPONSE="off"):
+            ir,count=self.run_study("theory.py",dict(controls,kind="IR"))
+        self.assertEqual(ir["dipoleDerivative"],"central-normal")
         self.assertEqual(len(ir["modes"]),3)
         self.assertEqual(count,1+2*len(ir["modes"]))
         nmr,count=self.run_study("theory.py",dict(controls,kind="NMR"))

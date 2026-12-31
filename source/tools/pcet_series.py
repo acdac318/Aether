@@ -28,13 +28,13 @@ def series(data):
     for cfg in configs:
         for point,row in zip(obs,rows):
             parameters = dict(cfg,temperature=point['temperature'])
-            r = rate(parameters)
+            r = rate(parameters,summary_only=True)
             while not r['converged'] and r['parameters']['levels']<64:
                 if any(r[iso].get(key,0.)>=1.e-4 for iso in ('H','D')
                        for key in ('gridLogRateChange','boxLogRateChange')):
                     raise ValueError('Refine the proton grid or extend the sampled domain')
                 parameters['levels'] = min(64, r['parameters']['levels']*2)
-                r = rate(parameters)
+                r = rate(parameters,summary_only=True)
             if not r['converged']:
                 raise ValueError('Insufficient vibronic levels at '+str(point['temperature'])+' K')
             row['levelsUsed'].append(r['parameters']['levels'])

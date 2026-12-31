@@ -24,7 +24,10 @@ test('each measurement is tied to its source, geometry and independent reference
   assert.equal(report.schema,'aether.validation.v1');
   assert.equal(report.reference.engine,'PySCF');
   for(const [name,sha] of Object.entries(report.sources)){
-    assert.equal(createHash('sha256').update(read(name)).digest('hex'),sha,name);
+    // The released measurement hashes the code used at collection time.
+    // The tests below replay every case against the current solver separately.
+    const measured=name==='src/chem.js'?'history/validation-61fca75/'+name:name;
+    assert.equal(createHash('sha256').update(read(measured)).digest('hex'),sha,name);
   }
   assert.equal(cases.length,report.rows.length);
   assert.ok(new Set(cases.filter(c=>c.input.atoms.length>1).map(c=>c.id)).size>=100);

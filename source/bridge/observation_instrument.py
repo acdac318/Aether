@@ -1,9 +1,10 @@
 """Classical instrument readout for independent delay, wavelength and time-of-flight bins."""
 import math
+from itertools import chain
 
 import numpy as np
 from scipy.constants import Avogadro, atomic_mass, elementary_charge
-from scipy.special import ndtr
+from scipy.special import erf, ndtr
 
 
 def _check(ok, message):
@@ -50,6 +51,54 @@ def _edges(x):
     return np.r_[2*x[0]-mid[0], mid, 2*x[-1]-mid[-1]]
 
 
+def _intervals(z):
+    """Standard normal mass of successive ordered bins, even in the right tail."""
+    # Difference survival probabilities on the right. Subtracting from 1
+    # before differencing can lose a weak peak entirely.
+    left, right = z[:-1], z[1:]
+    mass = np.abs(np.diff(ndtr(-np.abs(z))))
+    central = ((left <= 0) & (right >= 0)) | ((left > -.5) & (right < .5))
+    if np.any(central):
+        root = math.sqrt(2)
+        mass[central] = .5*(erf(right[central]/root)-erf(left[central]/root))
+    return mass
+
+
+def _regular_blur(x, y, sigma, boundary, bounds, lows, highs):
+    """Exact translation of the Gaussian stencil with separate end bins."""
+    n = len(x)
+    step = x[1]-x[0]
+    if (boundary not in ("hold", "causal") or (boundary=="causal" and x[0]!=0)
+            or not np.all(np.diff(x)==step)
+            or not np.all(bounds[1:-1]-x[:-1]==.5*step)
+            or not np.all(x[1:]-bounds[1:-1]==.5*step)):
+        return None
+    # Use the actual searchsorted windows, including exact eight-sigma ties.
+    rows = np.arange(n)
+    left = int(np.max(rows-lows))
+    right = int(np.max(highs-rows-1))
+    if (not np.array_equal(lows,np.maximum(rows-left,0)) or
+            not np.array_equal(highs,np.minimum(rows+right+1,n))):
+        return None
+    offsets = np.arange(-left,right+2,dtype=float)-.5
+    kernel = _intervals(offsets*step/sigma)
+    # Direct linear correlation preserves nonnegative intensities. No FFT
+    # wraparound, extrapolation or subtraction of two large endpoint terms.
+    interior = y.copy()
+    interior[0] = interior[-1] = 0.
+    result = np.correlate(interior,kernel,"full")[right:right+n]
+    t = x[:left+1]
+    if boundary=="hold":
+        first = ndtr((bounds[1]-t)/sigma)
+    else:
+        # Each delay j sees the first bin in [-j, 1/2-j] grid steps.
+        # Integrate alternating half-steps in ascending order then reverse.
+        first = _intervals((np.arange(2*left+2,dtype=float)*.5-left)*step/sigma)[::2][::-1]
+    result[:left+1] += first*y[0]
+    result[-right-1:] += ndtr((x[-right-1:]-bounds[-2])/sigma)*y[-1]
+    return result
+
+
 def _blur(x, y, fwhm, boundary):
     """Gaussian response of a piecewise constant trace, including unequal time steps."""
     if fwhm == 0:
@@ -65,6 +114,10 @@ def _blur(x, y, fwhm, boundary):
     result = np.empty(len(x))
     lows = np.maximum(0, bounds.searchsorted(x-8*sigma)-1)
     highs = np.minimum(len(x), bounds.searchsorted(x+8*sigma))
+    if len(x)>=16:
+        regular = _regular_blur(x, y, sigma, boundary, bounds, lows, highs)
+        if regular is not None:
+            return regular
     # Evaluate the CDF in bounded blocks, retaining the original integration
     # bounds and the same per-row dot product even on irregular delay grids.
     # Clipping the padded tail to b gives exactly zero extra weight.
@@ -72,7 +125,7 @@ def _blur(x, y, fwhm, boundary):
     block = min(512,max(1,65536//(1+max_width)))
     if block==1 or len(x)<16:
         for j,(a,b) in enumerate(zip(lows,highs)):
-            result[j] = np.dot(np.diff(ndtr((bounds[a:b+1]-x[j])/sigma)), y[a:b])
+            result[j] = np.dot(_intervals((bounds[a:b+1]-x[j])/sigma), y[a:b])
         return result
     for start in range(0,len(x),block):
         stop = min(start+block,len(x))
@@ -173,11 +226,25 @@ def _absorption(q, source, kind, width):
     # Convolve photon intensities, never absorbances. Before the pump, the
     # probe sees the unexcited sample, so only the difference has causal support.
     ref = _blur(x, off, width, "hold")
-    if kind == "transientAbsorption" and x[0] == 0 and width:
-        signal = ref + _blur(x, on-off, width, "causal")
+    causal = kind == "transientAbsorption" and x[0] == 0 and width
+    # Weak signals can be smaller than a single count's floating-point
+    # spacing. Keep their intensity difference through the detector response.
+    relative = None
+    if width and np.max(np.abs(optical)) <= .25:
+        difference = off*np.expm1(-math.log(10)*optical)
+        delta = _blur(x, difference, width, "causal" if causal else "hold")
+        relative = np.divide(delta,ref,out=np.zeros_like(ref),where=ref>0)
+        signal = ref+delta
+    elif causal:
+        # Integrate both positive contributions explicitly. Subtracting the
+        # full pump-off baseline can erase a weak transmitted signal.
+        sigma = width/math.sqrt(8*math.log(2))
+        signal = _blur(x, on, width, "causal")
+        first = x-8*sigma <= x[1]*.5
+        signal[first] += off[0]*ndtr(-x[first]/sigma)
     else:
         signal = _blur(x, on, width, "hold")
-    return x, unit, optical, signal, ref
+    return x, unit, optical, signal, ref, relative
 
 
 def _tof(q, source, width, warnings):
@@ -206,8 +273,13 @@ def _tof(q, source, width, warnings):
         k = bounds.searchsorted(time, side="right")-1
         if 0 <= k < len(x):
             ideal[k] += count
-        if width:
-            signal += count*np.diff(ndtr((bounds-time)/sigma))
+        if width and count:
+            # Beyond 40 sigma the Gaussian CDF tail is zero in binary64.
+            # Retain both crossing bins, including on arbitrary time axes.
+            a = max(0,bounds.searchsorted(time-40*sigma)-1)
+            b = min(len(x),bounds.searchsorted(time+40*sigma,side="right"))
+            if b>a:
+                signal[a:b] += count*_intervals((bounds[a:b+1]-time)/sigma)
         total += count
         peaks.append(dict(massOverCharge=mass/z, timeNs=time, ions=count))
     if not width:
@@ -250,14 +322,13 @@ def _detector(i, n):
             raw = np.minimum(full, raw)
         corrected = np.full(n, np.nan)
         np.divide((raw-zero)/gain-dark, efficiency, out=corrected, where=(~saturated) & (efficiency > 0))
-        data = []
-        for j in range(n):
-            entry = dict(counts=float(raw[j]), saturated=bool(saturated[j]),
-                         calibrated=float(corrected[j]) if np.isfinite(corrected[j]) else None)
-            if signal is not None:
-                entry.update(expectedCounts=float(expected[j]), noiseStd=float(std[j]))
-            data.append(entry)
-        return data
+        # Convert numeric columns once instead of indexing NumPy per bin.
+        calibrated = (v if math.isfinite(v) else None for v in corrected.tolist())
+        columns = zip(raw.tolist(), saturated.tolist(), calibrated)
+        if signal is None:
+            return [dict(counts=a, saturated=b, calibrated=c) for a,b,c in columns]
+        return [dict(counts=a, saturated=b, calibrated=c, expectedCounts=e, noiseStd=s)
+                for (a,b,c),e,s in zip(columns,expected.tolist(),std.tolist())]
 
     return detect
 
@@ -286,6 +357,12 @@ def calculate(request):
             return _calculate(request)
     except (KeyError, TypeError, AttributeError, IndexError, OverflowError, FloatingPointError):
         raise ValueError("Missing or invalid instrument inputs. Check the signal type, units and array lengths.") from None
+
+
+def _log_ratio(blank, value):
+    if abs(blank-value)<.5*value:
+        return math.log1p((blank-value)/value)/math.log(10)
+    return math.log10(blank)-math.log10(value)
 
 
 def _calculate(q):
@@ -323,7 +400,7 @@ def _calculate(q):
             ideal = _vector(q["photons"], "photons", len(x), 0)
             signal = _blur(x, ideal, width, "hold")
         elif kind in ("absorbance", "transientAbsorption"):
-            x, unit, ideal, signal, ref = _absorption(q, source, kind, width)
+            x, unit, ideal, signal, ref, relative = _absorption(q, source, kind, width)
         else:
             unit = "ns"
             x, ideal, signal, extra["peaks"], masses = _tof(q, source, width, warnings)
@@ -348,10 +425,15 @@ def _calculate(q):
             if ref is not None:
                 row.update(incident=float(signal[j]), referenceIncident=float(ref[j]))
             if signal is not None and signal[j] > 0 and ref[j] > 0:
-                row["signal"] = math.log10(ref[j])-math.log10(signal[j])
+                if not width:
+                    row["signal"] = float(ideal[j])
+                elif relative is not None:
+                    row["signal"] = -math.log1p(relative[j])/math.log(10)
+                else:
+                    row["signal"] = _log_ratio(ref[j],signal[j])
             else:
                 row["signal"] = None
-            value = (math.log10(blank)-math.log10(value) if
+            value = (_log_ratio(blank,value) if
                      blank is not None and blank > 0 and value is not None and value > 0 else None)
         elif signal is not None:
             row["signal"] = float(signal[j])
@@ -363,7 +445,9 @@ def _calculate(q):
         warnings.append("Calibration leaves the finite instrumental resolution in place.")
     signal_unit = "absorbance" if reference else "ions" if kind == "tof" else (
                   "incident quanta" if kind == "calibrate" else "photons")
-    _check(all(math.isfinite(v) for entry in rows+extra.get("peaks", []) for v in entry.values()
-               if isinstance(v, (int, float))), "Nonfinite output. Check magnitudes and units.")
+    # Fields here are numeric or null. Zero and False are finite, while
+    # both NaN and infinity pass the truth filter and must be checked.
+    fields = chain.from_iterable(map(dict.values,chain(rows,extra.get("peaks", []))))
+    _check(all(map(math.isfinite,filter(None,fields))), "Nonfinite output. Check magnitudes and units.")
     return dict(format="aether.observation-instrument.v1", kind=kind, axisUnit=unit,
                 signalUnit=signal_unit, rows=rows, warnings=warnings, **extra)

@@ -12,6 +12,14 @@ Use a right-handed 3 × 3 cell with lattice vectors as rows. Give atoms as objec
 - timeReversal defaults to true for nonmagnetic models. Disable it for states lacking time reversal. Atomic coordinates alone cannot establish the symmetry of a Hamiltonian with fields or spin order.
 - crossCheck can be auto, none, pyscf or spglib. Automatic verification uses the installed [spglib dataset](https://spglib.readthedocs.io/en/stable/dataset.html) when available, otherwise PySCF. Automatic checks skip cells above 128 atoms. Explicit requests require the selected library. The local tests used PySCF. The optional spglib path was not exercised.
 
+## How symmetry is checked
+
+The initial trial translation aligns one anchor site. Two sites displaced in opposite directions can then appear twice as far apart as their individual residuals. The search allows for that offset before fitting the common translation. The final Cartesian error of every returned operation must still satisfy the requested `toleranceA`. If rounding a nearly integral translation to zero would violate that limit, the fitted value is retained.
+
+On a larger cell a small set of probe sites can reject impossible translations early. Every surviving operation must match the full motif with a one-to-one permutation of the correct site labels. To verify closure, Aether checks right multiplication of every operation by each generator, comparing full permutations as well as integer rotations. All operations must be reachable from the identity. Associativity then gives closure for every product, including translations.
+
+The dual transform uses integer cofactors for unimodular matrices. When an operation maps a mesh point to a smaller linear index, the original index can no longer be a representative. The solver follows these decreasing links to the orbit minimum and counts each full-mesh point exactly once.
+
 ## Using the weights
 
     from pathlib import Path

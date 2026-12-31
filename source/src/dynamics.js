@@ -1,4 +1,4 @@
-// Numerical molecular derivatives in Å and Hartree. See docs/dynamics.md.
+// Molecular derivatives in Å and Hartree. See docs/dynamics.md.
 ;(() => {
   'use strict';
   const {sqrt,hypot,abs,exp,log,PI,max,min} = Math;
@@ -251,18 +251,73 @@
         H[i][j]=H[j][i]=(sample().energy-sample().energy-sample().energy+sample().energy)/(4*hi*hj);
       }
     }
+    return {...normalModes(H,D,basis,x.length),slope};
+  }
+  function normalModes(H,D,basis,size){
     const modes=eigen(H).map(({value,vector})=>{
       const frequency=Math.sign(value)*sqrt(abs(value))*wave;
       const dm=vector.reduce((s,x,i)=>add(s,D[i],x),zero(3));
-      const displacements=vector.reduce((s,x,i)=>add(s,basis[i],x),zero(x.length));
+      const displacements=vector.reduce((s,x,i)=>add(s,basis[i],x),zero(size));
       const intensity=42.2561*dot(dm,dm);
       return {frequency,dipoleDerivative:dm,intensity: intensity<1e-10?0:intensity, reducedMass:1/dot(displacements,displacements),displacements};
     });
-    return {modes,slope,hessian:H,directions:basis};
+    return {modes,hessian:H,directions:basis};
   }
 
-  function run({atoms,charge=0,multiplicity=1,method='rhf',basisSet='sto-3g',frozenCore=false,
-                task='optfreq',temperature=298.15,pressure=101325,symmetry=0,maxSteps=40,fixed=[],distances=[]}, onProgress=()=>{},onSCF,pool) {
+  // Only use identical local Hamiltonians. In particular, the two LDA
+  // solvers have different quadratures and the analytic MP2 is all-electron.
+  class DerivativeFailure extends Error {}
+  // Energy cannot distinguish degenerate UHF roots. In the same AO basis,
+  // half the squared distance between two spin projectors is the sum of
+  // sin² of the occupied-space angles, independent of orbital phases.
+  function spinProjectorDistance(reference,r){
+    const n=r.n;
+    check(r.na===reference.nAlpha&&r.nb===reference.nBeta&&r.overlap?.length===n*n&&
+          r.density?.length===2,'Unverified UHF occupations.');
+    let largest=0;
+    for(let s=0;s<2;s++){
+      const p=reference.restart.matrices[s],q=r.density[s];
+      check(q?.length===n*n&&p.length===n*n,'Incompatible UHF density.');
+      const ds=Chem.neo.matmul(q.map((x,i)=>x-p[i]),r.overlap);
+      let d=0;
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++)d+=ds[i*n+j]*ds[j*n+i];
+      largest=max(largest,.5*abs(d));
+    }
+    return largest;
+  }
+  function analytic(input){
+    const {method='rhf',basisSet='sto-3g',charge=0,multiplicity=1,frozenCore=false}=input;
+    const core=globalThis.AetherCore;
+    if(!core||input.analyticGradients===false||input.tuning||input.custom||input.pointCharges?.length||input.quantum?.length||
+       !['rhf','uhf','mp2','scs-mp2'].includes(method)||!Chem.basisSets.includes(basisSet)||
+       !Number.isSafeInteger(charge)||!Number.isSafeInteger(multiplicity)||multiplicity<1||
+       !core.supports(method,basisSet,frozenCore))return null;
+    return (atoms,orbitals)=>{
+      try{
+        const n=Chem.countBasis(atoms,basisSet);
+        const electrons=atoms.reduce((s,a)=>s+Chem.atomicNumbers[a.el],0)-charge;
+        check(n<=Chem.maxBasis&&electrons>0&&(!method.includes('mp2')||electrons<2*n),'Unsupported electron count or basis.');
+        const spec={atoms,method,basisSet,charge,multiplicity,frozenCore};
+        // Preserve the reference open-shell state search. A different
+        // converged root must never be spliced into the force trajectory.
+        const ref=method==='uhf'?Chem.uhfGradientReference({...spec,restart:orbitals}):null;
+        const r=core.point({...spec,screening:1e-14,gradient:true,gradientCutoff:1e-12,tolerance:1e-10,energyTolerance:1e-12,
+          ...(ref?{restart:ref.restart}:{orbitals})});
+        check(r.converged&&Number.isFinite(r.energy)&&r.gradient?.length===atoms.length*3&&
+              r.gradient.every(Number.isFinite)&&r.dipole?.length===3&&r.dipole.every(Number.isFinite)&&
+              (!ref||(ref.converged&&abs(ref.energy-r.energy)<1e-9)),'Unverified analytic gradient.');
+        if(ref){
+          ref.projectorDistanceSquared=spinProjectorDistance(ref,r);
+          check(ref.projectorDistanceSquared<1e-9,'The UHF occupied space changed during the force calculation.');
+        }
+        return {...r,reference:ref};
+      }catch(error){throw new DerivativeFailure(error.message)}
+    };
+  }
+
+  function run(input,onProgress=()=>{},onSCF,pool) {
+    const {atoms,charge=0,multiplicity=1,method='rhf',basisSet='sto-3g',frozenCore=false,
+           task='optfreq',temperature=298.15,pressure=101325,symmetry=0,maxSteps=40,fixed=[],distances=[]}=input;
     check(['optfreq','opt','freq'].includes(task),'計算の種類を確認してください。');
     check(Array.isArray(atoms)&&atoms.length>=2 && atoms.every(a=>Object.hasOwn(mass,a?.el)),
       '2 原子以上で、対応する元素の構造を指定してください。');
@@ -272,7 +327,7 @@
     const constraints=fixed.length||distances.length?{fixed,distances}:null;
     check(!constraints||task==='opt','拘束付き計算には構造最適化を指定してください。');
     const warnings=[], history=[];
-    let evaluations=0,scfCycles=0;
+    let evaluations=0,scfCycles=0,geometryTrials=0;
     const evaluate=x=>{
       const r=Chem.run({atoms:unpack(atoms,x),charge,multiplicity,method,basisSet,frozenCore},onSCF&&((p)=>onSCF(p,evaluations+1)));
       scfCycles+=r.iterations;
@@ -294,6 +349,54 @@
         after?.();
       });
     }
+    const point=analytic(input);
+    if(point&&(task==='freq'||globalThis.InternalOpt)){
+      const derivative=(x,orbitals)=>{
+        const r=point(unpack(atoms,x),orbitals);
+        for(const p of [r.reference,r])if(p){
+          evaluations++;scfCycles+=p.diagnostics?.totalCycles??p.iterations;
+          onSCF?.({iteration:p.iterations,energy:p.energy},evaluations,true);
+        }
+        return r;
+      };
+      try{
+        if(task==='freq')return finishGeometry({x:start,current:derivative(start),converged:null},derivative);
+        const B=AetherCore.BOHR,initial=project(start.slice(),constraints);
+        let seed;
+        const r=InternalOpt.minimise({
+          symbols:atoms.map(a=>a.el),x:initial.map(v=>v/B),gmax:1e-5*B,maxSteps,fixed,distances,
+          solve:y=>{
+            geometryTrials++;
+            const p=derivative(Array.from(y,v=>v*B),seed);
+            return {...p,gradient:Float64Array.from(p.gradient,v=>v*B)};
+          },
+          accept:(y,state,i)=>{
+            // UHF must keep the occupied state across steps. Give the
+            // reference stability search only the accepted spin densities.
+            seed=state.reference?.restart??state.orbitals;
+            const gradient=maxNorm(state.gradient)/B;
+            history.push({x:Array.from(y,v=>v*B),energy:state.energy,gradient});
+            emit({stage:'opt',iteration:i,maxSteps,gradient,energy:state.energy});
+          }
+        });
+        const x=Array.from(r.x,v=>v*B);
+        // InternalOpt works in bohr. Recheck in the requested Cartesian
+        // tangent space, including any fixed centres and distances.
+        const g=Array.from(r.gradient,v=>v/B);
+        const tangent=subspace(x,atoms.map(()=>1),constraints);
+        const residual=maxNorm(tangent.reduce((s,v)=>add(s,v,dot(g,v)),zero(x.length)));
+        check(r.converged&&residual<1e-5&&fixed.every(i=>[0,1,2].every(d=>abs(x[3*i+d]-start[3*i+d])<1e-10))&&
+          distances.every(({i,j,value})=>abs(hypot(...[0,1,2].map(d=>x[3*i+d]-x[3*j+d]))-value)<1e-7),
+          'Unverified constrained minimum.');
+        history.at(-1).gradient=residual;
+        return finishGeometry({x,current:{...r,gradient:g},converged:true},derivative);
+      }catch(error){
+        // Restart from the original structure. Never mix a partial Hessian,
+        // accepted steps or MP2 dipoles from different implementations.
+        history.length=0;
+        warnings.push('Using numerical derivatives from the original geometry. '+error.message);
+      }
+    }
     if(task==='freq')return finishGeometry({x:start,current:evaluate(start),converged:null});
     const solver=optimize(start,evaluate,history,emit,maxSteps,constraints);
     function advance(values){
@@ -310,9 +413,23 @@
       }
     }
     return advance();
-    function finishGeometry({x,current,converged}){
+    function finishGeometry({x,current,converged},derivative){
       const result={atoms:unpack(atoms,x),energy:current.energy,converged,trajectory:history.map(({x,...v})=>({...v,atoms:unpack(atoms,x)})),
         method,basisSet,frozenCore,charge,multiplicity,task,constraints,modes:[],frequencies:[],thermo:null,warnings};
+      result.derivatives=derivative?'aether-core-analytic':'chem-energy-differences';
+      if(derivative&&task!=='freq'){
+        result.optimization={coordinates:'internal',evaluations:geometryTrials,
+          accepted:history.length-1,rejected:geometryTrials-history.length};
+      }
+      if(derivative&&current.reference){
+        const ref=current.reference;
+        const spin=(multiplicity-1)/2,excess=ref.spinSquared-spin*(spin+1);
+        result.electronicState={spinSquared:ref.spinSquared,spinExcess:excess,
+          projectorDistanceSquared:ref.projectorDistanceSquared,
+          stability:ref.stateSearch?.status??'unchecked',referenceEnergyHa:ref.energy};
+        if(excess>.05)warnings.push('Check spin contamination before interpreting this UHF structure.');
+        if(ref.stateSearch?.status==='unstable')warnings.push('The UHF stability test found a lower electronic direction.');
+      }
       if(converged===false) warnings.push('構造最適化が収束しませんでした。最終試行点を表示します。振動・熱化学は計算していません。');
       function finish(vib){
         result.evaluations=evaluations;
@@ -328,11 +445,25 @@
           result.thermo=thermochemistry({...result,temperature,pressure,symmetry});
           if(min(...result.frequencies)<100)warnings.push('100 cm⁻¹ 未満の振動は調和近似でエントロピーの誤差が大きくなり得ます。');
         }
-        if(method.includes('mp2'))warnings.push('IR 強度は RHF 参照双極子による近似です。');
+        if(method.includes('mp2')&&!derivative)warnings.push('IR 強度は RHF 参照双極子による近似です。');
         return result;
       }
       if(task==='opt'||converged===false)return finish();
       const basis=subspace(x,atoms.map(massOf)),step=basis.map(d=>.0015/maxNorm(d));
+      if(derivative){
+        // Retain fourth-order central differences for dipoles and apply
+        // the same stencil to gradients. Each displacement starts at x.
+        const D=[],rows=basis.map((v,i)=>{
+          const h=step[i],p=[-2,-1,1,2].map(k=>derivative(add(x,v,k*h),current.reference?.restart??current.orbitals));
+          const diff=key=>p[0][key].map((a,j)=>(a-8*p[1][key][j]+8*p[2][key][j]-p[3][key][j])/(12*h));
+          emit({stage:'freq',done:4*(i+1),total:4*basis.length});
+          D.push(diff('dipole'));
+          return diff('gradient');
+        });
+        const H=basis.map((u,i)=>basis.map((v,j)=>(dot(rows[i],v)+dot(rows[j],u))/2));
+        const slope=max(0,...basis.map(v=>abs(dot(v,current.gradient))));
+        return finish({...normalModes(H,D,basis,x.length),slope});
+      }
       const total=2*basis.length*(basis.length+1);
       let done=0;
       const tick=()=>emit({stage:'freq',done:++done,total});
@@ -350,5 +481,5 @@
       }));
     }
   }
-  globalThis.Dynamics=Object.freeze({run,spectrum,thermochemistry,eigen});
+  globalThis.Dynamics=Object.freeze({run,spectrum,thermochemistry,eigen,analytic,DerivativeFailure});
 })();

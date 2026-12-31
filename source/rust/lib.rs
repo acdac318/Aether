@@ -3,6 +3,84 @@
 //! The bindings verify buffer lengths before entering this ABI.
 #![no_std]
 
+// Real s and shared-exponent s,p atomic shells on periodic Gamma grids.
+// The host supplies the image order, per-block mask and per-shell radius.
+// No new spatial cutoff or tolerance. Each image contributes in input order.
+#[cfg(not(target_arch = "wasm32"))]
+mod periodic_sp {
+    // Reduce x to r in [-1/64,1/64] using exactly representable binary
+    // grid points. Degree 7 remainder < 9.0e-20. exp(-746) rounds to zero.
+    #[inline(always)]
+    unsafe fn decay(x: f64, tab: *const f64) -> f64 {
+        if !(x < 746.0 && x >= 0.0) { return 0.; }
+        let k = (32. * x + 0.5).to_int_unchecked::<u32>();
+        let r = (k as f64)*(1./32.) - x;
+        let p = 1./6. + r*(1./24. + r*(1./120. + r*(1./720. + r*(1./5040.))));
+        *tab.add(k as usize) * (1. + r*(1. + r*(0.5 + r*p)))
+    }
+
+    // xyz is [3,n], centers is [images,3], output is zeroed [1 or 4,n].
+    // Shell parameters are four exponents then four s and four p weights.
+    #[no_mangle]
+    pub unsafe extern "C" fn aether_gamma_sp_v1(
+        xyz: *const f64, n: usize, centers: *const f64, images: usize,
+        params: *const f64, rs: f64, rp: f64, mask: *const u8,
+        table: *const f64, out: *mut f64,
+    ) -> i32 {
+        if xyz.is_null() || centers.is_null() || params.is_null() || mask.is_null()
+           || table.is_null() || out.is_null() || n==0 || n>1<<28 || images==0
+           || images>1<<20 || !(rs>0. && rp>=0.) {return -1;}
+        let mut scratch=core::mem::MaybeUninit::<[f64;56]>::uninit();
+        let rr=scratch.as_mut_ptr().cast::<f64>();
+        for start in (0..n).step_by(56) {
+            let length=(n-start).min(56);
+            let read_count = |index| {
+                let c=*mask.add((start/56)*2+index) as usize;
+                if c==255 {images} else {images.min(c)}
+            };
+            let sc=read_count(0);
+            let pc=if rp>0. { read_count(1) } else {0};
+            for m in 0..sc.max(pc) {
+                let a=*centers.add(3*m);
+                let b=*centers.add(3*m+1);
+                let c=*centers.add(3*m+2);
+                let mut near=f64::INFINITY;
+                for i in 0..length {
+                    let j=start+i;
+                    let x=*xyz.add(j)-a;
+                    let y=*xyz.add(j+n)-b;
+                    let z=*xyz.add(j+2*n)-c;
+                    let r=x*x+y*y+z*z;
+                    *rr.add(i)=r;
+                    if r<near {near=r;}
+                }
+                // Host passes the first squared distance excluded by sqrt.
+                let s=m<sc && near<rs;
+                let p=m<pc && near<rp;
+                if !s && !p {continue;}
+                for i in 0..length {
+                    let r=*rr.add(i);
+                    let e0=decay(r * *params,table);
+                    let e1=decay(r * *params.add(1),table);
+                    let e2=decay(r * *params.add(2),table);
+                    let e3=decay(r * *params.add(3),table);
+                    let value = |k| e0 * *params.add(k)+e1 * *params.add(k+1)
+                                   +e2 * *params.add(k+2)+e3 * *params.add(k+3);
+                    let j=start+i;
+                    if s {*out.add(j)+=value(4);}
+                    if p {
+                        let f=value(8);
+                        *out.add(j+n)+=f*(*xyz.add(j)-a);
+                        *out.add(j+2*n)+=f*(*xyz.add(j+n)-b);
+                        *out.add(j+3*n)+=f*(*xyz.add(j+2*n)-c);
+                    }
+                }
+            }
+        }
+        0
+    }
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 mod hf101 {
     //! Ordered extrapolation and spin pair transforms for molecular HF.

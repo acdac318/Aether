@@ -22,6 +22,9 @@ for i,((el,d,basis),items) in enumerate(groups.items()):
         mol = gto.M(atom=[(el,(0.,0.,0.)),('H',(d,0.,0.))],basis=basis,
                     unit="Angstrom",cart=False,charge=0,spin=0,verbose=0)
         mf = scf.RHF(mol)
+        # The independent single-point check never reads a checkpoint.
+        # Avoid writing all SCF iterates to a temporary HDF5 file.
+        mf.chkfile = None
         mf.conv_tol = 1e-12
         mf.conv_tol_grad = 1e-10
         mf.max_cycle = 100

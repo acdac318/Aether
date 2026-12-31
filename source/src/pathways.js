@@ -69,13 +69,23 @@
     check(integer(charge,-512,512)&&integer(multiplicity,1,256)&&(method==='uhf'||multiplicity===1),'Check charge and multiplicity. Use UHF for open shells.');
     return {method,basisSet,charge,multiplicity,frozenCore:!!frozenCore};
   }
-  function context(input,emit){
+  function context(input,emit,analytic){
     const atoms=geometry(input.atoms),opts=settings(input),n=Chem.countBasis(atoms,opts.basisSet);
     check(atoms.length<=24&&n<=48,'Use at most 24 atoms and 48 basis functions in numerical searches.');
     const start=flat(atoms),maxSteps=input.maxSteps??24,tol=input.tolerance??.0001;
     check(integer(maxSteps,1,160)&&finite(tol)&&tol>=1e-6&&tol<=.005,'Set 1–160 iterations and a gradient threshold of 10⁻⁶ to 0.005.');
     let count=0;
+    let last;
+    const point=x=>{
+      if(!last||!x.every((v,i)=>v===last.x[i])){
+        const r=analytic(unpack(atoms,x));
+        count+=r.reference?2:1;
+        last={x:x.slice(),r};
+      }
+      return last.r;
+    };
     const energy=(x,multiplicity=opts.multiplicity)=>{
+      if(analytic)return point(x).energy;
       const singletRHF=input.task==='mecp'&&input.restrictSinglet===true&&multiplicity===1;
       const r=Chem.run({...opts,method:singletRHF?'rhf':opts.method,atoms:unpack(atoms,x),multiplicity,tuning:input.task==='opt'?input.tuning:undefined});
       count++;check(r.converged&&finite(r.energy),'Unconverged SCF.');return r.energy;
@@ -83,6 +93,12 @@
     const gradient=(x,rows=rigid(x),mult=opts.multiplicity)=>{
       const h=.0002;
       let g=zero(x.length);
+      // Rotation/translation rows are not orthonormal. Project onto the
+      // same orthonormal tangent space as the numerical slopes.
+      if(analytic){
+        const full=point(x).gradient;
+        return basis(x,rows).reduce((v,e)=>add(v,e,dot(full,e)),g);
+      }
       for(const e of basis(x,rows)){
         const deriv=(energy(add(x,e,h),mult)-energy(add(x,e,-h),mult))/(2*h);
         g=add(g,e,deriv);
@@ -91,7 +107,7 @@
     };
     const progress=(stage,iteration,total,extra={})=>emit({stage,iteration,total,evaluations:count,...extra});
     const frame=(x,energy,extra={})=>({atoms:unpack(atoms,x),energy,...extra});
-    return {atoms,opts,start,maxSteps,tol,energy,gradient,progress,frame,get evaluations(){return count},addCount:n=>{count+=n}};
+    return {atoms,opts,analytic:!!analytic,start,maxSteps,tol,energy,gradient,progress,frame,get evaluations(){return count},addCount:n=>{count+=n}};
   }
 
   // Internal coordinates are parsed with a closed linear grammar. No code evaluation.
@@ -195,7 +211,10 @@
       let ok=false;
       for(let t=1;t>=1e-5;t*=.5){
         let y,e;
-        try{y=project(add(x,d,t),rules);e=ctx.energy(y)}catch{continue}
+        try{y=project(add(x,d,t),rules);e=ctx.energy(y)}catch(error){
+          if(ctx.analytic&&error instanceof Dynamics.DerivativeFailure)throw error;
+          continue;
+        }
         if(e<=energy+t*.0001*dot(g,d)){old={x,g};x=y;energy=e;ok=true;break}
       }
       if(!ok)break;
@@ -220,7 +239,7 @@
     return {frames,converged:frames.every(f=>f.converged),expression};
   }
   function curvature(ctx,x){
-    const vib=Dynamics.run({...ctx.opts,atoms:unpack(ctx.atoms,x),task:'freq'});
+    const vib=Dynamics.run({...ctx.opts,atoms:unpack(ctx.atoms,x),task:'freq',analyticGradients:false});
     ctx.addCount(vib.evaluations);
     const weights=ctx.atoms.flatMap(a=>Array(3).fill(mass[a.el]));
     let gradient=zero(x.length);
@@ -431,11 +450,26 @@
   function run(input,emit=()=>{}){
     const task=input.task;
     if(['conformers','solvate','interactions'].includes(task))return Ensemble.run(input,emit);
-    const ctx=context(input,emit);let out;
+    // Keep spin crossings and all saddle searches on their original
+    // energy and state-selection route. Never splice two energy surfaces.
+    const analytic=['opt','scan'].includes(task)&&globalThis.Dynamics?.analytic?.(input);
+    const ctx=context(input,emit,analytic);let out;
     if(task==='ts'){out=saddle(ctx,ctx.start,input);out.tsVerified=out.converged}
     else if(task==='neb')out=neb(ctx,input);
     else if(task==='irc')out=irc(ctx,input);
-    else if(task==='opt'||task==='scan')out=relaxed(ctx,input);
+    else if(task==='opt'||task==='scan'){
+      try{
+        out=relaxed(ctx,input);
+        if(analytic)out.derivatives='aether-core-analytic';
+      }catch(error){
+        if(!analytic||!(error instanceof Dynamics.DerivativeFailure))throw error;
+        const fallback=context(input,emit);
+        out=relaxed(fallback,input);
+        ctx.addCount(fallback.evaluations);
+        out.derivatives='chem-energy-differences';
+        out.derivativeFallback=error.message;
+      }
+    }
     else if(task==='mecp')out=crossing(ctx,input);
     else throw Error('Unknown search task.');
     out.evaluations=ctx.evaluations;

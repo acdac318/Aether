@@ -47,7 +47,7 @@ def main():
     spec=dict(kind="NEO-TDDFT", method="pbe0",basis="cc-pvdz",epc="epc17-2",
               atoms=[dict(el=z,x=x,y=y,z=r) for z,x,y,r in atoms],
               nuclei=[dict(atom=2,isotope="H")],roots=3,cores=1,memoryMB=3072,maxCycle=150)
-    settings = dict(standard={},combined=dict(neoDftSolver="semi",responseSolver="mo"))
+    settings = dict(standard=dict(neoDftSolver="standard"),combined=dict(neoDftSolver="semi",responseSolver="mo"))
     trials=[]
     report=dict(machine=platform.machine(),python=platform.python_version(),pyscf=pyscf.__version__,
                 inputs=spec,options=settings,trials=trials)

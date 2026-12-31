@@ -10,7 +10,7 @@ for name in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS', 'BLIS
     os.environ[name] = '1'
 
 import numpy as np
-from pyscf import gto, lib, scf
+from pyscf import dft, gto, lib, scf
 
 lib.num_threads(1)
 root = Path(__file__).resolve().parents[1]
@@ -19,6 +19,53 @@ optical = runpy.run_path(str(root/'bridge/optical_bulk.py'))
 
 
 class Absorption(unittest.TestCase):
+    def test_imom_fixed_matrices_scope(self):
+        mol = gto.M(atom='Li 0 0 0; H 0 0 1.6', basis='6-31g', verbose=0)
+        mf = scf.RHF(mol)
+        mf.chkfile = None
+        mf.conv_tol = 1e-11
+        mf.kernel()
+        calc = photo['calculate']
+        with patch.object(mol, 'intor_symmetric', wraps=mol.intor_symmetric) as calls:
+            result = calc(mol, mf, {'roots': 2})
+            names = [c.args[0] for c in calls.call_args_list if c.args]
+            for name in ('int1e_ovlp','int1e_kin','int1e_nuc'):
+                self.assertEqual(names.count(name), 1, name)
+        # An override must preserve the ordinary, nonshared UHF path.
+        with patch.object(mf, 'get_hcore', wraps=mf.get_hcore) as core:
+            reference = calc(mol, mf, {'roots': 2})
+            self.assertEqual(core.call_count, 2)
+        self.assertTrue(all(x['converged'] and x['singlet'] for x in result['states']))
+        self.assertEqual(json.dumps(reference), json.dumps(result))
+
+    def test_tda_grid_scope(self):
+        bridge = root/'bridge'
+        jobs = runpy.run_path(str(bridge/'jobs.py'))
+        path = runpy.run_path(str(bridge/'excited_path.py'))
+        mol = gto.M(atom='Li 0 0 0; H 0 0 1.6', basis='sto-3g', verbose=0)
+        mf = dft.RKS(mol, xc='pbe0')
+        mf.chkfile = None
+        mf.grids.level = 1
+        mf.conv_tol = 1e-11
+        mf.kernel()
+        original = mf._numint
+        calc = path['calculate']
+        spec = dict(method='pbe0', roots=2)
+        ref = calc(mol, mf, spec)
+        with patch.dict(calc.__globals__, transition=None):
+            result = calc(mol, mf, spec, jobs=jobs)
+        self.assertIs(mf._numint, original)
+        self.assertEqual(json.dumps(ref), json.dumps(result))
+        def fail():
+            self.assertIsNot(mf._numint, original)
+            raise RuntimeError('response interrupted')
+        with patch.object(path['tdscf'], 'TDA') as make:
+            make.return_value._scf = mf
+            make.return_value.kernel.side_effect = fail
+            with self.assertRaisesRegex(RuntimeError, 'interrupted'):
+                calc(mol, mf, spec, jobs=jobs)
+        self.assertIs(mf._numint, original)
+
     def test_sweep_reuses_one_validated_kernel(self):
         source = dict(gapsEV=[4., 5.], nKPoints=1, volumeA3=50.,
                       labels=['a','b'], dipolesBohr=[[1.,0.,0.],[0.,0.,1.]],

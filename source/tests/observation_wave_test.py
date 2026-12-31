@@ -38,6 +38,62 @@ def crossing(points=256, coupling=.08):
 
 
 class WaveTests(unittest.TestCase):
+    def test_separable_pulses_against_coupled_grid(self):
+        # Noncommuting, complex three-state pulses across a block boundary.
+        # Use a full wavefunction on the reference route to force all grid FFTs.
+        axes = [dict(min=-2., max=2., points=k, mass=mass)
+                for k, mass in ((15, 1.), (12, 2.))]
+        h = np.array([[.15, .1j, .03], [-.1j, .05, -.13], [.03, -.13, .08]])
+        mu = np.array([[.1, 1., .2j], [1., .2, .3], [-.2j, .3, 0.]])
+        a = np.array([.5, .2j, -.1])
+        model = system(3, axes=axes, potential=h, dipole=mu,
+                       initial=dict(amplitudes=a, center=[0., 0.], sigma=[.4, .6], momentum=[6., -3.]),
+                       duration=5.23, dt=.02, stride=23,
+                       detectors=[dict(name="one", state=1, axis=1, weights=np.arange(12)/12),
+                                  dict(name="all", axis=0, weights=np.arange(15)/15)])
+        light = dict(pulses=[dict(amplitude=.7, energy=.27, center=t, fwhm=2.3) for t in (1., 3.)])
+        x, y = [np.linspace(-2., 2., p["points"], endpoint=False) for p in axes]
+        packet = (np.exp(-(x/.8)**2 + 6j*x)[:, None, None]
+                  * np.exp(-(y/1.2)**2 - 3j*y)[:, None] * a)
+        actual = propagate(model, light)
+        reference = propagate(dict(model, initial=dict(wavefunction=packet)), light)
+        for key in ("maxEdgePopulation", "maxHighKPopulation"):
+            self.assertAlmostEqual(actual["metadata"][key], reference["metadata"][key], places=12)
+        for left, right in zip(actual["trace"], reference["trace"], strict=True):
+            for key in ("meanPosition", "positionStd", "populations"):
+                np.testing.assert_allclose(left[key], right[key], atol=5e-13, rtol=0)
+            for name in ("one", "all"):
+                self.assertAlmostEqual(left["detectors"][name], right["detectors"][name], places=12)
+
+    def test_translated_packet_width_and_mixed_batches(self):
+        for origin in (0., 2.**26, -2.**26):
+            axis = dict(min=origin-4, max=origin+4, points=128, mass=1.)
+            pure = dict(center=[origin], sigma=[.25])
+            components = [dict(center=[origin+d], weight=w) for d, w in ((-.5, 1.), (0., 0.), (.5, 3.))]
+            for init, variance in ((pure, .25**2), (dict(pure, components=components), .25)):
+                for batch in (1, 3):
+                    result = propagate(system(axes=[axis], initial=init, batchSize=batch))
+                    for row in result["trace"]:
+                        expected = variance + (KINETIC*row["time"]/(HBAR*.25))**2
+                        self.assertAlmostEqual(row["positionStd"][0]**2, expected, places=12)
+
+    def test_driven_grid_with_overlapping_state_resolved_sinks(self):
+        model = crossing(points=64)
+        model["products"].append(dict(name="third", axis=0, side="left", start=-1.2, strength=.4))
+        model.update(initial=dict(center=[0], sigma=[.28],
+                                  components=[dict(state=0, weight=3), dict(state=1, weight=1)]),
+                     dipole=[[.11, -.85], [-.85, .22]], dt=.2, stride=1)
+        light = dict(pulses=[dict(amplitude=.6, energy=.5, center=14., fwhm=8.)])
+        left = propagate(model, light)
+        # Reverse the state-selective channel order and force one packet per batch.
+        other = dict(model, batchSize=1, products=model["products"][::-1])
+        right = propagate(other, light)
+        for a, b in zip(left["trace"], right["trace"], strict=True):
+            self.assertLess(abs(a["balanceError"]), 2e-13)
+            for name in a["products"]:
+                self.assertAlmostEqual(a["products"][name], b["products"][name], places=12)
+                self.assertAlmostEqual(a["flux"][name], b["flux"][name], places=12)
+
     def test_exact_2d_free_gaussian_and_isotope(self):
         params = dict(center=[-.2, .4], sigma=[.31, .26], momentum=[4, -2])
         m = system(axes=[dict(min=-4, max=4, points=96, mass=mass) for mass in (1, 3)],

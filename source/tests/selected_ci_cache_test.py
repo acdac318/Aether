@@ -1,5 +1,6 @@
 """Verify the accelerated columns against scalar Slater–Condon enumeration."""
 import itertools
+from decimal import Decimal, localcontext
 import os
 from pathlib import Path
 import runpy
@@ -26,6 +27,72 @@ def models(n,sector,count):
 
 
 class SparseCacheTests(unittest.TestCase):
+    def test_first_accepted_edge_and_cancellation(self):
+        # The first source has no weight. Target 5 is discovered in the
+        # deterministic part but its two contributions cancel exactly.
+        h = np.diag([0., 0., 0., 4., 5., 6., 7.])
+        h[:3, 3:] = [[.5, .5, .5, .5], [.1, 0., .5, -.8], [.5, .5, -.5, .1]]
+        h[3:, :3] = h[:3, 3:].T
+        obj = ci['Determinants'](h, np.zeros((7,)*4), (1,0), ci['Budget'](128,10))
+        obj.enable_cache(3)
+        obj.grow([1,2,4])
+        c = np.array([0., .5, .5])
+        sums, keys = obj.cache.deterministic(obj, c, .25)
+        self.assertEqual([obj.cache.targets[i] for i in keys], [32,64,8,16])
+        self.assertEqual(sums[keys[0]], 0.)
+        for cutoff in (0., .25, .8):
+            args = (-1., c, cutoff, 80, 7, 42)
+            self.assertEqual(obj.pt2(*args), self._streamed(obj, args))
+            self.assertIsNotNone(obj.cache)
+
+    @staticmethod
+    def _streamed(obj, args):
+        cache, cost = obj.cache, obj.cache_cost
+        try:
+            obj.drop_cache()
+            return obj.pt2(*args)
+        finally:
+            obj.cache, obj.cache_cost = cache, cost
+
+    def test_replica_reduction_over_many_blocks(self):
+        ref, fast = models(7,(3,2),10)
+        masks = [7 | ((1 | (1 << i)) << 7) for i in range(1,7)]
+        ref.grow(masks)
+        fast.grow(masks)
+        c = np.array([.3, -.2, 0., .1, .3, -.4])
+        c /= np.linalg.norm(c)
+        for cutoff in (.05, .4, 200.):
+            args = (-42., c, cutoff, 233, 97, 123)
+            self.assertEqual(ref.pt2(*args), fast.pt2(*args))
+            self.assertIsNotNone(fast.cache)
+
+    def test_subnormal_en_term(self):
+        # v**2 rounds to zero before division. The quotient is representable.
+        v, gap = 1e-164, 1e-10
+        h = np.array([[0., v], [v, gap]])
+        with localcontext() as ctx:
+            ctx.prec = 100
+            expected = float(-Decimal(v)**2/Decimal(gap))
+        self.assertLess(expected, 0.)
+        for cached in (False, True):
+            obj = ci['Determinants'](h, np.zeros((2,)*4), (1,0), ci['Budget'](128,10))
+            if cached:
+                obj.enable_cache(1)
+            obj.grow([1])
+            self.assertEqual(obj.select(0.,np.ones(1),0.,'cipsi',1), ([2],1))
+            self.assertEqual(obj.pt2(0.,np.ones(1),0.,10,2,42)[0], expected)
+            self.assertEqual(obj.pt2(0.,np.ones(1),v,10,2,42)[0], expected)
+
+    def test_empty_and_single_destination(self):
+        for value in (0., .125):
+            h = np.array([[0., value], [value, 1.]])
+            obj = ci['Determinants'](h, np.zeros((2,)*4), (1,0), ci['Budget'](128,10))
+            obj.enable_cache(1)
+            obj.grow([1])
+            args = (0., np.ones(1), .25, 100, 8, 2)
+            self.assertEqual(obj.pt2(*args), self._streamed(obj, args))
+            self.assertEqual(obj.pt2(*args)[0], -value**2)
+
     def test_columns_denominators_selection_and_replica_sums(self):
         for n,sector in [(5,(3,2)),(7,(3,3)),(5,(2,0))]:
             with self.subTest(n=n,sector=sector):

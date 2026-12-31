@@ -26,6 +26,66 @@ def traps(**override):
 
 
 class AtomPathTests(unittest.TestCase):
+    def test_probe_variance_resolves_small_fluctuations(self):
+        import statistics
+        from unittest.mock import patch
+        job=traps(atoms=[dict(el='Ar',massU=39.948,x=i*1.e4,y=0,z=0) for i in range(2)],
+                  beads=3,replicas=2,temperatureK=1,steps=10,burnIn=0,stride=1,
+                  dtFs=.0001,probe=[0,1])
+        monitor=P['SiteMonitor']
+        contacts=monitor.contacts
+        for burn,stride in ((0,1),(3,4)):
+            samples=[]
+            def capture(self,step,x):
+                prod=step-burn-1
+                if prod>=0 and prod%stride==0:
+                    samples.extend(np.linalg.norm(x[:,:,0]-x[:,:,1],axis=-1).ravel().tolist())
+                return contacts(self,step,x)
+            with patch.object(monitor,'contacts',capture):
+                s=calculate(dict(job,burnIn=burn,stride=stride))['statistics']
+            self.assertEqual(len(samples),6*s['framesPerReplica'])
+            self.assertGreater(s['pairStdA'],0.)
+            np.testing.assert_allclose(s['pairStdA'],statistics.pstdev(samples),rtol=1.e-12,atol=0.)
+            self.assertEqual(s['pairMeanA'],statistics.mean(samples))
+
+    def test_contact_records_and_fallback(self):
+        rng=np.random.default_rng(162)
+        for n in (48,64,72,128,192):
+            for box in (None,np.array([n*2.,9.,10.])):
+                options=dict(beads=3,replicas=2)
+                candidate=P['SiteMonitor'](options,n,box)
+                reference=P['SiteMonitor'](options,n,box)
+                reference._update_contact_records=lambda step,x:False
+                x=np.zeros((6,n,3))
+                x[:,:,0]=np.arange(n)*2.
+                success=[]
+                method=candidate._update_contact_records
+                def capture(step,z):
+                    ok=method(step,z)
+                    success.append(ok)
+                    return ok
+                candidate._update_contact_records=capture
+                for step in range(9):
+                    z=x+rng.normal(size=x.shape)*.035
+                    if step==3:
+                        z[0,1:4,0]=[2.,3.,4.]
+                        z[0,1:4,1:]=0.
+                    if step==8:
+                        # A nonlocal atom crosses the envelope and sets a record.
+                        z[4,-1]=z[4,3]+[.25,0.,0.]
+                    for monitor in (candidate,reference):monitor.contacts(step,z)
+                    np.testing.assert_array_equal(candidate.distance,reference.distance)
+                    np.testing.assert_array_equal(candidate.r_event,reference.r_event)
+                self.assertTrue(success[0])
+                self.assertFalse(success[2])
+                self.assertFalse(success[-1])
+                guard=P['SiteMonitor'](dict(options,safety=dict(minContactA=1.65)),n,box)
+                guard.contacts(0,x)
+                guard.contacts(1,x)
+                x[2,2,0]-=.5
+                with self.assertRaisesRegex(ValueError,'Contact below minContactA'):
+                    guard.contacts(2,x)
+
     def test_isotope_reference(self):
         out=calculate(traps())
         a,s=out['accuracy'],out['statistics']

@@ -137,9 +137,12 @@ async function run({s,python,root,localLaunch,controller,spectrum=false,quantum=
     }
     if(quantum){
       if(r.format!=='aether.quantum-study.v1'||r.kind!==s.kind||!Number.isFinite(r.energyHa)||r.atoms?.length!==s.atoms.length)throw Error('Invalid quantum study');
-      if(s.neoDftSolver==='semi'&&(!r.converged||!['semi-verified','standard-fallback'].includes(r.neoDftSolver)||
-         r.neoDftSolver==='semi-verified'&&r.trace?.at(-1)?.stage!=='full-verification'))
-        throw Error('Missing ground-state verification for NEO-DFT');
+      if(s.neoDftSolver==='semi'||r.neoDftSolver!=null){
+        const verified=s.epc==='none'?'joint-verified':'semi-verified';
+        if(!r.converged||!['standard-fallback',verified].includes(r.neoDftSolver)||
+           (r.neoDftSolver===verified&&(s.neoDftSolver==='standard'||r.trace?.at(-1)?.stage!=='full-verification')))
+          throw Error('Missing ground-state verification for NEO-DFT');
+      }
       return r;
     }
     if(spectrum){

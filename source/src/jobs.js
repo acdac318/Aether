@@ -192,10 +192,14 @@
       field('CUSTOM-XC · LibXC','jobsPyfunctional','','text','maxlength="92" placeholder="0.25*HF+0.75*GGA_X_PBE,GGA_C_PBE"')+
       select(t('SCF stability','SCF 安定性解析'),'jobsPystability',{none:t('Off','なし'),internal:t('Internal','内部'),both:t('Internal + external · HF','内部＋外部 · HF')})+
       check('autoNewton',t('Switch to Newton at cycle limit','反復上限で Newton 法に切替'))+
-      select(t('Initial guess','初期密度'),'jobsPyguess',{minao:'MINAO',atom:'Atomic HF',hcore:'Core Hamiltonian',huckel:'Hückel',sap:'SAP'})+
+      select(t('Initial guess','初期密度'),'jobsPyguess',{auto:t('Automatic','自動'),minao:'MINAO',atom:'Atomic HF',hcore:'Core Hamiltonian',huckel:'Hückel',sap:'SAP'})+
       ['diisSpace','maxCycle','convTol','levelShift','damping'].map(number).join('')+
-      check('numericalHessian',t('Numerical Hessian · 6N gradients','数値 Hessian · 勾配評価 6N 回'))+
+      field(t('Maximum gradient · Ha/bohr','最大勾配の収束条件 · Ha/bohr'),'jobsPyoptGradientTol',PySCFOptions.defaults.optGradientTol,'number','min="1e-7" max="3e-5" step="any"')+
+      check('numericalHessian',t('Numerical Hessian · up to 6N gradients','数値 Hessian · 勾配評価は最大 6N 回'))+
+      field(t('Orbital gradient tolerance · 0 = default','軌道勾配の収束条件 · 0 は標準値'),'jobsPyhessianSCFGradTol',PySCFOptions.defaults.hessianSCFGradTol,'number','min="0" max="1e-6" step="any"')+
+      check('hessianPredict',t('Predict displaced densities','変位点の密度を予測'))+
       json('masses',t('Isotope masses · u, 0 = default','同位体質量 · u、0 は標準値'),'[2.0141,0]')+
+      json('massSets',t('Additional mass sets · u','追加の同位体質量セット · u'),'[[2.0141,0]]')+
       select(t('Solvent model','溶媒モデル'),'jobsPysolvent',{none:t('Vacuum','真空中'),ddcosmo:'ddCOSMO'})+number('epsilon')+'</div>'+
       '<details><summary>'+t('Mixed bases and custom ECP','混合基底と独自 ECP')+'</summary>'+
       '<p>'+t('Assign an element or a 1-based atom number. Number overrides element. Use a listed basis key. All input is JSON.','元素記号または 1 から始まる原子番号順で基底を指定します。番号を優先します。入力は JSON 形式です。')+'</p>'+
@@ -218,6 +222,7 @@
     const o={};
     for(const k of Object.keys(PySCFOptions.defaults)){
       const node=pyNode(k);
+      if(k==='guess'&&node.value==='auto')continue;
       if(typeof PySCFOptions.defaults[k]==='object'){
         try{o[k]=node.value.trim()?JSON.parse(node.value):PySCFOptions.defaults[k]}
         catch{throw Error(k+' · '+t('Check the JSON input.','JSON 入力を確認してください。'))}
@@ -256,13 +261,16 @@
       pyNode('masses').placeholder=isotope?JSON.stringify(state.m.atoms.map(a=>a.mass||0)):'[2.0141,0]';
       const on={frozen:PySCFOptions.freezable.includes(method),roots:['tda','tddft'].includes(task)||PySCFOptions.eom.includes(method),
         sameSpin:method==='scs-mp2',oppositeSpin:method==='scs-mp2',optSteps:['opt','optfreq'].includes(task),grid:dft,activeElectrons:cas,activeOrbitals:cas,activeIndices:cas,stateWeights:method==='casscf',
-        soc:method==='ghf',masses:freq,numericalHessian:freq,
+        soc:method==='ghf',masses:freq,massSets:freq,numericalHessian:freq,optGradientTol:['opt','optfreq'].includes(task),
+        hessianSCFGradTol:freq&&pyNode('numericalHessian').checked,
+        hessianPredict:freq&&pyNode('numericalHessian').checked&&pyNode('hessianSCFGradTol').valueAsNumber>0,
         epsilon:pyNode('solvent').value==='ddcosmo'};
       for(const [k,active] of Object.entries(on)){
         pyNode(k).disabled=!active;
         if(!active&&k==='frozen')pyNode(k).value=0;
-        if(!active&&['activeIndices','masses','stateWeights'].includes(k))pyNode(k).value='';
-        if(!active&&['soc','numericalHessian'].includes(k))pyNode(k).checked=false;
+        if(!active&&['activeIndices','masses','massSets','stateWeights'].includes(k))pyNode(k).value='';
+        if(!active&&['optGradientTol','hessianSCFGradTol'].includes(k))pyNode(k).value=PySCFOptions.defaults[k];
+        if(!active&&['soc','numericalHessian','hessianPredict'].includes(k))pyNode(k).checked=false;
         pyNode(k).closest('label').style.display=active?'':'none';
       }
       try{
@@ -310,6 +318,7 @@
     for(const key of Object.keys(values.customBases))for(const el of [$('#jobsBasis'),pyNode('BasisChoice')])if(!Array.from(el.options).some(o=>o.value===key))el.add(new Option(key,key));
     for(const [key,id] of Object.entries({method:'Method',basis:'Basis',task:'Task',charge:'Charge',multiplicity:'Spin'}))
       $('#jobs'+id).value=spec[key];
+    pyNode('guess').value='auto';
     for(const [key,value] of Object.entries(values)){
       if(typeof value==='boolean')pyNode(key).checked=value;
       else pyNode(key).value=typeof value==='object'?(Object.keys(value).length?JSON.stringify(value):''):value;
@@ -680,7 +689,7 @@
     },
     async jobsShare(el){
       const pack=await api('reuse-export',{id:+el.dataset.id});
-      download(pack.digest+'.aether-reuse',Uint8Array.from(atob(pack.data),ch=>ch.charCodeAt(0)),'application/gzip');
+      download(pack.digest+'.aether-reuse',aetherResourceBytes(pack.data),'application/gzip');
     },
     async jobsLookup(){await reviewReuse(currentSpec())},
     jobsImportRecord(){

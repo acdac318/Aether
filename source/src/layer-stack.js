@@ -29,7 +29,7 @@
     clear();if(!x)return;
     const check=b=>{if(!b)throw Error('Malformed layer data')};
     check(Array.isArray(x.layers)&&x.layers.length<=12&&Array.isArray(x.notes)&&x.notes.length<=64);
-    const array=s=>{check(typeof s==='string');const v=new Float32Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);check(v.every(n=>Number.isFinite(n)&&Math.abs(n)<1e7));return v};
+    const array=s=>{check(typeof s==='string');const v=new Float32Array(aetherResourceBytes(s).buffer);check(v.every(n=>Number.isFinite(n)&&Math.abs(n)<1e7));return v};
     const vec=a=>Array.isArray(a)&&a.length===3&&a.every(n=>Number.isFinite(n)&&Math.abs(n)<1e6);
     const layers=x.layers.map(({name,visible,settings:o,mesh:g})=>{
       check(typeof name==='string'&&name.length<=128&&hex(o.positive)&&hex(o.negative)&&Number.isFinite(o.opacity)&&o.opacity>=0&&o.opacity<=1);

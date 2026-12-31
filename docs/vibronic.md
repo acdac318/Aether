@@ -2,6 +2,8 @@
 
 Use this CPU workflow to ask how a phonon changes sampled Kohn–Sham band edges, how the quadratic response varies with temperature and how isotope substitution changes the harmonic result. The driver also generates force constants from first-principles periodic gradients. It requires PySCF with periodic gradients, NumPy and SciPy.
 
+The SCF and analytic gradient for each displacement share [fixed-cell AO evaluations](bands.md#fixed-cell-orbital-reuse). All positive and negative displacements are still evaluated. Neither density nor forces from one displaced geometry are returned as the result for another. The existing ground-state initial guess and uniform-mass displacement reuse are unchanged.
+
 ## Run two local examples
 
 Start in the Kit's Aether folder. Set `python` to an interpreter containing PySCF. Windows Complete includes one at `runtime/python/python.exe`. PowerShell 7 accepts these commands.
@@ -68,4 +70,3 @@ Run `python -I -B -X utf8 tests/vibronic_test.py` for six numerical checks cover
 - [Quantum Vibronic Effects on the Electronic Properties of Molecular Crystals](https://pmc.ncbi.nlm.nih.gov/articles/PMC10339675/) covers the frozen-phonon approximation, including the difficulties caused by band crossings.
 - [PySCF density fitting for crystals](https://pyscf.org/user/pbc/df.html)
 - [ABINIT electron–phonon renormalization tutorial](https://docs.abinit.org/tutorial/eph4zpr/) describes a more extensive self-energy approach.
-

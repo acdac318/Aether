@@ -30,7 +30,7 @@ BOHR_A=bands['BOHR_A']
 
 @functools.lru_cache(maxsize=2)
 def _gamma_module(name):
-    # These two numerical libraries have no calculation-specific globals.
+    # These numerical libraries have no calculation-specific globals.
     # Retain their definitions, never cell objects, numerical buffers or DLLs.
     return runpy.run_path(str(Path(__file__).with_name(name)))
 
@@ -42,7 +42,7 @@ def validate(job):
     if job.get('electronicSolver') in ('fragment','dc'):
         params.update(fragmentSize=24,fragmentBuffer=8,fragmentTolerance=1e-11)
         if job['electronicSolver']=='fragment':params.update(fragmentExtra=1)
-    require(not set(job)-set(params)-{'kind','sites','bands','edgeMesh','experimentalFFT','translationRepeat','gridReductions','strictPanels','localBatches'},'Unexpected NEO setting')
+    require(not set(job)-set(params)-{'kind','sites','bands','smearingHa','edgeMesh','experimentalFFT','translationRepeat','gridReductions','strictPanels','localBatches','kineticLattice'},'Unexpected NEO setting')
     require(type(job.get('localBatches',False)) is bool,'localBatches must be boolean')
     if job.get('localBatches'):
         require((job.get('gammaKernel')=='stream' and job.get('electronicSolver','full')=='full'
@@ -52,6 +52,22 @@ def validate(job):
     require(job.get('gridReductions','separate') in ('separate','paired'),
             'Choose gridReductions separate or paired')
     p={**params,**job}
+    if 'smearingHa' in job:
+        width=p['smearingHa']
+        require(type(width) in (int,float) and 0<width<=sys.float_info.max,
+                'smearingHa must be a positive finite electronic kBT in Hartree')
+        require(p['symmetry']=='time-reversal' and p['device']=='cpu'
+                and p['electronicSolver'] in ('auto','full') and p['gammaKernel'] in ('auto','reference')
+                and p['aoMode']!='separable' and p['angular'] is None and p['epc']=='none'
+                and p['optimization'] is None and not (p['gradient'] or p['bareHydrogen'])
+                and 'edgeMesh' not in p and 'translationRepeat' not in p
+                and not (p.get('localBatches') or p.get('strictPanels') or p.get('experimentalFFT'))
+                and p.get('gridReductions','separate')=='separate',
+                'smearingHa requires a CPU radial single point, time reversal, full spectrum, '
+                'GTH H, no EPC, gradients, folding, screened panels or band edges')
+        # Insulating accelerators can require integer projectors.
+        p['gammaKernel']='reference'
+        p['electronicSolver']='full'
     require(type(p['bareHydrogen']) is bool,'Specify a boolean bareHydrogen')
     if p['bareHydrogen']:
         require(not (p['gradient'] or p['optimization'] or p['angular'] or 'translationRepeat' in job)
@@ -106,6 +122,18 @@ def validate(job):
         require(p['optimization'] is None,'Use edgeMesh on a single geometry')
     b=bands['validate']({**b,'pdos':False,'mesh':[1,1,1]})
     b['mesh']=mesh
+    require(p.get('kineticLattice','cell') in ('cell','overlap'),
+            'Choose kineticLattice cell or overlap')
+    if p.get('kineticLattice')=='overlap':
+        require(p['device']=='cpu' and p['symmetry']=='time-reversal'
+                and p['aoMode'] in ('auto','reciprocal') and not p['bareHydrogen']
+                and 'translationRepeat' not in p and 'edgeMesh' not in p
+                and p['angular'] is None and p['epc']=='none'
+                and all(a['el'] in ('H','Li') for a in b['atoms']),
+                'Overlap kinetic lattice requires a CPU H/Li radial cell, time reversal, '
+                'auto or reciprocal AOs, no EPC, bare H, edge mesh or folding')
+    if p['optimization'] is not None:
+        _gamma_module('periodic_gradient.py')['optimization_controls'](p,b)
     if p.get('strictPanels'):
         require(p['toleranceHa']<1e-10 and mesh==[1,1,1] and p['symmetry']=='time-reversal'
                 and p['device']=='cpu' and p['epc']=='none' and p['electronicSolver'] in ('auto','full')
@@ -161,6 +189,44 @@ def radial_basis(exponents):
     return s,kinetic,sigma2,matrix,weights
 
 
+def _strain_radial_table(g2,widths):
+    """Build ordinary Gaussian corrections, sharing exactly doubled exponents."""
+    if (sys.platform!='win32' or not 15<=len(widths)<=36 or len(g2)<16384
+            or g2.dtype!=np.float64 or widths.dtype!=np.float64
+            or not np.all(np.isfinite(widths) & (widths<0))
+            or os.environ.get('AETHER_STRAIN_DOUBLING')=='off'):
+        return None
+    # Equality is exact in FP64. Leave unrelated widths as direct expm1.
+    roots=[]
+    steps=[]
+    seen={}
+    for j in np.argsort(-widths):
+        i=seen.get(widths[j]*.5)
+        if i is None:
+            roots.append(j)
+        else:
+            steps.append((i,j))
+        seen[widths[j]]=j
+    if 2*len(steps)<len(widths):
+        return None
+    table=np.empty((len(g2),len(widths)))
+    # Tiled column operations leave the original C-order BLAS layout.
+    # y = expm1(x) in [-1,0]. y + y*(1+y) avoids exp(2*x)-1
+    # cancellation near zero and retains the exact limit at -1.
+    for start in range(0,len(g2),4096):
+        r=g2[start:start+4096]
+        rows=table[start:start+4096].T
+        for j in roots:
+            np.multiply(r,widths[j],out=rows[j])
+            np.expm1(rows[j],out=rows[j])
+        for i,j in steps:
+            src,dst=rows[i],rows[j]
+            np.add(src,1.,out=dst)
+            dst*=src
+            dst+=src
+    return table
+
+
 class RadialField:
     """Exact finite-grid radial contraction without site x pair x mesh storage.
 
@@ -168,7 +234,7 @@ class RadialField:
     site phase times a function only of |G|² and the Gaussian pair variance.
     Gather equal *floating-point* norms. Do not bin nearby frequencies.
     """
-    def __init__(self,grid,dv,ids,s2,g2,si,ionic,check,half=False,comm=None):
+    def __init__(self,grid,dv,ids,s2,g2,si,ionic,check,half=False,comm=None,*,table_budget=8<<20,fixed=None,strain_table=False):
         self.grid=grid
         self.dv=dv
         self.ids=ids
@@ -181,15 +247,41 @@ class RadialField:
             require(grid[-1]%2==1,'Hermitian reduction requires an odd last dimension')
             self.shape=(*grid[:2],grid[-1]//2+1)
             g2=g2.reshape(grid)[:,:,:self.shape[2]].ravel()
+        self.single_spectrum=False
+        self.saved_blocks=None
+        self.widths=-.5*np.asarray(s2)
+        self.batch=max(1,table_budget//(8*len(s2)))
+        if fixed is not None and 'shells' in fixed:
+            self.g2,self.which,self.table=fixed['shells']
+            return
         self.g2,self.which=np.unique(g2,return_inverse=True)
         self.which=self.which.ravel()
-        self.widths=-.5*np.asarray(s2)
-        self.batch=max(1,(8*1024**2)//(8*len(s2)))
         self.table=None
         if len(self.g2)<=self.batch:
-            self.table=np.expm1(self.g2[:,None]*self.widths)
+            if strain_table:
+                self.table=_strain_radial_table(self.g2,self.widths)
+            if self.table is None:
+                self.table=self.g2[:,None]*self.widths
+                np.expm1(self.table,out=self.table)
+            if fixed is not None:
+                fixed['shells']=(self.g2,self.which,self.table)
+
+    def retain_blocks(self, allowance):
+        """Reuse exact radial factors while preserving the original BLAS blocks."""
+        nbytes=8*len(self.g2)*len(self.widths)
+        if self.table is not None or self.saved_blocks is not None or nbytes>allowance:
+            return 0
+        # Keep only blocks of this one cell. Changing the chunk size would
+        # regroup dot products and perturb the nonlinear SCF history.
+        self.saved_blocks=tuple(self._blocks())
+        return nbytes
 
     def _blocks(self):
+        if self.saved_blocks is not None:
+            for block in self.saved_blocks:
+                self.check()
+                yield block
+            return
         if self.table is not None:
             yield slice(None),self.table
             return
@@ -198,14 +290,19 @@ class RadialField:
             j=slice(start,start+self.batch)
             yield j,np.expm1(self.g2[j,None]*self.widths)
 
-    def project(self,rho,spectrum=None):
+    def project(self,rho,spectrum=None,*,consume=False):
         # ifft = conjugate(fft)/N for a real density. This implements the
         # adjoint of potential(), including the correct cell-volume factors.
         if self.half:
             # A real density has conjugate coefficients at ±G. Count each
             # positive kz twice and retain the whole kz=0 plane just once.
-            fg=(fft.rfftn(rho.reshape(self.grid),norm='forward').conj()
-                if spectrum is None else spectrum.conj()/rho.size)
+            if spectrum is None:
+                fg=fft.rfftn(rho.reshape(self.grid),norm='forward').conj()
+            elif consume:
+                fg=np.conjugate(spectrum,out=spectrum)
+                fg/=rho.size
+            else:
+                fg=spectrum.conj()/rho.size
             fg[:,:,1:]*=2
             fg=fg.ravel()
         else:
@@ -220,16 +317,24 @@ class RadialField:
                 out[i]+=shell[block]@tab
         return _sum_grid(self.comm,out)
 
-    def potential(self,z):
-        vg=np.zeros(len(self.which),complex)
+    def potential(self,z,*,spectrum_only=False):
+        direct=spectrum_only and self.single_spectrum and self.comm is None and len(self.ids)==1
+        vg=None if direct else np.zeros(len(self.which),complex)
         shell=np.empty_like(self.g2)
         for i,j in enumerate(self.ids):
             if self.comm and i%self.comm.Get_size()!=self.comm.Get_rank():continue
             self.check()
             for block,tab in self._blocks():
                 shell[block]=tab@z[i]
-            vg+=self.si[j]*(self.ionic[j]*shell[self.which])
+            term=self.si[j]*(self.ionic[j]*shell[self.which])
+            if direct:
+                term/=self.dv
+                return term.reshape(self.shape)
+            vg+=term
+            del term
         vg=_sum_grid(self.comm,vg)
+        if spectrum_only:
+            return vg.reshape(self.shape)/self.dv
         if self.half:
             return fft.irfftn(vg.reshape(self.shape),s=self.grid,overwrite_x=True).ravel()/self.dv
         return fft.ifftn(vg.reshape(self.grid),overwrite_x=True).real.ravel()/self.dv
@@ -256,7 +361,12 @@ class _GammaPairs:
         self.nb=nb
         shape=(*grid[:2],grid[2]//2+1)
         self.transform=transform
+        self.keep_xc=False
         products=np.empty((q,math.prod(shape)),complex)
+        prepare=getattr(radial,'prepare_products',None)
+        if prepare is not None:prepare(q)
+        batch=getattr(radial,'product_rows',None)
+        rows=batch(q) if batch is not None else None
         for l,(i,j) in enumerate(zip(*self.idx)):
             check()
             np.multiply(ao[:,i],ao[:,j],out=self.b[l])
@@ -273,7 +383,18 @@ class _GammaPairs:
             else:
                 fg=fft.rfftn(self.b[l].reshape(grid))
             products[l]=fg.ravel()
-            self.u[l]=radial.project(None,fg)
+            # The unscaled product has its own row for the Coulomb Gram
+            # matrix. The radial projection can consume the temporary FFT.
+            if rows is not None:
+                radial.project(None,fg,consume=True,shell_out=rows[l:l+1])
+            else:
+                self.u[l]=(radial.project(None,fg,consume=True) if prepare is not None
+                           else radial.project(self.b[l],fg))
+            del fg
+        if rows is not None:
+            # Contract all products against this cell's radial table once.
+            np.matmul(rows,radial.table,out=self.u[:,0,:])
+            del rows
         # Parseval's identity. Each positive z frequency has a negative
         # partner. The kz=0 plane already includes both signs of x and y.
         w=coul.reshape(shape).copy()
@@ -281,10 +402,13 @@ class _GammaPairs:
         w*=dv/ng
         self.j=np.zeros((q,q))
         # Accumulate a small Gram matrix in L2-sized frequency tiles.
+        pair_weights=np.empty((min(4096,products.shape[1]),2))
         for i in range(0,products.shape[1],4096):
             sl=slice(i,i+4096)
             part=products[:,sl].view(np.float64)
-            self.j+=(part*np.repeat(w.ravel()[sl],2))@part.T
+            block=pair_weights[:part.shape[1]//2]
+            block[:]=w.ravel()[sl,None]
+            self.j+=(part*block.ravel())@part.T
         self.j=(self.j+self.j.T)*.5
         self.u=self.u.reshape(q,-1)
 
@@ -293,6 +417,7 @@ class _GammaPairs:
         d=dm[self.idx]*self.repeat
         rho=d@self.b
         exc,vrho=_lda_fields(rho,xc)
+        if self.keep_xc:self.vrho=vrho
         vj=self.j@d
         potential=vj+(self.b@vrho)*self.dv
         field=.5*(d@vj)+self.dv*(rho@exc)
@@ -303,6 +428,149 @@ class _GammaPairs:
         a[self.idx]=a[self.idx[::-1]]=potential
         if self.transform is not None:return self.transform.T@a@self.transform
         return a
+
+
+def _gamma_half_vectors(grid,info):
+    """Check all reciprocal aliases before selecting one real FFT half."""
+    gv,index,r2,ng=info
+    nz=grid[2]//2+1
+    # Compare each inversion pair once. Decode wrapped coordinates once
+    # as well, including any out-of-cell aliases on the k_z=0 plane.
+    half=(len(gv)+1)//2
+    if len(index)!=len(gv) or not np.array_equal(gv[:half],-gv[::-1][:half]):
+        return None
+    if not np.isfinite(gv[:half]).all():
+        return None
+    row,col=np.divmod(index,grid[2])
+    x,y=np.divmod(row,grid[1])
+    if np.any(index<0) or np.any(index>=math.prod(grid)):
+        return None
+    for component,width in zip((x,y,col),grid):
+        sums=component[:half]+component[::-1][:half]
+        if np.any((sums!=0)&(sums!=width)):
+            return None
+    del x,y,sums,component
+    take=(col<nz)&(np.einsum('ij,ij->i',gv,gv)<=r2)
+    q=gv[take]
+    ids=row[take]*nz+col[take]
+    del row,col
+    return q,ids
+
+
+def _gamma_real_plan(cell,grid,info,*,fixed_mesh=None):
+    """Half-spectrum of real Gaussian orbitals and their center derivatives.
+
+    Fold by the *wrapped* z index, not by the physical sign of Gz. This
+    keeps aliases from both sides of the cutoff sphere on the same mesh.
+    Every vector and its opposite must be present in the reference list.
+    """
+    if fixed_mesh is not None and fixed_mesh.get('reciprocal') is not info:
+        fixed_mesh=None
+    selection=fixed_mesh.get('selection') if fixed_mesh is not None else None
+    if selection is None:
+        selection=_gamma_half_vectors(grid,info)
+        if selection is None:return None
+        if fixed_mesh is not None:
+            fixed_mesh['selection']=selection
+    return _gamma_selected_plan(cell,grid,selection,fixed_mesh)
+
+
+def _translated_s_coefficients(cell,q):
+    """Rephase a common contracted s shell on the actual unwrapped G vectors.
+
+    For translated copies of the same Gaussian, the radial transform and
+    its primitive cutoffs are identical. Apply phases before folding aliases.
+    Return None unless the cell and direct transform pass the checks.
+    """
+    from pyscf.gto.ft_ao import ft_ao
+    n = cell.natm
+    if (cell.cart or cell.nbas != n or n < 4 or n > 8
+            or q.dtype != np.float64 or q.ndim != 2 or q.shape[1] != 3
+            or not 32768 <= len(q) <= 262144 or not q.flags.c_contiguous):
+        return None
+    for i in range(n):
+        if (cell.bas_atom(i) != i or cell.bas_angular(i) != 0 or cell.bas_nctr(i) != 1
+                or not np.array_equal(cell.bas_exp(i),cell.bas_exp(0))
+                or not np.array_equal(cell.bas_ctr_coeff(i),cell.bas_ctr_coeff(0))):
+            return None
+    xyz = cell.atom_coords()
+    # Keep phase arguments modest, including for shifted input origins.
+    if (not np.isfinite(xyz).all() or not np.isfinite(q).all()
+            or np.max(abs(xyz))>16. or q.min() < -64. or q.max() > 64.):
+        return None
+    ref = ft_ao(cell,q,shls_slice=(0,1))[:,0]
+    coef = np.empty((n,len(q)),np.complex128)
+    coef[0] = ref
+    angle = np.empty(len(q))
+    for row,delta in zip(coef[1:],xyz[0]-xyz[1:]):
+        np.dot(q,delta,out=angle)
+        np.cos(angle,out=row.real)
+        np.sin(angle,out=row.imag)
+        row *= ref
+    sample = np.r_[np.linspace(0,len(q)-1,32,dtype=int),np.argmax(abs(ref))]
+    direct = ft_ao(cell,q[sample])
+    if not np.allclose(coef[:,sample].T,direct,rtol=5.e-14,atol=1.e-14):
+        return None
+    return coef.T
+
+
+
+def _gamma_selected_plan(cell,grid,selection,fixed_mesh=None,*,coefficients=None):
+    from pyscf.gto.ft_ao import ft_ao
+    ng=math.prod(grid)
+    shape=(*grid[:2],grid[2]//2+1)
+    q,ids=selection
+    # The unorthogonalized AOs and their three centre derivatives depend
+    # only on their own centre, the basis and the reciprocal lattice.
+    # Retain the initial samples in a private optimization, never the SCF
+    # orbitals. Re-evaluate a contiguous shell range enclosing every move.
+    save=prior=None
+    section=None
+    if fixed_mesh is not None:
+        centers=cell.atom_coords()
+        if 'samples' not in fixed_mesh:
+            save={}
+            fixed_mesh['samples']=(centers,save)
+        else:
+            initial,rows=fixed_mesh['samples']
+            changed=np.flatnonzero(np.any(centers!=initial,axis=1))
+            if len(changed) and len(rows)==4:
+                slices=cell.aoslice_by_atom()
+                first,_,lo,_=slices[changed[0]]
+                _,last,_,hi=slices[changed[-1]]
+                if lo or hi<cell.nao_nr():
+                    section=(int(first),int(last))
+                    prior=rows
+    if coefficients is None:
+        coeff=ft_ao(cell,q) if section is None else ft_ao(cell,q,shls_slice=section)
+    else:
+        coeff=coefficients
+    scale=ng/cell.vol
+    size=math.prod(shape)
+    def transform(direction,axis=None):
+        values=np.empty((coeff.shape[1],size),complex)
+        for v,z in zip(values,coeff.T):
+            if direction is not None:z=z*direction
+            v.real=np.bincount(ids,weights=z.real,minlength=size)
+            v.imag=np.bincount(ids,weights=z.imag,minlength=size)
+        result=fft.irfftn(values.reshape(-1,*shape),s=grid,axes=(1,2,3),overwrite_x=True)
+        result*=scale
+        out=result.reshape(-1,ng).T
+        if save is not None:
+            save[axis]=out
+        if prior is not None:
+            combined=prior[axis].copy(order='F')
+            combined[:,lo:hi]=out
+            return combined
+        return out
+    def evaluate(c,kpts,mesh,data,derivatives=False):
+        if c is not cell or tuple(mesh)!=tuple(grid) or np.shape(kpts)!=(1,3) or np.any(kpts):
+            raise ValueError('Inconsistent Gamma orbital plan')
+        if derivatives:
+            yield [transform(-1j*g,i) for i,g in enumerate(q.T)]
+        else:
+            yield transform(None)
+    return {'evaluate':evaluate}
 
 
 def _gamma_ao(cell,grid,info,check):
@@ -403,6 +671,115 @@ def _grid_pair(comm, local_count, local_energy, electrons, check=False):
                 'Paired grid reduction differs from separate sums. Use gridReductions separate.')
     require(abs(total.real-electrons)<.002,'Quadrature electron count mismatch')
     return total.imag
+
+
+def _bloch_population(a,occ):
+    """Preserve abs, square and occupied-band order without a second grid."""
+    y=abs(a@occ)
+    np.square(y,out=y)
+    if y.shape[1]==1:return y[:,0]
+    if y.shape[1]==2:
+        np.add(y[:,0],y[:,1],out=y[:,0])
+        return y[:,0]
+    return y.sum(axis=1)
+
+
+def _bloch_pair_bytes(nk,ng,nb,remaining):
+    # Two real components per off-diagonal, one per diagonal.
+    # Reserve build temporaries and a bounded, direct occupied-AO tile.
+    size=8*ng*(nk*nb*nb+1)
+    if nb in (3,4) and size<=96<<20 and size+48*ng+(2<<20)<=remaining:
+        return size
+    return 0
+
+
+def _real_gamma_rows(a,w,rows,bound,i,j):
+    # One verified real Gamma block. Preserve *all* row positions,
+    # including zero rows, to keep the same BLAS reduction tree.
+    n=a.shape[1]
+    tile=8192  # 192 KiB of real AO values for three columns
+    for start in range(0,len(a),tile):
+        sl=slice(start,start+tile)
+        c=np.ascontiguousarray(a[sl].real.T)
+        for k in range(n):
+            np.multiply(c[k],c[k],out=rows[k,sl])
+            bound[sl]+=w*rows[k,sl]
+        for t,(l,r) in enumerate(zip(i,j)):
+            np.multiply(c[l],c[r],out=rows[n+t,sl])
+    rows[n+len(i):].fill(0.)
+
+
+def _bloch_gram(ao):
+    # Never retain both k-point adjoints when only the overlap survives.
+    nk,ng,n=ao.shape
+    gram=np.empty((nk,n,n),dtype=ao.dtype)
+    conjugate=np.empty_like(ao[0])
+    for k,a in enumerate(ao):
+        np.conjugate(a,out=conjugate)
+        gram[k]=conjugate.T@a
+    return gram
+
+
+class _BlochPairs:
+    """Full Hermitian products on the original grid, shared by both adjoint maps."""
+    def __init__(self,ao,kw,check,*,real_gamma=False,storage=None):
+        nk,ng,n=ao.shape
+        self.i,self.j=np.triu_indices(n,1)
+        self.kweight=kw[:,None]
+        self.n=n
+        self.diag=np.arange(n)
+        shape=(nk,n*n,ng)
+        if (storage is not None and type(storage) is np.ndarray and storage.dtype==np.float64
+                and storage.shape==(nk*n*n,ng) and storage.flags.c_contiguous
+                and storage.flags.writeable and storage.flags.aligned):
+            pairs=storage.reshape(shape)
+        else:
+            pairs=np.empty(shape)
+        bound=np.zeros(ng)
+        for index,(a,w,rows) in enumerate(zip(ao,kw,pairs)):
+            check()
+            if real_gamma and index==0 and not np.any(a.imag) and np.isfinite(a.real).all():
+                _real_gamma_rows(a,w,rows,bound,self.i,self.j)
+                continue
+            for i in range(n):
+                col=a[:,i]
+                rows[i]=col.real*col.real+col.imag*col.imag
+                bound+=w*rows[i]
+            for t,(i,j) in enumerate(zip(self.i,self.j)):
+                v=a[:,i].conj()*a[:,j]
+                rows[n+t]=v.real
+                rows[n+len(self.i)+t]=v.imag
+        self.rows=pairs.reshape(-1,ng)
+        # Re-evaluate small densities where AO products can cancel or the
+        # LDA kernel can change branch. Never clip or discard a grid point.
+        bound*=2.e-8
+        np.maximum(bound,4.e-15,out=bound)
+        self.bound=bound
+
+    def density(self,dm,ao,occ):
+        # D = 2 C C†. Each upper triangle contributes 2 Re(conj(Dij) Pij).
+        off=dm[:,self.i,self.j]
+        weights=np.concatenate((dm.diagonal(axis1=1,axis2=2).real,2*off.real,2*off.imag),axis=1)
+        weights*=self.kweight
+        rho=weights.ravel()@self.rows
+        tiny=np.flatnonzero(rho<=self.bound)
+        for start in range(0,len(tiny),8192):
+            idx=tiny[start:start+8192]
+            exact=np.zeros(len(idx))
+            for w,a,c in zip(self.kweight[:,0],ao,occ):
+                exact+=2*w*_bloch_population(a[idx],c)
+            rho[idx]=exact
+        return rho
+
+    def matrix(self,field):
+        n=self.n
+        v=(self.rows@field).reshape(-1,n*n)
+        out=np.empty((len(v),n,n),complex)
+        out[:,self.diag,self.diag]=v[:,:n]
+        off=v[:,n:n+len(self.i)]+1j*v[:,n+len(self.i):]
+        out[:,self.i,self.j]=off
+        out[:,self.j,self.i]=off.conj()
+        return out
 
 
 def _gamma_density(a,occ):
@@ -630,6 +1007,32 @@ def ion_terms(lattice,centers,charges,ids,s2):
     return const,pair
 
 
+class _RetryField(Exception):
+    """Reject a transported force seed before recording any derivative."""
+
+
+def _local_diis(fs,errors):
+    """Minimize the residual in the affine span of recent iterates."""
+    # Eliminate the affine constraint by subtracting the newest iterate.
+    # Normalize before fitting so the first, much larger residual cannot
+    # drown the last updates. Reject poorly predicted or large steps.
+    f0=fs[-1]
+    err=errors[-1].ravel()
+    df=np.asarray(fs[-5:-1])-f0
+    basis=np.asarray(errors[-5:-1]).reshape(len(df),-1)-err
+    scale=np.linalg.norm(basis,axis=1)
+    if not (scale>1.e-15).all():return None
+    try:
+        w=np.linalg.lstsq((basis/scale[:,None]).T,-err,rcond=1.e-6)[0]/scale
+    except np.linalg.LinAlgError:return None
+    if np.max(abs(w))>15 or abs(1.-w.sum())>15:return None
+    norm=np.linalg.norm(err)
+    if not np.linalg.norm(err+w@basis)<.85*norm:return None
+    step=np.einsum('i,ikab->kab',w,df)
+    if not np.linalg.norm(step)<=2*norm:return None
+    return f0+step
+
+
 def mix(fs,errors,comm=None):
     if len(fs)==1:return fs[-1]-.35*errors[-1]
     u=np.array([v.ravel() for v in errors])
@@ -717,12 +1120,14 @@ def _edge_mesh(cell, p, grid, edge, scf_frac, potentials, local_only, check_time
                 x=c/np.sqrt(e)
                 a=a@x
                 ht=x.conj().T@h[j]@x
-                peak=max(peak,float(abs(a.conj().T@a*dv-np.eye(len(e))).max()))
+                adj=a.conj().T
+                peak=max(peak,float(abs(adj@a*dv-np.eye(len(e))).max()))
                 require(peak<5e-4,'Electronic quadrature under-resolved at additional k point')
                 for i,name in enumerate(names):
                     v=potentials[name][0]
-                    w=ht+a.conj().T@(a*v[:,None])
+                    w=ht+adj@(a*v[:,None])
                     levels[i,pending[start_index+j]]=np.linalg.eigvalsh((w+w.conj().T)*.5)[edge-1:edge+1]*HA_EV
+                del adj
     summaries={}
     for i,name in enumerate(names):
         # The two local entries are the last occupied and first empty level.
@@ -845,7 +1250,77 @@ def calculate(job,comm=None):
     with lib.with_omp_threads(1 if parallel_gamma else p['cores']):
         if 'translationRepeat' in p:return _translation_solve(p,b,comm)
         if p['optimization'] is not None:
-            return runpy.run_path(str(Path(__file__).with_name('periodic_gradient.py')))['optimize'](p,b,_solve,BOHR_A)
+            from functools import partial
+            optimize=_gamma_module('periodic_gradient.py')['optimize']
+            # One fixed-cell relaxation only. Stress probes discard this state.
+            # Distorted two-site lattices can have nearly one radial
+            # shell per G pair. Reuse lattice data even when both atoms
+            # move, but never cache AO samples for a fully mobile cell.
+            mobile=len(p['optimization'].get('atoms',[]))==len(b['atoms'])
+            lattice=np.asarray(b['cell'])
+            metric=lattice@lattice.T
+            distorted=(len(b['atoms'])==2 and np.any(np.triu(metric,1))
+                       and np.ptp(metric.diagonal())>1.e-8*np.max(metric.diagonal()))
+            reuse=(math.prod(b['mesh'])<=4 and (not mobile or distorted)
+                   and os.environ.get('AETHER_FIXED_MESH','auto')!='off')
+            solve_geometry=partial(_solve,fixed_mesh={'mobile':mobile}) if reuse else _solve
+            # A single optimizer owns these small AO-frame matrices. No
+            # inter-job cache and no borrowing between strained cells.
+            if (b['mesh']==[1,1,1] and p['cores']==1 and p['device']=='cpu'
+                    and not p['optimization'].get('trialIsotopeOnly')
+                    and p['symmetry']=='time-reversal' and p['epc']=='none'
+                    and p['angular'] is None and not p['bareHydrogen']
+                    and p['gammaKernel']=='auto' and p['radialMode']=='auto'
+                    and p['aoMode'] in ('auto','reciprocal') and not p.get('experimentalFFT')
+                    and b['basis']=='gth-szv' and b['pseudo']=='gth-pade'
+                    and 1.e-10<=p['toleranceHa']<=1.e-9 and p['maxCycles']>=40
+                    and 'edgeMesh' not in p and len(p['sites'])==1
+                    and sorted(a['el'] for a in b['atoms'])==['H','Li']
+                    and os.getenv('AETHER_RELAX_FIELDS')!='off'):
+                solve_geometry=partial(solve_geometry,relax_fields={})
+            bloch_stress=_bloch_stress(p,b)
+            if ((bloch_stress or b['mesh']==[1,1,1]) and p['optimization'].get('stressStep',1.)<=.002
+                    and os.environ.get('AETHER_STRAIN_SEED','auto')!='off'):
+                # Private to a single stress stencil. Bloch gradients supply
+                # the last centre only and never consume a predicted field.
+                cache=dict(starts=0,retries=0,extraCycles=0)
+                if bloch_stress:cache['bloch']=[]
+                if os.environ.get('AETHER_STRAIN_ISOTOPE','auto')!='off':
+                    cache['stencil']=[]
+                    if os.environ.get('AETHER_STRAIN_SECANTS','auto')!='off':
+                        cache['secants']={}
+                        if (b['mesh']==[1,1,1] and p['device']=='cpu' and p['cores']==1
+                                and p['epc']=='none' and p['angular'] is None
+                                and p['gammaKernel']=='auto' and p['radialMode']=='auto'
+                                and p.get('aoMode') in ('auto','reciprocal')
+                                and b['basis']=='gth-szv' and b['pseudo']=='gth-pade'
+                                and not p['bareHydrogen'] and not p.get('experimentalFFT')
+                                and 'edgeMesh' not in p and p['maxCycles']>=40
+                                and 1.e-10<=p['toleranceHa']<=1.e-9 and p['memoryMB']>=512
+                                and os.environ.get('AETHER_GAMMA_CENTER','auto')!='off'):
+                            cache['gammaSamples']=[]
+                result=optimize(p,b,partial(solve_geometry,strain_seed=cache),BOHR_A)
+                if 'stress' in result and cache['starts']:
+                    report=result['stress']
+                    report['scfCycles']['clamped']+=cache['extraCycles']
+                    if cache.get("predictions"):report["strainPredictions"]=cache["predictions"]
+                    if cache.get('gammaSamples'):
+                        report['gammaCenteredStarts']=True
+                        report['reflectedStarts']=cache.get('reflected',0)
+                    if bloch_stress:
+                        report['blochWarmStarts']=True
+                        report['reflectedStarts']=cache.get('reflected',0)
+                        report['interpolatedStarts']=cache.get('interpolated',0)
+                    report['clampedWarmStarts']=cache['starts']
+                    report['clampedColdRetries']=cache['retries']
+                    if 'isotopeStarts' in cache:
+                        for iso in ('H','D'):
+                            report['scfCycles'][iso]+=cache['discardedCycles'][iso]
+                        report['isotopeWarmStarts']=cache['isotopeStarts']
+                        report['isotopeColdRetries']=cache['isotopeRetries']
+                        report['interpolatedStarts']=cache.get('interpolated',0)
+                return result
+            return optimize(p,b,solve_geometry,BOHR_A)
         return _solve(p,b,comm=comm)
 
 
@@ -858,17 +1333,72 @@ def _vwn_backend(evaluate, cfg):
     return loader(evaluate,cfg) if loader else None
 
 
-def _lda_fields(rho,evaluate):
-    """Unpolarized local energy per particle and derivative on a flat grid."""
+def _gamma_sp_core(core):
+    """Only the cell created by this solve sees the temporary AO evaluator."""
+    cell=core.cell
+    original=cell.pbc_eval_gto
+    callback=bands['_native_sp'](cell,original)
+    if callback is None:
+        return np.asarray(core.get_hcore()),0
+    had_instance_attr='pbc_eval_gto' in vars(cell)
+    cell.pbc_eval_gto=callback
+    try:
+        h=np.asarray(core.get_hcore())
+    finally:
+        if had_instance_attr:cell.pbc_eval_gto=original
+        else:del cell.pbc_eval_gto
+    return h,callback.points
+
+
+def _strain_phases(cell,grid):
+    """Half-grid site phases for 3D strains, including skew lattices.
+
+    Prove Hermitian symmetry on each small 1-D factor before multiplying.
+    Products remain conjugate under simultaneous inversion of all indices.
+    """
+    axes=cell.get_Gv_weights(grid)[1]
+    coords=cell.atom_coords()@cell.reciprocal_vectors().T
+    factors=[]
+    for j,n in enumerate(grid):
+        phase=np.exp(-1j*np.einsum('i,g->ig',coords[:,j],axes[j]))
+        if (n%2==0 or phase.shape!=(len(coords),n) or np.any(phase[:,0]!=1.)
+                or not np.array_equal(phase[:,1:],phase[:,:0:-1].conj())):
+            return None
+        factors.append(phase)
+    a,b,c=factors
+    return a[:,:,None,None]*b[:,None,:,None]*c[:,None,None,:grid[2]//2+1]
+
+
+def _real_spectrum(field,grid):
+    """Return the nonredundant half only for an exactly Hermitian FFT array."""
+    a=field.reshape(grid)
+    # Inversion fixes the zero plane on each axis. Split into views to
+    # avoid allocating another whole grid just to check conjugate pairs.
+    import itertools
+    for bits in itertools.product((0,1),repeat=3):
+        left=a[tuple(slice(1,None) if b else slice(0,1) for b in bits)]
+        right=left[tuple(slice(None,None,-1) if b else slice(None) for b in bits)]
+        if not np.array_equal(left.real,right.real):return None
+        if np.iscomplexobj(a) and not np.array_equal(left.imag,-right.imag):return None
+    return a[...,:grid[-1]//2+1]
+
+
+def _lda_fields(rho,evaluate,*,hartree=None):
+    """LDA energy and derivative, or try a fused potential and energy dot."""
     if (rho.size>=2048 and rho.ndim==1 and rho.dtype==np.float64
             and os.environ.get('AETHER_RUST_XC','').lower() not in ('off','false','0')
             and getattr(evaluate,'__module__',None)=='pyscf.dft.libxc'):
         cfg=(os.environ.get('AETHER_RUST_LIBRARY'),os.environ.get('AETHER_RUST'))
         funcs=_vwn_backend(evaluate,cfg)
+        if hartree is not None:
+            if getattr(funcs,'dense_hartree',False):
+                return funcs(rho,hartree=hartree)
+            return None
         if funcs is not None:
             result=funcs(rho)
             if result is not None:
                 return result
+    if hartree is not None:return None
     exc,vxc=evaluate('lda,vwn',rho,spin=0,deriv=1)[:2]
     return exc,vxc[0]
 
@@ -995,7 +1525,135 @@ def _primitive_product_plan(raw, reflect):
     return project,dict(primitivePairs=len(out),distinctYZ=len(yz),distinctZ=len(Z))
 
 
-def _solve(p,b,start=None,comm=None):
+def _strain_bracket(history,cell):
+    """Interpolate only AO guesses for the half-step stress probes.
+
+    Each coarse pair has the same strain axis and opposite signs. Match
+    the actual lattice, never infer the sign or component from call order.
+    All three SCFs and both nuclear minimizations are still run afresh.
+    """
+    if len(history)!=12:
+        return None
+    target=np.asarray(cell)
+    for i in range(0,12,2):
+        for j in (i,i+1):
+            a,fields=history[j]
+            b,other=history[2*i+1-j]
+            if (fields is None or other is None or
+                    np.max(abs(.75*a+.25*b-target))>1.e-12):
+                continue
+            return tuple(.75*u+.25*v for u,v in zip(fields,other))
+    return None
+
+
+def _strain_step(out, error, secants, x):
+    """Predict a new SCF input, never an energy or a converged operator."""
+    # r = output - input. Fit the current residual against observed
+    # changes in r, then subtract the matching change in output to
+    # approximate r = 0. Transform both differences into this cell's
+    # orthonormal frame before comparing them.
+    if not secants or (np.iscomplexobj(out) and (x.ndim!=3 or x.shape!=out.shape or len(x)<2)):
+        return None
+    # At nonzero k the Fock map acts on a real vector space of
+    # Hermitian matrices. Fit a common set of real mixing weights
+    # to both quadratures and every irreducible k simultaneously.
+    blocks=x.conj().swapaxes(-1,-2)@np.asarray(secants)@x
+    dr, df = blocks[:,0], blocks[:,1]
+    columns=dr.reshape(len(dr),-1).T
+    rhs=error.ravel()
+    if np.iscomplexobj(out):
+        columns=np.vstack((columns.real,columns.imag))
+        rhs=np.concatenate((rhs.real,rhs.imag))
+    scale=np.linalg.norm(columns,axis=0)
+    if not (np.all(np.isfinite(scale)) and np.all(scale>1.e-12) and np.all(np.isfinite(rhs))):
+        return None
+    try:
+        weights=np.linalg.lstsq(columns/scale,rhs,rcond=.003)[0]
+    except np.linalg.LinAlgError:
+        return None
+    norm=np.linalg.norm(rhs)
+    if not norm or np.linalg.norm(columns@(weights/scale)-rhs)>.5*norm:
+        return None
+    correction=np.einsum('i,i...->...',weights/scale,df)
+    if not np.linalg.norm(correction)<=1.25*norm:
+        return None
+    trial=out-.5*(correction+correction.conj().swapaxes(-1,-2))
+    return trial
+
+
+def _bloch_stress(p,b):
+    """Small insulating Bloch stencil with one common fractional geometry."""
+    # Site IDs refer to input order. Do not permute the Bloch basis.
+    species=[a['el'] for a in b['atoms']]
+    return (2<=math.prod(b['mesh'])<=4 and b['basis']=='gth-szv' and b['pseudo']=='gth-pade'
+            and sorted(species)==['H','Li'] and p['sites']==[1+species.index('H')]
+            and p['device']=='cpu' and p['cores']==1 and not p['bareHydrogen']
+            and p['gammaKernel']=='auto' and p['electronicSolver'] in ('auto','full')
+            and p['aoMode'] in ('auto','reciprocal') and p['radialMode']=='auto'
+            and p['symmetry']=='time-reversal' and p['epc']=='none' and p['angular'] is None
+            and p.get('kineticLattice')=='overlap' and 'edgeMesh' not in p
+            and 1.e-10<=p['toleranceHa']<=1.e-9 and p['maxCycles']>=40
+            and not p.get('experimentalFFT') and not p['optimization'].get('trialIsotopeOnly')
+            and p['memoryMB']>=512 and .0005<=p['optimization'].get('stressStep',0.)<=.002
+            and os.environ.get('AETHER_BLOCH_STRAIN','auto')!='off')
+
+
+def _bloch_predict(center,samples,cell,counts=None):
+    """Centered Fock interpolation for the actual strain, in the original AO frame."""
+    origin,zero=center
+    delta=np.asarray(cell)-origin
+    # An opposite coarse probe supplies a reflected first-order guess.
+    # Both endpoints and the centre give a quadratic half-step guess.
+    for a,near in samples:
+        axis=a-origin
+        if np.max(abs(delta+axis))<=1.e-12:
+            if counts is not None:counts['reflected']=counts.get('reflected',0)+1
+            return 2*zero-near
+        if np.max(abs(2*delta-axis))<=1.e-12:
+            for b,far in samples:
+                if np.max(abs(b-origin+axis))<=1.e-12:
+                    if counts is not None:counts['interpolated']=counts.get('interpolated',0)+1
+                    return .75*zero+.375*near-.125*far
+    return zero
+
+
+def _strain_guess(previous,x,h,edge,*,base=None):
+    """Transport a clamped AO mean field between neighbouring strain points."""
+    old_core,field=previous
+    # Canonical overlap eigenvectors may rotate or flip sign at each cell.
+    # Compare in the new orthonormal frame and recompute the new core.
+    if x.ndim==3:
+        adj=x.conj().swapaxes(-1,-2)
+        if not np.linalg.norm(adj@old_core@x-h)<=.02:return None
+        guess=(h if base is None else base)+adj@field@x
+        guess=.5*(guess+guess.conj().swapaxes(-1,-2))
+        if not np.isfinite(guess).all():return None
+        levels=np.linalg.eigvalsh(guess)
+        if (levels[:,edge].min()-levels[:,edge-1].max())*HA_EV<=2.:return None
+        return guess
+    if not np.linalg.norm(x.T@old_core@x-h)<=.02:return None
+    guess=(h if base is None else base)+x.T@field@x
+    guess=.5*(guess+guess.transpose(0,2,1))
+    if not np.isfinite(guess).all():return None
+    levels=np.linalg.eigvalsh(guess[0])
+    if (levels[edge]-levels[edge-1])*HA_EV<=2.:return None
+    return guess
+
+
+def _solve(p,b,start=None,comm=None,*,trial_isotope=None,strain_seed=None,fixed_mesh=None,relax_fields=None):
+    kbt=p.get('smearingHa')
+    fractional=kbt is not None
+    if fractional:
+        require(comm is None and strain_seed is None and relax_fields is None and trial_isotope is None
+                and fixed_mesh is None, 'smearingHa supports single-rank single points only')
+        fill=_gamma_module('periodic_fermi.py')['fermi_occupations']
+    if fixed_mesh is not None and not p['gradient']:
+        fixed_mesh.clear()
+        fixed_mesh=None
+    if trial_isotope is not None:
+        require(trial_isotope in ('H','D') and p['gradient'] and comm is None
+                and p['optimization'] is None and 'edgeMesh' not in p,
+                'Trial isotope is internal to single-rank gradient evaluations')
     import pyscf
     from pyscf.pbc import gto,dft
     from pyscf.pbc.gto import pseudo
@@ -1020,9 +1678,26 @@ def _solve(p,b,start=None,comm=None):
     # Coulomb kernel. H has no core electrons. Keep the explicit AO basis
     # to allow paired comparisons with a GAPW constrained-nucleus run.
     pseudos=({el:b['pseudo'] for el,_ in atoms if el!='H'} if p['bareHydrogen'] else b['pseudo'])
-    cell=gto.Cell(atom=atoms,a=b['cell'],unit='Angstrom',precision=b['precision'],basis=b['basis'],
+    basis=b['basis']
+    # Share only immutable input definitions across one private strain
+    # stencil. Every solve builds its own integrals, lattice and atom arrays.
+    definitions=(strain_seed is not None and not p['gradient'] and not p['bareHydrogen']
+                 and basis=='gth-szv' and pseudos=='gth-pade' and pyscf.__version__=='2.15.1')
+    if definitions:
+        from copy import deepcopy
+        tag=(basis,pseudos,tuple(sorted({el for el,_ in atoms})))
+        saved=strain_seed.get('definitions')
+        if saved is not None and saved[0]==tag:
+            basis,pseudos=deepcopy(saved[1:])
+    cell=gto.Cell(atom=atoms,a=b['cell'],unit='Angstrom',precision=b['precision'],basis=basis,
                   pseudo=pseudos,max_memory=p['memoryMB'],verbose=0)
+    if fractional:
+        # Let PySCF assign integer parity for integral bookkeeping only.
+        # Occupations use the total valence count, never its (Nalpha, Nbeta).
+        cell.spin=None
     cell.build()
+    if definitions and isinstance(basis,str):
+        strain_seed['definitions']=(tag,deepcopy(cell._basis),deepcopy(cell._pseudo))
     if p['bareHydrogen']:
         require('H' not in cell._pseudo,'Bare hydrogen cannot have a pseudopotential')
     else:
@@ -1037,7 +1712,7 @@ def _solve(p,b,start=None,comm=None):
     nb=cell.nao_nr()
     ng=math.prod(grid)
     nk_full=math.prod(b['mesh'])
-    overhead=nk_full*(1024+nb*3*48)+math.prod(p.get('edgeMesh',[0]))*1024
+    overhead=nk_full*(1024+nb*3*(96 if fractional else 48))+math.prod(p.get('edgeMesh',[0]))*1024
     # A distributed FFT can split both real and reciprocal arrays. Check
     # feasibility again below against the actual selected storage layout.
     lanes=(min(comm.Get_size(),min(grid[:2])) if comm is not None and nk_full==1
@@ -1083,7 +1758,10 @@ def _solve(p,b,start=None,comm=None):
             kw=kw[lane]
     nk=len(keep)
     edge=cell.nelectron//2
-    require(cell.nelectron%2==0 and 0<edge<nb,'Require closed-shell insulating filling with virtual bands')
+    if fractional:
+        require(0<cell.nelectron<2*nb,'smearingHa needs electrons and spare band capacity')
+    else:
+        require(cell.nelectron%2==0 and 0<edge<nb,'Require closed-shell insulating filling with virtual bands')
     solver=p['electronicSolver']
     if solver=='auto':solver='subset' if nb>=64 and 2*edge<=nb else 'full'
     solver_stats=dict(accepted=0,fallbacks=0,subsetSolves=0)
@@ -1120,11 +1798,25 @@ def _solve(p,b,start=None,comm=None):
                         counts[audit[key]]=counts.get(audit[key],0)+1
             return None,np.asarray(spaces)
     translated=0
+    multi_k=(nk>1 and comm is None and solver=='full' and not p['gradient']
+             and p['device']=='cpu' and p['gammaKernel']=='auto'
+             and p['epc']=='none' and angular is None and not projection)
+    # At nonzero k an analytic force uses the same occupied populations
+    # and complex AO adjoint. Do not enable energy-only seed or FFT paths.
+    force_k=(nk>1 and nk_full<=4 and p['gradient'] and comm is None
+             and solver=='full' and p['device']=='cpu' and p['gammaKernel']=='auto'
+             and p['epc']=='none' and angular is None and not projection
+             and p['radialMode']=='auto' and p['aoMode'] in ('auto','reciprocal'))
+    # Dense nuclear tables need one inverse FFT per site and radial pair.
+    # The streamed adjoint uses the same grid and Gaussian widths.
+    stream_bloch=(multi_k and ns>=2 and ns*npair>=48 and ns*npair*ng>=1<<20
+                  and all(n%2 for n in grid))
     # Avoid an ns x npair x ng dense array for large radial problems.
     # Reserve the retained phase, pseudopotential and shell-index grids.
     stream=angular is None and (p['aoMode']=='separable' or p['radialMode']=='stream' or
               (p['gammaKernel']=='stream' and p['radialMode']=='auto') or
-              (p['radialMode']=='auto' and ns>=3 and (ns>=8 or ns*npair*ng>=8000000)))
+              (p['radialMode']=='auto' and (stream_bloch or
+               (ns>=3 and (ns>=8 or ns*npair*ng>=8000000)))))
     half=stream and grid[-1]%2==1 and not p['gradient']
     sparse=angular is None and (p['pairMode']=='sparse' or (p['pairMode']=='auto' and ns>=8))
     field_memory=ng*8*((ns+4 if half else 3*cell.natm)+82)+(8*1024**2 if stream else 8*ng*npair*ns)
@@ -1136,6 +1828,12 @@ def _solve(p,b,start=None,comm=None):
         first,last,_=_slab_planes(grid,slab)
         required=((last-first)*grid[1]*grid[2]+len(range(*slab.indices(ng))))*8*nb+field_memory
     local_only=all(q[4]==0 for q in cell._pseudo.values())
+    kinetic_cell=cell
+    if p.get('kineticLattice')=='overlap':
+        require(local_only,'Overlap kinetic lattice requires local pseudopotentials')
+        # A lattice translation can cross the ordinary T cutoff between
+        # strain samples. Extend only T and dT to the overlap cutoff.
+        kinetic_cell=_gamma_module('periodic_gradient.py')['overlap_cell'](cell)
     # At Gamma, separate spatial moments instead of tabulating every
     # AO over every G on every MPI rank. All thresholds below are dispatch
     # decisions, never changes to the requested integration mesh or SCF.
@@ -1219,13 +1917,52 @@ def _solve(p,b,start=None,comm=None):
     # set grows quadratically in nb, so retain grid streaming for large cells.
     q=nb*(nb+1)//2
     pair_bytes=8*ng*(2*q+12)+16*q*(q+ns*npair)+(64<<20)
+    # Stress probes explicitly request reciprocal samples at each strain.
+    # Project their products only within the current cell, keeping both
+    # linear operators across SCF iterations and isotopes. A product FFT
+    # per pair must cost no more transforms than the radial table alone.
+    reciprocal_pairs=(p['aoMode']=='reciprocal' and q<=ns*npair
+                      and p['toleranceHa']>=1.e-10)
     compact=(not stream and angular is None and not projection and not guarded
-             and p['gammaKernel']=='auto' and p['aoMode']=='auto' and p['radialMode']=='auto'
+             and p['gammaKernel']=='auto' and p['radialMode']=='auto'
+             and (p['aoMode']=='auto' or reciprocal_pairs)
              and p['device']=='cpu' and p['epc']=='none' and not p['gradient']
              and 'edgeMesh' not in p and comm is None and nk==1 and not np.any(all_k)
              and all(n%2 for n in grid) and q<=min(36,ns*npair+12)
              and required+pair_bytes<=budget*.8)
     if compact:required+=pair_bytes
+    bloch_seed=(strain_seed is not None and 'bloch' in strain_seed and (force_k or multi_k)
+                and nb==3 and ns==1 and not packed and nk_full<=4)
+    if bloch_seed and not p['gradient']:
+        # Reject a stale reference before any change to the cold AO path.
+        bloch_seed=('center' in strain_seed and
+                    np.allclose(strain_seed['kpoints'],full_frac[keep],rtol=0,atol=1.e-12))
+    # Strain changes the lattice. Rebuild every shell and phase, reducing
+    # Gamma and the radial local potential by inversion within one cell only.
+    # Also allow a two-point Gamma + face stencil on a validated cubic
+    # mesh. Each strained solve has its own lattice and k-dependent AO
+    # phases. Retain complex algebra at the boundary even at k = -k + G.
+    face_response=(bloch_seed and multi_k and nk_full==nk==2
+                   and p['toleranceHa']==1.e-10 and p.get('fftMesh')==list(grid)
+                   and len(set(grid))==1 and grid[0]>=51 and all(n%2 for n in grid)
+                   and b.get('xc')=='lda,vwn' and p.get('pairMode')=='auto'
+                   and not np.any(all_k[keep[0]]) and p.get('memoryMB',0)>=1024
+                   and os.getenv('AETHER_FACE_RESPONSE')!='off')
+    strain_response=(bloch_seed and multi_k and nk_full==3 and nk==2) or face_response
+    strain_half=(strain_response and not stream and local_only and cell.dimension==3
+                 and p['radialMode']=='auto' and 32768<=ng<=262144 and all(n%2 for n in grid)
+                 and os.environ.get('AETHER_STRAIN_HALF','auto')!='off')
+    seedable=(strain_seed is not None and compact and nb>=3 and solver=='full'
+              and p['aoMode']=='reciprocal' and not packed)
+    # Only save operators at the most recent *paired* gradient. Force
+    # evaluations never consume a prediction from the strain stencil.
+    gamma_center=False
+    if strain_seed is not None and 'gammaSamples' in strain_seed and p['gradient']:
+        strain_seed.pop('gammaCenter',None)
+        strain_seed['gammaSamples'].clear()
+        gamma_center=(trial_isotope is None and nk==1 and nk_full==1 and not np.any(all_k)
+                      and not stream and not guarded and not packed and solver=='full'
+                      and 3<=nb<=4 and comm is None)
     if 'edgeMesh' in p:required+=ng*8*3
     if p.get('localBatches'):required+=8*nb*(8*8*16*5+6*nb+4*sum(grid))
     if p['gradient']:required+=ng*nb*16*5
@@ -1235,6 +1972,35 @@ def _solve(p,b,start=None,comm=None):
     lat=cell.lattice_vectors()
     centers=cell.atom_coords()
     charges=cell.atom_charges()
+    # Static reciprocal vectors and local GTH kernels depend on the lattice
+    # and species, never on the translated centres. Always rebuild SI,
+    # nuclear states, real-space potentials, orthogonalization and forces.
+    shared_mesh=None
+    if fixed_mesh is not None:
+        # Reserve at most 32 MiB each for the full reciprocal grid, its
+        # validated subset, the radial table and four real AO grids.
+        # The remaining 32 MiB covers G, G², Coulomb and ionic arrays,
+        # the shell indices and unique radii at the grid limits below.
+        reserve=160<<20
+        if (p['gradient'] and not stream and not projection and not guarded
+                and not sparse and p['aoMode'] in ('auto','reciprocal')
+                and p['gammaKernel']=='auto' and p['radialMode']=='auto'
+                and p['device']=='cpu' and p['epc']=='none' and angular is None
+                and comm is None and nk_full<=4 and cell.natm<=8
+                and basis=='gth-szv' and pseudos=='gth-pade' and pyscf.__version__=='2.15.1'
+                and ng<=262144 and required+reserve<=budget*.8
+                and os.environ.get('AETHER_FIXED_MESH','auto')!='off'):
+            key=(lat.tobytes(),grid,tuple(el for el,_ in atoms),b['precision'],p['memoryMB'],
+                 s2.tobytes(),p['aoMode'],tuple(b['mesh']),tuple(keep),all_k.tobytes())
+            if fixed_mesh.get('key')!=key:
+                mobile=fixed_mesh.get('mobile',False)
+                fixed_mesh.clear()
+                fixed_mesh['mobile']=mobile
+                fixed_mesh['key']=key
+            shared_mesh=fixed_mesh
+            required+=reserve
+        else:
+            fixed_mesh.clear()
     blocks=ns*ns
     if sparse:
         const,pair,used=sparse_ions(lat,centers,charges,ids,s2,int(.8*budget-required),check_time)
@@ -1242,7 +2008,8 @@ def _solve(p,b,start=None,comm=None):
         required+=used
     k=all_k[keep]
     progress(f'{ns} sites {nb} AOs {grid} {ranks} ranks')
-    core=dft.KRKS(cell,kpts=k,xc=b['xc'])
+    # Explicit restricted integral provider even with odd cell parity.
+    core=(dft.krks.KRKS if fractional else dft.KRKS)(cell,kpts=k,xc=b['xc'])
     require(not p['gradient'] or local_only,'Gradients require purely local GTH pseudopotentials')
     gamma=False
     compact_factors=None
@@ -1254,7 +2021,18 @@ def _solve(p,b,start=None,comm=None):
     adjoint=False
     panels=False
     cached_blocks=None
+    bloch_adj=None
+    products=None
+    product_bytes=0
+    slim=False
+    adj_bytes=0
     undamped=0
+    real_gradient=try_pairs=False
+    small_stream=False
+    native_sp_points=0
+    orbital_lib=bloch
+    fixed_terms=None
+    folded=None
     if packed:
         t0=time.perf_counter()
         h=np.empty((nk,nb,nb))
@@ -1266,11 +2044,15 @@ def _solve(p,b,start=None,comm=None):
         err=packed.error
     else:
         if local_only or use_fields:
-            h=np.asarray(cell.pbc_intor('int1e_kin',hermi=1,kpts=k))
+            h=np.asarray(kinetic_cell.pbc_intor('int1e_kin',hermi=1,kpts=k))
             if not local_only:
                 pp=runpy.run_path(str(Path(__file__).with_name('ice_nonlocal.py')))
                 h[0]+=pp['nonlocal_pp'](cell,check_time)
                 local_only=True
+        elif (nk_full==1 and not np.any(k) and comm is None and p['device']=='cpu'
+              and p['gammaKernel']=='auto' and p['radialMode']=='auto'
+              and p['cores']==1 and ng>=4096 and nb<=32):
+            h,native_sp_points=_gamma_sp_core(core)
         else:
             h=np.asarray(core.get_hcore())
         ovlp=np.asarray(core.get_ovlp())
@@ -1285,11 +2067,40 @@ def _solve(p,b,start=None,comm=None):
         x=np.array(x)
         h=(x.conj().transpose(0,2,1)@h@x).astype(complex)
         t0=time.perf_counter()
-        if compact and all(cell.bas_angular(i)<=2 for i in range(cell.nbas)) and np.max(abs(axes@axes.T-np.eye(3)))<1e-13:
+        if (compact and not reciprocal_pairs and all(cell.bas_angular(i)<=2 for i in range(cell.nbas))
+                and np.max(abs(axes@axes.T-np.eye(3)))<1e-13):
             tiled=_gamma_module('separable_ao.py')
             translated=0
-        info=None if tiled or p['aoMode'] in ('direct','separable') else bloch['reciprocal_grid'](cell,k,grid,p['memoryMB'])
-        require(info is not None or p['aoMode']!='reciprocal','Reciprocal evaluation exceeds its memory budget')
+        info=None
+        # Compact reciprocal stress probes use an odd, real Gamma mesh.
+        # Build its half spectrum by construction, retaining the full
+        # plan's memory check. Supplied reciprocal grids still need the
+        # explicit inversion check in _gamma_real_plan.
+        if (compact and reciprocal_pairs and not tiled and solver=='full'
+                and nk_full==1 and 4096<=ng and nb<=8 and shared_mesh is None
+                and np.max(abs(x.imag))==0. and np.max(abs(h.imag))<1e-12
+                and os.environ.get('AETHER_GAMMA_RFFT','auto')!='off'
+                and os.environ.get('AETHER_FOLD_IMAGES','auto')!='off'):
+            folded=bloch['gamma_half_grid'](cell,k,grid,p['memoryMB'],
+                                             (budget*.8-required)//(96+16*nb))
+        if folded is None and not tiled and p['aoMode'] not in ('direct','separable'):
+            info=shared_mesh.get('reciprocal') if shared_mesh is not None else None
+            if info is None:
+                info=bloch['reciprocal_grid'](cell,k,grid,p['memoryMB'])
+                if shared_mesh is not None and info is not None and info[0].nbytes+info[1].nbytes<=32<<20:
+                    shared_mesh['reciprocal']=info
+        require(folded is not None or info is not None or p['aoMode']!='reciprocal','Reciprocal evaluation exceeds its memory budget')
+        # Auto mode can reuse translated real AOs. Explicit reciprocal
+        # mode must first pass the paired-vector check below.
+        small_stream=(half and info is not None and not use_fields and not guarded
+                      and not projection and 'edgeMesh' not in p and nk_full==1
+                      and not np.any(k) and comm is None and solver=='full'
+                      and not np.any(h.imag) and not np.any(x.imag)
+                      and p['device']=='cpu' and p['epc']=='none'
+                      and p['gammaKernel']=='auto' and p['radialMode']=='auto'
+                      and p['toleranceHa']>=1.e-10 and 4096<=ng and nb<=8
+                      and all(n%2 for n in grid)
+                      and os.environ.get('AETHER_SMALL_STREAM','auto')!='off')
         if bounded:
             require(np.max(abs(h.imag))<1e-12 and np.max(abs(x.imag))<1e-12,'Expected real Gamma AOs')
             ao=None
@@ -1428,15 +2239,111 @@ def _solve(p,b,start=None,comm=None):
             ao=(base[slab]@np.asarray(x[0].real,order='C'))[None]
             h=h.real.copy()
             del base
+        elif folded is not None:
+            # Private stress solves only. The lattice, coordinates and
+            # reference radial transform are rebuilt at every deformation.
+            coeff=None
+            if (definitions and nb==4 and ns==4 and cell.natm==4
+                    and all(el=='H' for el,_ in atoms) and p['cores']==1
+                    and p['epc']=='none' and angular is None and comm is None
+                    and p['device']=='cpu' and p['gammaKernel']=='auto'
+                    and p['radialMode']=='auto' and p['symmetry']=='time-reversal'
+                    and required+len(folded[0])*(160+16*nb)<=budget*.8
+                    and os.getenv('AETHER_STRAIN_TRANSLATE')!='off'):
+                coeff=_translated_s_coefficients(cell,folded[0])
+            plan=_gamma_selected_plan(cell,grid,folded,coefficients=coeff)
+            del coeff
+            check_time()
+            a=next(plan['evaluate'](cell,k,grid,None))
+            ao=(a@np.ascontiguousarray(x[0].real))[None]
+            orbital_lib=None
+            del plan,a
+            folded=True
         elif info is not None:
-            ao=np.empty((nk,ng,nb),complex)
-            for i,a in enumerate(bloch['evaluate'](cell,k,grid,info)):
+            plan_bytes=len(info[0])*(96+16*nb)
+            if ((compact or p['gradient'] or small_stream) and nk_full==1 and not np.any(k)
+                    and comm is None and p['device']=='cpu' and p['epc']=='none'
+                    and p['gammaKernel']=='auto' and p['radialMode']=='auto'
+                    and all(n%2 for n in grid) and 4096<=ng and nb<=8
+                    and np.max(abs(x.imag))==0. and np.max(abs(h.imag))<1e-12
+                    and angular is None and p['toleranceHa']>=1.e-10
+                    and required+plan_bytes<=budget*.8 and solver=='full'
+                    and os.environ.get('AETHER_GAMMA_RFFT','auto')!='off'):
+                reuse_ao=shared_mesh is not None and not shared_mesh.get('mobile') and 32*ng*nb<=32<<20
+                if reuse_ao:
+                    orbital_lib=_gamma_real_plan(cell,grid,info,fixed_mesh=shared_mesh) or bloch
+                else:
+                    orbital_lib=_gamma_real_plan(cell,grid,info) or bloch
+            if orbital_lib is bloch:
+                small_stream=False
+                ao=np.empty((nk,ng,nb),complex)
+                start_k=0
+                if (strain_half and not np.any(k[0]) and required+plan_bytes<=budget*.8
+                        and os.environ.get('AETHER_GAMMA_RFFT','auto')!='off'):
+                    # Only k=0 is guaranteed to have real periodic AOs.
+                    plan=_gamma_real_plan(cell,grid,info)
+                    if plan is not None:
+                        check_time()
+                        a=next(plan['evaluate'](cell,k[:1],grid,info))
+                        ao[0]=a@x[0]
+                        del a,plan
+                        start_k=1
+                # Reuse only raw fixed-centre AO samples. Keep their unwrapped
+                # Fourier coefficients for the adjoint at this same geometry.
+                if (force_k and shared_mesh is not None and not shared_mesh['mobile']
+                        and shared_mesh.get('reciprocal') is info and nb==3
+                        and trial_isotope is None and ns==1 and 32768<=ng<=262144
+                        and nk==2 and nk_full==3 and edge==2 and p['symmetry']=='time-reversal'
+                        # The fixed centre is identified by its AO slice, not its row.
+                        and sorted(el for el,_ in atoms)==['H','Li']
+                        and p['sites']==[i for i,(el,_) in enumerate(atoms,1) if el=='H']
+                        and p.get('kineticLattice')=='overlap' and not p['bareHydrogen']
+                        and 1.e-10<=p['toleranceHa']<=1.e-9
+                        and os.getenv('AETHER_BLOCH_FORCE_ADJOINT')!='off'
+                        and os.getenv('AETHER_BLOCH_SAMPLES')!='off'):
+                    # The unfolded rows use 3 doubles, an index and nb complex
+                    # doubles. Also reserve the usual products and force batch
+                    # so retaining coefficients cannot evict either of them.
+                    reserve_terms=nk*((32+16*nb)*len(info[0])+16*ng*nb)
+                    extra=_bloch_pair_bytes(nk,ng,nb,budget)+144*ng+(3<<20)
+                    if reserve_terms<=64<<20 and required+reserve_terms+extra<=budget*.8:
+                        fixed_terms,hits=bloch['fixed_samples'](cell,k,grid,info,shared_mesh,ao,x,check_time)
+                        required+=reserve_terms
+                        batch_policy.update(fixedBlochAOs=hits,retainedBlochBudgetBytes=reserve_terms)
+                if fixed_terms is None:
+                    for i,a in enumerate(bloch['evaluate'](cell,k[start_k:],grid,info),start_k):
+                        check_time()
+                        ao[i]=a@x[i]
+            else:
                 check_time()
-                ao[i]=a@x[i]
+                a=next(orbital_lib['evaluate'](cell,k,grid,info))
+                ao=(a@np.ascontiguousarray(x[0].real))[None]
+                if p['gradient']:
+                    # The checked Gamma plan gives real samples and
+                    # derivatives. Keep the AO contractions real only
+                    # when the entire Hamiltonian is exactly real too.
+                    required+=plan_bytes
+                    # Two-site strain runs benefit from real gradient AOs
+                    # when there is room for all symmetric orbital pairs.
+                    try_pairs=(nb<=4 and required+pair_bytes<=budget*.8
+                               and os.environ.get('AETHER_PROJECTED_FORCE','auto')!='off')
+                    if (not np.any(h.imag) and not guarded and not projection
+                            and (strain_seed is None or cell.natm>2 or try_pairs)
+                            and 'edgeMesh' not in p
+                            and os.environ.get('AETHER_REAL_GRADIENT','auto')!='off'):
+                        real_gradient=True
+                        h=h.real.copy()
+                        x=x.real.copy()
+                    else:
+                        ao=ao.astype(complex)
+                else:
+                    if small_stream:h=h.real.copy()
+                    orbital_lib=None
+                del a
         else:
             ao=np.asarray(cell.pbc_eval_gto('GTOval',cell.get_uniform_grids(),kpts=k))@x
         # A nonmagnetic Γ-only density and its operators can stay in FP64.
-        # Keep the complex path for derivatives, GPU seeds and other k points.
+        # Complex Bloch points and GPU predictions keep their original path.
         if (np.iscomplexobj(ao) and stream and p['device']=='cpu' and not p['gradient'] and nk==1 and
                 not np.any(k) and np.max(abs(ao.imag))<1e-12 and np.max(abs(h.imag))<1e-12):
             ao=np.ascontiguousarray(ao.real)
@@ -1449,8 +2356,52 @@ def _solve(p,b,start=None,comm=None):
             ao=ao[:,slab,:].copy()
         gamma=bounded or (p['gammaKernel']=='auto' and stream and half and all(n%2 for n in grid) and nb>=32 and
                p['device']=='cpu' and nk==total_k==1 and not np.any(k) and np.isrealobj(ao))
-        if not bounded:gram=ao.conj().transpose(0,2,1)@ao
+        if not bounded:
+            # The overlap check already forms this adjoint. Keep it within
+            # this solve only when the field and solver workspaces fit too.
+            # Analytic forces need the final orbitals, but the electronic
+            # iterations reuse exactly the same Hermitian AO products as
+            # an energy job. Keep energy-only strain seeding separate.
+            force_pairs=(force_k and nb==3 and ng>=32768 and
+                         os.getenv('AETHER_BLOCH_FORCE_PAIRS')!='off')
+            if (multi_k or force_pairs) and p['toleranceHa']>=1e-10:
+                product_bytes=_bloch_pair_bytes(nk,ng,nb,budget*.8-required)
+            slim=bool(product_bytes and strain_half and not np.any(k[0]) and nb==3
+                  and ao.dtype==np.complex128 and ao.flags.c_contiguous
+                  and os.environ.get('AETHER_BLOCH_ROW_BUFFERS','auto')!='off')
+            if slim:
+                gram=_bloch_gram(ao)
+            else:
+                bloch_adj=ao.conj().transpose(0,2,1)
+                gram=bloch_adj@ao
+            if product_bytes:
+                bloch_adj=None
+                required+=product_bytes+48*ng+(2<<20)
+                # Only borrow unused capacity within one serial stress stencil.
+                # Each cell still constructs every row and its cancellation bound.
+                if (slim and required+(96<<20)<=budget*.8 and os.getenv('AETHER_STRAIN_WORK')!='off'):
+                    products=_BlochPairs(ao,kw,check_time,real_gamma=True,
+                                         storage=strain_seed.pop('pairStorage',None))
+                else:
+                    products=_BlochPairs(ao,kw,check_time,real_gamma=slim)
+            elif ((multi_k or force_k) and np.iscomplexobj(ao) and ao.nbytes<=96<<20
+                    and required+ao.nbytes<=budget*.8):
+                adj_bytes=ao.nbytes
+                required+=adj_bytes
+            else:bloch_adj=None
         err=abs(_sum_grid(grid_comm,gram)*(cell.vol/ng)-np.eye(nb)).max()
+        if bloch_seed:
+            strain_x=x.copy()
+            strain_inv=x.conj().swapaxes(-1,-2)@ovlp
+            strain_adj=strain_inv.conj().swapaxes(-1,-2)
+            if p['gradient']:
+                strain_seed.pop('center',None)
+                strain_seed['kpoints']=full_frac[keep].copy()
+        elif seedable or gamma_center:
+            gamma_center=gamma_center and all(np.max(abs(a.imag))<1.e-12 for a in (x,ovlp,h))
+            strain_x=x[0].real.copy()
+            strain_inv=strain_x.T@ovlp[0].real
+            strain_adj=strain_inv.T
         if not p['gradient']:del x,ovlp
     progress('AO overlap complete')
     enuc=cell.energy_nuc()
@@ -1472,16 +2423,57 @@ def _solve(p,b,start=None,comm=None):
     xc_lanes=1 if ng<=3*131072 else min(xc_lanes,(ng-1)//131072)
     if compact:
         gf=_gamma_module('gamma_fields.py')
-        radial,half_coul,local=gf['fields'](cell,grid,ids,s2,local_only,check_time,None,None,1)
+        # Skip small grids and short rows where index lookup dominates.
+        # Two saved 16 MiB tables, their keys, lookup and replacement
+        # scratch fit in 64 MiB above the normal projection workspace.
+        options={}
+        if strain_seed is not None:
+            if (required+(64<<20)<=budget*.8 and 21<=len(s2)<=36
+                    and 'stencil' in strain_seed and 131072<=ng<=262144
+                    and os.environ.get('AETHER_STRAIN_TABLES','auto')!='off'):
+                required+=64<<20
+                options['strain_tables']=strain_seed.setdefault('radialTables',[])
+                # Optional private Gamma stress contraction. It owns six
+                # complete radial rows only until the products are projected.
+                if (sys.platform=='win32' and q==6 and ns==1 and p['cores']==1
+                        and required+(4<<20)<=budget*.8
+                        and os.environ.get('AETHER_STRAIN_PRODUCTS')=='on'):
+                    required+=4<<20
+                    options.update(strain_builder=_strain_radial_table,batch_products=True)
+            else:
+                strain_seed.pop('radialTables',None)
+        radial,half_coul,local=gf['fields'](cell,grid,ids,s2,local_only,check_time,None,None,1,**options)
     elif factored:
         radial,half_coul,local=gf['fields'](cell,grid,ids,s2,local_only,check_time,grid_comm,fused,workers,split,prepared_mesh)
         prepared_mesh=None
     else:
-        gv=cell.get_Gv()
-        g2=np.einsum('ij,ij->i',gv,gv)
-        coul=4*np.pi/np.where(g2>1e-15,g2,np.inf)
+        if shared_mesh is not None and 'kernel' in shared_mesh:
+            gv,g2,coul=shared_mesh['kernel']
+        else:
+            gv=cell.get_Gv()
+            g2=np.einsum('ij,ij->i',gv,gv)
+            coul=4*np.pi/np.where(g2>1e-15,g2,np.inf)
+            if shared_mesh is not None:
+                shared_mesh['kernel']=(gv,g2,coul)
     def back(x):
         return fft.ifftn(x.reshape(grid)).real.ravel()
+    # Even with complex Bloch orbitals, the charge density and scalar
+    # potentials are real. Verify the reciprocal kernels once per job.
+    real_coul=real_g2=None
+    lean_radial=None
+    # ns == 1 on this route. Keep exactly the single-site table allowance
+    # of the joint radial projection below, with a dense fallback on failure.
+    lean_strain=(strain_half and ns==1 and npair>=15 and ng*(8*npair-52)>=(8<<20)
+                 and pyscf.__version__=='2.15.1' and os.getenv('AETHER_STRAIN_PHASES')!='off')
+    if (not (gamma or compact or factored or stream) and (angular is None or p['gradient'])
+            and comm is None and p['device']=='cpu'
+            and p['gammaKernel']!='reference' and all(n%2 for n in grid)):
+        if angular is None:real_g2=_real_spectrum(g2,grid)
+        # coul was formed elementwise from this exact g2.
+        real_coul=(coul.reshape(grid)[...,:grid[-1]//2+1] if lean_strain and real_g2 is not None
+                   else _real_spectrum(coul,grid))
+    elif (multi_k or small_stream) and half and all(n%2 for n in grid):
+        real_coul=_real_spectrum(coul,grid)
     if half and not factored:
         # A local GTH form factor is identical on sites of a given element.
         # Keep phases only for quantum nuclei, and only over the rFFT domain.
@@ -1520,22 +2512,105 @@ def _solve(p,b,start=None,comm=None):
             local=fft.irfftn(static.reshape(shape),s=grid).ravel() if gamma else back(static)
         del phase,kernel,static,one
     elif not factored and not compact:
-        si=cell.get_SI()
-        ionic=-pseudo.get_vlocG(cell)
-        if local_only:local=back((ionic*si).sum(axis=0))
+        if strain_half and real_g2 is not None and real_coul is not None:
+            # Build local and radial fields directly on the same half grid.
+            # If the radial table cannot be kept, the dense fallback still
+            # needs both halves of every site field.
+            width=grid[2]//2+1
+            short=gv.reshape(*grid,3)[:,:,:width].reshape(-1,3)
+            left=-pseudo.get_vlocG(cell,short).reshape(cell.natm,*grid[:2],width)
+            del short
+            phases=_strain_phases(cell,grid) if lean_strain else None
+            if phases is not None:
+                j=ids[0]
+                lean_radial=RadialField(grid,dv,ids,s2,g2,{j:phases[j].ravel()},
+                                        {j:left[j].ravel()},check_time,half=True,
+                                        table_budget=min(32<<20,ng*(8*npair-52)),strain_table=True)
+                if lean_radial.table is None:
+                    lean_radial=None
+            if lean_radial is not None:
+                local=fft.irfftn((left*phases).sum(axis=0),s=grid,overwrite_x=True).ravel()
+                si=ionic=None
+                del left
+            else:
+                si=cell.get_SI()
+                full=np.empty((cell.natm,*grid))
+                full[...,:width]=left
+                ix,iy=(-np.arange(n)%n for n in grid[:2])
+                full[...,width:]=left[:,ix[:,None],iy[None,:],:0:-1]
+                ionic=full.reshape(cell.natm,ng)
+                del left,full
+                spectrum=(ionic*si).sum(axis=0)
+                half_local=_real_spectrum(spectrum,grid)
+                local=(back(spectrum) if half_local is None else
+                       fft.irfftn(half_local,s=grid).ravel())
+                del spectrum,half_local
+            del phases
+        else:
+            si=cell.get_SI()
+            if shared_mesh is not None and 'ionic' in shared_mesh:
+                ionic=shared_mesh['ionic']
+            else:
+                ionic=-pseudo.get_vlocG(cell)
+                if shared_mesh is not None:
+                    shared_mesh['ionic']=ionic
+            if local_only:local=back((ionic*si).sum(axis=0))
     progress('Reciprocal fields ready')
     if local_only:
-        if packed:
+        if products is not None:
+            h+=products.matrix(local)
+        elif packed:
             h+=packed.unpack(packed.reduce(local)@pair_grid)
         elif bounded:
             h[0]+=_sum_grid(grid_comm,integrate(local if split else local[slab],prepare=True))
         elif gamma:
             h[0]+=_sum_grid(grid_comm,_gamma_weight(ao[0],local if split else local[slab],gram[0]))
         else:
-            for a,w in zip(ao,h):
-                w+=_sum_grid(grid_comm,a.conj().T@(a*local[slab,None]))
+            for i,(a,w) in enumerate(zip(ao,h)):
+                left=bloch_adj[i] if bloch_adj is not None else a.conj().T
+                w+=_sum_grid(grid_comm,left@(a*local[slab,None]))
+                del left
         if factored:del local
     if not factored and not compact:radial=None
+    # In a small multi-k energy/stress solve a single quantum site can
+    # still require dozens of grid transforms. Try the same exact adjoint
+    # as for forces, *after* the dense AO and memory decisions. Keep
+    # cold cycle zero mass independent so the D seed never contains H fields.
+    single_k_site=(multi_k and ns==1 and nk_full<=4 and p['toleranceHa']>=1.e-10
+                   and p['aoMode'] in ('auto','reciprocal') and not p['bareHydrogen']
+                   and 'edgeMesh' not in p and p['symmetry']=='time-reversal')
+    joint_radial=False
+    retained_radial=0
+    # The dense gradient budget already includes the real-space pair table.
+    # Keep full reciprocal arrays for forces, but project the SCF fields
+    # with the Hermitian adjoint and no pair-by-grid table. The saved space
+    # covers the site half spectra and shell maps. Spend at most the
+    # remaining allowance on one table, including for skew lattices with
+    # many distinct norms. Without it every SCF sweep repeats expm1.
+    # Charge density is real after summing the weighted occupied bands
+    # also at nonzero k. Do not switch the AO or isotope seed routes.
+    if lean_radial is not None:
+        radial=lean_radial
+        radial.single_spectrum=True
+        joint_radial=stream=True
+    elif ((p['gradient'] or single_k_site) and not stream and p['radialMode']=='auto' and p['epc']=='none'
+            and real_g2 is not None and real_coul is not None and ns<=4 and npair>=15
+            and p['gammaKernel']=='auto' and p['electronicSolver'] in ('auto','full')
+            and ng*(8*ns*npair-16*ns-36)>=8*1024**2 and grid_comm is None
+            and all(_real_spectrum(si[j]*ionic[j],grid) is not None for j in ids)):
+        width=grid[-1]//2+1
+        def reduced(a):return {j:a[j].reshape(grid)[:,:,:width].ravel() for j in ids}
+        allowance=min(32<<20,ng*(8*ns*npair-16*ns-36))
+        trial_radial=RadialField(grid,dv,ids,s2,g2,reduced(si),reduced(ionic),check_time,
+                                 half=True,table_budget=allowance,fixed=shared_mesh,
+                                 # Use the same radial arithmetic irrespective of phase factorization.
+                                 strain_table=(strain_response and not p['gradient'] and ns==1
+                                               and pyscf.__version__=='2.15.1'))
+        if trial_radial.table is not None:
+            radial=trial_radial
+            joint_radial=True
+            stream=True
+        del trial_radial
     projected=None
     if angular is None:
         if not sparse:const,pair=ion_terms(lat,centers,charges,ids,s2)
@@ -1546,15 +2621,27 @@ def _solve(p,b,start=None,comm=None):
             del ao,radial,half_coul
             delta=None
         elif stream:
-            if not factored:radial=RadialField(grid,dv,ids,s2,g2,si,ionic,check_time,half=half,comm=grid_comm)
+            if not factored and not joint_radial:
+                radial=RadialField(grid,dv,ids,s2,g2,si,ionic,check_time,half=half,comm=grid_comm)
+                if stream_bloch and half and p['radialMode']=='auto':
+                    retained_radial=radial.retain_blocks(min(32<<20,budget*.8-required))
+                    required+=retained_radial
             delta=None
         else:
             delta=np.empty((ns*len(s2),ng))
             for i,j in enumerate(ids):
                 check_time()
                 v=si[j]*ionic[j]
+                reduced_v=_real_spectrum(v,grid) if real_g2 is not None else None
                 for l,var in enumerate(s2):
-                    delta[i*len(s2)+l]=back(v*np.expm1(-.5*var*g2))/dv
+                    row=delta[i*len(s2)+l]
+                    if reduced_v is None:
+                        row[:]=back(v*np.expm1(-.5*var*g2))/dv
+                    else:
+                        product=reduced_v*np.expm1(-.5*var*real_g2)
+                        np.divide(fft.irfftn(product,s=grid,overwrite_x=True).ravel(),dv,out=row)
+                        del product
+                del row,reduced_v
     else:
         const,pair=angular.ion_terms(lat,centers,charges,ids,check_time=check_time)
         delta=angular.delta(gv,grid,dv,si,ionic,ids,check_time=check_time)
@@ -1562,11 +2649,55 @@ def _solve(p,b,start=None,comm=None):
     if p['epc']!='none':
         epc=runpy.run_path(str(Path(__file__).with_name('periodic_epc.py')))['EPC'](
             lat,centers[ids],grid,dv,p['exponents'],angular,s,p['epc'],p['epcGrid'],check_time)
+    gradient_batch=None
+    if p['gradient']:
+        gm=_gamma_module('periodic_gradient.py')
+        # Three scalar fields and their compact occupied eigenspaces, plus
+        # exact shell indices and np.unique workspace for the radial force.
+        extra=3*(ng*8+nk*edge*(16*nb+8)+cell.natm*96)
+        if angular is None and (not stream or joint_radial):extra+=ng*64
+        if (p['gammaKernel']!='reference' and required+extra<=budget*.8
+                and extra<=128<<20):
+            # The radial table belongs to the current SCF even for a
+            # single point or a cell with no frozen sites. GradientBatch
+            # verifies every mirrored G² value before reusing its rows.
+            gradient_batch=gm['GradientBatch'](cell,g2 if angular is None else None,radial)
+            required+=extra
+            batch_policy['sharedGradientPass']=True
     check_time()
+    # A real Gamma gradient needs the full local potential only for
+    # differentiating the final orbitals. Iterate in the symmetric AO
+    # product space and reconstruct that potential once per force.
+    # Keep all grid samples and both directions of the radial projection.
+    projected_force=(p['gradient'] and joint_radial and real_gradient and not projection
+                     and not packed and not guarded and solver=='full'
+                     and try_pairs and required+pair_bytes<=budget*.8)
+    if projected_force:
+        required+=pair_bytes
+        projected=_GammaPairs(ao[0],grid,dv,real_coul,radial,ns,npair,check_time)
+        projected.keep_xc=True
+    transfer=(relax_fields is not None and projected_force and trial_isotope is None
+              and nb==3 and not np.iscomplexobj(h)
+              and all(np.max(abs(a.imag))<1.e-12 for a in (x,ovlp)))
+    old_fields=None
+    if relax_fields is not None:
+        previous=relax_fields.pop('last',None)
+        if transfer:
+            # Carry covariant AO operators instead of rotating orbitals.
+            # Rebuild core, overlap and all densities in the new frame.
+            frame=x[0].real
+            inverse=frame.T@ovlp[0].real
+            if (previous is not None and np.array_equal(lat,previous[0])
+                    and np.max(np.linalg.norm(centers-previous[1],axis=1))<=.15):
+                old_fields=previous[2]
+
     def field_action(z):
         if sparse:return (pair@z.ravel()).reshape(z.shape)
         return np.einsum('ijab,jb->ia',pair,z)
     def project_density(rho,spectrum):
+        if lean_radial is not None:
+            # weighted already owns a separate copy for the Hartree solve.
+            return radial.project(rho,spectrum,consume=True)+const
         if factored and gamma and grid_comm is None and stream:
             return radial.project(rho,spectrum,consume=True)+const
         return (radial.project(rho,spectrum) if stream else (delta@rho*dv).reshape(ns,-1))+const
@@ -1625,14 +2756,25 @@ def _solve(p,b,start=None,comm=None):
     if distributed:
         offsets=[i*ng//ranks for i in range(ranks+1)]
         gather=([b-a for a,b in zip(offsets,offsets[1:])],offsets[:-1])
-    # The first isotope steps start at precisely the same *electronic*
+    # Cold isotope steps start at precisely the same *electronic*
     # operator. Reuse its map once, only for identical occupied densities.
     # No isotope-labelled potential, nuclear state or DIIS history is shared.
     # The D seed needs the field, its energy and the nuclear projection.
     # Only an EPC update reads the grid density on the first, non-final step.
-    keep_seed_density=bool(epc or not factored)
-    seed_bytes=(16 if keep_seed_density else 8)*(worst(len(range(*slab.indices(ng)))) if split else ng)+8*(nb*nb+ns*npair)
-    reuse=(gamma or compact) and not guarded and required+seed_bytes<=budget*.8
+    keep_seed_density=bool(epc or (not factored and not multi_k))
+    dm_bytes=16*nk*nb*nb if multi_k else 8*nb*nb
+    seed_bytes=(16 if keep_seed_density else 8)*(worst(len(range(*slab.indices(ng)))) if split else ng)+dm_bytes+8*ns*npair
+    reuse=(gamma or compact or multi_k or small_stream) and not guarded and required+seed_bytes<=budget*.8
+    # A cold paired projected gradient starts both isotopes at f0 as well.
+    # Only the first, necessarily non-final, D cycle can take this map.
+    # Its nuclear solve needs the electronic projection, not the full
+    # density. The final gradient always rebuilds its own density and vxc.
+    if projected_force and trial_isotope is None:
+        seed_bytes=dm_bytes+8*(len(projected.repeat)+ns*npair)
+        reuse=(not epc and required+seed_bytes<=budget*.8
+               and os.environ.get('AETHER_GRADIENT_SEED','auto')!='off')
+    # Keep single-isotope trials independent of the paired evaluation.
+    require(trial_isotope is None or not reuse,'Trial isotope requires independent electronic starts')
     if reuse:required+=seed_bytes
     shared=None
     reused=0
@@ -1640,7 +2782,7 @@ def _solve(p,b,start=None,comm=None):
     # every isotope. Only one immutable electronic map can be retained.
     # The anchor never moves with the iterates, so errors cannot accumulate.
     anchor_bytes=8*(ng+nb*nb+ns*npair+(nb*nb if compact else ng))
-    stationary=(reuse and comm is None and (factored or compact) and nb<=16
+    stationary=(not fractional and reuse and (gamma or compact) and comm is None and (factored or compact) and nb<=16
                 and solver=='full' and not epc and not panels and local_grid is None
                 and p['toleranceHa']>=1e-10 and 'edgeMesh' not in p
                 and required+anchor_bytes<=budget*.8
@@ -1663,23 +2805,35 @@ def _solve(p,b,start=None,comm=None):
         value=float(r.sum())*dv
         return grid_comm.allreduce(value) if split else value
     paired_steps=0
-    # Keep the independent operator path and the derivative, device and
-    # distributed references on LibXC. Only the scalar, unpolarized LDA
-    # response is eligible for the validated local kernel.
-    local_lda=(comm is None and not p['gradient'] and p['device']=='cpu'
-               and p['gammaKernel']!='reference')
+    # The electronic scalar LDA is independent of the nuclear basis and EPC.
+    local_lda=(comm is None and p['device']=='cpu' and p['gammaKernel']!='reference')
     strict_panels=p.get('strictPanels',False)
     require(not strict_panels or panels,
             'strictPanels needs eligible streamed Gamma panels and the native mapped kernel')
     require(not paired_grid or panels,
             'Paired grid reductions require screened Gamma panels')
-    def solve(iso,initial):
+    # Private to one stress stencil. Transport differences of operators,
+    # not energies or states. Keep H, D and clamped histories separate.
+    complex_fit=(strain_response and os.environ.get('AETHER_BLOCH_SECANTS','auto')!='off')
+    use_secants=((seedable or complex_fit) and 3<=nb<=4 and "secants" in strain_seed
+                 and 1.e-10<=p["toleranceHa"]<=1.e-9 and p["maxCycles"]>=40)
+    pending_secants={}
+    def remember(iso,result):
+        if use_secants and result["gapEV"]>2. and iso in pending_secants:
+            strain_seed["secants"][iso]=pending_secants.pop(iso)
+
+    def solve(iso,initial,*,warm=False,transport=False):
         nonlocal undamped,shared,reused,paired_steps,use_local,invariant,joint_steps
         co=None
         corr=stationarity=0.
         f=initial.copy()
         old=None
         trace=[];fs=[];errors=[]
+        memory=strain_seed["secants"].get(iso,[]) if use_secants else []
+        secants=[]
+        pending_secants.pop(iso,None)
+        predict=warm and bool(memory)
+        predicted=warm and (bloch_seed or centered)
         c=None
         reference=None
         dense=False
@@ -1706,7 +2860,15 @@ def _solve(p,b,start=None,comm=None):
             if use_local:previous_co=co
             if cycle>=p['maxCycles'] and not dense:
                 raise ValueError('Periodic SCF did not converge for '+(iso or 'clamped'))
-            if bounded and complement:
+            if fractional:
+                # One Fermi level per cell, shared by every k point. Weight
+                # all columns before the usual spin-degenerate contractions.
+                # The density matrix and grid use precisely the same orbitals.
+                vals,c=np.linalg.eigh(f)
+                occupations,mu,entropy=fill(vals,cell.nelectron,kbt,kw)
+                population=float(kw@occupations.sum(axis=1))
+                require(abs(population-cell.nelectron)<1.e-8,'Fermi electron count mismatch')
+            elif bounded and complement:
                 vals,vectors=np.linalg.eigh(f)
                 c=vectors[:,:,:edge]
             elif dense:
@@ -1717,7 +2879,7 @@ def _solve(p,b,start=None,comm=None):
                 vals,c=filtered(f,edge,c,solver_stats)
             else:
                 vals,c=_orbitals(f,edge,solver,c,solver_stats)
-            occ=c[:,:,:edge]
+            occ=c*np.sqrt(.5*occupations[:,None,:]) if fractional else c[:,:,:edge]
             dm=2*(occ@occ.conj().transpose(0,2,1))
             hit=False
             electron_count=None
@@ -1742,14 +2904,15 @@ def _solve(p,b,start=None,comm=None):
                 _,rho,potential,electronic,u=shared
                 shared=None
                 reused+=1
-            elif compact:
+            elif projected is not None:
                 rho,potential,energy,proj=projected.evaluate(dm[0],libxc.eval_xc,iso or capture)
-                require(abs(integral(rho)-cell.nelectron)<.002,'Quadrature electron count mismatch')
+                electron_count=integral(rho)
+                require(abs(electron_count-cell.nelectron)<.002,'Quadrature electron count mismatch')
                 electronic=np.sum(dm[0]*h[0])+energy+enuc
                 if iso or capture:
                     u=proj.reshape(ns,-1)+const
                     if reuse and cycle==0 and iso=='H':
-                        shared=(dm,rho,potential.copy(),electronic,u)
+                        shared=(dm,None if projected_force else rho,potential.copy(),electronic,u)
             else:
                 if cycle<seeds:
                     rho=predictor.evaluate(occ)
@@ -1783,6 +2946,10 @@ def _solve(p,b,start=None,comm=None):
                         grid_comm.Allgatherv(local_rho,[rho,gather])
                     else:
                         rho=local_rho
+                elif real_gradient or small_stream:
+                    rho=_gamma_density(ao[0],occ[0])
+                elif products is not None:
+                    rho=products.density(dm,ao,occ)
                 elif packed:
                     t=dm[:,packed.tri[0],packed.tri[1]]*packed.mult*kw[:,None]
                     avg=np.einsum('kij,kj->i',pair_grid,t)/packed.counts
@@ -1793,7 +2960,10 @@ def _solve(p,b,start=None,comm=None):
                         old=co=None
                     rho=np.zeros(ng)
                     for weight,a,r in zip(kw,ao,occ):
-                        rho[slab]+=2*weight*np.sum(abs(a@r)**2,axis=1)
+                        if multi_k or force_k:
+                            rho[slab]+=2*weight*_bloch_population(a,r)
+                        else:
+                            rho[slab]+=2*weight*np.sum(abs(a@r)**2,axis=1)
                 if comm is not None and not distributed:
                     combined=np.empty_like(rho)
                     comm.Allreduce(rho,combined)
@@ -1847,12 +3017,44 @@ def _solve(p,b,start=None,comm=None):
                         joint_steps+=1
                     vj=fft.irfftn(weighted,s=grid,overwrite_x=True,workers=workers).ravel()
                     del weighted
+                elif real_coul is not None and np.isrealobj(rho):
+                    if iso and stream:
+                        # Share the unweighted spectrum with RadialField.project.
+                        spectrum=fft.rfftn(rho.reshape(grid))
+                        weighted=spectrum*real_coul
+                        # Only cold starts can share cycle zero across isotopes.
+                        # A warm Bloch potential is mass-specific from the start.
+                        if (joint_radial and (p['gradient'] or (warm and bloch_seed))) or ((small_stream or joint_radial) and cycle>0):
+                            # Combine before the inverse FFT. The existing
+                            # combined_nuclei correction below removes the
+                            # extra half electron-nuclear Hartree contribution.
+                            u=project_density(rho,spectrum)
+                            early_projection=True
+                            combined_nuclei=nuclear(rho,iso,co,u,defer=True)
+                            weighted+=radial.potential(combined_nuclei[2],spectrum_only=True)
+                            joint_steps+=1
+                    else:
+                        weighted=fft.rfftn(rho.reshape(grid))
+                        weighted*=real_coul
+                    vj=fft.irfftn(weighted,s=grid,overwrite_x=True).ravel()
+                    del weighted
                 else:
                     vj=back(fft.fftn(rho.reshape(grid)).ravel()*coul)
                 if iso and not early_projection:
                     u=project_density(rho,spectrum)
                 del spectrum
-                if blocked_xc:
+                # The Bloch strain solve owns the real inverse FFT. A dense
+                # portable tile can finish the local energy and potential
+                # before its intermediate energy row leaves cache.
+                field=None
+                if (slim and lean_radial is not None and local_lda and not packed
+                        and not blocked_xc and os.getenv('AETHER_STRAIN_WORK')!='off'):
+                    field=_lda_fields(rho,libxc.eval_xc,hartree=vj)
+                if field is not None:
+                    potential,field_energy=field
+                    blocked_xc=True
+                    del field
+                elif blocked_xc:
                     potential,field_energy=_gamma_xc(rho,vj,libxc.eval_xc,lanes=xc_lanes)
                 elif local_lda:
                     if packed:
@@ -1888,6 +3090,12 @@ def _solve(p,b,start=None,comm=None):
                         field_energy=grid_comm.allreduce(local_energy)
                 elif local_xc:
                     field_energy=grid_comm.allreduce(float(np.dot(.5*vj[slab]+exc,rho[slab])))
+                elif slim and lean_radial is not None and not blocked_xc:
+                    # The new potential already owns its field. The real
+                    # inverse FFT is private and dead after this energy.
+                    vj*=.5
+                    vj+=exc
+                    field_energy=np.dot(vj,rho)
                 elif not blocked_xc:
                     field_energy=np.dot(.5*vj+exc,rho)
                 electronic=one+field_energy*dv+enuc
@@ -1897,7 +3105,7 @@ def _solve(p,b,start=None,comm=None):
                     # The adjoint projection gives exactly its grid integral.
                     electronic-=.5*np.sum((u-const)*combined_nuclei[2])
                 if iso:
-                    if reuse and cycle==0 and iso=='H':
+                    if reuse and cycle==0 and iso=='H' and not (warm and bloch_seed):
                         shared=(dm,rho if keep_seed_density else None,potential.copy(),electronic,u)
                     if iso=='D':shared=None
                 del vj
@@ -1919,7 +3127,9 @@ def _solve(p,b,start=None,comm=None):
                     # including when that field is reused on the edge mesh.
                     potential=projection(potential)
             out=h.copy()
-            if compact:
+            if products is not None:
+                out+=products.matrix(potential)*dv
+            elif projected is not None:
                 out[0]+=projected.matrix(potential)
             elif packed:
                 out+=packed.unpack(packed.reduce(potential)@pair_grid)*dv
@@ -1928,16 +3138,30 @@ def _solve(p,b,start=None,comm=None):
             elif gamma:
                 out[0]+=_sum_grid(grid_comm,_gamma_weight(ao[0],potential if local_xc else potential[slab],gram[0]))*dv
             else:
-                for a,w in zip(ao,out):
-                    w+=_sum_grid(grid_comm,a.conj().T@(a*potential[slab,None]))*dv
+                for i,(a,w) in enumerate(zip(ao,out)):
+                    left=bloch_adj[i] if bloch_adj is not None else a.conj().T
+                    w+=_sum_grid(grid_comm,left@(a*potential[slab,None]))*dv
+                    del left
             out=.5*(out+out.conj().transpose(0,2,1))
             residual=worst(float(np.max(abs(out-f))))
+            if transport and (not np.isfinite(residual) or residual>.02 or cycle>=10
+                              or (cycle and residual>1.5*trace[-1]['residualHa'])):
+                raise _RetryField(cycle+1)
+            if fractional:
+                free=float(total)-kbt*entropy
+                require(math.isfinite(free),'Nonfinite electronic free energy')
             converging=_reached(total-old if old is not None else None,residual,p['toleranceHa'],10*p['toleranceHa'])
             if ((panels and axial.screen) or use_local) and converging:
                 replayed=True
                 co=previous_co
                 continue
             trace.append(dict(cycle=cycle+1,density="GPU seed" if cycle<seeds else "CPU FP64",energyHa=float(total),residualHa=residual))
+            if fractional:
+                trace[-1].update(occupationElectrons=population,chemicalPotentialHa=mu,
+                                 entropyKb=entropy,freeEnergyHa=free)
+            if warm:
+                if iso is None:strain_seed['extraCycles']+=1
+                else:strain_seed['discardedCycles'][iso]+=1
             if panels:
                 trace[-1]['axialPanels']=axial.screen
             if local_grid is not None:trace[-1]['localBatches']=use_local
@@ -1960,7 +3184,11 @@ def _solve(p,b,start=None,comm=None):
             previous_full=not strict_panels or (len(trace)>=2 and not trace[-2]['axialPanels'])
             if local_grid is not None:
                 previous_full=len(trace)>=2 and not (use_local or trace[-2]['localBatches'])
-            if previous_full and cycle>=seeds and old is not None and abs(total-old)<p['toleranceHa'] and residual<10*p['toleranceHa']:
+            # A predicted input must pass a stricter rebuilt residual, too.
+            if (previous_full and cycle>=seeds and old is not None
+                    and (not fractional or abs(free-trace[-2]['freeEnergyHa'])<p['toleranceHa'])
+                    and abs(total-old)<p['toleranceHa'] and residual<10*p['toleranceHa']
+                    and (not (predicted or transport) or residual<=1.e-10)):
                 if not guarded or dense:break
                 reference=(dm,float(total))
                 dense=True
@@ -1972,20 +3200,53 @@ def _solve(p,b,start=None,comm=None):
             # Only bypass the first damped update if the actual rebuilt
             # operator preserves its occupied projector. All convergence
             # tests still run on a new SCF evaluation at the new operator.
-            same=gamma and cycle==0 and _same_filling(out[0],dm[0],edge)
+            same=not fractional and gamma and cycle==0 and _same_filling(out[0],dm[0],edge)
             if gamma and cycle==0 and grid_comm is not None:
                 same=all(grid_comm.allgather(bool(same)))
-            if same:
+            trial=None
+            if predict and cycle<6 and not same:
+                if cycle and residual>trace[-2]["residualHa"]*.8:
+                    predict=False
+                else:
+                    trial=_strain_step(out,errors[-1],memory+secants,strain_x)
+            if use_secants and len(fs)>1:
+                dr=errors[-1]-errors[-2]
+                if np.linalg.norm(dr)>1.e-8:
+                    pair=np.stack((dr,fs[-1]-fs[-2]))
+                    # Keep the k axis only for complex Bloch histories.
+                    secants.append(strain_adj@(pair if complex_fit else pair[:,0])@strain_inv)
+                    if len(secants)>12:secants.pop(0)
+            if trial is not None:
+                predicted=True
+                f=trial
+                strain_seed["predictions"]=strain_seed.get("predictions",0)+1
+            elif same:
                 undamped+=1
                 f=out
             else:
-                f=mix(fs,errors,None if grid_comm is not None else comm)
+                local_step=None
+                if transport and len(fs)>=3 and residual<.01:
+                    local_step=_local_diis(fs,errors)
+                f=local_step if local_step is not None else mix(fs,errors,None if grid_comm is not None else comm)
         else:raise ValueError('Periodic SCF did not converge for '+(iso or 'clamped'))
+        if use_secants and secants:
+            pending_secants[iso]=(memory+secants)[-12:]
         if vals is None:vals=np.linalg.eigvalsh(f)
         if comm is not None and grid_comm is None:vals=np.concatenate(comm.allgather(vals))
         points=[dict(k=q.tolist(),energiesEV=(a*HA_EV).tolist()) for q,a in zip(full_frac,vals[mapping])]
-        summary=bands['explain'](points,edge)
-        require(not summary['metallic'],'Closed-shell gap unresolved on this mesh')
+        if fractional:
+            # Keep points on the full uniform mesh for independent sums.
+            for point,index in zip(points,mapping):
+                point['occupations']=occupations[index].tolist()
+                point['representativeIndex']=index
+            summary=dict(occupationElectrons=population,chemicalPotentialHa=mu,
+                         entropyKb=entropy,freeEnergyHa=free)
+        else:
+            summary=bands['explain'](points,edge)
+        if transport and (summary['metallic'] or summary['gapEV']<=2.
+                          or np.linalg.norm(out-initial)>.02):
+            raise _RetryField(len(trace))
+        require(fractional or not summary['metallic'],'Closed-shell gap unresolved on this mesh')
         sites=[]
         if iso:
             for j,w,c in zip(p['sites'],z,co):
@@ -2000,18 +3261,52 @@ def _solve(p,b,start=None,comm=None):
                              radialFourthMomentA4=15*m4*BOHR_A**4,
                              nonGaussianParameter=m4/(m2*m2)-1.)
                 sites.append(dict(atom=j,coefficients=c.tolist(),**obs))
-        # Distributed FFTs leave rho intact. Only a checked, unscreened
+        # Compact and distributed evaluations retain rho. Only a checked
         # step can finish, so its scalar is the exact count to publish.
         # Never carry this value across a replay or an isotope seed hit.
-        if not split or electron_count is None:
+        if electron_count is None or not (split or compact):
             electron_count=integral(rho)
+        if fractional:
+            # cell.vol may be a NumPy scalar. Study validates an in-memory
+            # calculation with exactly the same contract as JSON readback.
+            electron_count=float(electron_count)
         res=dict(energyHa=float(total),trace=trace,sites=sites,points=points,
                     electrons=electron_count,epcEnergyHa=corr,nuclearResidualHa=stationarity,**summary)
         if panels:
             res['axialFullReplay']=replayed
-        if p['gradient']:
-            gm=runpy.run_path(str(Path(__file__).with_name('periodic_gradient.py')))
-            grad=gm['derivatives'](cell,k,kw,ao,grid,info,bloch,x,occ,vals[:,:edge],potential+local/dv,rho,gv,si,ionic,check_time)
+        if projected_force and (iso or trial_isotope is None):
+            # Use the density and nuclear weights of this converged
+            # iteration, including any nonzero eigensolver residual.
+            check_time()
+            spec=fft.rfftn(rho.reshape(grid))
+            spec*=real_coul
+            if iso:
+                spec+=radial.potential(z,spectrum_only=True)
+                joint_steps+=1
+            potential=fft.irfftn(spec,s=grid,overwrite_x=True).ravel()
+            del spec
+            potential+=projected.vrho
+            del projected.vrho
+        if trial_isotope is not None and iso is None:
+            # The clamped state seeds the electronic solve, but its force is
+            # absent from the selected isotope's optimization objective.
+            pass
+        elif gradient_batch is not None:
+            # rho is overwritten by the isotope comparison after solve().
+            # Only the basis derivative can be shared across the three states.
+            density_g=gradient_batch.capture(occ,vals[:,:edge],potential+local/dv,rho,grid,gv,si,ionic)
+            ion_grad=epc_grad=None
+            if iso and angular is None:
+                ion_grad=gm['radial_force'](lat,centers,charges,ids,s2,z,gv,grid,si,ionic,rho,
+                    density_g=density_g,shells=gradient_batch.shells,radial=gradient_batch.radial)
+            if iso and angular is not None:
+                ion_grad=angular.gradient(lat,centers,charges,ids,co,gv,grid,dv,si,ionic,rho,
+                    check_time=check_time,delta=delta,density_g=density_g)
+            del density_g
+            if iso and epc:epc_grad=epc.gradient(co)
+            gradient_batch.outputs.append((res,ion_grad,epc_grad))
+        elif p['gradient']:
+            grad=gm['derivatives'](cell,k,kw,ao,grid,info,orbital_lib,x,occ,vals[:,:edge],potential+local/dv,rho,gv,si,ionic,check_time,kinetic_cell)
             if iso:
                 if angular is None:
                     grad+=gm['radial_force'](lat,centers,charges,ids,s2,z,gv,grid,si,ionic,rho)
@@ -2026,11 +3321,119 @@ def _solve(p,b,start=None,comm=None):
             if local_only:scaled+=local
             potentials[iso or 'clamped']=(scaled,frozen*HA_EV)
         return res,out,rho
+
+    def relax_solve(iso,default):
+        nonlocal shared,old_fields
+        if old_fields is not None:
+            seed=_strain_guess((old_fields['core'],old_fields[iso]),frame,h,edge,base=default)
+            if seed is not None:
+                # A retry has to start before any derivative is captured.
+                # Keep the original SCF history of the successful solve.
+                try:
+                    a,field,r=solve(iso,seed,transport=True)
+                    a['transportedStart']=True
+                    return a,field,r
+                except _RetryField as exc:
+                    discarded=exc.args[0]
+                # Release the failed evaluation and its grid buffers first.
+                shared=old_fields=None
+                a,field,r=solve(iso,default)
+                a['relaxDiscardedCycles']=discarded
+                return a,field,r
+        return solve(iso,default)
+
     progress('Core Hamiltonian ready')
-    fixed,f0,r0=solve(None,h)
+    prior=strain_seed.pop('previous',None) if seedable else None
+    # Only private stress sequences have a stencil. Never reuse
+    # energy, integrals, converged densities or nuclear coefficients.
+    stencil=strain_seed.get('stencil') if seedable and nb<=8 else None
+    shifts=None
+    centered=(stencil is not None and 'gammaCenter' in strain_seed)
+    if centered:
+        fields=_bloch_predict(strain_seed['gammaCenter'],strain_seed['gammaSamples'],b['cell'],strain_seed)
+        prior=fields[:2]
+        shifts=dict(zip(('H','D'),fields[2:]))
+    elif stencil is not None:
+        fields=_strain_bracket(stencil,b['cell'])
+        shifts=strain_seed.pop('shifts',None)
+        if fields is not None:
+            prior=fields[:2]
+            shifts=dict(zip(('H','D'),fields[2:]))
+            strain_seed['interpolated']=strain_seed.get('interpolated',0)+1
+    if bloch_seed and not p['gradient']:
+        fields=_bloch_predict(strain_seed['center'],strain_seed['bloch'],b['cell'],strain_seed)
+        prior=fields[:2]
+        if 'stencil' in strain_seed:
+            shifts=dict(zip(('H','D'),fields[2:]))
+    guess=_strain_guess(prior,strain_x,h,edge) if prior is not None else None
+    if guess is not None:
+        strain_seed['starts']+=1
+        try:
+            fixed,f0,r0=solve(None,guess,warm=True)
+            # Reject a closing gap or a large departure from the prediction.
+            if fixed['gapEV']<=2. or np.linalg.norm(f0-guess)>.02:
+                del r0
+                guess=None
+            else:
+                strain_seed['extraCycles']-=len(fixed['trace'])
+        except ValueError as exc:
+            if str(exc) not in ('Periodic SCF did not converge for clamped',
+                                'Closed-shell gap unresolved on this mesh'):raise
+            guess=None
+        if guess is None:
+            strain_seed['retries']+=1
+            invariant=None
+    if guess is None:
+        fixed,f0,r0=relax_solve(None,h)
+    remember(None,fixed)
+    if seedable and fixed['gapEV']>2.:
+        strain_seed['previous']=(strain_adj@h@strain_inv,strain_adj@(f0-h)@strain_inv)
+    if trial_isotope is not None:
+        del r0
+        trial,_,_=solve(trial_isotope,f0)
+        if gradient_batch is not None:
+            gradient_batch.finish(cell,k,kw,ao,grid,info,orbital_lib,x,ids,check_time,kinetic_cell)
+        check_time()
+        require(all(abs(site['normalization']-1)<1e-8 for site in trial['sites']),
+                'Nuclear normalization failed')
+        return {trial_isotope:trial,'_clampedCycles':len(fixed['trace'])}
     results={}
+    new_shifts={}
+    if transfer:
+        proposed={'core':inverse.T@h@inverse,None:inverse.T@(f0-h)@inverse}
+        if fixed['gapEV']<=2.:old_fields=None
     for iso in ('H','D'):
-        res,_,rho=solve(iso,f0)
+        # Transport the isotope-specific Fock difference relative to
+        # the newly converged clamped state, in the original AO basis.
+        candidate=None
+        if shifts is not None and guess is not None:
+            candidate=_strain_guess((prior[0],shifts[iso]),strain_x,h,edge,base=f0)
+        if candidate is not None:
+            for key in ('isotopeStarts','isotopeRetries','discardedCycles'):
+                strain_seed.setdefault(key,dict(H=0,D=0))
+            strain_seed['isotopeStarts'][iso]+=1
+            try:
+                res,field,rho=solve(iso,candidate,warm=True)
+                if res['gapEV']<=2. or np.linalg.norm(field-candidate)>.02:
+                    candidate=None
+                else:
+                    strain_seed['discardedCycles'][iso]-=len(res['trace'])
+            except ValueError as exc:
+                if str(exc) not in ('Periodic SCF did not converge for '+iso,
+                                    'Closed-shell gap unresolved on this mesh',
+                                    'Nuclear lattice field failed to converge',
+                                    'Nuclear generalized eigenproblem residual is too large'):raise
+                candidate=None
+            if candidate is None:
+                strain_seed['isotopeRetries'][iso]+=1
+                invariant=shared=None
+        if candidate is None:
+            res,field,rho=relax_solve(iso,f0)
+        if transfer:
+            proposed[iso]=inverse.T@(field-f0)@inverse
+        remember(iso,res)
+        if (stencil is not None or bloch_seed or gamma_center) and res['gapEV']>2.:
+            new_shifts[iso]=strain_adj@(field-f0)@strain_inv
         # The converged isotope density is no longer needed after this norm.
         if rho.flags.writeable and not np.shares_memory(rho,r0):
             np.subtract(rho,r0,out=rho)
@@ -2039,9 +3442,46 @@ def _solve(p,b,start=None,comm=None):
         else:
             res['densityChangeL1']=integral(abs(rho-r0))
         del rho
-        res['gapChangeMeV']=1000*(res['gapEV']-fixed['gapEV'])
+        if not fractional:res['gapChangeMeV']=1000*(res['gapEV']-fixed['gapEV'])
         results[iso]=res
+    if transfer and min(fixed['gapEV'],results['H']['gapEV'],results['D']['gapEV'])>2.:
+        relax_fields['last']=(lat.copy(),centers.copy(),proposed)
+    # Store only tiny AO operators at identical fractional k labels. The
+    # strain history never seeds another force or relaxes the SCF checks.
+    if bloch_seed and len(new_shifts)==2 and fixed['gapEV']>2.:
+        fields=np.stack([strain_adj@h@strain_inv,strain_adj@(f0-h)@strain_inv,
+                         new_shifts['H'],new_shifts['D']])
+        entry=(np.asarray(b['cell']),fields)
+        if p['gradient']:strain_seed['center']=entry
+        elif len(strain_seed['bloch'])<12:strain_seed['bloch'].append(entry)
+    if gamma_center and len(new_shifts)==2 and fixed['gapEV']>2.:
+        fields=np.stack([strain_adj@h@strain_inv,strain_adj@(f0-h)@strain_inv,
+                         new_shifts['H'],new_shifts['D']])
+        if np.isfinite(fields).all() and np.max(abs(fields.imag))<1.e-12:
+            strain_seed['gammaCenter']=(np.asarray(b['cell']),fields.real.copy())
+    if centered:
+        if len(new_shifts)==2 and 'previous' in strain_seed and len(strain_seed['gammaSamples'])<12:
+            fields=np.stack([*strain_seed['previous'],new_shifts['H'],new_shifts['D']])
+            strain_seed['gammaSamples'].append((np.asarray(b['cell']),fields))
+    elif stencil is not None:
+        fields=None
+        if len(new_shifts)==2 and 'previous' in strain_seed:
+            strain_seed['shifts']=new_shifts
+            fields=(*strain_seed['previous'],new_shifts['H'],new_shifts['D'])
+        if len(stencil)<12:
+            stencil.append((np.asarray(b['cell']),fields))
     del r0
+    if gradient_batch is not None:
+        library=orbital_lib
+        if fixed_terms is not None:
+            library=dict(orbital_lib,coefficients=lambda *_: iter(fixed_terms))
+        gradient_batch.finish(cell,k,kw,ao,grid,info,library,x,ids,check_time,kinetic_cell)
+        gradient_batch=None
+    bloch_adj=None
+    if (slim and products is not None and required+(96<<20)<=budget*.8
+            and os.getenv('AETHER_STRAIN_WORK')!='off'):
+        strain_seed['pairStorage']=products.rows
+    products=None
     if predictor:predictor.close()
     if stream:
         results['radialField']=dict(mode='stream',sites=ns,pairsPerSite=npair,
@@ -2057,10 +3497,18 @@ def _solve(p,b,start=None,comm=None):
                                       smallestRelativeSingularValue=min(comm.allgather(packed.min_ratio)) if comm is not None else packed.min_ratio,
                                       orthogonalization='reciprocal Householder QR')
     if p['bareHydrogen']:results['hydrogenPotential']='bare Coulomb'
-    diff=1000*(results['D']['gapEV']-results['H']['gapEV'])
+    if fractional:
+        filling=dict(occupationModel='fermi-dirac',electronCount=int(cell.nelectron),
+                     kWeights=kw.tolist(),
+                     deltaFreeEnergyHa=results['D']['freeEnergyHa']-results['H']['freeEnergyHa'])
+    else:
+        filling=dict(deltaGapMeV=1000*(results['D']['gapEV']-results['H']['gapEV']))
     warnings=['Localized product of site-centred radial s orbitals. No proton exchange, intersite entanglement or explicit electron–proton correlation.',
               ('Bare Coulomb H/D. Other elements use GTH-PADE.' if p['bareHydrogen'] else 'Periodic valence GTH model at zero temperature.')+
               ' Mesh-only Kohn–Sham gaps. Check k sampling, electronic and nuclear bases and grid convergence.']
+    if fractional:
+        warnings[1]='Spin-degenerate Fermi occupations. smearingHa is electronic kBT only. Check k mesh, width, basis and grid convergence.'
+        warnings.append('Free energy includes electronic entropy only. No band edges, metallicity diagnosis, forces or stress.')
     if 'edgeMesh' in p:
         warnings.append('edgeCheck samples the fixed final potentials. The original gaps and isotope shift still refer to the SCF mesh.')
         if results['edgeCheck']['deltaGapMeV'] is None:
@@ -2087,7 +3535,10 @@ def _solve(p,b,start=None,comm=None):
         if p['epc']=='aether-epc-x':
             warnings.append('Unfitted Aether EPC-X prototype. Empirical mass dependence, no independent predictive validation.')
         else:warnings.append('The same EPC parameters were used for H and D.')
-    if min(b['mesh'])==1:warnings.append('At least one reciprocal direction samples only Γ. Off-grid extrema can be missed.')
+    if min(b['mesh'])==1:
+        warnings.append('At least one reciprocal direction samples only Γ. '+
+                        ('Resolve the occupation distribution on denser meshes.' if fractional
+                         else 'Off-grid extrema can be missed.'))
     if p.get('experimentalFFT'):
         warnings.append('Experimental user quadrature. Benchmark only. Verify against a denser mesh before interpreting any energy or gap.')
     check_time()
@@ -2097,11 +3548,18 @@ def _solve(p,b,start=None,comm=None):
                 engine='Aether periodic NEO / PySCF '+pyscf.__version__,settings=p,
                 model=('Bare H/D' if p['bareHydrogen'] else 'GTH-PADE')+' · LDA/VWN · local quantum H/D (Hartree product)'+(' · angular' if angular else '')+(' · '+p['epc'] if epc else ''),
                 labels=list(angular.labels) if angular else None,epcNormError=epc.norm_error if epc else None,mesh=b['mesh'],
-                aoEvaluation='separable' if tiled or p['aoMode']=='separable' else ('reciprocal' if info is not None else 'direct'),aoSeconds=ao_seconds,
+                aoEvaluation='separable' if tiled or p['aoMode']=='separable' else ('reciprocal' if info is not None or folded is not None else 'direct'),aoSeconds=ao_seconds,
                 acceleration=dict(mpiRanks=ranks,device=predictor.name if predictor else 'CPU',
-                                  gammaKernel='projected-pairs' if compact else ('stream' if bounded else ('blocked-syrk' if gamma else 'reference')),stationaryUpdates=undamped,
+                                  projectedGradient=projected_force,
+                                  gammaKernel='projected-pairs' if projected is not None else ('stream' if bounded else ('blocked-syrk' if gamma else 'reference')),stationaryUpdates=undamped,
                                   isotopeSeedHits=reused,stationaryMap=invariant_stats,
-                                  cachedAOBytes=tile_bytes if cached_blocks is not None else 0,
+                                  **({'nativeGammaSPPoints':native_sp_points} if native_sp_points else {}),
+                                  cachedAOBytes=tile_bytes if cached_blocks is not None else adj_bytes+product_bytes,
+                                  **({'blochPairBytes':product_bytes} if product_bytes else {}),
+                                  **({'retainedRadialBytes':retained_radial} if retained_radial else {}),
+                                  realGammaOrbitals=orbital_lib is not bloch,
+                                  realGammaGradient=real_gradient,
+                                  smallGammaStream=small_stream,
                                   reciprocalRows=bool(factored or compact),distributedFFT=bool(split),nativeRadial=bool(fused is not None),
                                   distinctZFactors=axial.m if axial is not None else 0,
                                   nativeAxial=bool(axial is not None and axial.native is not None),
@@ -2124,9 +3582,10 @@ def _solve(p,b,start=None,comm=None):
                                   mpiPartition='gamma-grid' if grid_comm is not None else ('k-points' if ranks>1 else 'serial'),
                                   translatedGammaAOs=int(translated),
                                   electronicSolver=solver,solverStats=solver_stats,estimatedPeakMiB=math.ceil(required/.8/2**20),
-                                  pairMode='sparse' if sparse else 'dense',nuclearPairBlocks=blocks,hermitianFFT=bool(half or compact),
+                                  pairMode='sparse' if sparse else 'dense',nuclearPairBlocks=blocks,
+                                  hermitianFFT=bool(half or compact or real_coul is not None),
                                   predictions=predictor.calls if predictor else 0,finalPrecision='CPU FP64'),
-                inequivalentK=total_k,fftMesh=list(grid),gridOverlapError=float(err),clamped=fixed,deltaGapMeV=diff,physicalConvergence='unresolved',
+                inequivalentK=total_k,fftMesh=list(grid),gridOverlapError=float(err),clamped=fixed,**filling,physicalConvergence='unresolved',
                 warnings=warnings,elapsedSeconds=time.perf_counter()-start,**results)
 
 

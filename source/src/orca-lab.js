@@ -330,6 +330,10 @@
     return {safe:false,spec:null,generated:null,issues};
   }
   const parse=(text,filename)=>parseDocument(text,filename);
+  // The source-preserving native route cannot be edited in the legacy form.
+  // It has a separate execution contract and must never fabricate a form spec.
+  const parseNative=text=>globalThis.OrcaNative?.parse(text) ??
+    {safe:false,issues:[tr('The ORCA Native parser is unavailable.','ORCA Native を読み込めません。')],source:null,files:[]};
   // An independent, data-only generator for the ORCA 7 Compound workflow.
   // No arbitrary compound statements, filenames or expressions enter here.
   // The local queue never executes this output.
@@ -374,5 +378,5 @@
     return parsed.spec;
   }
   globalThis.OrcaLab=Object.freeze({choices:Object.freeze(choices),numeric:Object.freeze(numeric),flags:Object.freeze(flags),
-    parse,validate,write,route,fromRoute,ecpElectrons,requires7,autoDeltaSCF});
+    parse,parseNative,validate,write,route,fromRoute,ecpElectrons,requires7,autoDeltaSCF});
 })();

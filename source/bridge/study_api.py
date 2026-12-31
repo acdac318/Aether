@@ -1,8 +1,10 @@
 """Restartable, local Aether studies. No credentials or remote submission."""
 import contextlib
+from contextvars import ContextVar
 from collections import deque
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 import hashlib
+import heapq
 import importlib.metadata
 import itertools
 import json
@@ -33,7 +35,7 @@ if not re.fullmatch(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:rc[1-9]\d
     raise ValueError("Invalid Aether VERSION")
 
 _BUSY=object()
-_CPU_JOBS=('PCET','instanton','pyscf','orca','psi4','isolatedSkill','bands','periodicNEO','localNEO','activeSpace','selectedCI','gfn2Xtb',
+_CPU_JOBS=('PCET','ISOTOPE','neoPair','instanton','pyscf','orca','psi4','isolatedSkill','bands','periodicNEO','localNEO','activeSpace','selectedCI','gfn2Xtb',
            'IR','NMR','TDA','DeltaSCF','NEO-HF','NEO-DFT','NEO-TDDFT','NEO-FCI',
            'NEO-CASCI','NEO-CASSCF','NEO-MP2','NEO-CCSD','NEO-CCSD(T)')
 
@@ -173,6 +175,7 @@ def versions():
     # Invalidate reuse when any shipped calculation source changes.
     out['code']=digest({p.name:hashlib.sha256(p.read_bytes()).hexdigest()
                         for p in sorted(HERE.glob('*.py')) if p.name!='__init__.py'})
+    if os.environ.get('AETHER_OPT_METRIC')=='identity':out['optimizationMetric']='identity'
     out['quantum']=module('study_quantum')['capabilities']()
     for engine,key in (('orca','AETHER_ORCA_BIN'),('psi4','AETHER_PSI4')):
         if os.environ.get(key) or engine=='orca' and os.name=='nt' and os.environ.get('AETHER_ORCA_WSL'):
@@ -231,6 +234,47 @@ from functools import lru_cache as _lru_cache
 @_lru_cache(maxsize=1)
 def _route_names():
     return tuple(module('materials_study')['ROUTES'])
+
+@_lru_cache(maxsize=1)
+def _checks():
+    return module('study_checks')
+
+@_lru_cache(maxsize=1)
+def _runtime():
+    return module('study_runtime')
+
+@_lru_cache(maxsize=1)
+def _pair_modules():
+    # Trusted code only. Each pair creates its own molecule and SCF objects.
+    return module('study_isotopes'),module('theory')
+
+_measurements=ContextVar('study_measurements',default=None)
+
+def _stage(**kw):
+    data=_measurements.get()
+    if data is not None:data.update(kw)
+
+def _preflight(q):
+    start=time.perf_counter()
+    try:_checks()['preflight'](q)
+    finally:_stage(preflightSeconds=time.perf_counter()-start)
+
+def _compute(q,jobs=None):
+    start,cpu=time.perf_counter(),time.process_time()
+    profile=None
+    if os.environ.get('AETHER_PROFILE_STUDY')=='1':
+        import cProfile
+        profile=cProfile.Profile()
+        profile.enable()
+    try:result=execute(q,_jobs=jobs)
+    finally:
+        if profile:profile.disable()
+    timing=dict(calculationSeconds=time.perf_counter()-start,workerCpuSeconds=time.process_time()-cpu)
+    if profile:
+        timing['functions']=_runtime()['hotspots'](profile)
+    if not jobs and q['kind']=='neoPair':jobs=_pair_modules()[1]['_engine']('jobs.py')
+    if jobs:timing['peakMiB']=jobs['peak_process_mib']()
+    return result,timing
 
 def _request(spec=None,*,method=None,structure=None,isotopes=None,**settings):
     q=json.loads(encode(spec or {}))
@@ -298,26 +342,24 @@ def prepared(spec):
     return q
 
 
-def execute(spec):
+def execute(spec,*,_jobs=None):
     q=prepared(spec)
     k=q['kind']
     if k=='isolatedSkill':return module('isolated_skills')['calculate'](q)
     if k in ('orca','psi4'):return module('local_engines')['calculate'](q)
     if k in ('vqe','sqd'):return module('study_quantum')['calculate'](q)
     if k in ('ISOTOPE','PCET'):return module('isotope_pcet')['calculate'](q)
+    if k=='neoPair':
+        iso,theory=_pair_modules()
+        return iso['calculate'](q,theory)
     if k=='isotopePCET':
         q['kind']='ISOTOPE' if 'atoms' in q else 'PCET'
         return module('isotope_pcet')['calculate'](q)
     if k=='pyscf':
-        q.pop('kind')
-        q.pop('maxSeconds',None)
-        defaults=dict(format='aether.pyscf.v1',engine='pyscf',name='Study',task='sp',method='rhf',
-                      basis='sto-3g',cores=1,memoryMB=1024,charge=0,multiplicity=1,pyscf={})
-        if set(q)-set(defaults)-{'atoms'} or q.get('engine','pyscf')!='pyscf':
-            raise ValueError('Unsupported PySCF field or engine')
-        q={**defaults,**q}
-        api=module('jobs')
-        q['pyscf']=api['validate'](q)
+        q=_checks()['molecular_spec'](q)
+        api=module('jobs') if _jobs is None else _jobs
+        # Keep explicit options distinguishable from defaults when run validates again.
+        api['validate'](q)
         from pyscf import lib
         with lib.with_omp_threads(q['cores']):return api['run'](q,verbose=0)
     if k in ('IR','NMR','TDA','DeltaSCF') or k.startswith('NEO-'):
@@ -336,11 +378,25 @@ def extract(r):
                  'correlationHa','totalEnergyEV','idealEnergyHa','residualHa','spinSquare','exactEnergyHa','variationalEnergyHa','correctedEnergyHa','pt2StdErrHa','pt2Ha','nuclearResidual'):
         add(name,r.get(name))
     if r.get('kind')=='isolatedSkill':add('voltageV',r.get('voltageV'))
+    if isinstance(r.get('massSeries'),dict):
+        for i,row in enumerate(r['massSeries'].get('variants',[]),1):
+            if isinstance(row,dict):
+                add('massSet%d.deltaZpeCm'%i,row.get('deltaZpeCm'))
+                add('massSet%d.imaginaryCount'%i,row.get('imaginaryCount'))
     if r.get('kind') in ('orca','psi4'):
         for name in ('orbitalGapEV','homoEV','lumoEV'):add(name,r.get(name))
+    periodic_fd = r.get('kind')=='periodicNEO' and r.get('occupationModel')=='fermi-dirac'
+    state_metrics = ('energyHa','gapEV')
+    if periodic_fd:
+        add('deltaFreeEnergyHa',r.get('deltaFreeEnergyHa'))
+        state_metrics = ('energyHa','freeEnergyHa','entropyKb','chemicalPotentialHa','occupationElectrons','electrons')
     for k in ('H','D','clamped'):
-        for name in ('energyHa','gapEV'):
+        for name in state_metrics:
             add(k+'.'+name,(r.get(k) or {}).get(name) if isinstance(r.get(k),dict) else None)
+        if r.get('kind')=='periodicNEO' and isinstance(r.get('stress'),dict):
+            for name in ('pressureGPa','maxStepDifferenceGPa'):
+                values=r['stress'].get(name)
+                if isinstance(values,dict):add(k+'.'+name,values.get(k))
     if r.get('pcet') and r.get('kind') in ('PCET','ISOTOPE'):
         pcet=r['pcet']
         for key in ('kie','log10Kie'):add(key,pcet.get(key))
@@ -421,7 +477,7 @@ def extract(r):
     return vals
 
 
-def rejection(q,r):
+def rejection(q,r,*,_payload_checked=False):
     if q['kind']=='gfn2Xtb' and r.get('rawAsymmetryHaBohr2',0)>1e-4:
         return 'Check raw GFN2 Hessian asymmetry, SCC tolerance and displacement'
     if (r.get('pcet') or {}).get('converged') is False:return 'Unresolved PCET thermal sum or proton grid'
@@ -433,6 +489,10 @@ def rejection(q,r):
         if r.get('status')!='parsed':return 'Input only. No measured output'
         if r.get('results',{}).get('converged') is not True:return 'Missing or failed SALMON ground-state convergence'
     if q['kind']=='periodicNEO':
+        if 'smearingHa' in q or r.get('occupationModel')=='fermi-dirac':
+            # Reading an archived record must verify the same physical
+            # identities as a new calculation, without scanning it twice.
+            return '' if _payload_checked else _checks()['rejection'](q,r)
         if r.get('edgeCheck') and r['edgeCheck'].get('deltaGapMeV') is None:return 'Band overlap on edge mesh'
         if not r.get('converged'):return 'Missing periodic SCF convergence'
         if r.get('deltaGapMeV') is None or any(r.get(i,{}).get('gapEV') is None for i in ('D','H')):
@@ -441,15 +501,159 @@ def rejection(q,r):
     return ''
 
 
-def _worker(q,seconds):
+def _worker_env(q):
     env=dict(os.environ,PYSCF_CONFIG_FILE=os.devnull)
+    env['AETHER_PROFILE_STUDY']='1' if (_measurements.get() or {}).get('profile') else '0'
     for k in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS','BLIS_NUM_THREADS'):
         env[k]=str(q.get('cores',1))
+    return env
+
+
+def _worker(q,seconds):
+    end=time.monotonic()+seconds
+    _preflight(q)
+    env=_worker_env(q)
     with __import__('tempfile').TemporaryDirectory(prefix='aether-worker-') as tmp:
-        proc=subprocess.run([sys.executable,'-I','-B','-X','utf8',str(HERE/'study_api.py'),'--worker'],
-            input=encode(q).encode(),capture_output=True,timeout=seconds,cwd=tmp,env=env)
+        start=time.perf_counter()
+        payload=encode(q).encode()
+        _stage(encodeSeconds=time.perf_counter()-start)
+        remaining=end-time.monotonic()
+        if remaining<=0:raise TimeoutError('Study budget deadline')
+        proc=subprocess.run([sys.executable,'-I','-B','-X','utf8',str(HERE/'study_api.py'),'--timed-worker'],
+            input=payload,capture_output=True,timeout=remaining,cwd=tmp,env=env)
     if proc.returncode:raise ValueError(proc.stderr.decode('utf8','replace')[-2500:] or f'Worker exited {proc.returncode}')
-    return json.loads(proc.stdout)
+    start=time.perf_counter()
+    reply=json.loads(proc.stdout)
+    _stage(decodeSeconds=time.perf_counter()-start,**reply['timing'])
+    if 'error' in reply:raise ValueError(reply['error'])
+    return reply['result']
+
+
+def _series_key(q):
+    """Only built-in molecular CPU jobs can share an interpreter."""
+    if q.get('kind')=='neoPair':
+        return (*_reservation(q),'neoPair',q.get('model'),q.get('method'),q.get('epc'))
+    if (q.get('kind')!='pyscf' or q.get('engine','pyscf')!='pyscf'
+            or q.get('method','rhf') not in ('rhf','uhf','pbe','pbe0','b3lyp','mp2','ccsd','ccsd(t)')):
+        return None
+    options=q.get('pyscf',{})
+    if (not isinstance(options,dict) or options.get('device','cpu')!='cpu'
+            or options.get('customBases') or options.get('ecpMap')):
+        return None
+    return _reservation(q)
+
+
+class _SeriesWorker:
+    """A bounded serial process, private to one resume. Never retry a failed request."""
+    def __init__(self):
+        self.proc=None
+
+    def close(self,*,abort=False):
+        if self.proc is None:return
+        child,self.proc=self.proc,None
+        try:
+            if abort and child.poll() is None:child.kill()
+            try:child.stdin.close()
+            except BrokenPipeError:pass
+            try:child.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+        finally:
+            child.stdout.close()
+            self.scratch.cleanup()
+
+    def _start(self,q,key):
+        import tempfile
+        self.scratch=tempfile.TemporaryDirectory(prefix='aether-series-')
+        try:
+            self.proc=subprocess.Popen([sys.executable,'-I','-B','-X','utf8',str(HERE/'study_api.py'),'--series-worker'],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                cwd=self.scratch.name,env=_worker_env(q))
+        except BaseException:
+            self.scratch.cleanup()
+            raise
+        self.key=key
+        self.index=0
+
+    def run(self,q,seconds,record):
+        import threading
+        key=_series_key(q)
+        if self.proc is not None and self.key!=key:self.close()
+        if key is None:return _worker(q,seconds)
+        deadline=time.monotonic()+seconds
+        try:_preflight(q)
+        except Exception:
+            if self.proc is not None:
+                record['workerPoint']=self.index+1
+                self.close(abort=True)
+            raise
+        if time.monotonic()>=deadline:raise TimeoutError('Study budget deadline')
+        if self.proc is None:self._start(q,key)
+        child=self.proc
+        self.index+=1
+        record['workerPoint']=self.index
+        expired=threading.Event()
+        def stop():
+            expired.set()
+            if child.poll() is None:child.kill()
+        watchdog=threading.Timer(max(0,deadline-time.monotonic()),stop)
+        try:
+            watchdog.start()
+            try:
+                child.stdin.write(encode(q).encode()+b'\n')
+                child.stdin.flush()
+                line=child.stdout.readline()
+            finally:
+                watchdog.cancel()
+                watchdog.join()
+            if expired.is_set():raise TimeoutError(f'Study worker timed out after {seconds} seconds')
+            if not line:raise RuntimeError(f'Study worker exited unexpectedly ({child.poll()})')
+            start=time.perf_counter()
+            reply=json.loads(line)
+            _stage(decodeSeconds=time.perf_counter()-start,**reply.get('timing',{}))
+            if 'error' in reply:raise ValueError(reply['error'])
+            if reply['index']!=self.index:raise RuntimeError('Unexpected Study worker response')
+            if self.index>=32 or reply['retire']:self.close()
+            return reply['result']
+        except BaseException:
+            self.close(abort=True)
+            raise
+
+
+def _series_main(stream):
+    import gc,tempfile
+    jobs=module('jobs')
+    key=None
+    for index in range(1,33):
+        line=sys.stdin.buffer.readline()
+        if not line:return
+        cpu=time.process_time()
+        try:
+            q=json.loads(line)
+            budget=_series_key(q)
+            if budget is None or (key is not None and key!=budget):
+                raise ValueError('Incompatible CPU worker request')
+            key=budget
+            cwd=os.getcwd()
+            with tempfile.TemporaryDirectory(dir=cwd) as scratch:
+                os.chdir(scratch)
+                try:
+                    result,timing=_compute(q,jobs)
+                    gc.collect()
+                finally:os.chdir(cwd)
+            peak=timing['peakMiB']
+            retire=peak is not None and peak*2**20>.75*key[1]*1e6
+            packet=encode(dict(result=result,index=index,retire=retire,timing=timing)).encode()
+            del result,q
+        except Exception as exc:
+            packet=encode(dict(error=(type(exc).__name__+': '+str(exc))[-2500:],
+                timing=dict(workerCpuSeconds=time.process_time()-cpu))).encode()
+            retire=True
+        stream.write(packet+b'\n')
+        stream.flush()
+        del packet
+        if retire:return
 
 
 def _live(pid):
@@ -477,7 +681,7 @@ class Results:
 
     @property
     def records(self):
-        return [self.study.get(k) for k in self.ids]
+        return list(self.study._records(self.ids))
 
     def validate(self,metric=None,tolerance=None,axes=None):
         rows=self.records
@@ -491,9 +695,140 @@ class Results:
         return self.study.figure(self.records,metric)
 
 
+class _WorkflowFrontier:
+    """Release successors only after checking the committed result in this Study.
+
+    The queue contains input hashes, not pending ledger entries. In particular a
+    partial budget must not create jobs for a later unqualified resume() to run.
+    """
+    def __init__(self, study, plan, limits, audit):
+        self.study, self.limits, self.audit = study, limits, audit
+        self.jobs = {j['id']:j for j in plan['jobs']}
+        self.children = {i:[] for i in self.jobs}
+        self.needs = {}
+        for i, j in self.jobs.items():
+            parents = set(j['after'])
+            self.needs[i] = len(parents)
+            for p in parents:
+                self.children[p].append(i)
+        # Topological order was checked at compile time. Prioritize deeper
+        # chains in parallel, retain the declared order in sequential mode.
+        depth = {}
+        for i in reversed(self.jobs):
+            depth[i] = 1 + max((depth[c] for c in self.children[i]), default=0)
+        parallel = limits and limits['workers'] > 1
+        self.rank = {i:(-depth[i] if parallel else 0, n) for n,i in enumerate(self.jobs)}
+        self.queues, self.aliases, self.ids = {}, {}, {}
+        self.watching, self.completed, self.rows = {}, {}, {}
+        self.subscribed = 0
+        self.release(i for i,n in self.needs.items() if n == 0)
+
+    def release(self, steps):
+        ready = deque(steps)
+        if not ready:return
+        with self.study.db() as c:
+            while ready:
+                i = ready.popleft()
+                q = self.jobs[i]['input']
+                h = digest([q,self.study.env])
+                if h in self.completed:
+                    self.publish(i,dict(self.completed[h],reused=True),ready)
+                    continue
+                if h in self.aliases:
+                    self.aliases[h].append(i)
+                    continue
+                self.aliases[h] = [i]
+                row = c.execute("SELECT id,status,owner FROM jobs WHERE hash=? AND status IN ('complete','pending','running') ORDER BY rowid DESC LIMIT 1",(h,)).fetchone()
+                if row:
+                    k, status, owner = row
+                    self.ids[h] = k
+                    if status == 'complete':
+                        self.finish(h,True,ready,c)
+                        continue
+                    if status == 'running':
+                        host, pid = json.loads(owner)
+                        if host != platform.node() or _live(pid):
+                            self.watch(h)
+                            continue
+                size = _fits(q,self.limits) if self.limits else (1,0)
+                heapq.heappush(self.queues.setdefault(size,[]),(self.rank[i],h))
+
+    def publish(self, i, row, ready):
+        self.rows[i] = row
+        if row['status'] == 'complete':
+            for child in self.children[i]:
+                self.needs[child] -= 1
+                if not self.needs[child]:ready.append(child)
+
+    def finish(self, h, reused=False, ready=None, connection=None):
+        doc = (self.study._checked(connection,self.ids[h]) if connection is not None
+               else self.study.get(self.ids[h]))
+        if digest([doc['input'],doc['versions']]) != h:
+            raise ValueError('Workflow input or implementation changed')
+        if doc['status'] == 'running':
+            self.watch(h)
+            return
+        # A declined retry is not a size constraint on unrelated fresh work.
+        # Transient resource contention was already signaled by _claim.
+        if doc['status'] == 'pending':return
+        report = dict(self.audit(doc),reused=reused)
+        self.completed[h] = report
+        new = deque() if ready is None else ready
+        for n,i in enumerate(self.aliases.pop(h)):
+            self.publish(i,dict(report,reused=(reused or n>0)),new)
+        if ready is None:self.release(new)
+
+    def watch(self,h):
+        self.subscribed += 1
+        budget = self.study.budget()
+        limit = self.study.timeout
+        if budget.get('remainingSeconds') is not None:
+            limit = min(limit,budget['remainingSeconds']-budget['limits'].get('reserveSeconds',0))
+        self.watching[h] = time.monotonic() + max(0.,limit)
+
+    def poll(self):
+        # Across processes only poll status; read and verify the payload once.
+        with self.study.db() as c:
+            for h,deadline in list(self.watching.items()):
+                status = c.execute('SELECT status,owner FROM jobs WHERE id=?',(self.ids[h],)).fetchone()
+                if not status:raise KeyError('Subscribed job disappeared')
+                orphan = False
+                if status[0]=='running':
+                    host,pid=json.loads(status[1])
+                    orphan = host==platform.node() and not _live(pid)
+                if orphan or status[0]=='pending':
+                    # Recheck under the claim transaction. Another client may
+                    # have recovered it while this observer was polling.
+                    del self.watching[h]
+                    i=self.aliases[h][0]
+                    size=_fits(self.jobs[i]['input'],self.limits) if self.limits else (1,0)
+                    heapq.heappush(self.queues.setdefault(size,[]),(self.rank[i],h))
+                elif status[0] != 'running':
+                    del self.watching[h]
+                    self.finish(h,True,connection=c)
+                elif time.monotonic() >= deadline:
+                    # Preserve a live owner's claim. Resume can subscribe again.
+                    del self.watching[h]
+
+    def claim(self,h):
+        i = self.aliases[h][0]
+        job = self.jobs[i]
+        if h not in self.ids:
+            self.ids[h] = self.study.plan([job['input']]).ids[0]
+        d = self.study._claim(self.ids[h],self.limits)
+        if d is None:
+            return self.finish(h,True)
+        elif d is not _BUSY:
+            d['dependencies'] = list(dict.fromkeys(self.rows[x]['id'] for x in job['after']))
+        return d
+
+
 class Study:
     """One local SQLite ledger per project. Inputs and every attempt remain queryable."""
-    def __init__(self,title,root=None,*,timeout=1800,max_workers=None,max_cores=None,max_memory_mb=None):
+    def __init__(self,title,root=None,*,timeout=1800,max_workers=None,max_cores=None,max_memory_mb=None,profile=False):
+        epoch,init,cpu=time.time(),time.perf_counter(),time.thread_time()
+        if type(profile)!=bool:raise ValueError('Use a boolean profile flag')
+        self.profile=profile
         if not isinstance(title,str) or not title.strip():raise ValueError('Study title required')
         if type(timeout)!=int or timeout<1:raise ValueError('Use positive seconds')
         self.title,self.timeout=title,timeout
@@ -510,17 +845,66 @@ class Study:
             CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY, hash TEXT, status TEXT, owner TEXT, data TEXT);
             CREATE INDEX IF NOT EXISTS lookup ON jobs(hash,status);
             CREATE INDEX IF NOT EXISTS active ON jobs(status) WHERE status='running';
+            CREATE INDEX IF NOT EXISTS unfinished ON jobs(status) WHERE status IN ('pending','running');
             CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, created TEXT, body TEXT);
+            CREATE TABLE IF NOT EXISTS study_budget(id INTEGER PRIMARY KEY CHECK(id=1),body TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS study_phases(label TEXT,start REAL,duration REAL,cpu REAL,outcome TEXT);
             """)
         with self.db() as c:
             c.execute('BEGIN IMMEDIATE')
             if not c.execute('SELECT 1 FROM events LIMIT 1').fetchone():
-                c.execute('INSERT INTO events(created,body) VALUES(?,?)',(stamp(),encode(dict(category='title',text=title))))
+                c.execute('INSERT INTO events(created,body) VALUES(?,?)',(datetime.fromtimestamp(epoch,timezone.utc).isoformat(),encode(dict(category='title',text=title))))
+            if profile:
+                c.execute('INSERT INTO study_phases VALUES(?,?,?,?,?)',
+                          ('environment',epoch,time.perf_counter()-init,time.thread_time()-cpu,'complete'))
 
     @contextlib.contextmanager
     def db(self):
         with contextlib.closing(sqlite3.connect(self.file,timeout=30)) as c:
             with c:yield c
+
+    def budget(self,limits=None):
+        """Set fixed local CPU limits once, or inspect the balance without resetting it."""
+        cap=_capacity(self._operator) if limits is not None else {}
+        with self.db() as c:
+            c.execute('BEGIN IMMEDIATE' if limits is not None else 'BEGIN')
+            return _runtime()['configure'](c,limits,cap)
+
+    @contextlib.contextmanager
+    def phase(self,name):
+        """Instrument optional orchestration stages without saving prompts or secrets."""
+        if not isinstance(name,str) or not re.fullmatch(r'[a-zA-Z][a-zA-Z0-9._-]{0,63}',name):
+            raise ValueError('Use a short phase name')
+        epoch,t,cpu=time.time(),time.perf_counter(),time.thread_time()
+        outcome='failed'
+        try:
+            yield
+            outcome='complete'
+        finally:
+            values=(name,epoch,time.perf_counter()-t,time.thread_time()-cpu,outcome)
+            with self.db() as c:c.execute('INSERT INTO study_phases VALUES(?,?,?,?,?)',values)
+
+    def timing(self,*,trace=False):
+        return _runtime()['report'](self,trace)
+
+    def preflight(self,requests):
+        rows=[]
+        for spec in requests:
+            start=time.perf_counter()
+            try:
+                q=_request(spec)
+                _preflight(q)
+                with self.db() as c:
+                    h=digest([q,self.env])
+                    row=c.execute("SELECT id FROM jobs WHERE hash=? ORDER BY rowid DESC LIMIT 1",(h,)).fetchone()
+                    saved=self._checked(c,row[0]) if row else None
+                answer=dict(status='screened' if q['kind'] in ('pyscf','periodicNEO','bands','neoPair') or q['kind'].startswith('NEO-') else 'unassessed',
+                    previous=saved['status'] if saved else None,id=row[0] if row else None,
+                    physicalConvergence='unassessed')
+            except (ValueError,TypeError,KeyError,IndexError) as e:
+                answer=dict(status='invalid',error=str(e))
+            rows.append(dict(**answer,seconds=time.perf_counter()-start))
+        return rows
 
     def note(self,category,text):
         with self.db() as c:c.execute('INSERT INTO events(created,body) VALUES(?,?)',(stamp(),encode(dict(category=category,text=text))))
@@ -531,7 +915,11 @@ class Study:
     def _checked(self,c,k):
         r=c.execute('SELECT hash,status,data FROM jobs WHERE id=?',(k,)).fetchone()
         if not r:raise KeyError('No such job in this study')
-        h,status,raw=r
+        return self._verified_job(k,*r)
+
+    @staticmethod
+    def _verified_job(k,h,status,raw):
+        """Apply identical integrity and eligibility checks to all read paths."""
         data=_unpack_job(raw)
         q,result=data['input'],data['result']
         if (data['id']!=k or status!=data['status'] or data['method']!=q['kind'] or
@@ -548,6 +936,19 @@ class Study:
 
     def get(self,k):
         with self.db() as c:return self._checked(c,k)
+
+    def _records(self,ids):
+        """Read in caller order using one snapshot, also for large ID lists."""
+        with self.db() as c:
+            c.execute('BEGIN')
+            for k in ids:
+                yield self._checked(c,k)
+
+    def _matching(self,c,h,status):
+        """Exact input and environment key, newest first. Verify before use."""
+        for record in c.execute('''SELECT id,hash,status,data FROM jobs
+                WHERE hash=? AND status=? ORDER BY rowid DESC''',(h,status)):
+            yield self._verified_job(*record)
 
     def compact(self):
         """Compress legacy result rows in an idle study, then release free pages.
@@ -575,14 +976,42 @@ class Study:
                 c.execute('VACUUM')
         return dict(recordsCompressed=count,bytesBefore=before,bytesAfter=self.file.stat().st_size)
 
+    def _rows(self,c,detail,limit=-1,offset=0,*,total=None):
+        # Most ledgers append contiguous rowids. Prove continuity within the
+        # same snapshot before seeking directly. Older/sparse ledgers use OFFSET.
+        start=-(2**63)
+        if offset and total is not None:
+            if offset>=total:return
+            lo,hi=c.execute('SELECT (SELECT min(rowid) FROM jobs), (SELECT max(rowid) FROM jobs)').fetchone()
+            if hi-lo+1==total:
+                start,offset=lo+offset,0
+        for record in c.execute('''SELECT id,hash,status,data FROM jobs
+                WHERE rowid>=? ORDER BY rowid LIMIT ? OFFSET ?''',(start,limit,offset)):
+            row=self._verified_job(*record)
+            if not detail:
+                for key in ('input','result','versions'):row.pop(key)
+            yield row
+
     def monitor(self,*,detail=False):
+        """Stream and verify every row, including non-current environments."""
         with self.db() as c:
             c.execute('BEGIN')
-            for k, in c.execute('SELECT id FROM jobs ORDER BY rowid'):
-                row=self._checked(c,k)
-                if not detail:
-                    for key in ('input','result','versions'):row.pop(key)
-                yield row
+            yield from self._rows(c,detail)
+
+    def monitor_page(self,offset=0,limit=100,*,detail=False):
+        """Count and read a page in one snapshot. Only returned rows are verified."""
+        if type(offset)!=int or type(limit)!=int or not 0<=offset<2**63 or not 1<=limit<2**63:
+            raise ValueError('Invalid page')
+        with self.db() as c:
+            c.execute('BEGIN')
+            total=c.execute('SELECT count(*) FROM jobs').fetchone()[0]
+            return dict(total=total,jobs=list(self._rows(c,detail,limit,offset,total=total)))
+
+    def _unfinished_ids(self):
+        with self.db() as c:
+            return [self._verified_job(*r)['id'] for r in c.execute(
+                """SELECT id,hash,status,data FROM jobs
+                   WHERE status IN ('pending','running') ORDER BY rowid""")]
 
     _workflow_input=staticmethod(_request)
     _workflow_digest=staticmethod(digest)
@@ -647,11 +1076,22 @@ class Study:
         """Check a declared external value against a calculation and log exclusions."""
         return module('study_reference')['assess'](self,spec)
 
-    def workflow(self,spec,*,max_new=0,workers=1,max_cores=None,max_memory_mb=None):
+    def workflow(self,spec,*,max_new=0,workers=1,max_cores=None,max_memory_mb=None,reuse_worker=False):
         """Preview by default. A positive budget runs released local jobs only."""
-        return module('research_skills')['execute'](self,spec,max_new,workers,max_cores,max_memory_mb)
+        if type(reuse_worker)!=bool or (reuse_worker and workers!=1):
+            raise ValueError('reuse_worker requires one serial workflow worker')
+        return module('research_skills')['execute'](self,spec,max_new,workers,max_cores,max_memory_mb,reuse_worker)
 
-    def plan(self,requests,*,force=False):
+    def _workflow_rows(self,plan,max_new,workers,max_cores,max_memory_mb,audit,reuse_worker=False):
+        limits=self._limits(workers,max_cores,max_memory_mb)
+        dag=_WorkflowFrontier(self,plan,limits,audit)
+        series=_SeriesWorker() if reuse_worker else None
+        try:self._dispatch(dag.queues,max_new,limits,series,dag=dag)
+        finally:
+            if series is not None:series.close()
+        return {i:dag.rows[i] for i in dag.jobs if i in dag.rows}
+
+    def plan(self,requests,*,force=False,_retry_of=None,_retain_failure=False):
         ids=[]
         with self.db() as c:
             c.execute('BEGIN IMMEDIATE')
@@ -660,9 +1100,36 @@ class Study:
                 h=digest([q,self.env])
                 existing=c.execute("SELECT id FROM jobs WHERE hash=? AND status IN ('complete','pending','running') ORDER BY rowid DESC LIMIT 1",(h,)).fetchone()
                 if existing and not force:ids.append(existing[0]);continue
+                if _retry_of and not force:
+                    # A resumed recovery must advance past a failed strategy,
+                    # even with one new attempt per call. Keep the check inside
+                    # the planner transaction so independent clients agree.
+                    previous=next((row for status in ('excluded','failed')
+                                   for row in self._matching(c,h,status)
+                                   if row.get('retryOf')==_retry_of),None)
+                    if previous:
+                        ids.append(previous['id'])
+                        continue
+                # Repeating an unsuccessful input via run(), a resumed DAG
+                # or force=True consumes the same retry allowance as retry().
+                retry_of=_retry_of
+                if not retry_of:
+                    last=c.execute("SELECT id,status FROM jobs WHERE hash=? AND status IN ('complete','failed','excluded') ORDER BY rowid DESC LIMIT 1",(h,)).fetchone()
+                    if last and last[1]!='complete':
+                        failed=self._checked(c,last[0])
+                        retry_of=last[0]
+                        if not force and _retain_failure and failed.get('failureClass') not in ('budget','retryable'):
+                            ids.append(failed['id'])
+                            continue
+                        if not force and failed.get('failureClass')=='input':
+                            try:_preflight(q)
+                            except _checks()['PreflightError']:
+                                ids.append(failed['id'])
+                                continue
                 k=uuid.uuid4().hex
                 d=dict(id=k,method=q['kind'],input=q,inputHash=digest(q),result={},status='pending',error='',
                        created=stamp(),digest='',metrics={},versions=self.env)
+                if retry_of:d['retryOf']=retry_of
                 c.execute('INSERT INTO jobs VALUES (?,?,?,?,?)',(k,h,'pending','',encode(d)))
                 ids.append(k)
         return Results(self,ids)
@@ -672,11 +1139,31 @@ class Study:
             c.execute('BEGIN IMMEDIATE')
             d=self._checked(c,k)
             s=d['status']
-            owner=c.execute('SELECT owner FROM jobs WHERE id=?',(k,)).fetchone()[0]
-            if s=='running':
-                host,pid=json.loads(owner)
-                if host!=platform.node() or _live(pid):return None
-            elif s!='pending':return None
+            if s not in ('pending','running'):return None
+            limits_row=c.execute('SELECT body FROM study_budget WHERE id=1').fetchone()
+            budget=json.loads(limits_row[0]) if limits_row else None
+            if s=='running' or (budget and budget['leases']):
+                # Resolve dead local owners before testing available capacity,
+                # even if the interrupted job itself has no remaining budget.
+                # Never infer death from elapsed time or a remote PID.
+                owners=c.execute("SELECT id,owner FROM jobs WHERE status='running'").fetchall()
+                for key,who in owners:
+                    if key!=k and (not budget or key not in budget['leases']):continue
+                    host,pid=json.loads(who)
+                    if host!=platform.node() or pid==os.getpid() or _live(pid):continue
+                    interrupted=d if key==k else self._checked(c,key)
+                    charge=None
+                    if budget:
+                        charge=budget['leases'].pop(key)['cost']
+                        budget['coreSeconds']+=charge
+                        _runtime()['store'](c,budget)
+                    event=dict(id=key,started=interrupted.pop('started',None),
+                               deadline=interrupted.pop('budgetDeadline',None),reservedCoreSecondsCharged=charge)
+                    c.execute('INSERT INTO events(created,body) VALUES(?,?)',
+                              (stamp(),encode(dict(category='interrupted-worker',text=event))))
+                    interrupted.update(status='pending',interruptions=interrupted.get('interruptions',0)+1)
+                    c.execute("UPDATE jobs SET status='pending',owner='',data=? WHERE id=?",(encode(interrupted),key))
+                if d['status']=='running':return None
             if d['versions']!=self.env:raise ValueError('Calculation environment changed. Re-plan explicitly to record the new version.')
             if digest(d['input'])!=d['inputHash']:raise ValueError('Input digest mismatch')
             if limits:
@@ -698,31 +1185,94 @@ class Study:
                         return _BUSY
                 d['reservation']=dict(cores=cores,memoryMB=ram,**limits)
             else:d.pop('reservation',None)
+            if budget:
+                cores,ram=_reservation(d['input'])
+                if not _runtime()['reserve'](c,budget,d,cores,ram,self.timeout):
+                    return _BUSY if limits and budget['leases'] else None
             d.update(status='running',started=stamp())
             c.execute('UPDATE jobs SET status=?,owner=?,data=? WHERE id=?',('running',encode([platform.node(),os.getpid()]),encode(d),k))
             return d
 
-    def _run_claim(self,d):
+    def _run_claim(self,d,series=None,*,deadline=None):
         k=d['id']
         q=d['input']
         start=time.monotonic()
+        timing={'profile':self.profile}
+        token=_measurements.set(timing)
         try:
             sec=q.get('maxSeconds',self.timeout)
             if type(sec)!=int or sec<=0 or sec>self.timeout:raise ValueError('Increase Study timeout to cover request.maxSeconds')
-            r=_worker(q,sec)
-            reason=rejection(q,r)
+            if deadline is not None:
+                sec=min(sec,deadline-time.monotonic())
+                if sec<=0:raise TimeoutError('Comparison deadline')
+            if 'budgetDeadline' in d:
+                sec=min(sec,d['budgetDeadline']-time.time())
+                if sec<=0:raise TimeoutError('Study budget deadline')
+            r=_worker(q,sec) if series is None else series.run(q,sec,d)
+            received=time.monotonic()
+            if 'calculationSeconds' in timing:
+                timing['launchAndIoSeconds']=max(0,received-start-timing['calculationSeconds']-timing.get('preflightSeconds',0))
+            malformed=_checks()['rejection'](q,r)
+            if malformed:raise ValueError('Incomplete output: '+malformed)
+            reason=rejection(q,r,_payload_checked=True)
+            if isinstance(r.get('execution'),dict):
+                ex=r['execution']
+                stages=ex.get('stages',[])
+                calls=ex.get('scfCalls',0)
+                if (type(calls)!=int or calls<0 or not isinstance(stages,list) or
+                        any(not isinstance(v,dict) or type(v.get('cycles',0))!=int or v.get('cycles',0)<0
+                            or type(v.get('seconds',0)) not in (int,float)
+                            or not 0<=v.get('seconds',0)<math.inf for v in stages)):
+                    raise ValueError('Invalid output SCF timing')
+                prior=ex.get('priorStages',{})
+                if ('priorStages' in ex and (len(stages)!=24 or not isinstance(prior,dict)
+                        or type(prior.get('count'))!=int or prior['count']<1
+                        or type(prior.get('cycles'))!=int or prior['cycles']<0
+                        or type(prior.get('seconds')) not in (int,float)
+                        or not 0<=prior['seconds']<math.inf)):
+                    raise ValueError('Invalid earlier SCF timing')
+                seconds=sum(v.get('seconds',0) for v in stages)+prior.get('seconds',0)
+                if not seconds<math.inf:raise ValueError('Invalid output SCF duration')
+                timing.update(scfCalls=calls,cycles=sum(v.get('cycles',0) for v in stages)+prior.get('cycles',0),
+                    scfSeconds=seconds,stagesMayBeTruncated=len(stages)>=24)
+                if prior:timing['summarizedStages']=prior['count']
+            notes=_checks()['observe'](q,r)
+            if notes:d['observations']=notes
             d.update(result=r,metrics=extract(r),digest=digest(r),error=reason,status='excluded' if reason else 'complete')
+            timing['validationSeconds']=time.monotonic()-received
         except Exception as e:
-            d.update(status='failed',error=str(e))
+            if series is not None:series.close(abort=True)
+            d.update(status='failed',error=str(e),failureClass=_checks()['classify'](e))
+            timing['failureSeconds']=time.monotonic()-start
         except BaseException:
-            with self.db() as c:c.execute("UPDATE jobs SET status='pending',owner='',data=? WHERE id=?",(encode(dict(d,status='pending')),k))
+            self._unclaim(d,time.monotonic()-start)
             raise
-        d.update(finished=stamp(),wallSeconds=time.monotonic()-start)
+        finally:_measurements.reset(token)
+        d.update(finished=stamp(),wallSeconds=time.monotonic()-start,timing=timing)
         payload=encode(d)
         if d['status'] in ('complete','excluded'):payload=_pack_job(payload)
-        with self.db() as c:c.execute("UPDATE jobs SET status=?,owner='',data=? WHERE id=?",(d['status'],payload,k))
+        with self.db() as c:
+            c.execute("UPDATE jobs SET status=?,owner='',data=? WHERE id=?",(d['status'],payload,k))
+            if 'budgetDeadline' in d:_runtime()['settle'](c,d)
 
-    def _limits(self,workers,max_cores,max_memory_mb):
+    def _unclaim(self,d,seconds):
+        with self.db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            # Never persist a partially assembled result from an interrupted
+            # validation. Account for re-entry just as for a dead worker.
+            d=self._checked(c,d['id'])
+            if 'budgetDeadline' in d:
+                _runtime()['settle'](c,dict(d,wallSeconds=seconds))
+            event=dict(id=d['id'],started=d.pop('started',None),
+                       deadline=d.pop('budgetDeadline',None),wallSeconds=seconds)
+            c.execute('INSERT INTO events(created,body) VALUES(?,?)',
+                      (stamp(),encode(dict(category='interrupted-worker',text=event))))
+            d.update(status='pending',interruptions=d.get('interruptions',0)+1)
+            c.execute("UPDATE jobs SET status='pending',owner='',data=? WHERE id=?",(encode(d),d['id']))
+
+    def _limits(self,workers,max_cores,max_memory_mb,reuse_worker=False):
+        if type(reuse_worker)!=bool or (reuse_worker and workers!=1):
+            raise ValueError('reuse_worker requires a boolean and one serial worker')
         _positive(workers,'workers')
         if workers==1 and max_cores is None and max_memory_mb is None and not any(self._operator[1:]):
             return None
@@ -734,7 +1284,7 @@ class Study:
             limits[k]=cap[k] if v is None else v
         return limits
 
-    def _schedule(self,ids,max_new,limits):
+    def _schedule(self,ids,max_new,limits,series=None):
         # Preflight the planned set before consuming any points. Workers
         # exclusively run the isolated subprocess, never solver code in threads.
         queues={}
@@ -750,55 +1300,74 @@ class Study:
                 if d['versions']!=self.env:raise ValueError('Calculation environment changed. Re-plan explicitly.')
                 size=_fits(d['input'],limits)
                 queues.setdefault(size,deque()).append((position,k))
-        active=set()
+        self._dispatch(queues,max_new,limits,series)
+
+    def _dispatch(self,queues,max_new,limits,series=None,*,dag=None):
+        # Keep O(1) extraction for ordinary sweeps. A workflow may release
+        # higher priority entries as soon as one worker completes.
+        active={}
         count=0
         start=time.monotonic()
-        slots=min(limits['workers'],limits['maxCores'])
+        slots=min(limits['workers'],limits['maxCores']) if limits else 1
         with ThreadPoolExecutor(max_workers=slots,thread_name_prefix='study') as pool:
-            while queues or active:
+            while queues or active or (dag and dag.watching):
+                if dag and dag.watching:dag.poll()
                 # If one size does not fit, skip its entire queue until the next
                 # completion. A RAM-bound sweep then needs no per-point retry scan.
                 blocked=set()
                 while len(active)<slots and len(blocked)<len(queues):
                     if max_new is not None and count>=max_new:break
                     size=min((x for x in queues if x not in blocked),key=lambda x:queues[x][0][0])
-                    _,k=queues[size][0]
-                    d=self._claim(k,limits)
+                    entry=heapq.heappop(queues[size]) if dag else queues[size].popleft()
+                    _,k=entry
+                    d=dag.claim(k) if dag else self._claim(k,limits)
                     if d is _BUSY:
+                        if dag:heapq.heappush(queues[size],entry)
+                        else:queues[size].appendleft(entry)
                         blocked.add(size)
                         continue
-                    queues[size].popleft()
                     if not queues[size]:del queues[size]
                     if d is None:continue
-                    try:future=pool.submit(self._run_claim,d)
+                    try:future=pool.submit(self._run_claim,d,series)
                     except BaseException:
-                        d.update(status='pending')
-                        with self.db() as c:
-                            c.execute("UPDATE jobs SET status='pending',owner='',data=? WHERE id=?",(encode(d),k))
+                        self._unclaim(d,0.)
                         raise
-                    active.add(future)
+                    active[future]=k
                     count+=1
-                if not active:break  # Only another caller holds capacity. Keep pending.
-                done,active=wait(active,return_when=FIRST_COMPLETED)
-                for f in done:f.result()
-        self.note('local_schedule',dict(**limits,startedJobs=count,wallSeconds=time.monotonic()-start))
+                polling=bool(dag and dag.watching)
+                if not active:
+                    if not polling:break
+                    time.sleep(.05)
+                    continue
+                done,_=wait(active,timeout=.05 if polling else None,return_when=FIRST_COMPLETED)
+                for f in done:
+                    f.result()
+                    k=active.pop(f)
+                    if dag:dag.finish(k)
+        report=dict(limits or {'workers':1},startedJobs=count,wallSeconds=time.monotonic()-start)
+        if dag:report.update(subscribedJobs=dag.subscribed)
+        self.note('local_schedule',report)
 
-    def resume(self,ids=None,max_new=None,*,workers=1,max_cores=None,max_memory_mb=None):
+    def resume(self,ids=None,max_new=None,*,workers=1,max_cores=None,max_memory_mb=None,reuse_worker=False):
         if max_new is not None and (type(max_new)!=int or max_new<0):raise ValueError('Invalid max_new')
-        limits=self._limits(workers,max_cores,max_memory_mb)
-        if ids is None:ids=[r['id'] for r in self.monitor() if r['status'] in ('pending','running')]
+        limits=self._limits(workers,max_cores,max_memory_mb,reuse_worker)
+        if ids is None:ids=self._unfinished_ids()
         ids=list(dict.fromkeys(ids))
         if max_new==0:return Results(self,ids)
-        if limits:
-            self._schedule(ids,max_new,limits)
-        else:
-            count=0
-            for k in ids:
-                if max_new is not None and count>=max_new:break
-                d=self._claim(k)
-                if d is None:continue
-                count+=1
-                self._run_claim(d)
+        series=_SeriesWorker() if reuse_worker else None
+        try:
+            if limits:
+                self._schedule(ids,max_new,limits,series)
+            else:
+                count=0
+                for k in ids:
+                    if max_new is not None and count>=max_new:break
+                    d=self._claim(k)
+                    if d is None:continue
+                    count+=1
+                    self._run_claim(d,series)
+        finally:
+            if series is not None:series.close()
         return Results(self,ids)
 
     def run(self,spec=None,*,force=False,**settings):
@@ -806,8 +1375,8 @@ class Study:
         return self.resume(tasks.ids).records[0]
 
     def sweep(self,spec=None,*,structure=None,method=None,isotopes=None,axes=None,plan_only=False,max_new=None,
-              workers=1,max_cores=None,max_memory_mb=None,**kw):
-        self._limits(workers,max_cores,max_memory_mb)
+              workers=1,max_cores=None,max_memory_mb=None,reuse_worker=False,**kw):
+        self._limits(workers,max_cores,max_memory_mb,reuse_worker)
         axes=dict(axes or {})
         for k in ('basis','kmesh','clusterRadiusA','quantumRadiusA','convergence','toleranceHa','electronicSolver'):
             if isinstance(kw.get(k),list):
@@ -826,7 +1395,17 @@ class Study:
                 yield _request(q,structure=structure,method=method,isotopes=isotopes,**kw)
         tasks=self.plan(requests())
         return tasks if plan_only else self.resume(tasks.ids,max_new=max_new,workers=workers,
-                                                   max_cores=max_cores,max_memory_mb=max_memory_mb)
+                                                   max_cores=max_cores,max_memory_mb=max_memory_mb,reuse_worker=reuse_worker)
+
+    @staticmethod
+    def _pair_worker():
+        return _SeriesWorker()
+
+    def compare_isotopes(self,*,molecule,method,sites,basis,**settings):
+        """Static D−H molecular energies. XYZ paths are local Python inputs only."""
+        iso=_pair_modules()[0]
+        if isinstance(molecule,(str,os.PathLike)):molecule=iso['read_xyz'](molecule)
+        return iso['compare'](self,molecule=molecule,method=method,sites=sites,basis=basis,**settings)
 
     def converge(self,spec,axes,*,metric,tolerance,max_new=0):
         """One-factor-at-a-time trials about explicit reference settings."""
@@ -862,17 +1441,77 @@ class Study:
         prev=self.get(k)
         if prev['status'] not in ('failed','excluded'):raise ValueError('Choose an excluded or failed attempt')
         q={**prev['input'],**(changes or {})}
-        tasks=self.plan([q],force=True)
+        if prev.get('failureClass')=='input' and q==prev['input']:_preflight(q)
+        tasks=self.plan([q],force=True,_retry_of=k)
         self.note('retry',dict(previous=k,next=tasks.ids[0],changes=changes or {}))
         return self.resume(tasks.ids).records[0]
 
-    def estimate(self,requests):
-        runs=list(self.monitor(detail=True))
+    def recover_scf(self,k,*,max_new=0):
+        """Bounded opt-in recovery. Preserve the failed job and every physical input."""
+        if type(max_new)!=int or not 0<=max_new<=2:raise ValueError('Choose zero to two new attempts')
+        r=self.get(k)
+        q=r['input']
+        opts=q.get('pyscf',{})
+        if (r['status']!='failed' or q['kind']!='pyscf' or
+                'SCF did not converge' not in r['error'] or opts.get('aetherSCF','off')!='off' or
+                opts.get('device','cpu')!='cpu' or any(opts.get(f) for f in
+                ('newton','adaptiveSCF','autoNewton','spinSeed','swapAlpha','swapBeta','sgx','x2c'))):
+            raise ValueError('Only ordinary CPU PySCF convergence failures without custom state controls')
+        variants=[]
+        for flag in ('adaptiveSCF','newton'):
+            if flag in opts:continue
+            trial=dict(q,pyscf=dict(opts,**{flag:True}))
+            try:_preflight(trial)
+            except _checks()['PreflightError']:continue
+            variants.append((flag,trial))
+        if not variants:raise ValueError('No compatible solver changes without overriding explicit controls')
+        out=dict(previous=k,strategies=[v for v,_ in variants],attempts=[],state='preview',started=0)
+        if max_new==0:return out
+        out['state']='unresolved'
+        for flag,trial in variants:
+            if out['started']>=max_new:break
+            tasks=self.plan([trial],_retry_of=k)
+            ident=tasks.ids[0]
+            limits=self._limits(1,None,None)
+            d=self._claim(ident,limits)
+            if d is not None and d is not _BUSY:
+                out['started']+=1
+                self._run_claim(d)
+            row=self.get(ident)
+            out['attempts'].append(dict(strategy=flag,id=ident,status=row['status'],
+                observations=row.get('observations',[]),wallSeconds=row.get('wallSeconds')))
+            if row['status']=='complete':
+                out['state']='review' if row.get('observations') else 'numerically-converged'
+                break
+            if row['status']!='failed' or row.get('failureClass')!='numerical':
+                out['state']='paused' if row['status'] in ('pending','running') else 'review'
+                break
+        self.note('scf-recovery',out)
+        return out
+
+    def estimate(self,requests,*,forecast=False):
+        """Return exact completed timings and optionally a separate, bounded forecast."""
+        if type(forecast)!=bool:raise ValueError('forecast must be a boolean')
+        # The composite key includes every setting and the complete version
+        # fingerprint. Never cache across calls or hold a read lock during
+        # potentially expensive input preparation and resource predictions.
+        queries=[(q,digest([q,self.env])) for q in map(_request,requests)]
+        times={}
+        predictor=module('study_forecast') if forecast and queries else None
+        with self.db() as c:
+            c.execute('BEGIN')
+            for q,h in queries:
+                if h not in times:
+                    prior=[r['wallSeconds'] for r in self._matching(c,h,'complete')]
+                    times[h]=statistics.median(prior) if prior else None
+            if predictor:
+                recent=c.execute('SELECT id,hash,status,data FROM jobs ORDER BY rowid DESC LIMIT ?',
+                                 (predictor['WINDOW'],))
+                estimates=predictor['forecasts']((q for q,h in queries),
+                        (self._verified_job(*row) for row in recent),self.env,self.timeout,_checks(),digest)
         items=[]
-        for q in requests:
-            q=_request(q)
-            prior=[r['wallSeconds'] for r in runs if r['inputHash']==digest(q) and r['status']=='complete' and r['versions']==self.env]
-            item=dict(kind=q['kind'],wallSeconds=statistics.median(prior) if prior else None,
+        for q,h in queries:
+            item=dict(kind=q['kind'],wallSeconds=times[h],
                       cores=q.get('cores'),memoryBudgetMB=q.get('memoryMB'),timeoutSeconds=q.get('maxSeconds',self.timeout),
                       charge='local only, no external submission')
             if q['kind']=='pyscf' and q.get('method') in ('casci','casscf'):
@@ -886,12 +1525,13 @@ class Study:
                     p,b=module('periodic_neo')['validate'](q)
                     item.update(kPoints=math.prod(b['mesh']),quantumNuclei=len(q['sites']),memoryBudgetMB=p['memoryMB'])
                 except (ValueError,TypeError,KeyError) as e:item.update(warning=str(e))
+            if predictor:item['forecast']=estimates[len(items)]
             items.append(item)
         return items
 
     def convergence(self,rows=None,metric=None,tolerance=None,axes=None):
         rows=list(self.monitor(detail=True)) if rows is None else rows
-        axes=axes or ['bands.mesh','mesh','bands.basis','bands.precision','precision','edgeMesh','fftMesh','toleranceHa','sites','exponents',
+        axes=axes or ['bands.mesh','mesh','bands.basis','bands.precision','precision','edgeMesh','fftMesh','toleranceHa','smearingHa','sites','exponents',
                       'bands.repeat','clusterRadiusA','quantumRadiusA','basis','pyscf.activeOrbitals']
         if tolerance is not None and (type(tolerance) not in (int,float) or not math.isfinite(tolerance) or tolerance<0):
             raise ValueError('Specify a finite, non-negative tolerance in metric units')
@@ -936,7 +1576,7 @@ class Study:
         completed=[r for r in rows if r['status']=='complete' and r['metrics']]
         if not completed:raise ValueError('No completed calculations with numeric metrics')
         if not metric:
-            metric=next((k for k in ['deltaGapMeV','deltaEnergyMeV','energyHa','gapEV'] if k in completed[0]['metrics']),
+            metric=next((k for k in ['deltaGapMeV','deltaFreeEnergyHa','deltaEnergyMeV','energyHa','gapEV'] if k in completed[0]['metrics']),
                         next(iter(completed[0]['metrics'])))
         pts=[(r['id'],r['metrics'][metric]) for r in completed if metric in r['metrics']]
         if not pts:raise ValueError('Metric not found')
@@ -963,30 +1603,17 @@ class Study:
     def validate(self,**params):
         return Results(self,[r['id'] for r in self.monitor()]).validate(**params)
 
-    def export(self,kind='publication',*,metric=None,tolerance=None,axes=None):
+    def export(self,kind='publication',*,metric=None,tolerance=None,axes=None,replay_tolerances=None):
+        """Set absolute replay tolerances in each recorded metric's units, separately from convergence."""
         if kind!='publication':raise ValueError('Use publication')
         rows=list(self.monitor(detail=True))
         if not rows:raise ValueError('No records')
-        replay="""from pathlib import Path
-import json
-from aether_research import Study
-folder = Path(__file__).parent
-manifest = json.loads((folder / 'study-replay.json').read_text(encoding='utf8'))
-s = Study(manifest['title']+' / replication', root=folder.parent/'replication',timeout=manifest['timeout'])
-failed = False
-for ref in manifest['jobs']:
-    r = s.run(ref['input'], force=True)
-    diff = {k:v-ref['metrics'][k] for k,v in r['metrics'].items() if k in ref['metrics']}
-    print(ref['id'],r['id'],r['status'],r['error'],'version match',r['versions']==ref['versions'],'deltas',diff)
-    failed |= r['status']!='complete' or ref['metrics'].keys()!=r['metrics'].keys()
-if failed: raise SystemExit('Some calculations failed or metrics are missing')
-"""
-        # Replay reads the bundled input archive and runs the same local-only dispatcher.
-        payload=dict(title=self.title,timeout=self.timeout,jobs=[{k:r[k] for k in ('id','input','metrics','versions')} for r in rows if r['status']=='complete'])
-        replay=replay.replace("json.loads((folder / 'study-replay.json').read_text(encoding='utf8'))",
-                              'json.loads('+repr(encode(payload))+')')
+        for row in rows:
+            if row['status']=='complete':
+                malformed=_checks()['rejection'](row['input'],row['result'])
+                if malformed:raise ValueError('Recheck archived result '+row['id']+': '+malformed)
         out=module('publication_bundle')['export'](self.path,self.title,rows,
-           self.convergence(rows,metric,tolerance,axes),replay=replay)
+           self.convergence(rows,metric,tolerance,axes),study_timeout=self.timeout,replay_tolerances=replay_tolerances)
         self.note('export',dict(directory=Path(out['directory']).name,
                             manifestHash=hashlib.sha256(Path(out['manifest']).read_bytes()).hexdigest(),
                             jobs={r['id']:digest(r) for r in rows}))
@@ -1010,15 +1637,26 @@ if failed: raise SystemExit('Some calculations failed or metrics are missing')
         return report
 
 
-if __name__=='__main__' and sys.argv[1:]==['--worker']:
+if __name__=='__main__' and sys.argv[1:]==['--series-worker']:
+    output=os.dup(1)
+    os.dup2(2,1)
+    with os.fdopen(output,'wb') as stream:_series_main(stream)
+
+if __name__=='__main__' and sys.argv[1:] in (['--worker'],['--timed-worker']):
     # Isolate native and Python log output from the JSON response.
     output=os.dup(1)
     os.dup2(2,1)
+    cpu=time.process_time()
     try:
         job=json.loads(sys.stdin.buffer.read())
-        result=execute(job)
-        with os.fdopen(output,'wb') as stream:stream.write(encode(result).encode())
+        jobs=module('jobs') if job.get('kind')=='pyscf' else None
+        result,timing=_compute(job,jobs)
+        payload=encode(dict(result=result,timing=timing) if sys.argv[1]=='--timed-worker' else result)
     except Exception as error:
-        print(type(error).__name__+': '+str(error),file=sys.stderr)
-        sys.exit(1)
+        message=(type(error).__name__+': '+str(error))[-2500:]
+        if sys.argv[1]=='--worker':
+            print(message,file=sys.stderr)
+            sys.exit(1)
+        payload=encode(dict(error=message,timing=dict(workerCpuSeconds=time.process_time()-cpu)))
+    with os.fdopen(output,'wb') as stream:stream.write(payload.encode())
 

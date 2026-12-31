@@ -2,6 +2,14 @@
 
 The default `integration` is `"fft"`. For LDA mesh sampling with `"path":[]`, set `"integration":"multigrid"` in the input to use PySCF multigrid numerical integration. Mesh eigenvalues, DOS and PDOS are available. Use FFT for path samples.
 
+### Fixed-cell orbital reuse
+
+After SCF, the path calculation builds the converged density matrix once. For FFT LDA/VWN and PBE it starts a fresh orbital cache for the path. When the memory budget covers the additional complex arrays, derivative buffers and cache, Aether evaluates up to 16 path points per call. This avoids rebuilding the mesh contribution for short batches. The resource plan reports the block size as `pathBatch`. All requested points still undergo diagonalization and any requested projection.
+
+For LDA/VWN and PBE on the FFT grid, the band and frozen-phonon workers reuse periodic atomic orbital values and first derivatives within one fixed cell. The key includes the derivative, the ordered k points, the actual grid coordinates and the image screening mask. Each caller receives independent arrays. Every SCF iteration still updates the electron density, potential and orbitals. Moving an atom starts a separate cache. The worker discards the cache on exit, including on failure.
+
+Stored keys and arrays are limited to one eighth of the memory setting, at most 96 MiB. The band solver also limits them to the estimated spare memory. Oversized blocks bypass storage. The workers return JSON and skip writing intermediate SCF checkpoints to a temporary HDF5 file. Set `AETHER_PBC_AO_CACHE=0` to repeat the calculation with direct AO evaluations.
+
 ### Larger cells
 
 For a neutral closed-shell supercell, try `"integration":"pair-grid"`, `"mesh":[1,1,1]`, `"path":[]` and `"pdos":false` with PBE or LDA/VWN. This explicitly selects PySCF MultiGridNumInt2 to accumulate the density from Gaussian basis pairs. It also integrates the long-range local potential on that grid. It avoids reserving a full complex orbital array on every grid point. A Γ sample alone can miss the band extrema. Cross-check a smaller cell with FFT at the same precision and converge the mesh separately. A gap at Γ alone cannot classify a global transition as direct.
@@ -39,11 +47,11 @@ Try [diamond-bands.json](../source/examples/diamond-bands.json). This two-carbon
 python -I -B -X utf8 bridge/bands.py < examples/diamond-bands.json > diamond-result.json
 ```
 
-In PowerShell in a Windows development checkout with the packaged Python available, use
+In PowerShell 7 from the checkout's source directory with your PySCF environment activated, use
 
 ```powershell
 Get-Content examples/diamond-bands.json -Raw |
-  & ./work/win64/runtime/python/python.exe -I -B -X utf8 bridge/bands.py |
+  python -I -B -X utf8 bridge/bands.py |
   Set-Content diamond-result.json -Encoding utf8
 ```
 

@@ -53,6 +53,12 @@ Aether implements a paired-replica variant of [semistochastic HCI](https://doi.o
 
 `pt2StdErrHa` describes variation between independent pair estimates. Rare contributions can be missed. Repeat with other seeds, increase samples or use deterministic EN. A small standard error says little about orbital choice, spin contamination or omitted higher-order terms. Verify `spinSquared`, compare thresholds, inspect active orbitals and repeat in larger spaces before interpreting energy differences. The reported leading occupations index the ordered active list.
 
+## Sparse workspace and reproducibility
+
+When the sparse columns fit the memory budget, the solver reuses their couplings for both parts of the replica estimate. Each target enters the reduction in order of its first accepted contribution. The solver keeps that order across blocks and retains the scalar path for limited memory. At a cutoff boundary the deterministic part includes equality. A target shared by both parts still contributes its cross terms exactly once per pair.
+
+The estimator preserves the random seed, the determinant ordering and the degeneracy check. When squaring a very small deterministic amplitude would enter the subnormal range, the solver divides by the checked denominator before the second multiplication. This also applies to CIPSI scores.
+
 ## Numerical checks
 
 One Windows CPU run with PySCF 2.15.1 used N₂ at 1.6 Å, RHF/STO-3G and 6 electrons in 6 orbitals. PySCF CASCI gave −107.51339505095328 Ha over the 400-determinant sector. Differences below are signed relative to that calculation, in microhartree.

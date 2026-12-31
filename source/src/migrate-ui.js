@@ -42,7 +42,38 @@
       '<label id="migrationConsent" class="row" style="align-items:center;flex-direction:row"><input type="checkbox" id="migrationAccept">'+t('I reviewed the differences.','差異を確認しました。')+'</label>',
       bar(button('Save',t('Transfer & save .aether','転送して .aether 保存'))+button('Transfer',t('Open job planner','ジョブ管理に転送'),'primary'))+'</div>'
     ].join(''),true);
-    let m=null,ref=null,review=false,candidate=null;
+    let m=null,ref=null,review=false,candidate=null,original=null;
+    // Browsers normalize CRLF inside a textarea. Retain the original bytes of
+    // an ASCII deck until the first edit, and never persist a private input.
+    const deck=()=>original?.shown===id('Input').value ? original.raw : id('Input').value;
+    function nativeReport(){
+      if(!globalThis.OrcaNative)return;
+      const doc=Migration.inspectNative(deck());
+      if(!doc.safe)return;
+      const box=document.createElement('div');
+      box.className='note';box.id='migrationNativeReport';
+      const components=[
+        doc.method,doc.reference,doc.task,doc.basis.default,doc.solvation,doc.solvent,doc.guess,
+        doc.atoms.length+' '+t('atoms','原子'),doc.electrons+' '+t('electrons','電子'),
+        doc.cores+' CPU',doc.memoryMB?doc.memoryMB+' MB':t('Default memory','既定のメモリ')
+      ].filter(Boolean);
+      const dependencies=doc.files.map(f=>f.name);
+      const note=t('PySCF transfer is unavailable. Save the ORCA input without changing its settings. No calculation starts here.',
+        'PySCF には転送できません。条件を保持した ORCA 入力を保存できます。ここでは計算を開始しません。');
+      const review=JSON.stringify({keywords:doc.keywords,blocks:doc.blocks,
+        overrides:doc.basis.byElement,atomOverrides:doc.basis.byAtom},null,2);
+      box.innerHTML='<b translate="no">ORCA Native</b><p>'+note+'</p><div class="small" translate="no">'+
+        esc(components.join(' · '))+'</div>'+
+        (dependencies.length?'<p>'+t('Required separately','別途必要なファイル')+' · '+esc(dependencies.join(', '))+'</p>':'')+
+        '<details><summary>'+t('Review native settings','ORCA の条件を確認')+
+        '</summary><pre style="max-height:22vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere" translate="no">'+
+        esc(review)+'</pre></details>'+button('NativeSave',t('Save ORCA input','ORCA 入力を保存'),'primary');
+      id('Report').prepend(box);
+      id('NativeSave').onclick=()=>{
+        if(doc.source!==deck())return clear();
+        download('calc.inp',OrcaNative.write(doc),'text/plain;charset=utf-8');
+      };
+    }
     function enable(){
       const disabled=!m?.spec||review&&!id('Accept').checked;
       id('Save').disabled=disabled;id('Transfer').disabled=disabled;
@@ -57,7 +88,7 @@
     function inspect(){
       clear();
       try{
-        m=Migration.map(id('Input').value,filename);
+        m=Migration.map(deck(),filename);
         const colors={blocked:'#fff0ef',review:'#f7f5ee',mapped:'var(--field)'};
         const labels={blocked:t('Blocked','未対応'),review:t('Review','要確認'),mapped:t('Mapped','反映')};
         const count=k=>m.features.filter(f=>f.status===k).length;
@@ -68,14 +99,15 @@
           '<div class="row between"><b translate="no">'+esc(f.source)+' → '+esc(f.target)+'</b><span class="small">'+labels[f.status]+'</span></div>'+
           (f.note?'<div class="small">'+esc(f.note)+'</div>':'')+'</div>').join('')+'</div>'+
           (m.blocked?'<p>'+t('Edit the input and review again. Transfer is disabled while any item is blocked.','入力を修正して再照合してください。未対応の項目がある間は転送できません。')+'</p>':'');
-        if(m.blocked)return;
+        if(m.blocked)return nativeReport();
         review=count('review')>0;
         id('Next').hidden=id('Reference').hidden=false;
         id('Consent').style.display=review?'flex':'none';enable();
-      }catch(err){id('Status').textContent=err.message}
+      }catch(err){id('Status').textContent=err.message;nativeReport()}
     }
     function load(raw,fileName){
       filename=fileName;id('Name').textContent=fileName;id('Input').value=raw;
+      original={raw,shown:id('Input').value};
       if(raw)inspect();else clear();
     }
     function delta(manual=false){
@@ -106,7 +138,7 @@
         if(isLog){ref=null;id('Delta').textContent=''}else if(result){candidate=null;id('Energy').value=''}else clear();
         try{
           if(f.size>(isLog?32:result?16:1)*1048576)throw Error(isLog?'ORCA log ≤ 32 MiB':result?'JSON ≤ 16 MiB':'ORCA input ≤ 1 MiB');
-          const raw=await f.text();
+          const raw=k==='Load'?new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await f.arrayBuffer()):await f.text();
           if(!node.isConnected)return;
           if(k==='Load')load(raw,f.name);
           else if(current===m&&m?.spec){
@@ -138,7 +170,7 @@
     id('Native').onclick=()=>openOrcaLab(id('Input').value,filename);
     id('Check').onclick=inspect;
     id('Sample').onclick=()=>load(sample,'H2.inp');
-    id('Input').oninput=clear;
+    id('Input').oninput=()=>{original=null;clear()};
     id('Accept').onchange=enable;
     id('Energy').oninput=()=>delta(true);
     id('Transfer').onclick=()=>transfer(false);

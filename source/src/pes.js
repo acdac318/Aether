@@ -172,15 +172,34 @@
     }
     const pl=plane(scan,angle==='auto'?(kind==='mo'?autoAngle(scan,orbital):0):angle);
     const points=scan.points.map(({basis,orbitals,...p})=>({...p}));
+    // Every frame samples the same plane. Keep the reference in binary64
+    // until subtraction (at most 200 KiB), never subtract two display grids.
+    function sample(evaluate,values,subtract){
+      const h=pl.span/(size-1);
+      for(let j=0;j<size;j++){
+        const [sx,sy,sz]=coordinates(pl,0,1-j/(size-1));
+        for(let k=0;k<size;k++){
+          const idx=j*size+k;
+          const density=evaluate(sx+h*k*pl.u[0],sy+h*k*pl.u[1],sz+h*k*pl.u[2]);
+          const value=subtract?density-subtract[idx]:density;
+          values[idx]=Number.isFinite(value)?value:NaN;
+        }
+      }
+    }
+    let referenceGrid;
     let previous=null;
     for(const [step,i] of scan.order.entries()){
       const p=points[i],raw=scan.points[i];
       if(!p.error){
         let evaluate;
-        if(kind==='density')evaluate=Chem.makeDensityEvaluator(raw.basis,raw.orbitals);
-        else if(kind==='difference'){
-          const rho=Chem.makeDensityEvaluator(raw.basis,raw.orbitals);
-          evaluate=i===reference?()=>0:(x,y,z)=>rho(x,y,z)-rho0(x,y,z);
+        if(kind==='density'||kind==='difference'){
+          if(i!==reference){
+            evaluate=Chem.makeDensityEvaluator(raw.basis,raw.orbitals);
+            if(rho0&&!referenceGrid){
+              referenceGrid=new Float64Array(size*size);
+              sample(rho0,referenceGrid);
+            }
+          }
         }else if(kind==='esp')evaluate=Chem.makePotentialEvaluator(raw);
         else{
           const mo=raw.orbitals;
@@ -195,13 +214,7 @@
           evaluate=(x,y,z)=>Chem.evaluate(raw.basis,previous.coefficients,x,y,z);
         }
         const values=p.field=new Float32Array(size*size);
-        for(let j=0;j<size;j++){
-          const [sx,sy,sz]=coordinates(pl,0,1-j/(size-1)),h=pl.span/(size-1);
-          for(let k=0;k<size;k++){
-            const value=evaluate(sx+h*k*pl.u[0],sy+h*k*pl.u[1],sz+h*k*pl.u[2]);
-            values[j*size+k]=Number.isFinite(value)?value:NaN;
-          }
-        }
+        if(evaluate)sample(evaluate,values,referenceGrid);
       }else previous=null;
       progress({phase:'field',step:step+1,total:points.length});
     }

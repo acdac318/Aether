@@ -98,8 +98,8 @@ const specs = {
   calculate:[source+'Compute RHF, UHF, MP2 or SCS-MP2 with STO-3G, 3-21G or 6-31G, H to Ar. Run the CLI capabilities command for basis limits by method. Use lda for exchange-only LDA-X or custom for a pair potential or RHF correction. Returns energy in Ha and, for electronic calculations, properties and a frontier gap in eV when available.',object({
     ...local,tuning,full:{type:'boolean',description:'Include full basis and orbital coefficients. Default false.'}
   })],
-  dynamics:[source+'Run numerical optimization and/or frequency analysis locally. Returns coordinates, convergence and trajectory, normal modes, IR and thermal data when applicable.',object({
-    ...local,task:choice('opt','freq','optfreq'),temperature:{type:'number',minimum:1,maximum:5000},pressure:{type:'number',minimum:1,maximum:1e9},symmetry:integer(0,1000),maxSteps:integer(1,200),
+  dynamics:[source+'Optimize or compute frequencies locally. Reports the derivative backend, coordinates, convergence and trajectory, normal modes, IR and thermal data when applicable.',object({
+    ...local,task:choice('opt','freq','optfreq'),analyticGradients:{type:'boolean'},temperature:{type:'number',minimum:1,maximum:5000},pressure:{type:'number',minimum:1,maximum:1e9},symmetry:integer(0,1000),maxSteps:integer(1,200),
     fixed:{type:'array',items:integer(0,255),minItems:0,maxItems:256},distances:{type:'array',items:object({i:integer(0,255),j:integer(0,255),value:{type:'number',minimum:.15,maximum:100}},['i','j','value']),minItems:0,maxItems:24}
   })],
   properties:[source+'Evaluate the SCF electron density, spin density and potential (atomic units) at a list of points given in angstrom.',object({
@@ -211,6 +211,13 @@ function localOperations(validation,version,engineSHA256,citation,standalone){
 function execute(op, a) {
   check(Object.hasOwn(specs,op),'未対応の操作です。');
   validate(specs[op][1],a);
+  if(op==='dynamics'||op==='study'||op==='screen'||(op==='md'&&a.mode!=='md')){
+    // Older, reduced CLI kits can still use the finite-difference path.
+    const files=['basis-catalog','aether-core','internal-opt'];
+    if(files.every(f=>require('node:fs').existsSync(require('node:path').join(__dirname,'../src',f+'.js'))))
+      for(const f of files)require('../src/'+f+'.js');
+    require('../src/dynamics.js');
+  }
   if(op==='screen'){
     for(const mod of ['builder','formula','excited','dynamics','pathways','ensemble','experiments'])require('../src/'+mod+'.js');
     check(['formula','mz','candidates'].filter(key=>Object.hasOwn(a,key)).length===1,'Choose one of formula, mz or candidates.');
@@ -230,7 +237,7 @@ function execute(op, a) {
   if (op==='formula'||op==='study'){
     require('../src/builder.js');require('../src/formula.js');
     if(op==='formula')return Formula.build(a);
-    for(const lib of ['sqd','md','excited','dynamics','chat-plan','quick'])require('../src/'+lib+'.js');
+    for(const lib of ['sqd','md','excited','chat-plan','quick'])require('../src/'+lib+'.js');
     const info=QuickRun.parse(a.code);
     check(info.type==='local'&&info.auto,'Use a small local molecular study. Large plans require review in the app.');
     return {...Research.run(info.plan),source:info.source,link:QuickRun.base+'#run='+a.code};
@@ -325,7 +332,6 @@ function execute(op, a) {
     check(!project.custom,'この操作には組み込みの電子状態手法を指定してください。');
     if(op==='dynamics'){
       check(project.method!=='lda','LDA-X は一点計算に対応しています。');
-      require('../src/dynamics.js');
       return globalThis.Dynamics.run({...a,...project});
     }
     const r=Chem.run(project),rho=Chem.makeDensityEvaluator(r.basis,r.orbitals),spin=Chem.makeDensityEvaluator(r.basis,r.orbitals,true);

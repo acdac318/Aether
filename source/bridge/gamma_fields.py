@@ -193,7 +193,36 @@ def prepare_gamma_mesh(cell,grid):
     return _radial_mesh(freq,cell.reciprocal_vectors(),shape,slice(0,math.prod(shape)))
 
 
-def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None):
+def _strain_table(cache,radii,width,ionic,build):
+    """Reuse individual radial rows for identical arguments in a stress stencil."""
+    # Consecutive deformations alternate sign. Two back is often the
+    # same strain applied to a different axis. Never infer any symmetry.
+    old=cache.pop(0) if len(cache)==2 else None
+    if not (16384<=radii.size<=100000 and 6<=width.size<=36
+            and radii.size*width.size*8<=16<<20):
+        cache.append(None)
+        return build(slice(None))
+    table=None
+    if old is not None and np.array_equal(old[1],width):
+        g2,_,coeff,rows=old
+        idx=np.searchsorted(g2,radii)
+        np.minimum(idx,len(g2)-1,out=idx)
+        hit=(g2.view(np.uint64)[idx]==radii.view(np.uint64))
+        hit&=coeff.view(np.uint64)[idx]==ionic.view(np.uint64)
+        if np.count_nonzero(hit)*4>=len(radii):
+            table=np.empty((len(radii),len(width)))
+            np.take(rows,idx,axis=0,mode='clip',out=table)
+            miss=np.flatnonzero(~hit)
+            if miss.size:
+                table[miss]=build(miss)
+    if table is None:
+        table=build(slice(None))
+    # Do not retain views into larger geometry-dependent buffers.
+    cache.append((radii.copy(),width.copy(),ionic.copy(),table))
+    return table
+
+
+def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None,*,strain_tables=None,strain_builder=None,batch_products=False):
     """Build structure factors from outer products. Never retain site × FFT."""
     from pyscf.pbc.gto import pseudo
     shape=(*grid[:2],grid[2]//2+1)
@@ -266,7 +295,12 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
             for i in range(0,b-a,2048):
                 check()
                 j=min(i+2048,b-a)
-                factor=xy(i,j,axis_pair)@uz[group]
+                # One site of this species has no sum over atoms. Broadcast
+                # its complex outer product instead of dispatching GEMM.
+                if len(group)==1:
+                    factor=xy(i,j,axis_pair)*uz[group[0]]
+                else:
+                    factor=xy(i,j,axis_pair)@uz[group]
                 static[i:j]+=factor*coeff[which[i*shape[2]:j*shape[2]]].reshape(factor.shape)
     if local:
         static=back(static)
@@ -291,12 +325,26 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
         lanes=int(os.environ.get('AETHER_RUST_THREADS','1'))
         if not 1<=lanes<=(os.cpu_count() or 1):
             raise ValueError('AETHER_RUST_THREADS must fit the CPU count')
+    def radial_table(block):
+        # Only the final FP64 table needs to exist. Limit temporary widths
+        # to the same slice when the full table would exceed the budget.
+        table=None
+        if strain_tables is not None and strain_builder is not None:
+            table=strain_builder(radii[block],width)
+        if table is None:
+            table=radii[block,None]*width
+            np.expm1(table,out=table)
+        table*=ionic[block,None]
+        return table
     class Field:
         def __init__(self):
             self.g2=radii
             self.table=None
             if len(radii)*len(s2)*8<=64<<20:
-                self.table=np.expm1(radii[:,None]*width)*ionic[:,None]
+                if strain_tables is not None:
+                    self.table=_strain_table(strain_tables,radii,width,ionic,radial_table)
+                else:
+                    self.table=radial_table(slice(None))
             self.xy=xy(0,b-a,site_axes) if (b-a)*nsite*16<=64<<20 else None
 
         def _block(self,i,j,spec,buf):
@@ -342,6 +390,17 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
                     # Exhaust the iterator before changing the tile views.
                     list(pool.map(synthesize if mode else project,zip(edges,edges[1:])))
 
+        _product_phase=None
+
+        def prepare_products(self,count):
+            # Only the private, serial Gamma pair builder uses this field.
+            # Cache exact phases once per cell within its workspace reserve.
+            if (count>=3 and fn is None and comm is None and split is None
+                    and self.xy is not None and nsite*(b-a)*nz*16<=4<<20):
+                self._product_phase=np.empty((nsite,b-a,nz),complex)
+                for m in range(nsite):
+                    np.multiply(self.xy[:,m,None],zz[m],out=self._product_phase[m])
+
         def _serial(self,mode,shell,spec,buf):
             for i in range(0,b-a,1024):
                 check()
@@ -357,7 +416,8 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
                        shell.ctypes.data,data.ctypes.data)
                 else:
                     for m in range(nsite):
-                        v=(xx[:,m,None]*zz[m]).ravel()
+                        v=((xx[:,m,None]*zz[m]).ravel() if self._product_phase is None
+                           else self._product_phase[m,i:j].reshape(-1))
                         if mode:data+=v*shell[m,indices]
                         else:shell[m]+=np.bincount(indices,weights=(data*v).real,minlength=len(radii))
 
@@ -383,9 +443,18 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
                 return
             for i in range(0,len(radii),8192):
                 block=slice(i,i+8192)
-                yield block,np.expm1(radii[block,None]*width)*ionic[block,None]
+                yield block,radial_table(block)
 
-        def project(self,rho,spectrum,*,consume=False,preserve=False):
+        def product_rows(self,count):
+            # Private compact stress stencil only. Each AO product owns one
+            # complete shell row. Do not retain these buffers across strains.
+            if (batch_products and nsite==1 and comm is None and split is None
+                    and self.table is not None and count==6
+                    and count*len(radii)*8<=4<<20):
+                return np.zeros((count,len(radii)))
+            return None
+
+        def project(self,rho,spectrum,*,consume=False,preserve=False,shell_out=None):
             # Only the single-rank solver can hand off the complete spectrum
             # after Hartree inversion. All other callers keep their input.
             buf=None
@@ -402,6 +471,9 @@ def fields(cell,grid,ids,s2,local,check,comm,fn,workers,split=None,prepared=None
             if buf is None:
                 spec/=math.prod(grid)
                 spec.reshape(-1,nz)[:,1:]*=2
+            if shell_out is not None:
+                self.apply(0,shell_out,spec,buf)
+                return
             shell=np.zeros((nsite,len(radii)))
             self.apply(0,shell,spec,buf)
             out=np.zeros((nsite,len(s2)))

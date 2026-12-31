@@ -60,11 +60,17 @@ test('study settings send the predictor only for supported jobs',()=>{
   change('Kind','NEO-DFT');
   assert.equal(control('DftRow').hidden,false);
   assert.equal(control('DftSolver').label,'基底状態の解法');
-  assert.equal(control('DftSolver').value,'standard');
-  assert.equal(run().neoDftSolver,undefined);
+  assert.equal(control('DftSolver').value,'auto');
+  assert.equal(run().neoDftSolver,'auto');
+  change('DftSolver','standard');
+  assert.equal(run().neoDftSolver,'standard');
+  change('DftSolver','semi');
+  change('Epc','none');
+  assert.equal(run().neoDftSolver,'auto');
+  change('Epc','epc17-2');
   change('DftSolver','semi');
   assert.equal(run().neoDftSolver,'semi');
-  for(const [id,value,restore] of [['Epc','none','epc17-2'],['Opt',true,false],
+  for(const [id,value,restore] of [['Opt',true,false],
      ['Deriv','gradient','energy'],['OptimizeBasis',true,false],['NB','{"s":[2,8]}','PB4-D']]){
     change(id,value);
     assert.ok(control('DftSolver').disabled);
@@ -79,6 +85,31 @@ test('study settings send the predictor only for supported jobs',()=>{
 });
 
 const python=process.env.AETHER_TEST_PYSCF_BIN;
+test('auto without EPC runs the coupled RKS proposal through the desktop queue',
+     {skip:!python},async()=>{
+  const {createQueue}=require('../bridge/jobs.cjs');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'aether-rks-auto-'));
+  const q=createQueue({root,persistent:true,engines:{pyscf:python}});
+  try{
+    const {change,run}=openStudy((op,{job})=>q.handle({action:'study',op,job:structuredClone(job)}));
+    change('Kind','NEO-TDDFT');
+    change('Basis','sto-3g');
+    change('Epc','none');
+    change('Iso3','D');
+    const result=await run();
+    assert.equal(result.epFunctional,'none');
+    assert.equal(result.nuclei[1].isotope,'D');
+    assert.ok(result.converged&&result.states.length>0&&result.residualHa<1e-8);
+    if(result.neoDftSolver){
+      assert.equal(result.neoDftSolver,'joint-verified');
+      assert.equal(result.trace.at(-1).stage,'full-verification');
+    }
+    const [saved]=await q.handle({action:'study',op:'quantumReports'});
+    assert.equal(saved.job.neoDftSolver,'auto');
+    assert.equal(saved.result.energyHa,result.energyHa);
+  }finally{q.shutdown();}
+});
+
 test('desktop NEO-DFT job runs through IPC and retains the verification record',
      {skip:!python},async()=>{
   const {createQueue}=require('../bridge/jobs.cjs');

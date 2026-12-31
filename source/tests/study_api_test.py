@@ -42,6 +42,9 @@ class StudyLedger(unittest.TestCase):
     def test_resume_and_audit(self):
         self.connect()
         self.assertIn('dmrg',self.call('capabilities')['materials'])
+        self.assertFalse(self.call('budget')['configured'])
+        screened=self.call('preflight',requests=[sample,dict(sample,multiplicity=0)])
+        self.assertEqual([s['status'] for s in screened],['screened','invalid'])
         preview=self.call('crosscheck',spec=dict(engines=['pyscf','orca'],atoms=sample['atoms'],basis='sto-3g',charge=0,multiplicity=1,method='rhf',toleranceHa=1.e-8))
         self.assertEqual(preview['state'],'preview')
         route=self.call('solve',spec=dict(goal='全エネルギー',proposal='orbitals',job=dict(kind='pyscf',atoms=sample['atoms'],basis='sto-3g',charge=0,multiplicity=1)))
@@ -84,6 +87,8 @@ class StudyLedger(unittest.TestCase):
         self.assertIn('<svg',Path(self.call('figure',metric='energyHa')['path']).read_text())
         fail=self.call('run',spec=dict(sample,unknown=True))
         self.assertEqual(fail['status'],'failed')
+        with self.assertRaisesRegex(AssertionError,'Only ordinary CPU'):
+            self.call('recover_scf',id=fail['id'])
         bad=self.call('run',spec=dict(sample,multiplicity=0))
         self.assertEqual(self.call('recover',id=bad['id'],changes={'multiplicity':1})['status'],'complete')
         self.assertEqual(self.call('record',id=bad['id'])['status'],'failed')
@@ -97,6 +102,15 @@ class StudyLedger(unittest.TestCase):
         self.assertNotEqual(p['directory'],q['directory'])
         self.assertEqual(self.call('reproduce',ids=[row['id']])[0]['differences']['energyHa'],0)
         self.assertFalse(self.call('audit')['ok'])
+        report=self.call('timing',trace=True)
+        self.assertGreater(report['workerCpuSamples'],0)
+        self.assertGreaterEqual(report['failed'],2)
+        self.assertTrue(report['traceEvents'])
+        pair=self.call('compare_isotopes',spec=dict(method='NEO-HF',basis='sto-3g',sites=[2],molecule=sample['atoms']),maxNew=1)
+        self.assertEqual(pair['state'],'complete',pair)
+        self.assertEqual(pair['sign'],'D-H')
+        with self.assertRaisesRegex(AssertionError,'No file paths'):
+            self.call('compare_isotopes',spec=dict(method='NEO-HF',basis='sto-3g',sites=[2],molecule='any.xyz'))
         self.assertEqual(self.advertised,self.called)
 
     def test_modified_metric(self):

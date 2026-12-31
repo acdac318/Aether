@@ -31,7 +31,9 @@ Read the [advanced calculation guide](pyscf-advanced.md) for 34 methods, 22 basi
 | `sp` correlated | MP2, CCSD, CCSD(T), B2PLYP, dRPA, EOM-CCSD, CASSCF, SC-NEVPT2 | Vacuum, SCF reference properties. CASSCF and NEVPT2 also accept an open shell with a compatible active space. |
 | `opt` | HF or DFT | Cartesian BFGS with analytic gradients, starting and accepted structures. Maximum absolute gradient below 3 × 10⁻⁵ Ha/bohr. |
 | `freq`, `optfreq` | RHF, UHF or DFT | Analytic Hessian in vacuum by default. Enable numerical Hessian for ddCOSMO. Optional isotope masses in u. Frequencies in cm⁻¹, negative for imaginary modes. |
-| `tda`, `tddft` | RHF or closed-shell DFT in vacuum | Vertical singlet states. RHF with full response uses TDHF. Returns energy in eV, wavelength in nm and length-gauge oscillator strength. |
+| `tda`, `tddft` | RHF, open-shell UHF, RKS or UKS | Vertical singlet excitations for restricted references and spin-conserving response for unrestricted references. Full response uses TDHF for HF and TDDFT for DFT. Returns energy in eV, wavelength in nm, transition dipole in atomic units and length-gauge oscillator strength. |
+
+The CPU driver can reuse atomic MINAO records for conventional neutral HF or DFT starts. It projects them onto the current basis and geometry for each calculation. For ordinary RKS and UKS response at grid levels 1–5, basis values can be reused within a single response calculation if they fit the memory budget. The numerical integrator is restored on exit. The length-gauge strength uses the same transition dipole as the returned vector. Full-response roots with nonpositive signed norm are rejected. Compare summed strengths within a degenerate group because its individual eigenvectors can rotate.
 
 Use [UHF or UKS](https://pyscf.org/user/scf.html) or ROHF for collinear open shells. DFT selects RKS for multiplicity 1 and UKS for higher multiplicity or explicit spin seeds. For spin contamination compare ⟨S²⟩ to S(S+1), with S = (multiplicity − 1)/2. Charge and multiplicity must agree with the electron count. The dipole of a charged system depends on the coordinate origin.
 

@@ -114,9 +114,13 @@ class _Runner:
         mf.max_cycle = b["maxCycles"]
         mf.conv_tol = 1e-10
         mf.callback = deadline
-        e = float(mf.kernel(dm0=self.base["dm"] if self.base else None))
-        deadline()
-        check(mf.converged and math.isfinite(e), "A displaced SCF did not converge")
+        mf.chkfile = None
+        with _bands["_fixed_cell_ao"](c, b["memoryMB"]):
+            e = float(mf.kernel(dm0=self.base["dm"] if self.base else None))
+            deadline()
+            check(mf.converged and math.isfinite(e), "A displaced SCF did not converge")
+            if forces:
+                g = np.asarray(mf.nuc_grad_method().kernel())
         self.count += 1
         self.cycles += int(mf.cycles)
         bands = np.asarray(mf.mo_energy) * HA
@@ -132,7 +136,6 @@ class _Runner:
         edges = [np.flatnonzero(abs(a-x) < 1e-5).tolist() for a,x in ((v,max(v)),(w,min(w)))]
         out = dict(energyHa=e, gap=gap, isolated=bool(isolated), edges=edges, v=v, c=w)
         if forces:
-            g = np.asarray(mf.nuc_grad_method().kernel())
             check(g.shape == coords.shape and np.isfinite(g).all() and np.isrealobj(g),
                   "Invalid analytic PBC gradient")
             out["grad"] = g * (HA / BOHR)

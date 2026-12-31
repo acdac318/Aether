@@ -80,6 +80,10 @@ For instantaneous acceleration through a potential \(V\) and field-free travel o
 
 Axes increase strictly. `instrument.fwhm` uses the physical axis unit (fs, nm or ns) before axis calibration. By default the response is instantaneous. A Gaussian convolution integrates piecewise constant data with boundaries halfway between samples. Time traces beginning at zero have no emission before zero and the last value held afterward. A pump-on difference vanishes before zero in this convention. Other traces hold both endpoint values. Extend the measured domain and refine sampling to check boundary sensitivity.
 
+On an exactly uniform axis, the readout can reuse one set of Gaussian bin integrals. It verifies the midpoint spacing and the eight-standard-deviation windows before applying a linear correlation. The first and last bins are integrated separately. Unequal grids retain the individual bin boundaries. The ion flight-time model uses its own acquisition window and integrates even weak right-tail peaks using survival probabilities.
+
+For weak transients, Aether carries the pump-induced intensity change through the optical response to avoid subtracting nearly equal photon counts. The synthetic `signal` can therefore resolve changes below one rounding unit of either recorded intensity. The `recovered` value is inferred solely from the recorded counts. It may be zero for a nonzero synthetic signal, even in the absence of added noise. For strongly attenuated probes, the pre-pump reference contribution and the transmitted intensity are integrated separately.
+
 | Setting | Meaning | Default |
 |---|---|---|
 | `axisScale`, `axisOffset` | Raw coordinate = scale × physical coordinate + offset | 1, 0 |

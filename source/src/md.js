@@ -84,6 +84,25 @@
     };
   }
   function run(input,progress=()=>{},forceProvider){
+    return withGradient(input,(derivative)=>simulate(input,progress,forceProvider,derivative));
+  }
+  function withGradient(input,calculate){
+    const settings=input.resume?.settings??input,atoms=input.resume?.atoms??input.atoms;
+    // The existing free diatomic solver needs only a single pair of
+    // displaced energies. Preserve it, classical MD and QM/MM unchanged.
+    const point=settings.mode==='bomd'&&atoms?.length>2&&globalThis.Dynamics?.analytic?.(settings);
+    if(!point)return calculate(null);
+    try{return calculate(point)}
+    catch(error){
+      if(!(error instanceof Dynamics.DerivativeFailure))throw error;
+      // Rebuild the trajectory from the same seed or checkpoint.
+      const result=calculate(null);
+      result.derivatives='chem-energy-differences';
+      result.derivativeFallback=error.message;
+      return result;
+    }
+  }
+  function simulate(input,progress,forceProvider,derivative){
     const resume=input.resume;
     if(resume)check(resume.format==='aether.md.restart.v1'&&resume.settings,'MD の再開ファイルを選んでください。');
     const args=resume?{...resume.settings,atoms:resume.atoms,velocities:resume.velocities,steps:input.steps??resume.settings.steps}:input;
@@ -151,7 +170,7 @@
       check(vectors(p?.forces,n),'各原子の力を kJ/mol/Å の 3 成分で返してください。');
       p.forces.forEach((a,i)=>f.set(a,3*i));
       return {potential:p.potential,meta:p.meta};
-    }:potential(s,atoms,x,f,stats);
+    }:potential(s,atoms,x,f,stats,derivative);
     const frames=[],decay=exp(-dt/tau),noise=sqrt(1-decay*decay);
     let heat=resume?.heat??0,reference=resume?.referenceEnergy,largest=0,average=0,elapsed=0;
     function kick(){
@@ -319,7 +338,7 @@
       return {bonded,lj,electrostatic};
     };
   }
-  function potential(s,atoms,x,f,stats){
+  function potential(s,atoms,x,f,stats,derivative){
     const qm=s.qm,q=new Set(qm),mm=range(atoms.length,i=>i).filter(i=>!q.has(i));
     if(!s.forceField)s.forceField=field(atoms,s.mode==='bomd'?'none':'network',s.qm);
     const mechanical=classical(s,atoms,x,f);
@@ -340,6 +359,18 @@
       return r;
     }
     return ()=>{
+      if(derivative){
+        const r=derivative(qm.map(i=>xyz(x,i,atoms[i].el)));
+        stats.electronicEvaluations+=r.reference?2:1;
+        stats.derivatives='aether-core-analytic';
+        qm.forEach((i,k)=>{
+          if(!frozen.has(i))for(let a=0;a<3;a++)f[3*i+a]=-EH*r.gradient[3*k+a];
+        });
+        const meta=mechanical();
+        meta.quantum=r.energy*EH;
+        meta.embedding=0;
+        return {potential:meta.bonded+meta.lj+meta.electrostatic+meta.quantum,meta};
+      }
       const base=solve();
       restart=base.restart;
       const h=.0002;
@@ -383,12 +414,15 @@
     };
   }
   function evaluate(input) {
+    return withGradient(input,derivative=>single(input,derivative));
+  }
+  function single(input,derivative) {
     const {atoms}=input,s={...defaults,...input,frozen:[]};
     if(s.mode==='bomd')s.qm=range(atoms.length,i=>i);
     const x=new Float64Array(atoms.flatMap(a=>[a.x,a.y,a.z])),f=new Float64Array(x.length);
     const stats={electronicEvaluations:0};
     const constrain=restraints(s,x,f);
-    const result=potential(s,atoms,x,f,stats)();
+    const result=potential(s,atoms,x,f,stats,derivative)();
     if(constrain)constrain(result,input.step??0);
     return {...result,...stats,forces:range(atoms.length,i=>vec(f,i))};
   }

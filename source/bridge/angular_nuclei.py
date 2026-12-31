@@ -243,7 +243,8 @@ class Angular:
             for l in range(i):pair[i,l]=pair[l,i].T
         return a,pair
 
-    def gradient(self,lattice,centers,charges,ids,coeffs,gv,grid,dv,si,ionic,rho,check_time=None):
+    def gradient(self,lattice,centers,charges,ids,coeffs,gv,grid,dv,si,ionic,rho,check_time=None,*,
+                 delta=None,density_g=None):
         """Cartesian derivative of the angular correction only, Ha/bohr.
 
         Fixed lattice, real-space electron density, centered nuclear coefficients.
@@ -261,13 +262,30 @@ class Angular:
         # Translation of one site contributes -i G to its phase derivative.
         ng = prod(grid)
         check(len(rho)==ng and gv.shape==(ng,3) and dv>0., 'Invalid angular derivative grid')
-        rg = fft.fftn(np.asarray(rho).reshape(grid)).ravel().conj()/ng
-        step = max(1,min(16384,1000000//self.npair))
-        for start in range(0,ng,step):
-            tick()
-            sl = slice(start,start+step)
-            form = w @ (self.form(gv[sl]).T-self._s[:,None])
-            grad[ids] += (form*si[ids,sl]*ionic[ids,sl]*rg[sl]).imag @ gv[sl]
+        if delta is not None and density_g is not None and all(n%2 for n in grid):
+            # delta already contains the shifted pair potentials / dv. Recover
+            # only one spectrum per site instead of rebuilding all AO forms.
+            check(delta.shape==(len(ids)*self.npair,ng) and density_g.size==ng,
+                  'Angular gradient requires the matching electronic grid')
+            half = grid[-1]//2+1
+            rg = density_g.reshape(grid)[...,:half]  # ifftn(rho)
+            ghalf = gv.reshape((*grid,3))[:,:,:half,:]
+            for i,site in enumerate(ids):
+                tick()
+                v = w[i] @ delta[i*self.npair:(i+1)*self.npair]
+                product = fft.rfftn(v.reshape(grid))
+                product *= rg
+                # Odd grid: kz=0 is complete, all other planes have partners.
+                product.imag[:,:,1:] *= 2.
+                grad[site] += dv*np.einsum('ijk,ijkd->d',product.imag,ghalf)
+        else:
+            rg = fft.fftn(np.asarray(rho).reshape(grid)).ravel().conj()/ng
+            step = max(1,min(16384,1000000//self.npair))
+            for start in range(0,ng,step):
+                tick()
+                sl = slice(start,start+step)
+                form = w @ (self.form(gv[sl]).T-self._s[:,None])
+                grad[ids] += (form*si[ids,sl]*ionic[ids,sl]*rg[sl]).imag @ gv[sl]
         # Reciprocal Ewald part. Both isolated self integrals are translation
         # invariant. Real-space self images also have zero derivative.
         for start in range(0,len(g),2048):

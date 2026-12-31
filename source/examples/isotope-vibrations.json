@@ -1,0 +1,21 @@
+{
+  "goal": "Compare harmonic H2O, HDO and D2O spectra on one optimized Born–Oppenheimer surface",
+  "steps": [{
+    "id": "water",
+    "skill": "rhf",
+    "input": {
+      "kind": "pyscf", "method": "rhf", "basis": "sto-3g", "task": "optfreq",
+      "charge": 0, "multiplicity": 1, "cores": 1, "memoryMB": 1024,
+      "atoms": [
+        {"el": "O", "x": 0, "y": 0, "z": 0},
+        {"el": "H", "x": 0.93, "y": 0.07, "z": 0},
+        {"el": "H", "x": -0.24, "y": 0.94, "z": 0.02}
+      ],
+      "pyscf": {
+        "convTol": 1e-11, "optGradientTol": 3e-6,
+        "masses": [0, 1.007825, 1.007825],
+        "massSets": [[0, 1.007825, 2.014102], [0, 2.014102, 2.014102]]
+      }
+    }
+  }]
+}

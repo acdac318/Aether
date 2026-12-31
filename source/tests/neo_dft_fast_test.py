@@ -2,6 +2,7 @@
 from pathlib import Path
 import runpy
 import sys
+import os
 import unittest
 from unittest.mock import patch
 
@@ -22,9 +23,45 @@ def case(name="H2O", basis="sto-3g", kind="NEO-DFT"):
 
 
 class PredictorTest(unittest.TestCase):
+    def test_auto_no_epc_coupled_and_fallback(self):
+        from pyscf import __version__
+        if __version__!="2.15.1":
+            self.skipTest("Automatic route has a version guard")
+        spec=dict(case("LiH",kind="NEO-TDDFT"),epc="none",roots=3)
+        scope=calculate.__globals__["_engine"]("multicomponent.py")["mean_field"].__globals__
+        with patch.dict(os.environ,AETHER_NEO_AUTO_KS="1"):
+            control=calculate(dict(spec,neoDftSolver="standard"),advanced=True)
+            auto=calculate(spec,advanced=True)
+            self.assertEqual(auto["neoDftSolver"],"joint-verified")
+            self.assertEqual([a["stage"] for a in auto["trace"]],["joint-predictor","full-verification"])
+            self.assertEqual(auto["epFunctional"],"none")
+            self.assertAlmostEqual(auto["energyHa"],control["energyHa"],delta=2e-10)
+            for a,b in zip(auto["states"],control["states"],strict=True):
+                self.assertAlmostEqual(a["excitationEV"],b["excitationEV"],delta=1e-7)
+                self.assertLess(a["residualHa"],1e-8)
+            seed=scope["_joint_seed"]
+            def corrupt(*args,**kwargs):
+                result=seed(*args,**kwargs)
+                result[2]["energyHa"]+=.001
+                return result
+            with patch.dict(scope,_joint_seed=corrupt):
+                retry=calculate(dict(spec,neoDftSolver="auto"),advanced=True)
+            self.assertEqual(retry.pop("neoDftSolver"),"standard-fallback")
+            self.assertEqual(retry,control)
+
+    def test_auto_epc_matches_explicit_verified(self):
+        from pyscf import __version__
+        if __version__!="2.15.1":
+            self.skipTest("Automatic route has a version guard")
+        spec=case("LiH")
+        with patch.dict(os.environ,AETHER_NEO_AUTO_KS="1"):
+            trial=calculate(dict(spec,neoDftSolver="auto"),advanced=True)
+            self.assertEqual(trial["neoDftSolver"],"semi-verified")
+            self.assertEqual(trial,calculate(dict(spec,neoDftSolver="semi"),advanced=True))
+
     def test_complete_water_job(self):
         spec = case()
-        baseline = calculate(spec, advanced=True)
+        baseline = calculate(dict(spec, neoDftSolver="standard"), advanced=True)
         result = calculate(dict(spec, neoDftSolver="semi"), advanced=True)
         self.assertNotIn("neoDftSolver", baseline)
         self.assertEqual(result["neoDftSolver"], "semi-verified")

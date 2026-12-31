@@ -261,7 +261,6 @@
       check(out.task===spec.task&&out.charge===spec.charge&&out.multiplicity===spec.multiplicity&&spec.pyscf.frozen===(out.frozen??0),'Inconsistent calculation record.');
       check((out.ecp||'none')===spec.pyscf.ecp&&!!out.x2c===spec.pyscf.x2c&&!!out.sgx===spec.pyscf.sgx,'Calculation Hamiltonian mismatch.');
       out.calculation=spec;
-      verifySettings(out,spec);
     }
     for(const k of ['scfEnergy','correlationEnergy','spinSquare']){
       if(obj[k]===undefined)continue;
@@ -290,6 +289,65 @@
         return {frequency,displacements:[...d],reducedMass:reducedMass??null};
       });
     }
+    if(obj.numericalHessianAudit!==undefined){
+      const {stepBohr,gradientEvaluations,symmetrySavings,maxAsymmetryHaBohr2,maxTranslationDefectHaBohr2}=obj.numericalHessianAudit||{};
+      check(out.numericalHessian&&['freq','optfreq'].includes(out.task)&&finite(stepBohr)&&stepBohr>0&&
+        Number.isInteger(gradientEvaluations)&&gradientEvaluations>0&&Number.isInteger(symmetrySavings)&&symmetrySavings>=0&&
+        gradientEvaluations+symmetrySavings===6*out.atoms.length&&
+        [maxAsymmetryHaBohr2,maxTranslationDefectHaBohr2].every(x=>finite(x)&&x>=0),'Invalid numerical Hessian audit.');
+      out.numericalHessianAudit={stepBohr,gradientEvaluations,symmetrySavings,maxAsymmetryHaBohr2,maxTranslationDefectHaBohr2};
+      if(obj.numericalHessianAudit.gradientIntegrals!==undefined){
+        const {enabled,centerBytes,reusedElements,patchedBlocks}=obj.numericalHessianAudit.gradientIntegrals||{};
+        check(typeof enabled==='boolean'&&[centerBytes,reusedElements,patchedBlocks].every(x=>Number.isSafeInteger(x)&&x>=0),
+          'Invalid gradient integral counters.');
+        out.numericalHessianAudit.gradientIntegrals={enabled,centerBytes,reusedElements,patchedBlocks};
+      }
+    }
+    if(obj.execution?.hessianSCF!==undefined){
+      const {gradientTolerance,energyTolerance,maxOrbitalGradient,maxAbsDeltaHa,verifiedSolves,predicted,resets}=obj.execution.hessianSCF||{};
+      const total=out.numericalHessianAudit?.gradientEvaluations;
+      check(total&&finite(gradientTolerance)&&gradientTolerance>=1e-10&&gradientTolerance<=1e-6&&
+        finite(energyTolerance)&&energyTolerance>=1e-12&&energyTolerance<=1e-4&&
+        finite(maxOrbitalGradient)&&maxOrbitalGradient>=0&&maxOrbitalGradient<gradientTolerance&&
+        finite(maxAbsDeltaHa)&&maxAbsDeltaHa>=0&&maxAbsDeltaHa<energyTolerance&&
+        verifiedSolves===out.execution.scfCalls&&
+        (out.task==='freq'?verifiedSolves===total+1:verifiedSolves>=total+(out.trajectory?.length||1))&&
+        Number.isInteger(predicted)&&Number.isInteger(resets)&&resets>=0&&resets<=predicted&&2*predicted<=total,
+        'Invalid final Hessian SCF checks.');
+      out.execution.hessianSCF={gradientTolerance,energyTolerance,maxOrbitalGradient,maxAbsDeltaHa,verifiedSolves,predicted,resets};
+      if(obj.execution.hessianSCF.internalUHF!==undefined){
+        const {checked,restarts,minCurvature,initialCurvature,energyLoweringHa}=obj.execution.hessianSCF.internalUHF||{};
+        check(checked===verifiedSolves&&finite(minCurvature)&&minCurvature>=-1e-5&&
+          ((restarts===0&&initialCurvature===undefined&&energyLoweringHa===undefined)||
+           (restarts===1&&finite(initialCurvature)&&initialCurvature< -1e-5&&finite(energyLoweringHa)&&energyLoweringHa>0)),
+          'Invalid internal UHF Hessian stability checks.');
+        out.execution.hessianSCF.internalUHF={checked,restarts,minCurvature,...(restarts?{initialCurvature,energyLoweringHa}:{})};
+      }
+    }
+    if(obj.massSeries!==undefined){
+      const series=obj.massSeries,n=out.atoms.length,ref=out.frequencies;
+      const masses=a=>Array.isArray(a)&&a.length===n&&a.every(x=>finite(x)&&x>=.5&&x<=350);
+      check(['freq','optfreq'].includes(out.task)&&ref?.length>0&&[3*n-6,3*n-5].includes(ref.length)&&
+        masses(out.masses)&&masses(series?.naturalMasses)&&Array.isArray(series.variants)&&
+        series.variants.length>0&&series.variants.length<=256&&series.variants.length*n<=65536,'Invalid mass series.');
+      const cache=new Map([[JSON.stringify(out.masses),ref]]);
+      const sum=f=>f.reduce((a,b)=>a+b,0);
+      const variants=series.variants.map(row=>{
+        const {masses:m,frequencies:f,imaginaryCount,deltaZpeCm}=row||{};
+        check(masses(m)&&Array.isArray(f)&&f.length===ref.length&&f.every(finite)&&
+          imaginaryCount===f.filter(x=>x<0).length,'Invalid isotope spectrum.');
+        const key=JSON.stringify(m),prev=cache.get(key);
+        check(!prev||prev.every((x,i)=>x===f[i]),'Duplicate isotope spectra disagree.');
+        cache.set(key,f);
+        const positive=out.task==='optfreq'&&ref.every(x=>x>0)&&f.every(x=>x>0);
+        check(positive?finite(deltaZpeCm)&&Math.abs(deltaZpeCm-.5*(sum(f)-sum(ref)))<=
+          1e-9+Number.EPSILON*f.length*(sum(f)+sum(ref)):deltaZpeCm===null,'Invalid harmonic ZPE difference.');
+        return {masses:[...m],frequencies:[...f],imaginaryCount,deltaZpeCm};
+      });
+      check(cache.size===series.uniqueSpectra,'Incorrect number of isotope spectra.');
+      out.massSeries={naturalMasses:[...series.naturalMasses],uniqueSpectra:cache.size,variants};
+    }
+    if(out.calculation)verifySettings(out,out.calculation);
     if(obj.excitations!==undefined){
       check(Array.isArray(obj.excitations)&&obj.excitations.length<=160,'Invalid excited-state count.');
       out.excitations=obj.excitations.map((e,i)=>{
@@ -303,6 +361,18 @@
   }
   function verifySettings(out,spec){
     const o=spec.pyscf;
+    const strict=out.execution?.hessianSCF;
+    if(o.hessianSCFGradTol||strict)check(strict&&strict.gradientTolerance===o.hessianSCFGradTol&&
+      strict.energyTolerance===o.convTol&&(o.hessianPredict||!strict.predicted),'Hessian SCF checks do not match the request.');
+    if(o.massSets.length||out.massSeries){
+      const s=out.massSeries;
+      check(s&&s.variants.length===o.massSets.length&&
+        out.masses.every((x,i)=>x===(o.masses[i]||s.naturalMasses[i]))&&
+        o.massSets.every((v,j)=>v.every((x,i)=>(x||s.naturalMasses[i])===s.variants[j].masses[i])),
+        'Isotope mass series differs from request.');
+    }
+    if(o.optGradientTol<3e-5)check(out.optimizationConverged&&out.maxGradientHaBohr<=o.optGradientTol,
+      'Optimization did not reach the requested gradient tolerance.');
     check(!!out.gradientHaBohr===o.analyticGradient,'Analytic gradient does not match job settings.');
     if(spec.method==='eom-ee'&&spec.multiplicity>1)
       check(out.eom?.deltaEV.length===o.roots,'Incomplete open-shell EOM-EE roots.');

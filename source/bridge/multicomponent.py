@@ -32,16 +32,50 @@ class _PairProduct:
 
     @staticmethod
     def _layout(n):
+        # Only small, geometry-independent pair indices are shared.
+        if n <= 40:
+            return _PairProduct._small_layout(n)
+        return _PairProduct._indices(n)
+
+    @staticmethod
+    @lru_cache(maxsize=8)
+    def _small_layout(n):
+        return _PairProduct._indices(n)
+
+    @staticmethod
+    def _indices(n):
         i,j=np.tril_indices(n)
         full=np.empty((n,n),dtype=np.intp)
         full[i,j]=full[j,i]=np.arange(len(i))
-        return i,j,full,np.arange(n)*(np.arange(n)+3)//2
+        layout=i,j,full,np.arange(n)*(np.arange(n)+3)//2
+        for idx in layout:
+            idx.flags.writeable=False
+        return layout
 
-    def apply(self,d,transpose):
-        src,dst=(self.x,self.y) if transpose else (self.y,self.x)
+    @staticmethod
+    def _transitions(layout,occupied,virtual):
+        """Columns (occupied, virtual), rows unordered AO pairs."""
+        i,j,_,diag=layout
+        products=occupied[i,:,None]*virtual[j,None,:]+occupied[j,:,None]*virtual[i,None,:]
+        products[diag]*=.5
+        return products.reshape(len(i),-1)
+
+    def transitions(self,occ_a,vir_a,occ_b,vir_b):
+        """Exact transition integrals without restoring either AO pair."""
+        a=self._transitions(self.x,occ_a,vir_a)
+        b=self._transitions(self.y,occ_b,vir_b)
+        return a.T@(self.operator@b)
+
+    @staticmethod
+    def _pack(src,d):
         i,j,_,diag=src
         packed=d[i,j]+d[j,i]
         packed[diag]*=.5
+        return packed
+
+    def apply(self,d,transpose):
+        src,dst=(self.x,self.y) if transpose else (self.y,self.x)
+        packed=self._pack(src,d)
         op=self.operator.T if transpose else self.operator
         return (op@packed)[dst[2]]
 
@@ -54,6 +88,130 @@ def pair(a,b,compact=False):
         v=joined.intor('int2e',aosym='s4',shls_slice=(0,n,0,n,n,m,n,m))
         return _PairProduct(v,a.nao,b.nao)
     return joined.intor('int2e', aosym='s1', shls_slice=(0,n,0,n,n,m,n,m))
+
+
+def _scan_mixed(mol,ids,isotopes,fixed,templates,*,_borrow=False):
+    """Private to an ordered energy scan, with all moving atoms at the end."""
+    if (templates is None or not 0<fixed<mol.natm or not any(i<fixed for i in ids)
+            or len(isotopes)>2 or type(mol) is not gto.Mole or mol.cart or mol.omega
+            or mol.has_ecp() or mol._pseudo or mol.nao<6
+            or os.environ.get('AETHER_NEO_SCAN_MIXED','').lower() in ('0','off','false')):
+        return None
+    shell,_,nf,_=map(int,mol.aoslice_by_atom()[fixed])
+    n=mol.nao
+    if (not .70*n<=nf<n or np.any(mol._bas[:shell,gto.ATOM_OF]>=fixed)
+            or np.any(mol._bas[shell:,gto.ATOM_OF]<fixed)):
+        return None
+    # PB4-D has 23 spherical functions. Account for every saved prefix and
+    # the largest moving-row scratch block together, per worker.
+    prefix=nf*(nf+1)//2
+    # Keep as many complete fixed AO prefixes as fit. Include the largest
+    # moving-row scratch and every fixed one-body matrix in the same 2%.
+    labels=[(i,symbol) for i in ids if i<fixed for symbol in isotopes]
+    reserved=276*n*(n-nf)+23**2*len(labels)
+    capacity=(int(.02*mol.max_memory*1.e6)//8-reserved)//(276*prefix)
+    if capacity<1:
+        for name in ('mixed_signature','mixed_blocks','fixed_one_body','mixed_borrow'):
+            templates.pop(name,None)
+        return None
+    # Paired energy-only solves consume H and D serially. Give a balanced
+    # subset of sites permanent s4 workspaces and refill every moving row.
+    # One half replaces the active solve's obligatory operators. The inactive
+    # half, scratch and all fixed one-body sums together must fit the same
+    # 2% allowance. Other callers retain independent snapshot semantics.
+    borrow=False
+    # Multi-centre moves increase scratch traffic enough to cancel the
+    # measured gain. Keep the independent-prefix path for these scans.
+    if (_borrow and fixed==mol.natm-1 and fixed in ids
+            and capacity<len(labels) and 5<=len(ids)<=8 and len(set(ids))==len(ids)
+            and len(isotopes)==2 and set(isotopes)=={'H','D'}
+            and os.getenv('AETHER_NEO_SCAN_BUFFERS','').strip().lower() not in ('0','off','false')):
+        complete=276*(n*(n+1)//2)
+        slots=min(len(labels)//2,(int(.02*mol.max_memory*1.e6)//8-reserved)//complete)
+        if 2*slots>capacity:
+            capacity=2*slots
+            borrow=True
+    selected=frozenset(labels[:capacity])
+    # Compare the entire electronic integral specification except the
+    # moving Cartesian coordinates. Replace rather than accumulate entries.
+    env=mol._env.copy()
+    for ptr in mol._atm[fixed:,gto.PTR_COORD]:
+        env[ptr:ptr+3]=0
+    signature=(fixed,tuple(ids),tuple(isotopes),selected,borrow,mol._atm.tobytes(),mol._bas.tobytes(),env.tobytes())
+    if templates.get('mixed_signature')!=signature:
+        templates.update(mixed_signature=signature,mixed_blocks={},fixed_one_body={},mixed_borrow=borrow)
+    return fixed,shell,nf,prefix,selected,borrow,templates['mixed_blocks']
+
+
+def _scan_repulsion(mol,ids,isotopes,fixed,templates):
+    """Reserve an ordered subset of immutable PB4-D blocks for this scan worker."""
+    if templates is None:
+        return {},{}
+    # Each s4 matrix covers two nuclear AO triangles. Permit partial
+    # coverage without ever raising the old 1% ceiling for these blocks.
+    cache=templates.pop('fixed_repulsion',{})
+    m=sum((2*l+1)*len(row) for l,row in enumerate(PB4D))
+    capacity=int(.01*mol.max_memory*1.e6)//(8*(m*(m+1)//2)**2)
+    if (capacity<1 or fixed<2 or len(ids)<2 or len(isotopes)>2
+            or type(mol) is not gto.Mole or mol.cart or mol.omega
+            or len(set(ids))!=len(ids)
+            or any(mol.atom_pure_symbol(i)!='H' for i in ids)):
+        return {},{}
+    # Never identify reversed products, translated pairs or equal distances.
+    # Retain unaffected ordered pairs even if another fixed centre changed.
+    points=mol.atom_coords()[ids]
+    if (not np.isfinite(points).all()
+            or len({tuple(row) for row in points})!=len(ids)):
+        return {},{}
+    centres=[(site,point.tobytes()) for site,point in zip(ids,points)]
+    candidates=((sym,i,j) for i in range(len(ids)) if ids[i]<fixed
+                for j in range(i+1,len(ids)) if ids[j]<fixed for sym in isotopes)
+    keys={}
+    for sym,i,j in candidates:
+        keys[sym,i,j]=(sym,PB4D,centres[i],centres[j])
+        if len(keys)>=capacity:
+            break
+    # Drop obsolete blocks before adding new ones, including after a
+    # smaller memory allowance, moved sites or a different isotope set.
+    live=set(keys.values())
+    for key in tuple(cache):
+        if key not in live:
+            del cache[key]
+    templates['fixed_repulsion']=cache
+    return keys,cache
+
+
+def _scan_pair(mol,p,site,symbol,plan):
+    _,shell,nf,prefix,selected,borrow,blocks=plan
+    key=(site,symbol)
+    if key not in selected:
+        return pair(mol,p,True)
+    if key not in blocks:
+        product=pair(mol,p,True)
+        saved=product.operator if borrow else product.operator[:prefix].copy()
+        saved.flags.writeable=False
+        blocks[key]=saved
+        return product
+    # In the s4 convention each lower triangular electronic AO row for
+    # i >= nf contains one moving centre, including the moving-moving part.
+    # Keep the nuclear AO triangle and the exact original (i,j) ordering.
+    joined=gto.conc_mol(mol,p)
+    n,nb,end=mol.nao,mol.nbas,joined.nbas
+    rows=joined.intor('int2e',aosym='s2kl',shls_slice=(shell,nb,0,nb,nb,end,nb,end))
+    if borrow:
+        result=blocks[key]
+        result.flags.writeable=True
+    else:
+        result=np.empty((n*(n+1)//2,rows.shape[-1]),dtype=rows.dtype)
+        result[:prefix]=blocks[key]
+    try:
+        for i,row in enumerate(rows,nf):
+            start=i*(i+1)//2
+            result[start:start+i+1]=row[:i+1]
+    finally:
+        if borrow:
+            result.flags.writeable=False
+    return _PairProduct(result,n,p.nao)
 
 
 def left(t,d):
@@ -144,20 +302,86 @@ def preflight(mol,spec,count,memory):
     return p
 
 
-def nucleus(mol, site, isotope, classical, shells=PB4D,*,compact=False):
+def _point_batch(mol, spec, sites):
+    # Small all-electron geometry trials only. Each one-centre nuclear
+    # basis sees the other (point) centres in a single libcint call.
+    # "grids" are exact operator origins, not a numerical quadrature.
+    import sys
+    from pyscf import lib, __version__
+    return (sys.platform=='win32' and __version__=='2.15.1' and lib.num_threads()==1
+            and type(mol) is gto.Mole and 3<=mol.natm<=6 and 2<=len(sites)<=4
+            and not mol.cart and not mol.omega and not mol.has_ecp() and not mol._pseudo
+            and spec.get('kind')=='NEO-HF' and spec.get('nuclearBasis','PB4-D')=='PB4-D'
+            and spec.get('neoOptimize') and mol.nao<=16
+            and os.environ.get('AETHER_NEO_POINT_BATCH','').lower() not in ('0','off','false'))
+
+
+def nucleus(mol, site, isotope, classical, shells=PB4D,*,compact=False,templates=None,
+            point_batch=False,scan_mixed=None):
     mass = MASS[isotope]
     scale = math.sqrt(mass/MASS['H'])
-    basis = [[l,[x*scale,1.0]] for l,row in enumerate(shells) for x in row]
-    p = gto.M(atom=[('H',mol.atom_coord(site))],basis={'H':basis},unit='Bohr',spin=1,verbose=0)
-    s=p.intor_symmetric('int1e_ovlp')
-    check(np.linalg.eigvalsh(s).min()>1e-9,'Linearly dependent nuclear basis')
-    k = p.intor_symmetric('int1e_kin')/mass
+    key=(isotope,tuple(tuple(row) for row in shells)) if templates is not None else None
+    if templates is not None and key in templates:
+        # Translation does not change one-centre overlap or kinetic energy.
+        template,s,k=templates[key]
+        p=template.set_geom_(mol.atom_coord(site)[None,:],unit='Bohr',inplace=False)
+    else:
+        basis = [[l,[x*scale,1.0]] for l,row in enumerate(shells) for x in row]
+        p = gto.M(atom=[('H',mol.atom_coord(site))],basis={'H':basis},unit='Bohr',spin=1,verbose=0)
+        s=p.intor_symmetric('int1e_ovlp')
+        check(np.linalg.eigvalsh(s).min()>1e-9,'Linearly dependent nuclear basis')
+        k = p.intor_symmetric('int1e_kin')/mass
+        if templates is not None:
+            templates[key]=(p,s,k)
     h = k.copy()
-    for j in classical:
-        with p.with_rinv_origin(mol.atom_coord(j)):
-            h += mol.atom_charge(j)*p.intor_symmetric('int1e_rinv')
-    return dict(atom=site+1,mass=mass,isotope=isotope,mol=p,h=h,k=k,s=s,
-                eri=pair(mol,p,compact),origin=mol.atom_coord(site))
+    if point_batch:
+        other=[j for j in range(mol.natm) if j!=site]
+        matrices=p.intor('int1e_grids',grids=mol.atom_coords()[other],hermi=1)
+        points=dict(zip(other,matrices))
+        for j in classical:
+            h += mol.atom_charge(j)*points[j]
+    else:
+        # The same scan signature guards exact fixed electronic centres,
+        # quantum labels and isotope identities. Save only the leading
+        # partial sum so moving charges keep their original addition order.
+        if (scan_mixed is not None and site<scan_mixed[0] and compact
+                and shells==PB4D and templates is not None):
+            split=0
+            while split<len(classical) and classical[split]<scan_mixed[0]:
+                split+=1
+            if split:
+                cache=templates['fixed_one_body']
+                label=(site,isotope)
+                indices=tuple(classical[:split])
+                entry=cache.get(label)
+                if entry is not None and entry[0]==indices:
+                    h[:]=entry[1]
+                else:
+                    for j in indices:
+                        with p.with_rinv_origin(mol.atom_coord(j)):
+                            h += mol.atom_charge(j)*p.intor_symmetric('int1e_rinv')
+                    saved=h.copy()
+                    saved.flags.writeable=False
+                    cache[label]=(indices,saved)
+                classical=classical[split:]
+        for j in classical:
+            with p.with_rinv_origin(mol.atom_coord(j)):
+                h += mol.atom_charge(j)*p.intor_symmetric('int1e_rinv')
+    mixed=(_scan_pair(mol,p,site,isotope,scan_mixed)
+           if scan_mixed is not None and site<scan_mixed[0] and compact and shells==PB4D
+           else pair(mol,p,compact))
+    result=dict(atom=site+1,mass=mass,isotope=isotope,mol=p,h=h,k=k,s=s,
+                eri=mixed,origin=mol.atom_coord(site))
+    if point_batch:
+        result['_points']=points
+        # Like S and T, moments about a moving site's own centre depend
+        # on its basis alone. Never cache the density or any field here.
+        if templates is not None:
+            label=('moments',key)
+            if label not in templates:
+                templates[label]=_local_moments(result)
+            result['_moments']=templates[label]
+    return result
 
 
 def _density_basis(p):
@@ -175,11 +399,17 @@ def _density_basis(p):
                 coefficients=coef.T.tolist())
 
 
-def observables(p,d):
+def _local_moments(p):
     m=p['mol']
     with m.with_common_orig(p['origin']):
-        offset=np.einsum('xij,ij->x',m.intor('int1e_r',comp=3),d)
-        second=np.einsum('xij,ij->x',m.intor('int1e_rr',comp=9),d).reshape(3,3)
+        return m.intor('int1e_r',comp=3),m.intor('int1e_rr',comp=9)
+
+
+def observables(p,d,*,pending=None):
+    m=p['mol']
+    r,rr=p['_moments'] if '_moments' in p else _local_moments(p)
+    offset=np.einsum('xij,ij->x',r,d)
+    second=np.einsum('xij,ij->x',rr,d).reshape(3,3)
     cov=(second-np.outer(offset,offset))*BOHR**2
     check(np.linalg.eigvalsh(cov).min()>-1e-9,'Nonphysical nuclear density')
     variance,axes=np.linalg.eigh((cov+cov.T)*.5)
@@ -190,17 +420,27 @@ def observables(p,d):
     widths=np.sqrt(np.maximum(variance[::-1],0.))
     moments=dict(sigmaA=widths.tolist(),directionsXYZ=axes.tolist(),
                  minSpacingA=float(np.min(np.abs(np.diff(widths)))))
+    row=dict(atom=p['atom'],isotope=p['isotope'],massElectron=p['mass'],
+             normalization=float(np.sum(p['s']*d)),kineticHa=float(np.sum(p['k']*d)),
+             centroidA=((p['origin']+offset)*BOHR).tolist(),offsetA=(offset*BOHR).tolist(),
+             rmsA=math.sqrt(np.trace(cov)),covarianceA2=cov.tolist(),principalAxes=moments,
+             densityAO=d.tolist())
+    if pending is None:
+        _density_view(row,p,d,offset)
+    else:
+        # Keep only the site-local basis and state, never mixed ERIs.
+        pending.append((row,dict(mol=m,origin=p['origin']),d,offset))
+    return row
+
+
+def _density_view(row,p,d,offset):
+    m=p['mol']
     # Real-space cuts through the mean position, in inverse cubic bohr.
     grid=np.linspace(-.32,.32,129)
     r=(p['origin']+offset)+np.eye(3)[:,None,:]*grid[None,:,None]/BOHR
     phi=m.eval_gto('GTOval_sph',r.reshape(-1,3))
     rho=np.einsum('ij,jk,ik->i',phi,d,phi,optimize=True).reshape(3,-1)
-    return dict(atom=p['atom'],isotope=p['isotope'],massElectron=p['mass'],
-                profile=dict(halfWidthA=.32,densityBohr3=rho.tolist()),
-                normalization=float(np.sum(p['s']*d)),kineticHa=float(np.sum(p['k']*d)),
-                centroidA=((p['origin']+offset)*BOHR).tolist(),offsetA=(offset*BOHR).tolist(),
-                rmsA=math.sqrt(np.trace(cov)),covarianceA2=cov.tolist(),principalAxes=moments,
-                densityAO=d.tolist(),densityBasis=_density_basis(p))
+    row.update(profile=dict(halfWidthA=.32,densityBohr3=rho.tolist()),densityBasis=_density_basis(p))
 
 
 def _epc_nodes(p,nrad=64,nang=302):
@@ -277,7 +517,10 @@ def _minimize_proton(grid,de,p,old,field,functional):
         derivative,curvature = _epc17_functional(re*amplitude**2,curvature=True,functional=functional)
         f = energies*y + values.T@(w*derivative*re*amplitude)
         residual = f-y*(y@f)
-        if np.linalg.norm(residual)<1e-12:
+        # A small tangent force can still move the nuclear projector
+        # appreciably when the first gap is small. Polish the orbital to
+        # near roundoff before testing the unmixed density residual.
+        if np.linalg.norm(residual)<1e-14:
             break
         h = np.diag(energies-y@f)+values.T@((w*re*curvature)[:,None]*values)
         system = np.block([[h,y[:,None]],[y[None,:],np.zeros((1,1))]])
@@ -543,6 +786,29 @@ def _rust_rhf(eri,n,first):
     return function(eri.ctypes.data,eri.size,n,first)==0
 
 
+@lru_cache(maxsize=2)
+def _exchange_plan(n):
+    """Geometry-independent offsets of the three pairings of a >= b >= k >= l.
+
+    Each unordered multiset is disjoint. Equal labels can cause repeated
+    writes within one triplet, always of the same value. The triples
+    b >= k >= l for smaller a are prefixes of the plan at a = n-1.
+    Store only O(n^3) offsets. No integrals or densities are retained.
+    """
+    i,j=np.tril_indices(n)
+    b=np.arange(n)
+    t=b*(b+1)//2
+    count=t+b+1
+    stop=np.cumsum(count)
+    b=np.repeat(b,count)
+    idx=np.arange(len(b))-np.repeat(stop-count,count)
+    k,l=i[idx],j[idx]
+    plan=(stop,b,k,l,idx,t[b]+l,t[b]+k)
+    for v in plan:
+        v.flags.writeable=False
+    return plan
+
+
 def _pack_rhf(eri,n,mirror=None,*,first_ao=0):
     """Transform an owned s8 ERI vector into the symmetric restricted JK map.
     (ij|kl), (ik|jl), (il|jk) close under permutation. Visiting each
@@ -559,7 +825,23 @@ def _pack_rhf(eri,n,mirror=None,*,first_ao=0):
     # Each triplet has the same largest AO index a. A fixed-centre prefix
     # already transformed on the preceding scan point stays untouched.
     native = _rust_rhf(eri,n,first_ao)
-    for a in range(n if native else first_ao,n):
+    batched = not native and 6 <= n <= 40
+    if batched:
+        ends,ib,ik,il,kl,bl,bk=_exchange_plan(n)
+        for a in range(first_ao,n):
+            rows=t[t[a]:t[a]+a+1]
+            active=slice(ends[a])
+            u=rows[ib[active]]+kl[active]
+            v=rows[ik[active]]+bl[active]
+            w=rows[il[active]]+bk[active]
+            # For a == b the last pairing is reversed in packed order.
+            last=ends[a-1] if a else 0
+            w[last:]=v[last:]
+            x,y,z=eri[u],eri[v],eri[w]
+            eri[u]=x-.25*(y+z)
+            eri[v]=y-.25*(x+z)
+            eri[w]=z-.25*(x+y)
+    for a in range(n if native or batched else first_ao,n):
         ta=t[a]
         for b in range(a+1):
             k,l=i[:t[b]+b+1],j[:t[b]+b+1]
@@ -767,7 +1049,81 @@ def _accelerate_nuclei(ps,old,new,fields,history):
     return trial,'projected-diis'
 
 
-def _joint_seed(mf,ref,core,e0,ps,repulsion,de,dp,limit=34,*,packed=True):
+def _joint_pair_plan(ps,repulsion,n,*,scan=False):
+    """For each joint trial pack each species once, sharing no densities between trials."""
+    if not (2<=len(ps)<=8 if scan else 2<=len(ps)<=4 and n<=40) or os.getenv('AETHER_NEO_JOINT_PACK','').lower() in ('0','false','off'):
+        return None
+    mixed=[p['eri'] for p in ps]
+    if any(type(t) is not _PairProduct for t in mixed):
+        return None
+    electrons=mixed[0].x
+    # Larger bases own separate, read-only index arrays. Confirm the entire
+    # packing convention once per plan, without retaining another global layout.
+    for t in mixed[1:]:
+        if t.x is not electrons and (not scan or len(t.x)!=len(electrons)
+                or not all(np.array_equal(a,b) for a,b in zip(electrons,t.x))):
+            return None
+    pairs=[]
+    for (i,j),t in repulsion.items():
+        if type(t) is not _PairProduct or t.x is not mixed[i].y or t.y is not mixed[j].y:
+            return None
+        pairs.append((i,j,t.operator,t.operator.T,t.x[2],t.y[2]))
+    products=[(t.operator,t.operator.T,t.y[2]) for t in mixed]
+
+    def fields(core,de,dp,pair_energies=None,*,initial=None):
+        if initial is None:
+            de_pair=_PairProduct._pack(electrons,de)
+        dp_pair=[_PairProduct._pack(t.y,d) for t,d in zip(mixed,dp)]
+        h=core-sum((op@d)[electrons[2]] for (op,_,_),d in zip(products,dp_pair))
+        fp=(initial if initial is not None else
+            [p['h']-(ot@de_pair)[iy] for p,(_,ot,iy) in zip(ps,products)])
+        for i,j,op,ot,ix,iy in pairs:
+            potential=(op@dp_pair[j])[ix]
+            fp[i]+=potential
+            if pair_energies is not None:
+                pair_energies.append(np.sum(potential*dp[i]))
+            fp[j]+=(ot@dp_pair[i])[iy]
+        return h,fp
+    return fields
+
+
+def _joint_lowest_two(ps):
+    """Reuse the LAPACK workspace size for repeated real PB4-D site solves."""
+    if not all(type(p['s']) is np.ndarray and p['s'].shape==(23,23)
+               and p['s'].dtype==np.float64 and np.isfinite(p['s']).all() for p in ps):
+        return None
+    try:
+        from scipy.linalg.lapack import dsygvx,dsygvx_lwork
+        size,info=dsygvx_lwork(23,uplo='L')
+        if info:
+            return None
+        size=int(size)
+    except (ImportError,TypeError,ValueError):
+        return None
+    verified=False
+    disabled=False
+
+    def solve(a,s):
+        nonlocal verified,disabled
+        if not disabled and type(a) is np.ndarray and a.shape==(23,23) and a.dtype==np.float64 and np.isfinite(a).all():
+            try:
+                w,v,count,_,info=dsygvx(a,s,range='I',il=1,iu=2,uplo='L',lwork=size)
+                if info==0 and count==2 and np.isfinite(w[:2]).all() and np.isfinite(v[:,:2]).all():
+                    if verified:
+                        return w[:2],v[:,:2]
+                    # Require the local driver to reproduce SciPy before reuse.
+                    ref=eigh(a,s,subset_by_index=[0,1])
+                    verified=np.array_equal(w[:2],ref[0]) and np.array_equal(v[:,:2],ref[1])
+                    disabled=not verified
+                    return ref
+            except (TypeError,ValueError):
+                pass
+            disabled=True
+        return eigh(a,s,subset_by_index=[0,1])
+    return solve
+
+
+def _joint_seed(mf,ref,core,e0,ps,repulsion,de,dp,limit=34,*,packed=True,ks=False,midpoint=False,comm_tol=2.e-10):
     """Predict a stationary product with one simultaneous Pulay subspace.
 
     Only a guess. The ordinary electronic solver and unextrapolated site
@@ -790,13 +1146,30 @@ def _joint_seed(mf,ref,core,e0,ps,repulsion,de,dp,limit=34,*,packed=True):
         veff=_pack_rhf(mf._eri.copy(),n)
     else:
         veff=mf.get_veff
+    # Small polarized bases can have very different electronic and
+    # nuclear commutator scales. Precondition the Pulay fit only. The
+    # convergence and progress tests below always use the raw residual.
+    polarized=(not ks and n<=40 and isinstance(m.basis,str)
+               and m.basis.lower() in ('6-31g**','cc-pvdz')
+               and os.environ.get('AETHER_NEO_POLAR_DIIS','').lower() not in ('0','off','false'))
+    window=11 if polarized else 7
+    reductions=0
+    # One guarded retry of the first two-vector extrapolation. Keep the
+    # field and accepted nuclear projectors, never an interpolated density.
+    backup = None
+    retried = False
     history=[]
     used=False
+    plan=None if ks else _joint_pair_plan(ps,repulsion,n)
+    lowest=_joint_lowest_two(ps) if plan else None
     for step in range(limit):
-        h=core-sum(left(p['eri'],d) for p,d in zip(ps,dp))
+        if plan is None:
+            h=core-sum(left(p['eri'],d) for p,d in zip(ps,dp))
+            fp=_nuclear_fields(ps,repulsion,de,dp)
+        else:
+            h,fp=plan(core,de,dp)
         v=veff(m,de)
         f=h+v
-        fp=_nuclear_fields(ps,repulsion,de,dp)
         fields=[f]+fp
         error=[]
         for a,b,c in zip(fields,[de]+dp,metrics):
@@ -806,39 +1179,68 @@ def _joint_seed(mf,ref,core,e0,ps,repulsion,de,dp,limit=34,*,packed=True):
         norm=np.linalg.norm(r)
         if not math.isfinite(norm):
             return None
-        if step and used and norm<2.e-10:
+        if step and used and norm<comm_tol:
             # An actual energy expectation and unmixed nuclear residual,
             # never an extrapolated energy or a stopping test on energy alone.
             enuc=sum(np.sum(p['h']*d) for p,d in zip(ps,dp))
             enn=sum(np.sum(left(t,dp[j])*dp[i]) for (i,j),t in repulsion.items())
-            energy=float(e0+np.sum((h+.5*v)*de)+enuc+enn)
+            # RKS includes the XC energy, not half the XC potential.
+            electronic=mf.energy_elec(de,h,v)[0] if ks else np.sum((h+.5*v)*de)
+            energy=float(e0+electronic+enuc+enn)
             residual=0.
             for p,d,a in zip(ps,dp,fp):
                 _,u=eigh(a,p['s'],subset_by_index=[0,0])
                 residual=max(residual,float(np.linalg.norm(p['s']@(u@u.T-d)@p['s'])))
             if residual>1.e-8:
                 return None
-            return de,dp,dict(iteration=1,energyHa=energy,nuclearResidual=residual,
-                              nuclearUpdate='projected-diis',stage='joint-predictor',
-                              jointSteps=step+1,jointCommutator=float(norm))
+            report=dict(iteration=1,energyHa=energy,nuclearResidual=residual,
+                        nuclearUpdate='projected-diis',stage='joint-predictor',
+                        jointSteps=step+1,jointCommutator=float(norm))
+            if polarized:
+                report.update(jointNuclearWeight=10.,jointHistoryLimit=window,
+                              jointHistoryDrops=reductions)
+            if retried:
+                report['jointMidpointRetries'] = 1
+            return de,dp,report
         if history and norm>2*history[-1][2]:
-            return None
-        # Extra joint steps cost one Fock update each. Only spend them
-        # close to the fixed point and while the last six steps halve the
-        # residual. This does not change the final acceptance criteria.
-        if step>=21 and (norm>1.e-5 or norm>.5*history[-6][2]):
-            return None
-        history.append((r,fields,norm))
-        del history[:-7]
-        if len(history)>1:
-            delta=np.stack([row[0]-r for row in history[:-1]],axis=1)
-            alpha=np.linalg.lstsq(delta,-r,rcond=1.e-10)[0]
-            weights=np.append(alpha,1.-alpha.sum())
-            if np.abs(weights).sum()>10:
+            if step!=2 or backup is None:
                 return None
-            fields=[sum(w*row[1][i] for w,row in zip(weights,history))
-                    for i in range(len(fields))]
-            used=True
+            # Reject the growing residual. Diagonalize at half the field
+            # displacement from the last accepted projector, then test the
+            # new raw commutator against the same history and step budget.
+            previous_fields,dp = backup
+            fields = [.5*(a+b) for a,b in zip(history[0][1],previous_fields)]
+            retried = True
+        else:
+            # Extra joint steps cost one Fock update each. Only spend them
+            # close to the fixed point and while the last six steps halve the
+            # residual. This does not change the final acceptance criteria.
+            if step>=21 and (norm>1.e-5 or norm>.5*history[-6][2]):
+                return None
+            if polarized:
+                r[n*n:]*=10.
+            history.append((r,fields,norm))
+            del history[:-window]
+            if len(history)>1:
+                delta=np.stack([row[0]-r for row in history[:-1]],axis=1)
+                # A nearly dependent subspace can produce oversized weights.
+                # Retry using recent fields without deleting progress history.
+                for first in range(len(history)-1):
+                    alpha=np.linalg.lstsq(delta[:,first:],-r,rcond=1.e-10)[0]
+                    weights=np.append(alpha,1.-alpha.sum())
+                    size=np.abs(weights).sum()
+                    if size<=10:
+                        break
+                    if not polarized or norm>1.e-4 or not math.isfinite(size):
+                        return None
+                else:
+                    return None
+                reductions+=first
+                active=history[first:]
+                fields=[sum(w*row[1][i] for w,row in zip(weights,active))
+                        for i in range(len(fields))]
+                used=True
+        backup = (fields,dp) if step==1 and midpoint and polarized else None
         values,c=np.linalg.eigh(x.T@fields[0]@x)
         if values[occupied]-values[occupied-1]<.01:
             return None
@@ -849,7 +1251,7 @@ def _joint_seed(mf,ref,core,e0,ps,repulsion,de,dp,limit=34,*,packed=True):
         previous=dp
         dp=[]
         for p,a,b in zip(ps,fields[1:],previous):
-            w,v=eigh(a,p['s'],subset_by_index=[0,1])
+            w,v=eigh(a,p['s'],subset_by_index=[0,1]) if lowest is None else lowest(a,p['s'])
             q=p['s']@v[:,0]
             if w[1]-w[0]<1.e-5 or q@b@q<.90:
                 return None
@@ -858,7 +1260,7 @@ def _joint_seed(mf,ref,core,e0,ps,repulsion,de,dp,limit=34,*,packed=True):
 
 
 def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=None, relax=False,
-                accept='state'):
+                accept='state', _site_templates=None, _fixed_count=0):
     """Fixed-geometry PB4-D energies only. A four-step guess is never a reference result.
 
     accept='state' (default) keeps the published acceptance: energy change below 1e-11 Ha and
@@ -874,7 +1276,13 @@ def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=N
     if any(os.environ.get(key,'').strip().lower() in ('0','off','false')
            for key in ('AETHER_JOINT_NEO','AETHER_PACKED_MIXED')):
         return None
-    if cycles < 12 or len(sites) > 4 or mol.spin or mol.cart:
+    if cycles < 12 or len(sites) > 8 or mol.spin or mol.cart:
+        return None
+    # The strict verification already checks all sites. For larger products
+    # retain the ordinary full restart unless the state itself will be tested.
+    if len(sites)>4 and (accept!='state' or type(mol) is not gto.Mole
+            or mol.omega or mol.has_ecp() or mol._pseudo
+            or os.getenv('AETHER_NEO_EXTENDED_SCAN','').strip().lower() in ('0','off','false')):
         return None
     ids = [i-1 for i in sites]
     classical = [i for i in range(mol.natm) if i not in ids]
@@ -966,14 +1374,42 @@ def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=N
             u, _ = orbitals(field)
     anchor = u
     output = {}
+    scan_mixed = _scan_mixed(mol,ids,isotopes,_fixed_count,_site_templates,
+                             _borrow=accept=='state')
+    if scan_mixed is None and _site_templates is not None and _site_templates.pop('mixed_borrow',False):
+        for name in ('mixed_signature','mixed_blocks','fixed_one_body'):
+            _site_templates.pop(name,None)
+    slots,blocks = _scan_repulsion(mol,ids,isotopes,_fixed_count,_site_templates)
     for symbol in isotopes:
         # The nuclear AO coefficients are transferable only within the same
-        # isotope in the same local translated basis. Always rebuild the ERIs.
-        ps = [nucleus(mol, i, symbol, classical, PB4D, compact=True) for i in ids]
-        pairs = {(i,j):pair(p['mol'], ps[j]['mol'], True)
-                 for i,p in enumerate(ps) for j in range(i+1,len(ps))}
+        # isotope in the same local translated basis. Rebuild every mixed
+        # integral involving a moving electronic or nuclear centre.
+        ps = [nucleus(mol, i, symbol, classical, PB4D, compact=True,
+                      templates=_site_templates, scan_mixed=scan_mixed) for i in ids]
+        pairs = {}
+        for i,p in enumerate(ps):
+            for j in range(i+1,len(ps)):
+                key = slots.get((symbol,i,j))
+                if key is not None and key in blocks:
+                    pairs[i,j] = blocks[key]
+                    continue
+                pairs[i,j] = pair(p['mol'],ps[j]['mol'],True)
+                if key is not None:
+                    pairs[i,j].operator.flags.writeable = False
+                    blocks[key] = pairs[i,j]
+        # Pack each current density once for both directions of the mixed
+        # and intersite interactions. Verification keeps the direct path.
+        pair_plan = _joint_pair_plan(ps, pairs, n, scan=True) if pairs else None
         metrics = [s] + [p['s'] for p in ps]
-        orth = [x] + [transform(t) for t in metrics[1:]]
+        if _site_templates is None:
+            orth = [x] + [transform(t) for t in metrics[1:]]
+        else:
+            # The one-centre overlap is shared only within this isotope and
+            # shell definition. Its orthogonalizer is read-only in this solve.
+            label = ('orth', symbol, PB4D)
+            if label not in _site_templates:
+                _site_templates[label] = transform(ps[0]['s'])
+            orth = [x] + [_site_templates[label]] * len(ps)
         def nuclear(fields):
             result = []
             for a, t in zip(fields, orth[1:]):
@@ -992,10 +1428,17 @@ def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=N
             if np.linalg.eigvalsh(gram).min()>.90:
                 u = trial @ transform(gram)
                 de = 2*u @ u.T
-        if old_nuclear is None:
-            dp = nuclear([p['h']-right(p['eri'], de) for p in ps])
+        # In the one-site relaxed predictor the first iteration immediately
+        # minimizes at this very same de. There is no intersite field to seed.
+        initial = None
+        if old_nuclear is None and not relax:
+            # The two seed diagonalizations and first trial all have the
+            # same de. Only the nuclear-neighbour contribution changes.
+            initial = [p['h']-right(p['eri'], de) for p in ps]
+            dp = nuclear(initial)
             if pairs:
-                dp = nuclear(_nuclear_fields(ps, pairs, de, dp))
+                dp = nuclear(_nuclear_fields(ps, pairs, de, dp,
+                             initial=[a.copy() for a in initial]))
         else:
             dp = old_nuclear
         history = []
@@ -1012,9 +1455,18 @@ def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=N
                 # frozen electron density. The last pass tests both species.
                 minimized = _nuclear_fields(ps, pairs, de, dp)
                 dp = nuclear(minimized)
-            h = core - sum(left(p['eri'], d) for p,d in zip(ps,dp))
+            pair_energies = [] if pairs else None
+            if pair_plan is not None and not verify:
+                h, fp = pair_plan(core, de, dp, pair_energies, initial=initial)
+            else:
+                h = core - sum(left(p['eri'], d) for p,d in zip(ps,dp))
+                fp = (minimized if relax and not verify else
+                      _nuclear_fields(ps, pairs, de, dp, pair_energies, initial=initial))
+            # The initial fields have now been consumed in-place. All later
+            # trials, including independent verification, use fresh operators.
+            initial = None
             v = interaction(de, verify)
-            fields = [h+v] + (minimized if relax and not verify else _nuclear_fields(ps, pairs, de, dp))
+            fields = [h+v] + fp
             errors = []
             for f, d, metric, t in zip(fields, [de]+dp, metrics, orth):
                 g = t.T @ (f @ d @ metric) @ t
@@ -1023,7 +1475,7 @@ def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=N
             norm = float(np.linalg.norm(r))
             energy = float(e0 + np.sum((h+.5*v)*de)
                            + sum(np.sum(p['h']*d) for p,d in zip(ps,dp))
-                           + sum(np.sum(left(a,dp[j])*dp[i]) for (i,j),a in pairs.items()))
+                           + (sum(pair_energies) if pairs else 0))
             if not np.isfinite(energy+norm):
                 return None
             if verify:
@@ -1072,6 +1524,10 @@ def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=N
                     first_density = 2*final @ final.T
                 elif relax:
                     carry += (secants, 2*final @ final.T - first_density)
+                # Release working operators before the next isotope. Any
+                # borrowed workspaces now count against the inactive budget.
+                pair_plan = None
+                ps = pairs = p = None
                 u, old_nuclear = final, None
                 break
             verify = last_energy is not None and norm < handover
@@ -1095,7 +1551,219 @@ def energy_path(mol, sites, isotopes, cycles, previous, deadline, *, integrals=N
     return output, carry, warm
 
 
-def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pair=None):
+@lru_cache(maxsize=1)
+def _neo_scf_code():
+    """Share numerical routines only, never the state of a previous SCF."""
+    if __package__:
+        from . import aether_scf
+        return vars(aether_scf)
+    import runpy
+    from pathlib import Path
+    source = Path(__file__).with_name('aether_scf.py')
+    if source.is_file() and source.with_name('scf_control.py').is_file():
+        return runpy.run_path(str(source))
+    return {}
+
+
+def _neo_grid_kernel():
+    return _neo_scf_code().get('grid_kernel')
+
+
+def _eri_source(mol, mf):
+    """Reuse only the current geometry's ordinary packed Coulomb integrals.
+
+    Keep out-of-core AO2MO for large transforms, custom operators and low
+    memory. The bound includes full-size real intermediates and output.
+    """
+    from pyscf import lib
+    if (type(mf) is not scf.hf.RHF or mf.mol is not mol or not mf.converged
+            or type(mol) is not gto.Mole or mol.cart or mol.omega
+            or any(key in vars(mf) for key in ('get_jk','get_veff','get_j','get_k'))):
+        return mol
+    eri=mf._eri
+    n=mol.nao
+    pairs=n*(n+1)//2
+    if (not isinstance(eri,np.ndarray) or eri.dtype!=np.float64
+            or eri.shape!=(pairs*(pairs+1)//2,) or not eri.flags.c_contiguous
+            or n>40 or lib.current_memory()[0]+32*n**4/1.e6>.85*mf.max_memory):
+        return mol
+    return eri
+
+
+def _small_rhf_field(mf):
+    """One private workspace for the PySCF 2.15.1 in-core s8 driver.
+
+    Keep its contractions and summation order. Pack just one density and
+    expand the lower triangles once, after forming J - K/2. Never install
+    global ctypes signatures or expose the scratch arrays to the solver.
+    """
+    import ctypes as ct
+    from pyscf import lib, __version__
+    from pyscf.scf import _vhf
+    n=mf.mol.nao
+    eri=mf._eri
+    q=n*(n+1)//2
+    if (__version__!='2.15.1' or type(mf) is not scf.hf.RHF or not 2<=n<=40
+            or lib.num_threads()!=1 or type(eri) is not np.ndarray
+            or eri.shape!=(q*(q+1)//2,) or eri.dtype!=np.float64
+            or not eri.flags.c_contiguous or not eri.flags.aligned):
+        return None
+    ptr=ct.c_void_p
+    table=ct.POINTER(ptr)
+    signature=ct.CFUNCTYPE(None,ptr,table,table,ct.c_int,ct.c_int,table)
+    try:
+        driver=signature(('CVHFnrs8_incore_drv',_vhf.libcvhf))
+        ops=(ptr*2)(_vhf._fpointer('CVHFics8_tridm_vj'),_vhf._fpointer('CVHFics8_jk_s2il'))
+    except (AttributeError,OSError):
+        return None
+    i,j=np.tril_indices(n)
+    diagonal=np.flatnonzero(i==j)
+    packed=np.empty(q)
+    coulomb=np.empty((n,n))
+    exchange=np.empty_like(coulomb)
+    inputs=(ptr*2)(packed.ctypes.data,None)
+    outputs=(ptr*2)(coulomb.ctypes.data,exchange.ctypes.data)
+    def apply(dm):
+        if (mf._eri is not eri or dm.shape!=(n,n) or dm.dtype!=np.float64
+                or not dm.flags.c_contiguous or not dm.flags.aligned):
+            return None
+        density=np.asarray(dm)
+        np.add(density[i,j],density[j,i],out=packed)
+        packed[diagonal]*=.5
+        coulomb.fill(0.)
+        exchange.fill(0.)
+        inputs[1]=density.ctypes.data
+        driver(eri.ctypes.data,inputs,outputs,2,n,ops)
+        coulomb[j,i]=coulomb[i,j]
+        field=coulomb-.5*exchange
+        field[j,i]=field[i,j]
+        return lib.tag_array(field,ecoul=np.einsum('ij,ji',density,coulomb)*.5)
+    return apply
+
+
+def _nested_solver(mf,grid_solver,tiles,ks,*,overlap=None):
+    """Share only geometry-fixed data across private nuclear iterations.
+
+    The nuclear potential enters hcore, never the electronic J/K or XC.
+    A new SCF still builds every updated field including its final check.
+    """
+    from pyscf import __version__
+    from inspect import getattr_static
+    def solve(dm):
+        if grid_solver is None:
+            return mf.kernel(dm0=dm)
+        return grid_solver(mf,shared=tiles,dm0=dm)
+
+    if __version__!='2.15.1' or type(mf.mol) is not gto.Mole:
+        return solve
+    if ks:
+        from pyscf import dft
+        if type(mf) is not dft.rks.RKS or mf.xc not in ('pbe0','b3lyp'):
+            return solve
+    elif type(mf) is not scf.hf.RHF:
+        return solve
+    missing=object()
+    if getattr_static(mf,'gcp',missing) is missing:
+        mf.gcp=None
+        mf._keys=mf._keys | {'gcp'}
+    m=mf.mol
+    if (m.spin or m.cart or m.omega or m.nao>128 or mf.callback is not None
+            or any(k in vars(mf) for k in ('get_veff','get_jk','get_j','get_k',
+                                           'get_ovlp','check_linear_dependency','kernel'))):
+        return solve
+    fixed = os.environ.get('AETHER_NEO_FIXED_SCF','').lower() not in ('0','off','false')
+    if (grid_solver is None and not m.symmetry and mf.diis is True
+            and 'DIIS' not in vars(mf) and mf.DIIS is scf.diis.CDIIS
+            and not mf.diis_file and not mf.diis_damp and not mf.diis_space_rollback
+            and 1 <= mf.diis_space <= 12):
+        code = _neo_scf_code()
+        if '_guarded_cdiis_type' in code:
+            # Even the uncached control calculation may need the EVR retry.
+            fast = (fixed and not ks and 2 <= m.nao <= 40
+                    and os.environ.get('AETHER_NEO_LOCAL_LAPACK','').lower() not in ('0','off','false'))
+            cls = code['_small_cdiis_type'](True) if fast else code['_guarded_cdiis_type']()
+            eig = None
+            if (fast and '_eigh' not in vars(mf) and type(mf)._eigh is scf.hf.SCF._eigh
+                    and hasattr(scf.hf,'_adjust_phase_')):
+                eig = code['_real_eigh'](mf._eigh)
+            def solve(dm):
+                mf.DIIS = cls
+                if eig is not None:
+                    mf._eigh = eig
+                try:
+                    return mf.kernel(dm0=dm)
+                finally:
+                    del mf.DIIS
+                    if eig is not None:
+                        del mf._eigh
+    if not fixed:
+        return solve
+    if overlap is None:
+        overlap=mf.get_ovlp()
+    orthogonal=mf.check_linear_dependency(overlap)
+    original=mf.get_veff
+    previous=None
+    quick=None if ks else _small_rhf_field(mf)
+    checked=False
+
+    def field(mol=None,dm=None,dm_last=None,vhf_last=None,hermi=1):
+        nonlocal previous,quick,checked
+        old,previous=previous,None
+        if mol is not m or hermi!=1 or dm is None or mf._eri is None:
+            return original(mol,dm,dm_last,vhf_last,hermi)
+        # Only the *initial* call may reuse the previous final field. Some
+        # integrators read occupied orbitals from the tagged density matrix.
+        if (dm_last is None and vhf_last is None and old is not None
+                and old[0] is mf._eri and np.array_equal(old[1],dm)
+                and (not ks or (hasattr(old[1],'mo_coeff') and hasattr(dm,'mo_coeff')
+                                and hasattr(old[1],'mo_occ') and hasattr(dm,'mo_occ')
+                                and np.array_equal(old[1].mo_coeff,dm.mo_coeff)
+                                and np.array_equal(old[1].mo_occ,dm.mo_occ)))):
+            return old[2]
+        v=quick(dm) if quick is not None else None
+        if v is None:
+            v=original(mol,dm,dm_last,vhf_last,hermi)
+        elif not checked:
+            ref=original(mol,dm,dm_last,vhf_last,hermi)
+            if not np.array_equal(v,ref) or v.ecoul!=ref.ecoul:
+                quick=None
+            checked=True
+            v=ref
+        if dm_last is not None:
+            previous=(mf._eri,dm,v)
+        return v
+
+    def nested(dm):
+        mf.get_ovlp=lambda mol=None:overlap
+        mf.check_linear_dependency=lambda s,verbose=None:orthogonal
+        mf.get_veff=field
+        try:
+            return solve(dm)
+        finally:
+            del mf.get_ovlp,mf.check_linear_dependency,mf.get_veff
+    return nested
+
+
+def _ks_gradient_seed_allowed(mol, reference, sites):
+    """Limit the automatic geometry predictor to gapped, bonded light systems."""
+    n=mol.nelectron//2
+    if (not 0<n<mol.nao or reference.mo_coeff.shape!=(mol.nao,mol.nao)
+            or not np.all(reference.mo_occ[:n]==2) or not np.all(reference.mo_occ[n:]==0)
+            or not reference.mo_energy[n]-reference.mo_energy[n-1]>.01):
+        return False
+    charges=mol.atom_charges()
+    if not np.all((charges>=1)&(charges<=10)):
+        return False
+    from pyscf.data.radii import COVALENT
+    radii=COVALENT[charges]
+    xyz=mol.atom_coords()
+    relative=np.linalg.norm(xyz[:,None]-xyz[None,:],axis=2)/(radii[:,None]+radii[None,:])
+    np.fill_diagonal(relative,np.inf)
+    return bool(relative.min()>=.7 and np.all(relative[sites].min(axis=1)<=1.5))
+
+
+def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pair=None,
+               _geometry=False):
     ids=spec['nuclei']
     ks=spec['kind'] in ('NEO-DFT','NEO-TDDFT')
     functional=spec.get('epc','epc17-2') if ks else 'none'
@@ -1129,18 +1797,60 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
             _pair['core']=core.copy()
     shells=_basis(spec)
     accelerate=spec['kind']=='NEO-HF' and spec.get('nuclearMixer','projected')=='projected'
-    ordinary=(_joint and accelerate and environment is None and not mol.spin and not mol.cart
+    # Analytic HF derivatives consume the final verified state directly.
+    # Each geometry starts from its own converged clamped reference.
+    derivative=bool(spec.get('gradient') or spec.get('neoOptimize'))
+    joint_geometry=(_geometry and derivative and state is not None and mol.nao<=40
+                    and spec.get('maxCycle',80)>=24
+                    and os.environ.get('AETHER_JOINT_NEO','').lower() not in ('0','false','off')
+                    and os.environ.get('AETHER_NEO_JOINT_GEOMETRY','').lower() not in ('0','false','off'))
+    # MP2 differentiates a nonvariational energy. The geometry driver
+    # opts in only for matched pairs of displacements, never at the centre.
+    mp2_trial=(joint_geometry and spec['kind']=='NEO-MP2' and state.get('_mp2_trial') is True)
+    ordinary=(_joint and (accelerate or mp2_trial) and environment is None and not mol.spin and not mol.cart
               and type(reference) is scf.hf.RHF and type(mol) is gto.Mole
               and reference.converged and 2<=mol.nao and len(ids)<=4
-              and not any(spec.get(k) for k in ('optimize','neoOptimize','gradient','optimizeNuclearBasis'))
+              and not any(spec.get(k) for k in ('optimize','optimizeNuclearBasis'))
+              and (not derivative or joint_geometry)
               and spec.get('nuclearBasis','PB4-D')=='PB4-D')
-    semi=(_joint and ks and epc_active and spec.get('neoDftSolver')=='semi'
+    mode=spec.get('neoDftSolver','auto')
+    fixed_ks=(_joint and ks
           and environment is None and state is None and not mol.spin and not mol.cart
           and spec.get('nuclearBasis','PB4-D')=='PB4-D' and spec.get('maxCycle',80)>=12
           and not any(spec.get(k) for k in ('optimize','neoOptimize','gradient','optimizeNuclearBasis')))
-    compact=((ordinary or (semi and spec['kind']=='NEO-DFT')) and state is None
+    auto_ks=False
+    # The analytic RKS gradient consumes a fully verified final state.
+    # Rebuild the coupled product from the clamped reference at each point.
+    geometry_ks=(_joint and joint_geometry and spec['kind']=='NEO-DFT'
+                 and environment is None and not mol.spin and not mol.cart and not mol.symmetry
+                 and spec.get('nuclearBasis','PB4-D')=='PB4-D' and not mol.charge
+                 and not spec.get('optimize') and not spec.get('optimizeNuclearBasis')
+                 and len(ids)<=4)
+    if (fixed_ks or geometry_ks) and mode=='auto':
+        from pyscf import dft, __version__
+        auto_ks=(__version__=='2.15.1' and type(reference) is dft.rks.RKS
+                 and reference.converged and reference.mol is mol and type(mol) is gto.Mole
+                 and 2<=mol.nao<=32 and not mol.has_ecp() and spec.get('maxCycle',80)>=24
+                 and reference.xc in ('pbe0','b3lyp') and reference._eri is not None
+                 and reference.small_rho_cutoff<=1e-20 and reference.grids.level==3
+                 and not any(k in vars(reference) for k in ('get_jk','get_veff','get_k','get_j'))
+                 and os.environ.get('AETHER_NEO_AUTO_KS','').lower() not in ('0','off','false'))
+        if auto_ks and geometry_ks:
+            auto_ks=_ks_gradient_seed_allowed(mol,reference,sites)
+    semi=epc_active and (auto_ks or (fixed_ks and mode=='semi'))
+    # Analytic gradients rebuild derivative integrals. The private MP2
+    # stencil can contract occupied-virtual pairs directly in packed form.
+    # Other consumers may still need dense ERIs.
+    compact=((not mp2_trial or len(sites)>1)
+             and (ordinary or (semi and spec['kind']=='NEO-DFT'))
+             and (state is None or joint_geometry)
              and os.environ.get('AETHER_PACKED_MIXED','').lower() not in ('0','off','false'))
-    ps=[nucleus(mol,i,d['isotope'],classical,shells,compact=compact) for i,d in zip(sites,ids)]
+    # Only the geometry driver requests these private, per-run workspaces.
+    pending=state.get('_views') if state is not None else None
+    templates=state.get('_site_templates') if state is not None else None
+    batch=compact and joint_geometry and ordinary and _point_batch(mol,spec,sites)
+    ps=[nucleus(mol,i,d['isotope'],classical,shells,compact=compact,templates=templates,
+                point_batch=batch) for i,d in zip(sites,ids)]
     if environment is not None:
         check(spec['kind']=='NEO-HF','External embedding is validated only for molecular NEO-HF')
         shift,rep=environment(ps)
@@ -1149,7 +1859,7 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
     sites_epc=[_site_epc(functional,p['isotope']) for p in ps]
     repulsion={(i,j):pair(p,ps[j]['mol'],compact) for i,p in enumerate(x['mol'] for x in ps) for j in range(i+1,len(ps))}
     history=[]
-    def densities(de,old,vp=None,fields=None):
+    def densities(de,old,vp=None,fields=None,pair_energies=None):
         out=[]
         for i,p in enumerate(ps):
             f=p['h']-right(p['eri'],de)
@@ -1158,9 +1868,16 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
             for j,other in enumerate(ps):
                 if i==j:continue
                 if old is None:
-                    with p['mol'].with_rinv_origin(other['origin']):
-                        f+=p['mol'].intor_symmetric('int1e_rinv')
-                elif i<j:f+=left(repulsion[i,j],old[j])
+                    if batch:
+                        f+=p['_points'][sites[j]]
+                    else:
+                        with p['mol'].with_rinv_origin(other['origin']):
+                            f+=p['mol'].intor_symmetric('int1e_rinv')
+                elif i<j:
+                    potential=left(repulsion[i,j],old[j])
+                    f+=potential
+                    if pair_energies is not None:
+                        pair_energies.append(np.sum(potential*old[i]))
                 else:f+=right(repulsion[j,i],old[j])
             if fields is not None:fields.append(f)
             _,u=eigh(f,p['s'],subset_by_index=[0,0])
@@ -1177,7 +1894,7 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
         def evaluate_epc(de,dp):
             terms=[_epc17(grid,de,d,fn) for grid,d,fn in zip(grids,dp,sites_epc)]
             return sum(t[0] for t in terms),sum(t[1] for t in terms),[t[2] for t in terms],[t[3] for t in terms]
-        if epc_active:
+        if epc_active and not semi:
             _,ve,_,_=evaluate_epc(de,dp)
     else:
         mf=scf.RHF(mol)
@@ -1185,15 +1902,17 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
     mf.conv_tol_grad=1e-7
     mf.max_cycle=90
     mf.chkfile=None
-    if accelerate and getattr(reference,'_aether_packed',None) is not None:
+    ready=vars(reference).get('_aether_packed')
+    if accelerate and ready is not None:
         mf.get_veff=reference._aether_packed
-    elif accelerate and getattr(reference,'_eri',None) is not None:
+    elif accelerate and vars(reference).get('_eri') is not None:
         # The electron AO repulsion integrals do not depend on the nuclear wavefunctions.
+        mf._eri=reference._eri
+    elif not ks and _eri_source(mol,reference) is not mol:
         mf._eri=reference._eri
     mf.energy_nuc=lambda:float(e0)
     provisional=None
     pairs=mol.nao*(mol.nao+1)//2
-    ready=getattr(reference,'_aether_packed',None)
     can_pack=(mf._eri is not None and mf._eri.shape==(pairs*(pairs+1)//2,)
               and mf._eri.dtype==np.float64 and mf._eri.nbytes<mf.max_memory*1.e6*.05)
     if (ordinary and hasattr(mf,'check_linear_dependency') and spec.get('maxCycle',80)>=24
@@ -1205,10 +1924,16 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
             # Keep the original seed for a cold restart if the proposal fails.
             trial=de if _pair is None else _pair.get('lastElectronic',de)
             start_dp=dp if trial is de else densities(trial,None)
+            midpoint=(joint_geometry and _pair is None and mol.natm==2 and len(ps)==1
+                      and not mol.charge and not mol.symmetry and not mol.has_ecp() and not mol._pseudo
+                      and os.environ.get('AETHER_NEO_MIDPOINT','').lower() not in ('off','false','0'))
             if ready is not None:
-                provisional=_joint_seed(mf,reference,core,e0,ps,repulsion,trial,start_dp,limit,packed=ready)
+                provisional=_joint_seed(mf,reference,core,e0,ps,repulsion,trial,start_dp,limit,
+                                        packed=ready,midpoint=midpoint)
             elif _pair is None:
-                provisional=_joint_seed(mf,reference,core,e0,ps,repulsion,trial,start_dp,limit)
+                provisional=_joint_seed(mf,reference,core,e0,ps,repulsion,trial,start_dp,limit,
+                                        midpoint=midpoint,
+                                        comm_tol=2.e-12 if mp2_trial else 2.e-10)
             else:
                 if 'operator' not in _pair:
                     _pair['operator']=_pack_rhf(mf._eri.copy(),mol.nao)
@@ -1221,6 +1946,24 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
         if provisional is not None:
             de,dp,first=provisional
             trace.append(first)
+    if joint_geometry and ordinary and provisional is None:
+        # A failed predictor must leave the original dense gradient path
+        # intact, including its starting density and summation order.
+        return mean_field(mol,reference,spec,state,_joint=False)
+    if auto_ks and not epc_active:
+        # With no density-dependent electron–proton term the nuclear
+        # eigenproblem is linear at fixed neighbours. Use the true RKS
+        # field at every predictor step, including the full level-3 grid.
+        mf._eri=reference._eri
+        try:
+            provisional=_joint_seed(mf,reference,core,e0,ps,repulsion,de,dp,
+                                    min(34,spec.get('maxCycle',80)-2),packed=False,ks=True)
+        except (np.linalg.LinAlgError,FloatingPointError):
+            provisional=None
+        if provisional is None:
+            return mean_field(mol,reference,spec,state,_joint=False)
+        de,dp,first=provisional
+        trace.append(first)
     if semi:
         if __package__:
             from .neo_dft_fast import predict
@@ -1234,6 +1977,8 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
                                 nuclear_fields=_nuclear_fields,epc_functional=_epc17_functional)
         except (np.linalg.LinAlgError,FloatingPointError):
             provisional=None
+        if provisional is None:
+            return mean_field(mol,reference,spec,state,_joint=False)
         if provisional is not None:
             de,dp,first=provisional
             _,ve,vp,_=evaluate_epc(de,dp)
@@ -1244,13 +1989,23 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
                 return mean_field(mol,reference,spec,state,_joint=False)
             trace.append(first)
             mf._eri=reference._eri
+    # Only the fixed electronic AO grid can be reused between nuclear updates.
+    # Keep the EPC field, XC, density and final unshifted verification independent.
+    grid_solver = None
+    if (ks and mf.xc in ('pbe0','b3lyp') and
+            os.environ.get('AETHER_NEO_GRID_CACHE','').lower() not in ('0','false','off')):
+        grid_solver = _neo_grid_kernel()
+    # A provisional predictor has exactly one verification SCF, so it needs
+    # no donation to the next iteration (including a possible cold restart).
+    ao_tiles = {} if grid_solver is not None and provisional is None else None
+    electronic=_nested_solver(mf,grid_solver,ao_tiles,ks)
     for step in range(spec.get('maxCycle',80)):
         h=core-sum(left(p['eri'],d) for p,d in zip(ps,dp))
         if epc_active:
             h+=ve
         mf.get_hcore=lambda *args: h
         try:
-            mf.kernel(dm0=de)
+            electronic(de)
         except (np.linalg.LinAlgError,FloatingPointError):
             if provisional is None:raise
             return mean_field(mol,reference,spec,state,_joint=False)
@@ -1264,10 +2019,10 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
             epc,next_ve,vp,integrals=evaluate_epc(de,dp)
             check(all(abs(x-1)<1e-7 for x in integrals), 'Proton grid normalization failed')
             lagged=float(np.sum(ve*de))
-        trial_fields=[]
-        next_dp=densities(de,dp,vp,trial_fields)
+        trial_fields,pair_energies=[],[]
+        next_dp=densities(de,dp,vp,trial_fields,pair_energies)
         enuc=sum(np.sum(p['h']*d) for p,d in zip(ps,dp))
-        enn=sum(np.sum(left(v,dp[j])*dp[i]) for (i,j),v in repulsion.items())
+        enn=sum(pair_energies)
         energy=float(mf.e_tot+enuc+enn+epc-lagged)
         residual=max(np.linalg.norm(p['s']@(a-b)@p['s']) for p,a,b in zip(ps,next_dp,dp))
         trace.append(dict(iteration=len(trace)+1,energyHa=energy,nuclearResidual=float(residual)))
@@ -1301,6 +2056,8 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
         else:
             dp=[.8*a+.2*b for a,b in zip(next_dp,dp)]
     else:raise ValueError('Coupled NEO densities did not converge. Increase maxCycle or check geometry.')
+    if ao_tiles is not None:
+        ao_tiles.clear()
     ep=-sum(np.sum(left(p['eri'],d)*de) for p,d in zip(ps,dp))
     comp=dict(classicalHa=float(e0),electronicHa=float(mf.e_tot-e0-ep-lagged),electronNuclearHa=float(ep),
               nuclearOneBodyHa=float(enuc),quantumRepulsionHa=float(enn))
@@ -1308,14 +2065,15 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
         comp['epcHa']=epc
     check(abs(sum(comp.values())-energy)<1e-8,'Inconsistent energy decomposition')
     out=dict(method='NEO-HF',energyHa=energy,nuclearBasis=spec.get('nuclearBasis','PB4-D'),converged=True,trace=trace,
-             clampedEnergyHa=float(reference.e_tot),components=comp,nuclei=[observables(p,d) for p,d in zip(ps,dp)],
+             clampedEnergyHa=float(reference.e_tot),components=comp,nuclei=[observables(p,d,pending=pending) for p,d in zip(ps,dp)],
              warnings=['Finite fixed-center basis. The clamped-to-quantum energy change is not an isotope shift or a reaction energy.',
                        'Mean-field electron–nucleus coupling omits dynamical correlation.'])
     if len(ps)>1:out['warnings'].append('Nuclei form a distinguishable Hartree product. No internuclear exchange or correlation.')
     if ks:
         out.update(method=spec['kind'],electronicXC=mf.xc,epFunctional=functional)
-        if spec.get('neoDftSolver')=='semi':
-            out['neoDftSolver']='semi-verified' if provisional is not None else 'standard-fallback'
+        if mode=='semi' or auto_ks or (mode=='auto' and not _joint):
+            out['neoDftSolver']=('standard-fallback' if provisional is None else
+                                 'semi-verified' if epc_active else 'joint-verified')
         if epc_active:
             out['epGrid']=dict(radial=64,angular=302,radiusBohr=5,
                                normalization=integrals[0] if len(ps)==1 else integrals)
@@ -1339,14 +2097,17 @@ def mean_field(mol,reference,spec,state=None,*,environment=None,_joint=True,_pai
     if spec['kind']=='NEO-CASSCF':
         out=_casscf(mol,mf,core,ps[0],e0,out,spec)
     if spec['kind'] in ('NEO-MP2','NEO-CCSD','NEO-CCSD(T)'):
-        out=_correlated(mf,ps,repulsion,dp,out,spec)
+        out=_correlated(mf,ps,repulsion,dp,out,spec,trial_fields)
     return out
 
 
-def _nuclear_fields(ps,repulsion,de,dp):
-    focks = [p['h']-right(p['eri'],de) for p in ps]
+def _nuclear_fields(ps,repulsion,de,dp,pair_energies=None,*,initial=None):
+    focks = initial if initial is not None else [p['h']-right(p['eri'],de) for p in ps]
     for (i,j),v in repulsion.items():
-        focks[i]+=left(v,dp[j])
+        potential=left(v,dp[j])
+        focks[i]+=potential
+        if pair_energies is not None:
+            pair_energies.append(np.sum(potential*dp[i]))
         focks[j]+=right(v,dp[i])
     return focks
 
@@ -1368,19 +2129,25 @@ def _second_order(mf,ps,repulsion,nuclear):
     pn = [e[1:]-e[0] for e,u in nuclear]
     minimum = float(min([np.min(gaps)]+[np.min(g) for g in pn]))
     check(minimum>1e-6,'NEO correlation requires positive orbital gaps above 1e-6 Ha')
-    ints = ao2mo.general(mf.mol,(o,v,o,v),compact=False).reshape(gaps.shape*2)
+    ints = ao2mo.general(_eri_source(mf.mol,mf),(o,v,o,v),compact=False).reshape(gaps.shape*2)
     ee = 0.
     for i,block in enumerate(ints):
         denom = gaps[i,:,None,None]+gaps
         ee -= float(np.sum(block*(2*block-block.transpose(2,1,0))/denom))
     en,nn = [],[]
     for i,(p,(_,u)) in enumerate(zip(ps,nuclear)):
-        mixed = np.einsum('ijxy,ik,jl,x,ya->kla',p['eri'],o,v,u[:,0],u[:,1:],optimize=True)
+        if isinstance(p['eri'],_PairProduct):
+            mixed=p['eri'].transitions(o,v,u[:,:1],u[:,1:]).reshape(*gaps.shape,-1)
+        else:
+            mixed = np.einsum('ijxy,ik,jl,x,ya->kla',p['eri'],o,v,u[:,0],u[:,1:],optimize=True)
         corr = -2*np.sum(mixed**2/(gaps[:,:,None]+pn[i]))
         en.append(dict(atom=p['atom'],energyHa=float(corr)))
     for (i,j),eri in repulsion.items():
         u,w = nuclear[i][1],nuclear[j][1]
-        mixed = np.einsum('ijxy,i,ja,x,yb->ab',eri,u[:,0],u[:,1:],w[:,0],w[:,1:],optimize=True)
+        if isinstance(eri,_PairProduct):
+            mixed=eri.transitions(u[:,:1],u[:,1:],w[:,:1],w[:,1:])
+        else:
+            mixed = np.einsum('ijxy,i,ja,x,yb->ab',eri,u[:,0],u[:,1:],w[:,0],w[:,1:],optimize=True)
         corr = -np.sum(mixed**2/(pn[i][:,None]+pn[j]))
         nn.append(dict(atoms=[ps[i]['atom'],ps[j]['atom']],energyHa=float(corr)))
     comp = dict(electronElectronHa=ee,electronNuclearHa=sum(x['energyHa'] for x in en),
@@ -1390,8 +2157,241 @@ def _second_order(mf,ps,repulsion,nuclear):
     return dict(correlationHa=total,terms=comp,electronNuclear=en,nuclearNuclear=nn,minGapHa=minimum)
 
 
+# Spin-orbital CC equations and vector layout adapted from PySCF
+# cc/{gccsd,gintermediates,ccsd}.py, Copyright 2014-2021 The PySCF
+# Developers. All Rights Reserved. Apache-2.0. Changes: factorize the
+# four-virtual intermediate, use structural zeros and cache pair maps.
+def _cc_action(eris):
+    """Real canonical GCCSD update for the diagonal composite Fock matrix.
+
+    Contract tau with the bare integrals before dressing them. This avoids
+    constructing W_abef (and several arrays of the same size) every cycle.
+    """
+    from pyscf.cc import gintermediates as imd
+    no=eris.nocc
+    nv=len(eris.mo_energy)-no
+    gap=eris.mo_energy[:no,None]-eris.mo_energy[None,no:]
+    denom=gap[:,None,:,None]+gap[None,:,None,:]
+    bare=eris.vvvv.reshape(nv*nv,nv*nv)
+    if np.count_nonzero(bare)*5<bare.size:
+        from scipy.sparse import csr_matrix
+        bare=csr_matrix(bare)
+    einsum=np.einsum
+    def update(t1,t2,eris):
+        tau=imd.make_tau(t2,t1,t1)
+        foo=imd.cc_Foo(t1,t2,eris)
+        fvv=imd.cc_Fvv(t1,t2,eris)
+        fov=imd.cc_Fov(t1,t2,eris)
+        foo-=eris.fock[:no,:no]
+        fvv-=eris.fock[no:,no:]
+        singles=t1@fvv.T-foo.T@t1
+        singles+=einsum('imae,me->ia',t2,fov)
+        singles-=einsum('nf,naif->ia',t1,eris.ovov)
+        singles-=.5*einsum('imef,maef->ia',t2,eris.ovvv)
+        singles-=.5*einsum('mnae,mnie->ia',t2,eris.ooov)
+
+        # Particle and hole permutations.
+        x=t2@(fvv-.5*(t1.T@fov)).T
+        doubles=x-x.swapaxes(2,3)
+        y=einsum('imab,mj->ijab',t2,foo+.5*(fov@t1.T))
+        doubles-=y-y.swapaxes(0,1)
+        doubles+=eris.oovv
+        doubles+=.5*einsum('mnab,mnij->ijab',tau,imd.cc_Woooo(t1,t2,eris))
+
+        # tau_ijef W_abef = tau V - P_ab t_ma (tau V_mb)
+        #                  + (tau_ijef V_mnef) tau_mnab / 4.
+        flat=tau.reshape(no*no,nv*nv)
+        ladder=(bare@flat.T).T.reshape(tau.shape)
+        partial=flat@eris.ovvv.reshape(no*nv,nv*nv).T
+        dress=einsum('ijmb,ma->ijab',partial.reshape(no,no,no,nv),t1)
+        ladder=ladder-dress+dress.swapaxes(2,3)
+        pair=flat@eris.oovv.reshape(no*no,nv*nv).T
+        ladder+=.25*(pair@flat).reshape(tau.shape)
+        doubles+=.5*ladder
+
+        w=imd.cc_Wovvo(t1,t2,eris)
+        ring=einsum('imae,mbej->ijab',t2,w)
+        ring+=einsum('ma,mbji->ijab',t1,einsum('ie,mbje->mbji',t1,eris.ovov))
+        ring-=ring.swapaxes(0,1).copy()
+        doubles+=ring-ring.swapaxes(2,3)
+        v=einsum('ie,jeba->ijab',t1,eris.ovvv)
+        doubles+=v-v.swapaxes(0,1)
+        u=einsum('ma,ijmb->ijab',t1,eris.ooov)
+        doubles-=u-u.swapaxes(2,3)
+        return singles/gap,doubles/denom
+    return update
+
+
+def _cc_vectors(no,nv):
+    """GCCSD DIIS order, with fixed lower-triangle pair maps for this solve."""
+    i,j=np.tril_indices(no,-1)
+    a,b=np.tril_indices(nv,-1)
+    ii,jj=(i*no+j)[:,None],(j*no+i)[:,None]
+    aa,bb=a*nv+b,b*nv+a
+    single=no*nv
+    size=single+len(i)*len(a)
+    def pack(t1,t2,out=None):
+        vec=np.ndarray(size,dtype=t1.dtype,buffer=out)
+        vec[:single]=t1.ravel()
+        vec[single:]=t2.reshape(no*no,nv*nv)[ii,aa].ravel()
+        return vec
+    def unpack(vec,nmo=None,nocc=None):
+        if nmo not in (None,no+nv) or nocc not in (None,no):
+            raise ValueError('Unexpected composite orbital dimensions')
+        t=np.zeros((no*no,nv*nv),dtype=vec.dtype)
+        v=vec[single:size].reshape(len(i),len(a))
+        t[ii,aa]=t[jj,bb]=v
+        t[ii,bb]=t[jj,aa]=-v
+        return vec[:single].reshape(no,nv).copy(),t.reshape(no,no,nv,nv)
+    return pack,unpack
+
+
+def _allowed_triples(labels,occupied):
+    """Strictly descending virtual triples in the conserved species sectors.
+
+    Electron spins count separately and each labelled nucleus is its own
+    species. Pauli exclusion forbids removing more particles of a species
+    than the number of its occupied orbitals.
+    """
+    a,b,c=np.ogrid[:len(labels),:len(labels),:len(labels)]
+    ab=labels[a]==labels[b]
+    bc=labels[b]==labels[c]
+    ac=labels[a]==labels[c]
+    capacity=np.asarray(occupied)[labels]
+    keep=(a>b)&(b>c)
+    keep&=(1+ab+ac<=capacity[a])
+    keep&=(1+bc<=capacity[b])
+    return np.nonzero(keep)
+
+
+# Spin-orbital equations adapted from pyscf.cc.gccsd_t (Qiming Sun).
+# Copyright 2014-2020 The PySCF Developers. All Rights Reserved.
+# Licensed under Apache-2.0. Changes: conserved sectors, tiled contractions
+# and diagonal composite Fock specialization. DOI 10.1063/1.464480.
+def _neo_triples(eris,t1,t2,labels,occupied):
+    """Real canonical (T) for the species-diagonal Hamiltonian built below."""
+    no,nv=t1.shape
+    triples=_allowed_triples(labels,occupied)
+    eo,ev=eris.mo_energy[:no],eris.mo_energy[no:]
+    eo3=eo[:,None,None]+eo[None,:,None]+eo[None,None,:]
+    t=t2.transpose(2,3,0,1)
+    three_v=eris.ovvv.transpose(3,2,1,0)
+    three_o=eris.ooov.transpose(2,3,0,1)
+    two_v=eris.oovv.transpose(2,3,0,1)
+    def term(a,b,c):
+        # The last three axes are occupied. The leading axis batches
+        # virtual triples without allocating the six-index amplitudes.
+        w=np.einsum('pejk,pei->pijk',t[a],three_v[b,c])
+        w-=np.einsum('pim,pmjk->pijk',t[b,c],three_o[:,a].swapaxes(0,1))
+        v=np.einsum('pi,pjk->pijk',t1.T[a],two_v[b,c])
+        v+=w
+        return w+w.transpose(0,3,1,2)+w.transpose(0,2,3,1),v
+    # Keep scratch storage bounded even for many occupied orbitals.
+    batch=max(1,min(128,262144//(10*no**3+nv*no**2)))
+    sums=[]
+    for first in range(0,len(triples[0]),batch):
+        a,b,c=(x[first:first+batch] for x in triples)
+        w,v=term(a,b,c)
+        for order,sign in (((c,a,b),1),((b,a,c),-1)):
+            x,y=term(*order)
+            w+=sign*x
+            v+=sign*y
+        w/=eo3-(ev[a]+ev[b]+ev[c])[:,None,None,None]
+        sums.extend(np.einsum('pijk,pijk->p',w,v))
+    return .5*math.fsum(sums)
+
+
+def _three_particle_action(energies,vee,vep):
+    """Exact CCSD update for one alpha, one beta and one quantum nucleus.
+
+    Each species has one particle. The sector is a direct product, so we
+    can apply the normal-ordered Hamiltonian to exp(T1+T2)|0> directly.
+    The disconnected triple is required even though T3 is zero.
+    """
+    eps=[e-e[0] for e in energies]
+    diagonal=eps[0][:,None,None]+eps[1][None,:,None]+eps[2][None,None,:]
+    n,m,p=diagonal.shape
+    virtual=[slice(0,n-1),slice(n-1,n+m-2),slice(n+m-2,n+m+p-3)]
+    def normal(v):
+        # Fock already includes both one-body contractions of this pair.
+        i,j=np.arange(v.shape[0]),np.arange(v.shape[2])
+        u=v.copy()
+        u[i,i]-=v[0,0]
+        u[:,:,j,j]-=v[:,:,0,0,None]
+        u[i[:,None],i[:,None],j,j]+=v[0,0,0,0]
+        return u.transpose(0,2,1,3).copy().reshape(len(i)*len(j),-1)
+    ee,ep=normal(vee),normal(vep)
+    # A same-spin two-body operator vanishes in this sector, but the
+    # canonical Fock includes the occupied J-K contraction on virtuals.
+    self_field=vee[:,:,0,0]-vee[:,0,0,:]
+    unit=np.eye(n)
+    ee-=np.kron(self_field,unit)+np.kron(unit,self_field)
+    denom=[-e[1:] for e in eps]
+    pairs=[(0,1),(0,2),(1,2)]
+    den2=[denom[i][:,None]+denom[j] for i,j in pairs]
+    def update(t1,t2,eris):
+        a,b,c=[np.r_[1.,t1[i,s]] for i,s in enumerate(virtual)]
+        psi=a[:,None,None]*b[None,:,None]*c[None,None,:]
+        u,v,w=virtual
+        psi[1:,1:,:]+=t2[0,1,u,v][:,:,None]*c
+        psi[1:,:,1:]+=t2[0,2,u,w][:,None,:]*b[:,None]
+        psi[:,1:,1:]+=t2[1,2,v,w]*a[:,None,None]
+        r=diagonal*psi
+        r+=(ee@psi.reshape(n*m,p)).reshape(n,m,p)
+        r+=(ep@psi.swapaxes(1,2).reshape(n*p,m)).reshape(n,p,m).swapaxes(1,2)
+        r+=(psi.reshape(n,m*p)@ep.T).reshape(n,m,p)
+        r-=r[0,0,0]*psi
+        # Apply exp(-T) through doubles only, then a Jacobi step.
+        one=[r[1:,0,0],r[0,1:,0],r[0,0,1:]]
+        two=[r[1:,1:,0],r[1:,0,1:],r[0,1:,1:]]
+        out1=np.zeros_like(t1)
+        out2=np.zeros_like(t2)
+        for i,s in enumerate(virtual):
+            out1[i,s]=t1[i,s]+one[i]/denom[i]
+        for (i,j),z,d in zip(pairs,two,den2):
+            s,t=virtual[i],virtual[j]
+            z=z-one[i][:,None]*t1[j,t]-t1[i,s][:,None]*one[j]
+            x=t2[i,j,s,t]+z/d
+            out2[i,j,s,t]=x
+            out2[j,i,s,t]=-x
+            out2[i,j,t,s]=-x.T
+            out2[j,i,t,s]=x.T
+        return out1,out2
+    return update
+
+
+def _cc_derivative_diis(cc):
+    """Affine residual minimization directly on the error columns, not their Gram matrix."""
+    from pyscf.lib.diis import DIIS
+    class AmplitudeDIIS(DIIS):
+        def update(self,x,xerr=None):
+            if not hasattr(self,'previous'):
+                self.previous=x.copy()
+                self.steps=[]
+                self.errors=[]
+                return x
+            if len(self.steps)==self.space:
+                self.steps.pop(0)
+                self.errors.pop(0)
+            self.errors.append(x-self.previous)
+            self.steps.append(x.copy())
+            if len(self.steps)>1:
+                # With the latest point as origin the affine constraint is
+                # satisfied exactly. A relative cutoff scales with residuals.
+                mat=np.stack(self.errors[:-1])-self.errors[-1]
+                weights=np.linalg.lstsq(mat.T,-self.errors[-1],rcond=1.e-12)[0]
+                if np.linalg.norm(weights)<50:
+                    x=x+weights@(np.stack(self.steps[:-1])-x)
+            self.previous=x.copy()
+            return x
+    history=AmplitudeDIIS(cc)
+    history.space=9
+    return history
+
+
 def _coupled_cluster(mf,ps,repulsion,nuclear,hf,mp2,spec):
     """GCCSD on disjoint particle species with conserved populations and all pairs."""
+    from pyscf import __version__
     from pyscf.cc import gccsd
     k = mf.mol.nelectron//2
     sizes = [mf.mo_coeff.shape[1]]*2+[len(e) for e,u in nuclear]
@@ -1411,12 +2411,14 @@ def _coupled_cluster(mf,ps,repulsion,nuclear,hf,mp2,spec):
         coulomb[np.ix_(ix,ix,iy,iy)] = a
         if i!=j:
             coulomb[np.ix_(iy,iy,ix,ix)] = a.transpose(2,3,0,1)
-    vee = ao2mo.kernel(mf.mol,mf.mo_coeff,compact=False).reshape((sizes[0],)*4)
+    vee = ao2mo.kernel(_eri_source(mf.mol,mf),mf.mo_coeff,compact=False).reshape((sizes[0],)*4)
     fill(0,0,vee)
     fill(0,1,vee)
     fill(1,1,vee)
     for i,(p,(_,u)) in enumerate(zip(ps,nuclear)):
         v = -_pair_mo(p['eri'],mf.mo_coeff,u)
+        if len(ps)==1:
+            electron_nucleus=v
         fill(0,i+2,v)
         fill(1,i+2,v)
     for (i,j),v in repulsion.items():
@@ -1437,10 +2439,52 @@ def _coupled_cluster(mf,ps,repulsion,nuclear,hf,mp2,spec):
     cc.get_e_hf = lambda: hf['energyHa']
     cc.conv_tol,cc.conv_tol_normt,cc.max_cycle = 1e-10,1e-8,spec.get('maxCycle',80)
     cc.verbose = 0
+    optimized=(__version__=='2.15.1' and
+               os.environ.get('AETHER_NEO_CC','').lower() not in ('0','off','false'))
+    derivative=(k==1 and len(ps)==1 and
+                bool(spec.get('gradient') or spec.get('neoOptimize')))
+    product=derivative and optimized and not cc.level_shift
+    if derivative:
+        cc.conv_tol,cc.conv_tol_normt=1.e-13,1.e-11
+        if optimized:
+            cc.diis=_cc_derivative_diis(cc)
+    if optimized:
+        cc.amplitudes_to_vector,cc.vector_to_amplitudes=_cc_vectors(nocc,total-nocc)
+        # For multiple occupied spatial orbitals the changed contraction
+        # order can perturb the DIIS history. Keep the stock update there.
+        if product:
+            cc.update_amps=_three_particle_action(energies,vee,electron_nucleus)
+        elif k==1 and total-nocc>=8 and not cc.level_shift:
+            cc.update_amps=_cc_action(eris)
     initial,t1,t2 = cc.init_amps(eris)
     check(abs(initial-mp2['correlationHa'])<1e-9,'Composite and direct NEO-MP2 disagree')
     corr,t1,t2 = cc.kernel(t1,t2,eris=eris)
+    cycles=getattr(cc,'cycles',None)
+    stock=None
+    if 'update_amps' in vars(cc):
+        # Check the final equations independently in the stock tensor order.
+        fast=cc.update_amps
+        del cc.update_amps
+        stock=cc.update_amps(t1,t2,eris) if cc.converged else None
+        if stock is None or any(not np.allclose(x,y,atol=1.e-13,rtol=0)
+                                for x,y in zip(fast(t1,t2,eris),stock)):
+            stock=None
+            product=False
+            if derivative:
+                cc.diis=_cc_derivative_diis(cc)
+            _,t1,t2=cc.init_amps(eris)
+            corr,t1,t2=cc.kernel(t1,t2,eris=eris)
+            if cycles is not None:
+                cycles+=cc.cycles
     check(cc.converged and np.isfinite(corr),'NEO-CCSD amplitude equations did not converge')
+    diagnostic={}
+    if derivative:
+        x,y=stock if stock is not None else cc.update_amps(t1,t2,eris)
+        residual=float(np.linalg.norm(cc.amplitudes_to_vector(x-t1,y-t2)))
+        change=float(abs(cc.energy(x,y,eris)-corr))
+        check(residual<1.e-10 and change<1.e-12,'NEO-CCSD derivative failed the final amplitude check')
+        diagnostic['ccDerivative']=dict(cycles=cycles,residualNorm=residual,
+            energyChangeHa=change,threeParticle=bool(product))
     # Reject any amplitude that changes a species count.
     code = 4**labels[perm]
     oi,va = code[:nocc],code[nocc:]
@@ -1448,11 +2492,18 @@ def _coupled_cluster(mf,ps,repulsion,nuclear,hf,mp2,spec):
     forbidden = (delta[:,None,:,None]+delta[None,:,None,:])!=0
     leakage = max(np.linalg.norm(t1[delta!=0]),np.linalg.norm(t2[forbidden]))
     check(leakage<1e-9, 'NEO-CCSD particle-number conservation failed')
-    triples = float(cc.ccsd_t(eris=eris)) if spec['kind']=='NEO-CCSD(T)' else 0.
+    triples = 0.
+    if spec['kind']=='NEO-CCSD(T)':
+        # Exact selection only. Even sub-tolerance species leakage requires
+        # the unpruned solver. The composite Fock is diagonal by construction.
+        if optimized and not np.any(t1[delta!=0]) and not np.any(t2[forbidden]):
+            triples=_neo_triples(eris,t1,t2,labels[perm][nocc:],occupied)
+        else:
+            triples=float(cc.ccsd_t(eris=eris))
     check(np.isfinite(triples),'Invalid perturbative triples correction')
     return dict(ccsdCorrelationHa=float(corr),triplesHa=triples,correlationHa=float(corr+triples),
                 mixedSpinOrbitals=total,forbiddenAmplitudeNorm=float(leakage),
-                doublesNorm=float(np.linalg.norm(t2)),singlesNorm=float(np.linalg.norm(t1)))
+                doublesNorm=float(np.linalg.norm(t2)),singlesNorm=float(np.linalg.norm(t1)),**diagnostic)
 
 
 def _cc_sizes(mol,p,spec):
@@ -1461,8 +2512,9 @@ def _cc_sizes(mol,p,spec):
     return min(mol.nao,k+limits.get('electronic',mol.nao)),min(p,1+limits.get('nuclear',p))
 
 
-def _correlated(mf,ps,repulsion,dp,hf,spec):
-    nuclear = _nuclear_orbitals(ps,repulsion,mf.make_rdm1(),dp)
+def _correlated(mf,ps,repulsion,dp,hf,spec,fields=None):
+    nuclear = (_nuclear_orbitals(ps,repulsion,mf.make_rdm1(),dp) if fields is None
+               else [eigh(f,p['s']) for f,p in zip(fields,ps)])
     mp2 = _second_order(mf,ps,repulsion,nuclear)
     kind = spec['kind']
     data = dict(correlationHa=mp2['correlationHa'])
@@ -1860,7 +2912,7 @@ def ci(mol,mf,core,ps,repulsion,e0,hf,spec):
                 states=states,warnings=warnings,**sizes,**report)
 
 
-def calculate(mol,mf,spec,state=None):
+def calculate(mol,mf,spec,state=None,*,_geometry=False):
     p=preflight(mol,spec,len(spec['nuclei']),spec.get('memoryMB',512))
     if spec['kind'] in ('NEO-DFT','NEO-TDDFT'):
         functional=spec.get('epc','epc17-2')
@@ -1888,4 +2940,4 @@ def calculate(mol,mf,spec,state=None):
                       basisScan=[dict(scale=x,energyHa=energy(x)) for x in sorted(memo)])
         result['warnings'].append('Only a common exponent multiplier was varied. Keep the basis fixed for isotope comparisons.')
         return result
-    return mean_field(mol,mf,spec,state=state)
+    return mean_field(mol,mf,spec,state=state,_geometry=_geometry)

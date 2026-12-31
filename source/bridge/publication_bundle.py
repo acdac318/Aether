@@ -260,6 +260,50 @@ def _environment(rows):
     return '\n'.join(lines)+'\n'
 
 
+_STUDY_REPLAY = """# Rerun complete Study jobs locally. Use an isolated installation of Aether.
+import hashlib
+import json
+import math
+from pathlib import Path
+from aether_research import Study
+
+folder = Path(__file__).resolve().parent
+raw = (folder / 'provenance.json').read_bytes()
+if hashlib.sha256(raw).hexdigest() != (folder / 'provenance.sha256').read_text().split()[0]:
+    raise SystemExit('Changed replay manifest')
+manifest = json.loads(raw)
+policy = manifest['studyReplay']
+limits = policy['absoluteTolerances']
+refs = [r for r in manifest['records'] if r['status'] == 'complete']
+if not refs:
+    raise SystemExit('No completed calculation to replay')
+if not limits:
+    print('No absolute replay tolerances registered. Numerical differences are descriptive only.')
+study = Study(manifest['title']+' / replication', root=folder.parent/'replication',
+              timeout=policy['timeoutSeconds'])
+failed = False
+for row in refs:
+    path = (folder / row['input']).resolve()
+    if folder not in path.parents:
+        raise SystemExit('Invalid input path')
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != manifest['files'][row['input']]:
+        raise SystemExit('Changed input ' + row['input'])
+    ref = row['metadata']
+    run = study.run(json.loads(data), force=True)
+    expected, actual = ref['metrics'], run['metrics']
+    diff = {k:actual[k]-v for k,v in expected.items() if k in actual}
+    exceeded = {k:limits[k] for k,v in diff.items() if k in limits and abs(v)>limits[k]}
+    changed = sorted(set(actual) ^ set(expected))
+    invalid = any(not math.isfinite(v) for v in diff.values())
+    print(row['id'],run['id'],run['status'],run['error'],'version match',run['versions']==ref['versions'],
+          'deltas',diff,'changed metrics',changed,'exceeded absolute tolerances',exceeded)
+    failed |= run['status']!='complete' or invalid or bool(changed or exceeded)
+if failed:
+    raise SystemExit('Replay failed. Inspect status, metrics and absolute tolerances.')
+"""
+
+
 _REPLAY = """# Standalone validation only. An engine-specific replay was not supplied.
 import hashlib
 import json
@@ -355,7 +399,7 @@ def _table(columns,values):
             '</tbody></table></div>')
 
 
-def _write_bundle(root,title,records,convergence,replay):
+def _write_bundle(root,title,records,convergence,replay,policy=None):
     for folder in ('inputs','outputs','figures','structures','tables','convergence','failed_calculations'):
         (root/folder).mkdir()
     def write(name,content):
@@ -366,6 +410,8 @@ def _write_bundle(root,title,records,convergence,replay):
                   sources=dict(records=_digest(records),convergence=_digest(convergence)),
                   exporter=dict(python=sys.version.split()[0],platform=platform.system(),machine=platform.machine()),
                   replay='provided' if replay else 'verification-only')
+    if policy is not None:
+        manifest['studyReplay']=policy
     ids={}
     failures=[]
     evidence=[]
@@ -660,16 +706,30 @@ def _write_bundle(root,title,records,convergence,replay):
     return manifest
 
 
-def export(directory, title, records, convergence, *, replay=None):
+def export(directory, title, records, convergence, *, replay=None, study_timeout=None, replay_tolerances=None):
     """Create an immutable-by-convention revision. Never execute supplied replay text."""
     root=Path(directory).resolve()
     root.mkdir(parents=True,exist_ok=True)
     records,convergence=list(records),list(convergence)
     if replay is not None and not isinstance(replay,str):raise TypeError('Expected script text')
+    policy=None
+    if study_timeout is not None:
+        if replay is not None or type(study_timeout)!=int or study_timeout<=0:
+            raise ValueError('Use either a custom script or a positive Study replay timeout')
+        if replay_tolerances is not None:
+            available={k for row in records if row['status']=='complete' for k in row['metrics']}
+            if not isinstance(replay_tolerances,dict) or not replay_tolerances or any(
+                    not isinstance(k,str) or k not in available or not _finite(v) or v<0
+                    for k,v in replay_tolerances.items()):
+                raise ValueError('Use finite nonnegative absolute replay tolerances for completed metrics')
+        policy=dict(timeoutSeconds=study_timeout,absoluteTolerances=dict(replay_tolerances or {}))
+        replay=_STUDY_REPLAY
+    elif replay_tolerances is not None:
+        raise ValueError('Absolute tolerances require a Study replay')
     with tempfile.TemporaryDirectory(prefix='.publication-',dir=root) as folder:
         stage=Path(folder)/'archive'
         stage.mkdir()
-        data=_write_bundle(stage,str(title),records,convergence,replay)
+        data=_write_bundle(stage,str(title),records,convergence,replay,policy)
         check=audit(stage)
         if not check['ok']:raise ValueError('Publication staging failed its integrity check')
         while True:
