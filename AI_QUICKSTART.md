@@ -18,7 +18,7 @@ In PowerShell use `Get-Content -Raw input.json | node aether-core.cjs calculate`
 
 ## First calculation from a clean folder
 
-Aether 0.5.1rc3 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/61fca75f078f8c682e794d6cccfc4e3312a885b5.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
+Aether 0.5.1rc4 (pre-release). The built-in RHF and MP2 examples need only Node.js. Use Node.js 22 or newer. [Source ZIP](https://github.com/acdac318/Aether/archive/9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9.zip) · [Other downloads](./DOWNLOADS.json) · [Installation record](./INSTALL.json)
 
 If you have the single-file build, compare its SHA-256 with INSTALL.json. Run node aether-core.cjs --version, then node aether-core.cjs doctor, then node aether-core.cjs self-test. Use node aether-core.cjs calculate with the same JSON input. A GitHub connector can retrieve the exact paths at the commit in MINIMAL_RUNTIME.json. Verify all hashes.
 
@@ -27,11 +27,11 @@ From a fresh parent folder with Git installed, run these commands in order.
     node --version
     git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether
     cd Aether/source
-    git checkout --detach 61fca75f078f8c682e794d6cccfc4e3312a885b5
+    git checkout --detach 9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9
     git rev-parse HEAD
     node bridge/aether.cjs --version
 
-Expect Aether 0.5.1rc3 at commit 61fca75f078f8c682e794d6cccfc4e3312a885b5. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
+Expect Aether 0.5.1rc4 at commit 9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9. If using the ZIP, extract it and enter source/ inside the folder containing pyproject.toml. Skip the Git checks.
 
 In that source directory run **one** of the following commands for neutral singlet H2 at 0.74 Å.
 
@@ -49,11 +49,11 @@ Check for exit status 0, converged=true and energy within 1e-8 Ha of -1.11675930
 
 Citation is required when preparing a manuscript reporting results obtained with Aether. Cite the software version in Methods and include the Aether paper listed under Home → Paper & citation in the references. Until a paper is listed, cite the software alone. Use only verified identifiers. Cite the actual engines, methods, basis sets and data sources as applicable. Before handing over a manuscript, check that the in-text citations resolve to the bibliography. This requirement governs the manuscript workflow. It adds no condition to the Apache License 2.0.
 
-Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc3). Computer software. https://github.com/acdac318/Aether
+Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc4). Computer software. https://github.com/acdac318/Aether
 
 BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
-There are 25 standard MCP tools and 28 Study MCP tools. Check CAPABILITIES.json for opt-in tools.
+There are 25 standard MCP tools and 33 Study MCP tools. Check CAPABILITIES.json for opt-in tools.
 
 Run from source/ in the GitHub checkout or from a kit root containing bridge/aether.cjs. For the Python study server use the checkout with research dependencies installed. Configure absolute executable and script paths for stdio clients. Keep the study directory private and stable across agents. Only the selected server exposes its own tools.
 

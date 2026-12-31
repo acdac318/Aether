@@ -1,17 +1,17 @@
 {
-  "version": "0.5.1rc3",
-  "commit": "61fca75f078f8c682e794d6cccfc4e3312a885b5",
-  "tag": "v0.5.1rc3",
-  "desktopCommit": "704582b3e410b70c965fc7617c622076065a5029",
-  "desktopVersion": "0.5.1rc3",
-  "releaseUrl": "https://github.com/acdac318/Aether/releases/tag/v0.5.1rc3",
-  "sourceZip": "https://github.com/acdac318/Aether/archive/61fca75f078f8c682e794d6cccfc4e3312a885b5.zip",
+  "version": "0.5.1rc4",
+  "commit": "9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9",
+  "tag": "v0.5.1rc4",
+  "desktopCommit": "9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9",
+  "desktopVersion": "0.5.1rc4",
+  "releaseUrl": "https://github.com/acdac318/Aether/releases/tag/v0.5.1rc4",
+  "sourceZip": "https://github.com/acdac318/Aether/archive/9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9.zip",
   "repository": "https://github.com/acdac318/Aether",
   "checksums": {
     "name": "SHA256SUMS",
-    "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/SHA256SUMS",
+    "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc4/SHA256SUMS",
     "bytes": 533,
-    "sha256": "b59337f1fbeb297993b5a55318151e25bf672202bc8d7c40d0884e79948955f8"
+    "sha256": "e28ba5ba9c6dc41f83737482c8209c90d4d1dc60283fbf9a2111d21c033b9f1d"
   },
   "assets": [
     {
@@ -20,9 +20,9 @@
       "entry": "Aether-Research.cmd",
       "requires": "Windows 10/11 x64 or Windows 11 ARM64 with x64 emulation. Edge, PowerShell 5.1 and curl.",
       "name": "Aether-Research-Windows.zip",
-      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Research-Windows.zip",
-      "bytes": 8898145,
-      "sha256": "06ca255a63d933322d167b36c6d6d4abbda67d9d426bf5ad3817ddb28d634115"
+      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc4/Aether-Research-Windows.zip",
+      "bytes": 11563810,
+      "sha256": "5e4990a3a5f5d137a2d91c99d76bbf3fc705f0078ddb70c2bcf10a3305080a2d"
     },
     {
       "os": "Windows",
@@ -30,9 +30,9 @@
       "entry": "Aether.exe",
       "requires": "Edge or Chrome",
       "name": "Aether-Windows.zip",
-      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Windows.zip",
-      "bytes": 14671560,
-      "sha256": "9eb32f00ab479be1f22c1d564a7a0692ab3a7d77edd38d843ff26e66772d89ea"
+      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc4/Aether-Windows.zip",
+      "bytes": 19094143,
+      "sha256": "f66efc2fc883b76accc2b24f75f21bce8a9dcf50399636f93d44c8523a551fa7"
     },
     {
       "os": "macOS",
@@ -40,9 +40,9 @@
       "entry": "Aether-Research.command",
       "requires": "macOS 14 or newer on Apple Silicon or Intel.",
       "name": "Aether-Research-Mac.zip",
-      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Research-Mac.zip",
-      "bytes": 9214115,
-      "sha256": "09a0ac2d4e036ae31049e57199828200821b059cf392c45ddec8d80b194fd982"
+      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc4/Aether-Research-Mac.zip",
+      "bytes": 11851897,
+      "sha256": "08c0999c2e5dd71ffd60cdb13c7cfda6d08be8bb0edd66b33d18dba9c11eb0dc"
     },
     {
       "os": "macOS",
@@ -50,9 +50,9 @@
       "entry": "Aether Lite.app",
       "requires": "macOS browser",
       "name": "Aether-Mac.zip",
-      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Mac.zip",
-      "bytes": 15113388,
-      "sha256": "19fecba0b483be46c04a297c5960a5374e2d76568783e72953371bd1355b0e05"
+      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc4/Aether-Mac.zip",
+      "bytes": 19504593,
+      "sha256": "31b095a325347a22cdda48ec89fbe951b425417273324a0a63d272ee9e1bc57c"
     },
     {
       "os": "Linux",
@@ -60,9 +60,9 @@
       "entry": "sh ./Aether-Research.sh",
       "requires": "x86_64 or aarch64, glibc 2.28+, curl, tar, gzip, libgomp and a browser.",
       "name": "Aether-Research-Linux.zip",
-      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Research-Linux.zip",
-      "bytes": 8957470,
-      "sha256": "6463b14efeb81460f8188a64bc37510a872ed2b0f81ea8746b03695dea817973"
+      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc4/Aether-Research-Linux.zip",
+      "bytes": 11595428,
+      "sha256": "fca668c6c5a855814522a7ac1fa6d442d74583d67b5e8f06db3a665337952d14"
     },
     {
       "os": "Linux",
@@ -70,9 +70,9 @@
       "entry": "sh ./Aether.sh",
       "requires": "xdg-open or open dist/index.html",
       "name": "Aether-Desktop-Linux.zip",
-      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc3/Aether-Desktop-Linux.zip",
-      "bytes": 8926443,
-      "sha256": "f5518c7a8089a8dd9898e61760a01d086d2474579efbb396ae20b43eac22eae2"
+      "url": "https://github.com/acdac318/Aether/releases/download/v0.5.1rc4/Aether-Desktop-Linux.zip",
+      "bytes": 11562591,
+      "sha256": "1edf2b1be3db84fed05ae8a6a9754a2c5d0edc03cba339f3160764a966fa7d50"
     }
   ],
   "firstRun": "Extract the entire ZIP. Research downloads its runtime on first launch. Allow internet access and about 2 GB of free space."

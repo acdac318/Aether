@@ -2,6 +2,21 @@
 
 The Apache License 2.0 applies to the original Aether software. It does not relicense independently authored components, articles, datasets or packages. Retain their notices when distributing them.
 
+## Molecular NEO coupled cluster
+
+The composite CCSD update, DIIS vector layout and perturbative triples in
+`multicomponent.py` adapt the spin-orbital equations in PySCF 2.15.1
+(`pyscf/cc/gccsd.py`, `gintermediates.py`, `ccsd.py` and `gccsd_t.py`).
+The upstream triples implementation credits Qiming Sun.
+Copyright 2014–2021 The PySCF Developers. All Rights Reserved.
+The upstream files are licensed under the Apache License, Version 2.0
+(see LICENSE and https://www.apache.org/licenses/LICENSE-2.0).
+Source available at https://github.com/pyscf/pyscf.
+
+Aether uses a diagonal composite Fock matrix, factors the four-virtual
+contraction, reuses pair indices and batches allowed virtual triples by
+electron spin and individual labelled quantum nucleus.
+
 ## AI marks on the features page
 
 The monochrome OpenAI, Claude and Grok icons come from

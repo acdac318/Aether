@@ -1,6 +1,6 @@
 {
-  "version": "0.5.1rc3",
-  "commit": "61fca75f078f8c682e794d6cccfc4e3312a885b5",
+  "version": "0.5.1rc4",
+  "commit": "9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9",
   "name": "Aether",
   "browserFallback": {
     "url": "https://acdac318.github.io/Aether/Aether.html?lang=en#run=H2/rhf:sto-3g",
@@ -37,7 +37,7 @@
   "readme": "docs/README.md",
   "cli": "source/bridge/aether.cjs",
   "engine": "source/src/chem.js",
-  "sourceZip": "https://github.com/acdac318/Aether/archive/61fca75f078f8c682e794d6cccfc4e3312a885b5.zip",
+  "sourceZip": "https://github.com/acdac318/Aether/archive/9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9.zip",
   "quickStart": {
     "workingDirectory": "source/",
     "runtime": "node",
@@ -45,9 +45,9 @@
     "checkRuntime": "node --version",
     "clone": "git clone --single-branch --branch main --no-tags https://github.com/acdac318/Aether.git Aether",
     "enter": "cd Aether/source",
-    "checkout": "git checkout --detach 61fca75f078f8c682e794d6cccfc4e3312a885b5",
+    "checkout": "git checkout --detach 9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9",
     "versionCommand": "node bridge/aether.cjs --version",
-    "expectedVersion": "0.5.1rc3",
+    "expectedVersion": "0.5.1rc4",
     "verify": "git rev-parse HEAD",
     "bash": "printf '%s\\n' '{\"xyz\":\"2\\nH2\\nH 0 0 0\\nH 0 0 0.74\",\"charge\":0,\"multiplicity\":1,\"method\":\"rhf\",\"basisSet\":\"sto-3g\"}' | node bridge/aether.cjs calculate",
     "powershell": "'{\"xyz\":\"2\\nH2\\nH 0 0 0\\nH 0 0 0.74\",\"charge\":0,\"multiplicity\":1,\"method\":\"rhf\",\"basisSet\":\"sto-3g\"}' | node bridge/aether.cjs calculate",
@@ -71,8 +71,8 @@
   },
   "singleFile": {
     "path": "aether-core.cjs",
-    "bytes": 160457,
-    "sha256": "a293b3cdaacb74547ce57f136bb37f8db4e984677499c45ce0e024c6ff41f041",
+    "bytes": 163043,
+    "sha256": "e5e0b9769b45b67aac24040d8fa446a3a58c662023e949b3716354e5db6e2238",
     "scope": "Built-in molecular single points. No external engines, Python jobs or remote submission.",
     "check": [
       "node aether-core.cjs --version",
@@ -130,7 +130,7 @@
       "action": "Use the matching standalone engine. Verify SHA-256, run doctor and self-test, then calculate."
     },
     {
-      "sourceZip": "https://github.com/acdac318/Aether/archive/61fca75f078f8c682e794d6cccfc4e3312a885b5.zip",
+      "sourceZip": "https://github.com/acdac318/Aether/archive/9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9.zip",
       "action": "Extract and enter source/ inside the directory containing pyproject.toml."
     },
     {
@@ -138,7 +138,7 @@
       "action": "Run in a fresh parent folder. Check the commit before running the CLI."
     },
     {
-      "commit": "61fca75f078f8c682e794d6cccfc4e3312a885b5",
+      "commit": "9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9",
       "action": "If DNS lookup fails in the terminal, use a GitHub connector to fetch each exact path and ref from MINIMAL_RUNTIME.json. Verify every digest."
     },
     {

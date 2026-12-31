@@ -1,6 +1,6 @@
 {
-  "version": "0.5.1rc3",
-  "commit": "61fca75f078f8c682e794d6cccfc4e3312a885b5",
+  "version": "0.5.1rc4",
+  "commit": "9926c70076eca8ee9b7c5f0bea502a3fbe88b6e9",
   "command": "node bridge/aether.cjs calculate",
   "workingDirectory": "source/",
   "tests": [

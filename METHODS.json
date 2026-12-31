@@ -1,6 +1,6 @@
 {
   "format": "aether.ai.methods.v1",
-  "version": "0.5.1rc3",
+  "version": "0.5.1rc4",
   "interpretation": "Study jobs use kind. Example fields are observed, not a complete validation schema. Templates are examples, not preapproved runs. Solver checks still apply. Imports are observed in the route source, not a complete dependency list.",
   "jobs": [
     {
@@ -119,7 +119,7 @@
         "scipy",
         "torch"
       ],
-      "sha256": "b6ebf588879f906ddc71455c95425af232e3d0ba492a1f2191fe8e4b3fdf6bad",
+      "sha256": "9418eaf88af6a64b3756cdb4ef5b94b99622d81881a2553de6dcc77e4ed32f64",
       "source": "bridge/atom_pimd.py",
       "examples": [
         "examples/atom-pimd.json",
@@ -905,7 +905,7 @@
         "scipy",
         "spglib"
       ],
-      "sha256": "9d72b8c4eb9e34f84fa493b035594227652917d121a5ca262a4a2f75ed3c3e75",
+      "sha256": "c609fd9b1ff822eb72abcd4ff74fb3fd850f28871af2cca79fdc4ea897832a79",
       "source": "bridge/crystal_symmetry.py",
       "examples": [
         "examples/crystal-symmetry.json"
@@ -996,7 +996,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "28d9ce86aaefee8da3cea1603212f8f0ac160876d66277790d39218c758a9651",
+      "sha256": "ac0136198ea9f3e6e1a7a6fddab70a373646dbbd1560d0347e8aa94d9cb0780e",
       "source": "bridge/dmrg.py",
       "examples": [
         "examples/dmrg-hubbard.json",
@@ -1204,7 +1204,7 @@
       "execution": "local",
       "supportsCpuBudget": true,
       "observedImports": [],
-      "sha256": "715a8524126acb515aa30789c77d66a598ee8bd3bca644fe535774fae165ee0e",
+      "sha256": "9f57a24351f5115f32ff00029942d4061a21823fb5b5e4d1c64d856eb3445ac3",
       "source": "bridge/gfn2_xtb.py",
       "examples": [
         "examples/gfn2-xtb.json"
@@ -1381,7 +1381,7 @@
         "numpy",
         "scipy"
       ],
-      "sha256": "ac9f7265118c8aa766b89df04ac8096103384bb8090cba9b318d1cadef908c21",
+      "sha256": "38d7c48c9047d8e423377e924e7deca2d766fa00560a96b493c738a0b1706948",
       "source": "bridge/instanton.py",
       "examples": [
         "examples/instanton-splitting.json",
@@ -4951,7 +4951,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "2a3ae0410c4b851b74df4525a19addaea63808e51f324718d65edfd48380868e",
+      "sha256": "d149e4c352913c192b97304f78225cf18e6a90b36faa7cbf7ccbe8371076e3c4",
       "source": "bridge/mp2_derivatives.py",
       "examples": [
         "examples/mp2-derivatives.json",
@@ -5043,7 +5043,7 @@
         "numpy",
         "scipy"
       ],
-      "sha256": "fb3baed51e9805dbef5404566c29db9783f39f66c305f42a47c8b8d95b4d2c60",
+      "sha256": "6db0839b4c89facd73fa68a9592292d312e0ebcfec6204a95c012ebd6f4eb991",
       "source": "bridge/nuclear_path.py",
       "examples": [
         "examples/nuclear-path.json"
@@ -6553,13 +6553,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "4bc5a4a1beb61210fd772ac553a5581ce28454bd1962a1957ae81260fb63b426",
+      "sha256": "07317eecd491411ce95e87f7f4b0e8774135db164493873561e90aae7d5917c1",
       "source": "bridge/periodic_neo.py",
       "examples": [
         "examples/lih-convergence.json",
         "examples/lih-opencl.json",
         "examples/periodic-epc.json",
         "examples/periodic-epcx.json",
+        "examples/periodic-neo-h3s.json",
         "examples/periodic-neo.json",
         "examples/periodic-opt.json",
         "examples/periodic-parallel.json",
@@ -6617,6 +6618,9 @@
         ],
         "gradient": [
           "boolean"
+        ],
+        "smearingHa": [
+          "number"
         ],
         "optimization": [
           "object"
@@ -7061,7 +7065,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "abe22b1d2b8435223839d2f3ff9f444b239b0f6fee67455d6aab5b1432507e5d",
+      "sha256": "802d4c48c0869030bb555ace5c95e0569c972475a2bd4cba6dbb5b1feace05d6",
       "source": "bridge/quantum_conformers.py",
       "examples": [
         "examples/quantum-conformers.json"
@@ -7170,7 +7174,7 @@
         "numpy",
         "scipy"
       ],
-      "sha256": "2fba2957686500aa6e5f5d7962931fb210ad583c46e12b7e643f29d9e77bfa05",
+      "sha256": "da67355ba5dcfa2d2ff7050cae4e1766b1c121d409839bce6cb37e2adf2b8c17",
       "source": "bridge/quantum_observation.py",
       "examples": [
         "examples/hbq-transfer.json",
@@ -7939,7 +7943,7 @@
       "observedImports": [
         "numpy"
       ],
-      "sha256": "337727dde1d4ec71fa8922e8f4638989920f07ef28a5f50232b531915366acad",
+      "sha256": "55d499fbf15103a5312b611adb3435570b1ae42f033a054a0cb0abc74083ee4e",
       "source": "bridge/tunnel_dynamics.py",
       "examples": [
         "examples/tunnel-dynamics.json"
@@ -8104,7 +8108,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "4a79d656478998e5e5e86a458fbae1f73c7a1c430a460618d76739bdbc0b4ff8",
+      "sha256": "85b7766fb21e2e09e1e5a70bd039670a619de465cd10c615cbbd39dd2183090b",
       "source": "bridge/vibronic.py",
       "examples": [
         "examples/vibronic-chain.json",
@@ -8903,7 +8907,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "7553f44cb9409bac8dda75d4e028031ed8d2d937e2773dc95c00948cc0cfd68a",
+      "sha256": "b10086205d27f3ce814b5bdacf1bc4e0ee14a73cb9eaf619ba1681d506699888",
       "source": "bridge/jobs.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -9106,7 +9110,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -9175,7 +9179,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -9263,14 +9267,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
+        "sha256": "747bba12f9a374b288e424c0da054f89aaabf044f58091c57b7fc2f7ecfd7dbf",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9379,14 +9383,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
+        "sha256": "747bba12f9a374b288e424c0da054f89aaabf044f58091c57b7fc2f7ecfd7dbf",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9501,14 +9505,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
+        "sha256": "747bba12f9a374b288e424c0da054f89aaabf044f58091c57b7fc2f7ecfd7dbf",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9627,14 +9631,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
+        "sha256": "747bba12f9a374b288e424c0da054f89aaabf044f58091c57b7fc2f7ecfd7dbf",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9748,14 +9752,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
+        "sha256": "747bba12f9a374b288e424c0da054f89aaabf044f58091c57b7fc2f7ecfd7dbf",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -9878,14 +9882,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
+        "sha256": "747bba12f9a374b288e424c0da054f89aaabf044f58091c57b7fc2f7ecfd7dbf",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -10002,14 +10006,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
+        "sha256": "747bba12f9a374b288e424c0da054f89aaabf044f58091c57b7fc2f7ecfd7dbf",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -10120,14 +10124,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
+        "sha256": "747bba12f9a374b288e424c0da054f89aaabf044f58091c57b7fc2f7ecfd7dbf",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -10237,14 +10241,14 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "solver": {
         "observedImports": [
           "numpy",
           "pyscf",
           "scipy"
         ],
-        "sha256": "1a2642d0feffb4e3e669210e76875a12a6f17c21b3ebf826ba77d8cb371c3b81",
+        "sha256": "747bba12f9a374b288e424c0da054f89aaabf044f58091c57b7fc2f7ecfd7dbf",
         "source": "bridge/multicomponent.py"
       },
       "source": "bridge/theory.py",
@@ -10330,7 +10334,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -10411,7 +10415,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "46a1a3469a79c17ac36229382193650923149a53509cf2b3e064cbaea4a8b233",
+      "sha256": "e2c2196dd787f580bba97dce23f469cb6374f9eb3c0ffe0a8ecd3bba94ae3c56",
       "source": "bridge/theory.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -10579,7 +10583,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "0f0081c18cf08680b5b0335c03963c09cf7c59f7aad07424bfffaaf296c83f9d",
+      "sha256": "cfba52719f6393fb5a887aa6bf8cc6df2a3c600790132f87ec085d6b452a9a53",
       "source": "bridge/selected_ci.py",
       "examples": [
         "examples/selected-ci.json"
@@ -10801,13 +10805,13 @@
       "family": "other",
       "description": "Compare harmonic isotope shifts. Verify mode assignments and geometry.",
       "execution": "local",
-      "supportsCpuBudget": false,
+      "supportsCpuBudget": true,
       "observedImports": [
         "numpy",
         "pyscf",
         "scipy"
       ],
-      "sha256": "00dcd6d52ad188ac546ec01c1051a52622565b769a25882844a7432699188826",
+      "sha256": "6c2d864204f423b4db93e3fe6d34c33a4ee416772a07db64b8ed3668dce941a8",
       "source": "bridge/isotope_pcet.py",
       "examples": [
         "tools/ai-catalog.mjs"
@@ -10872,6 +10876,15 @@
       "templateSource": "tools/ai-catalog.mjs"
     },
     {
+      "kind": "neoPair",
+      "family": "other",
+      "description": "Newly registered method. Check the implementation and validate independently.",
+      "execution": "local",
+      "supportsCpuBudget": true,
+      "examples": [],
+      "exampleFields": {}
+    },
+    {
       "kind": "PCET",
       "family": "other",
       "description": "Estimate rates and isotope effects. Document coupling, reorganization energy, driving force and level convergence.",
@@ -10882,7 +10895,7 @@
         "pyscf",
         "scipy"
       ],
-      "sha256": "00dcd6d52ad188ac546ec01c1051a52622565b769a25882844a7432699188826",
+      "sha256": "6c2d864204f423b4db93e3fe6d34c33a4ee416772a07db64b8ed3668dce941a8",
       "source": "bridge/isotope_pcet.py",
       "examples": [
         "examples/pcet-anharmonic.json"
@@ -11173,7 +11186,7 @@
         "numpy",
         "pyscf"
       ],
-      "sha256": "fb57cd8a2e8dbbd9023bb2fa3e026ed109d27574492482abe6711c43275abd10",
+      "sha256": "90bf24d335fe7e9e59573840de461636a758f4d9621c908826ccdf446801f079",
       "source": "bridge/bands.py",
       "examples": [
         "examples/bands-libxc.json",
@@ -11629,6 +11642,7 @@
     "epsilon": 78.3553,
     "optSteps": 60,
     "device": "cpu",
+    "integrals": "conventional",
     "aetherSCF": "off",
     "adaptiveSCF": false,
     "autoRI": false,
@@ -11637,7 +11651,11 @@
     "basisMap": {},
     "ecpMap": {},
     "masses": [],
+    "massSets": [],
+    "optGradientTol": 0.00003,
     "numericalHessian": false,
+    "hessianSCFGradTol": 0,
+    "hessianPredict": false,
     "activeElectrons": 2,
     "activeOrbitals": 2,
     "activeIndices": [],

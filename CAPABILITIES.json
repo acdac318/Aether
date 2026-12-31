@@ -1,6 +1,6 @@
 {
   "format": "aether.ai.capabilities.v1",
-  "version": "0.5.1rc3",
+  "version": "0.5.1rc4",
   "standalone": {
     "file": "aether-core.cjs",
     "backend": "native-js",
@@ -2435,7 +2435,7 @@
     },
     {
       "name": "aether_dynamics",
-      "description": "Supply exactly one of sample, xyz or atoms (Å). Run numerical optimization and/or frequency analysis locally. Returns coordinates, convergence and trajectory, normal modes, IR and thermal data when applicable.",
+      "description": "Supply exactly one of sample, xyz or atoms (Å). Optimize or compute frequencies locally. Reports the derivative backend, coordinates, convergence and trajectory, normal modes, IR and thermal data when applicable.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2668,6 +2668,9 @@
               "freq",
               "optfreq"
             ]
+          },
+          "analyticGradients": {
+            "type": "boolean"
           },
           "temperature": {
             "type": "number",
@@ -4591,6 +4594,103 @@
   ],
   "study": [
     {
+      "description": "Compare static molecular D minus H energies. spec needs molecule (atom array in angstrom), sites (one-based H), method (NEO-HF or NEO-DFT), basis (string or series). For DFT set functional and epc. Optional target_accuracy with units, auto_recovery, max_seconds, reuse. One pair per new job.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "maxNew": {
+            "description": "At most this many new jobs. Zero plans without running.",
+            "type": "integer"
+          },
+          "spec": {
+            "description": "One local Aether calculation, including kind and all scientific settings.",
+            "type": "object"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "name": "aether_compare_isotopes"
+    },
+    {
+      "description": "Verified Study wall time, worker and failure costs, dependencies and optional Chrome trace.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "trace": {
+            "description": "Include Chrome trace events for each finished job and recorded phase.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "study"
+        ],
+        "type": "object"
+      },
+      "name": "aether_timing"
+    },
+    {
+      "description": "Read local CPU budget or set fixed limits once before launch. No billing or remote execution.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "spec": {
+            "description": "One local Aether calculation, including kind and all scientific settings.",
+            "type": "object"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study"
+        ],
+        "type": "object"
+      },
+      "name": "aether_budget"
+    },
+    {
+      "description": "Screen inputs and check for existing attempts without starting a calculation.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "requests": {
+            "description": "Ordered job objects. Each has a kind.",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "requests"
+        ],
+        "type": "object"
+      },
+      "name": "aether_preflight"
+    },
+    {
       "description": "Search research skills by goal (text) or return a single skill and pilot input (id).",
       "inputSchema": {
         "additionalProperties": false,
@@ -4794,6 +4894,10 @@
             "description": "At most this many new jobs. Zero plans without running.",
             "type": "integer"
           },
+          "reuseWorker": {
+            "description": "Reuse a bounded local Python process for compatible serial PySCF jobs. Requires workers=1. Default false.",
+            "type": "boolean"
+          },
           "spec": {
             "description": "One local Aether calculation, including kind and all scientific settings.",
             "type": "object"
@@ -4919,10 +5023,14 @@
       "name": "aether_note"
     },
     {
-      "description": "Estimate from identical prior runs. Null when unmeasured.",
+      "description": "Estimate from identical prior runs. Optional separate similar-job forecast.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "forecast": {
+            "description": "Include an estimate using recent similar verified molecular jobs.",
+            "type": "boolean"
+          },
           "requests": {
             "description": "Ordered job objects. Each has a kind.",
             "items": {
@@ -4993,6 +5101,10 @@
           "maxNew": {
             "description": "At most this many new jobs. Zero plans without running.",
             "type": "integer"
+          },
+          "reuseWorker": {
+            "description": "Reuse a bounded local Python process for compatible serial PySCF jobs. Requires workers=1. Default false.",
+            "type": "boolean"
           },
           "spec": {
             "description": "One local Aether calculation, including kind and all scientific settings.",
@@ -5093,6 +5205,10 @@
             "description": "At most this many new jobs. Zero plans without running.",
             "type": "integer"
           },
+          "reuseWorker": {
+            "description": "Reuse a bounded local Python process for compatible serial PySCF jobs. Requires workers=1. Default false.",
+            "type": "boolean"
+          },
           "study": {
             "description": "Use the same exact study title to resume later.",
             "minLength": 1,
@@ -5137,6 +5253,33 @@
         "type": "object"
       },
       "name": "aether_recover"
+    },
+    {
+      "description": "Preview or authorize up to two solver-only retries of a failed local SCF. Check state warnings.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Persistent job id.",
+            "type": "string"
+          },
+          "maxNew": {
+            "description": "At most this many new jobs. Zero plans without running.",
+            "type": "integer"
+          },
+          "study": {
+            "description": "Use the same exact study title to resume later.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "study",
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "aether_recover_scf"
     },
     {
       "description": "Check records and compare sampled convergence while holding other inputs constant.",
@@ -5299,6 +5442,10 @@
             "description": "Metric as recorded, e.g. deltaGapMeV or energyHa.",
             "type": "string"
           },
+          "replayTolerances": {
+            "description": "Pre-register absolute replay limits by recorded metric name.",
+            "type": "object"
+          },
           "scan": {
             "description": "Paths for one-factor comparisons, such as bands.mesh and toleranceHa.",
             "items": {
@@ -5331,6 +5478,10 @@
           "metric": {
             "description": "Metric as recorded, e.g. deltaGapMeV or energyHa.",
             "type": "string"
+          },
+          "replayTolerances": {
+            "description": "Pre-register absolute replay limits by recorded metric name.",
+            "type": "object"
           },
           "scan": {
             "description": "Paths for one-factor comparisons, such as bands.mesh and toleranceHa.",
@@ -5467,6 +5618,7 @@
     "other": [
       "isolatedSkill",
       "ISOTOPE",
+      "neoPair",
       "PCET",
       "bands",
       "sqd",
@@ -5494,6 +5646,10 @@
           "description": null,
           "signature": "audit(self)"
         },
+        "budget": {
+          "description": "Set fixed local CPU limits once, or inspect the balance without resetting it.",
+          "signature": "budget(self, limits=None)"
+        },
         "compact": {
           "description": "Compress legacy result rows in an idle study, then release free pages.\n\nMake a backup before upgrading a ledger shared with older Aether\nversions. SQLite VACUUM requires temporary space on the same volume.\nExisting publication files and their audit records are untouched.",
           "signature": "compact(self)"
@@ -5501,6 +5657,10 @@
         "compare": {
           "description": null,
           "signature": "compare(self, metric, ids=None)"
+        },
+        "compare_isotopes": {
+          "description": "Static D−H molecular energies. XYZ paths are local Python inputs only.",
+          "signature": "compare_isotopes(self, *, molecule, method, sites, basis, **settings)"
         },
         "converge": {
           "description": "One-factor-at-a-time trials about explicit reference settings.",
@@ -5519,16 +5679,16 @@
           "signature": "db(self)"
         },
         "estimate": {
-          "description": null,
-          "signature": "estimate(self, requests)"
+          "description": "Return exact completed timings and optionally a separate, bounded forecast.",
+          "signature": "estimate(self, requests, *, forecast=False)"
         },
         "events": {
           "description": null,
           "signature": "events(self)"
         },
         "export": {
-          "description": null,
-          "signature": "export(self, kind='publication', *, metric=None, tolerance=None, axes=None)"
+          "description": "Set absolute replay tolerances in each recorded metric's units, separately from convergence.",
+          "signature": "export(self, kind='publication', *, metric=None, tolerance=None, axes=None, replay_tolerances=None)"
         },
         "figure": {
           "description": null,
@@ -5539,8 +5699,12 @@
           "signature": "get(self, k)"
         },
         "monitor": {
-          "description": null,
+          "description": "Stream and verify every row, including non-current environments.",
           "signature": "monitor(self, *, detail=False)"
+        },
+        "monitor_page": {
+          "description": "Count and read a page in one snapshot. Only returned rows are verified.",
+          "signature": "monitor_page(self, offset=0, limit=100, *, detail=False)"
         },
         "note": {
           "description": null,
@@ -5550,9 +5714,21 @@
           "description": "Read or check one scalar against the recorded observable, unit and calculation status.",
           "signature": "observable(self, job_id, spec)"
         },
+        "phase": {
+          "description": "Instrument optional orchestration stages without saving prompts or secrets.",
+          "signature": "phase(self, name)"
+        },
         "plan": {
           "description": null,
-          "signature": "plan(self, requests, *, force=False)"
+          "signature": "plan(self, requests, *, force=False, _retry_of=None, _retain_failure=False)"
+        },
+        "preflight": {
+          "description": null,
+          "signature": "preflight(self, requests)"
+        },
+        "recover_scf": {
+          "description": "Bounded opt-in recovery. Preserve the failed job and every physical input.",
+          "signature": "recover_scf(self, k, *, max_new=0)"
         },
         "reference": {
           "description": "Check a declared external value against a calculation and log exclusions.",
@@ -5564,7 +5740,7 @@
         },
         "resume": {
           "description": null,
-          "signature": "resume(self, ids=None, max_new=None, *, workers=1, max_cores=None, max_memory_mb=None)"
+          "signature": "resume(self, ids=None, max_new=None, *, workers=1, max_cores=None, max_memory_mb=None, reuse_worker=False)"
         },
         "retry": {
           "description": null,
@@ -5584,7 +5760,11 @@
         },
         "sweep": {
           "description": null,
-          "signature": "sweep(self, spec=None, *, structure=None, method=None, isotopes=None, axes=None, plan_only=False, max_new=None, workers=1, max_cores=None, max_memory_mb=None, **kw)"
+          "signature": "sweep(self, spec=None, *, structure=None, method=None, isotopes=None, axes=None, plan_only=False, max_new=None, workers=1, max_cores=None, max_memory_mb=None, reuse_worker=False, **kw)"
+        },
+        "timing": {
+          "description": null,
+          "signature": "timing(self, *, trace=False)"
         },
         "validate": {
           "description": null,
@@ -5592,7 +5772,7 @@
         },
         "workflow": {
           "description": "Preview by default. A positive budget runs released local jobs only.",
-          "signature": "workflow(self, spec, *, max_new=0, workers=1, max_cores=None, max_memory_mb=None)"
+          "signature": "workflow(self, spec, *, max_new=0, workers=1, max_cores=None, max_memory_mb=None, reuse_worker=False)"
         }
       }
     },
@@ -5673,7 +5853,7 @@
       },
       "execute": {
         "description": null,
-        "signature": "execute(spec)"
+        "signature": "execute(spec, *, _jobs=None)"
       },
       "extract": {
         "description": null,
@@ -5689,7 +5869,7 @@
       },
       "rejection": {
         "description": null,
-        "signature": "rejection(q, r)"
+        "signature": "rejection(q, r, *, _payload_checked=False)"
       },
       "stamp": {
         "description": null,
@@ -5707,6 +5887,8 @@
   },
   "cpuScheduleKinds": [
     "PCET",
+    "ISOTOPE",
+    "neoPair",
     "instanton",
     "pyscf",
     "orca",
@@ -7181,6 +7363,13 @@
                 "gpu"
               ]
             },
+            "integrals": {
+              "type": "string",
+              "enum": [
+                "conventional",
+                "fitted"
+              ]
+            },
             "aetherSCF": {
               "type": "string",
               "enum": [
@@ -7337,6 +7526,37 @@
             "numericalHessian": {
               "type": "boolean"
             },
+            "massSets": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 350
+                },
+                "minItems": 0,
+                "maxItems": 4096
+              },
+              "minItems": 0,
+              "maxItems": 256,
+              "description": "Additional complete isotope mass arrays in u for one shared harmonic Hessian. Zero selects the natural average."
+            },
+            "optGradientTol": {
+              "type": "number",
+              "minimum": 1e-7,
+              "maximum": 0.00003
+            },
+            "hessianSCFGradTol": {
+              "type": "number",
+              "minimum": 1e-10,
+              "maximum": 0.000001,
+              "description": "Numerical RHF/UHF Hessian only. Verify both energy and orbital gradient at every geometry, including optimization."
+            },
+            "hessianPredict": {
+              "type": "boolean",
+              "description": "Use the opposite displacement to seed eligible numerical HF Hessian solves. Requires hessianSCFGradTol."
+            },
             "basisMap": {
               "type": "object",
               "propertyNames": {
@@ -7437,7 +7657,7 @@
     "workflow": "manuscript",
     "required": true,
     "records": [
-      "Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc3). Computer software. https://github.com/acdac318/Aether"
+      "Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc4). Computer software. https://github.com/acdac318/Aether"
     ],
     "keys": [
       "AetherSoftware"

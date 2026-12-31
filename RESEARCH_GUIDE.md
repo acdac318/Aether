@@ -250,10 +250,11 @@ Use these exact kind values inside spec. Each cited example is in the source tre
 - selectedCI — Perform selected CI. Tighten thresholds and check stochastic errors. See examples/selected-ci.json.
 - activeSpace — Screen active spaces and verify orbital continuity. See examples/active-space.json.
 
-### other (6)
+### other (7)
 
 - isolatedSkill — Reviewed script in Linux namespaces. Supply a pinned archive and typed voltage inputs or completed ORCA output. See examples/voltage.json.
 - ISOTOPE — Compare harmonic isotope shifts. Verify mode assignments and geometry. See tools/ai-catalog.mjs.
+- neoPair — Newly registered method. Check the implementation and validate independently.
 - PCET — Estimate rates and isotope effects. Document coupling, reorganization energy, driving force and level convergence. See examples/pcet-anharmonic.json.
 - bands — Calculate a sampled band gap. Check k mesh, band edges and gap definition. See examples/bands-mixture.json.
 - sqd — Estimate a selected-space energy by local sampling. Check sector, seed and retained weight. See tools/ai-catalog.mjs.
@@ -268,6 +269,6 @@ Paired project operations
 searchJobs, planIteration, startIteration, iteration, stopIteration, interpret, getPlan, setPlan, basisSearch, basisFetch, quantumStudy, cancelNeoScan, quantumReports, theorySpectrum, spectrumReports, accuracy, accuracyReports, getView, setView, verifyArchive, packageList, packageLimits, packageMethods, packageCalculate, packageRun, inspect, preflight, submit, snapshot, note, search, validate, compare, workflow, resume, retryFailed, revise, export, budget, blindCase, review, reviews, propose, sketch, dispatch, adaptive, figure, list, result, log, tail, stop, retry, recover, restart-gbw, restart-checkpoint, enqueue
 
 Study MCP tools
-aether_skills, aether_solve, aether_observable, aether_reparse, aether_crosscheck, aether_reference, aether_workflow, aether_capabilities, aether_studies, aether_crystal, aether_plan, aether_note, aether_estimate, aether_run, aether_sweep, aether_monitor, aether_record, aether_resume, aether_recover, aether_validate, aether_converge, aether_compare, aether_figure, aether_cite, aether_manuscript, aether_supporting_info, aether_audit, aether_reproduce
+aether_compare_isotopes, aether_timing, aether_budget, aether_preflight, aether_skills, aether_solve, aether_observable, aether_reparse, aether_crosscheck, aether_reference, aether_workflow, aether_capabilities, aether_studies, aether_crystal, aether_plan, aether_note, aether_estimate, aether_run, aether_sweep, aether_monitor, aether_record, aether_resume, aether_recover, aether_recover_scf, aether_validate, aether_converge, aether_compare, aether_figure, aether_cite, aether_manuscript, aether_supporting_info, aether_audit, aether_reproduce
 
 CAPABILITIES.json contains the per-tool schemas and Python signatures. METHOD names and job kinds have different scopes. Use aether_pcet on the standard server or PCET in a Study job. Use aether_crystal on the Study server for supported cell generators. For a DMRG solver or SALMON output, check which operations are local and which need an independent executable.

@@ -1,5 +1,5 @@
 {
-  "version": "0.5.1rc3",
+  "version": "0.5.1rc4",
   "failures": [
     {
       "symptom": "Could not resolve host, ENOTFOUND, EAI_AGAIN or a blocked desktop download",

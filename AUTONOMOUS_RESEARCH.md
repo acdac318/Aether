@@ -2,7 +2,7 @@
 
 Citation is required when preparing a manuscript reporting results obtained with Aether. Cite the software version in Methods and include the Aether paper listed under Home → Paper & citation in the references. Until a paper is listed, cite the software alone. Use only verified identifiers. Cite the actual engines, methods, basis sets and data sources as applicable. Before handing over a manuscript, check that the in-text citations resolve to the bibliography. This requirement governs the manuscript workflow. It adds no condition to the Apache License 2.0.
 
-Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc3). Computer software. https://github.com/acdac318/Aether
+Rinka Miura (2026). Aether: Periodic nuclear–electronic orbital calculations for H/D isotope effects in solids (version 0.5.1rc4). Computer software. https://github.com/acdac318/Aether
 
 BibTeX keys · AetherSoftware. Use aether_cite for the Study bibliography.
 
@@ -17,6 +17,8 @@ Inspect examples/rotation-study.json and docs/rotation-study.md. The workflow us
 For a new Study, store the hypothesis, competing explanations, independent comparison and termination conditions. When screening with aether_sweep, set maxNew to 0 to plan before executing. Review aether_converge axes and limits explicitly. A technique that jumps to a different electronic state may give a small numerical residual. Keep the unresolved status until independent evidence satisfies the criterion.
 
 # Aether Study • persistent research for Python and MCP
+
+[Compare H/D pairs, resume a series and inspect local timing](study-runtime.md) from Python, the CLI or MCP. No agent is required.
 
 Use a **private, stable local directory** for each research group. The server stores jobs in a SQLite file below that root. The exact study title selects the ledger. Changing the title creates a different study. Any agent with the same root can list studies, inspect evidence and continue a planned series. Archive the directory after closing writers. Concurrent file-sync services are unsuitable for sharing a live SQLite database across hosts.
 
